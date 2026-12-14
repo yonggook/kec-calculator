@@ -252,7 +252,7 @@ details.sim-box[open] summary{ color:var(--warn); margin-bottom:8px; }
         <span class="badge-basis">구리 도체 · 기중 40℃ · 지중 30℃ 단일 기준 (v2.26)</span>
       </div>
       <div class="tool-bar">
-        <button class="tbtn" id="btnLarge" type="button">🔍 글씨 크게</button>
+        <button class="tbtn" id="btnLarge" type="button">🔍 크게</button>
         <button class="tbtn" id="btnHC" type="button">☀️ 고대비</button>
         <button class="tbtn" id="btnDict" type="button">📖 용어</button>
       </div>
@@ -1712,7 +1712,7 @@ function bindEvents() {
   const syncLargeBtn = (on) => {
     const b = document.getElementById("btnLarge");
     b.classList.toggle("on", on);
-    b.textContent = on ? "🔎 글씨 작게" : "🔍 글씨 크게";
+    b.textContent = on ? "🔎 작게" : "🔍 크게";
   };
   document.getElementById("btnLarge").onclick = () => {
     const on = document.body.classList.toggle("large");
@@ -1802,7 +1802,7 @@ function initApp() {
   buildStaticControls();
   bindEvents();
   try {
-    if (localStorage.getItem("kec_large") === "1") { document.body.classList.add("large"); const lb = document.getElementById("btnLarge"); lb.classList.add("on"); lb.textContent = "🔎 글씨 작게"; }
+    if (localStorage.getItem("kec_large") === "1") { document.body.classList.add("large"); const lb = document.getElementById("btnLarge"); lb.classList.add("on"); lb.textContent = "🔎 작게"; }
     if (localStorage.getItem("kec_hc") === "1") { document.body.classList.add("hc"); document.getElementById("btnHC").classList.add("on"); }
   } catch (e) {}
 
