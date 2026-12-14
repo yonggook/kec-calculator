@@ -1022,9 +1022,12 @@ function calculateKEC(cfg) {
     const cPick = cList.find(c => Math.PI * (c.id / 2) ** 2 >= reqArea);
     conduitRec = {
       spec: cPick ? cPick.name : "덕트 또는 트레이 시공 권장 (관경 초과)",
+      specID: cPick ? cPick.id : null,
       wireDesc,
       fillRule: cfg.conduit === "flex" ? "관내 1/3 이하 권장" : "관내 단면적 1/3(33.3%) 이하",
-      wiresCount: vrule.wiresWithPE
+      wiresCount: vrule.wiresWithPE,
+      wireArea: Number(wireArea.toFixed(1)),
+      reqArea: Number(reqArea.toFixed(1))
     };
   }
 
@@ -1452,7 +1455,7 @@ function renderResult(res) {
     </div>
 
     <div class="act-bar">
-      <button class="abtn blue" type="button" ${ok ? 'onclick="openPrintReport()"' : 'disabled title="불합격 조합은 제출용 계산서로 출력할 수 없습니다"'}>${ok ? "📘 감리·제출용 계산서 PDF (A4 2쪽)" : "🔒 불합격 조합은 제출용 PDF 출력 불가"}</button>
+      <button class="abtn blue" type="button" ${ok ? 'onclick="openPrintReport()"' : 'disabled title="불합격 조합은 제출용 계산서로 출력할 수 없습니다"'}>${ok ? "📘 감리·제출용 계산서 PDF (A4 3쪽)" : "🔒 불합격 조합은 제출용 PDF 출력 불가"}</button>
       <button class="abtn blue" type="button" onclick="copySummary()">📘 카톡·문자용 결과 복사</button>
     </div>
 
@@ -1517,7 +1520,7 @@ function fallbackCopy(txt) {
 }
 
 // ============================================================================
-// INDEPENDENT A4 2-PAGE PRINT REPORT (window.open + auto-highlighted table)
+// INDEPENDENT A4 3-PAGE PRINT REPORT (window.open + auto-highlighted table)
 // ============================================================================
 function openPrintReport() {
   const res = calculateKEC(STATE);
@@ -1583,6 +1586,107 @@ function openPrintReport() {
       return `<td class="${isCell ? "hl-cell" : ""}">${val}</td>`;
     }).join("") + `</tr>`;
 
+  // ---- Table D: full group-reduction table (all 5 layouts × 1~9+ circuits) ----
+  const grpAllHead = `<tr><th class="left">배치 형태 (회로수 →)</th>` +
+    grpCounts.map(n => `<th class="${n === activeGrpKey ? "hl-th" : ""}">${n === 9 ? "9+" : n}</th>`).join("") + `</tr>`;
+  const grpAllRows = Object.keys(layoutNames).map(k => {
+    const isRow = k === STATE.layout;
+    return `<tr class="${isRow ? "hl-row" : ""}"><th class="left">${layoutNames[k]}</th>` +
+      grpCounts.map(n => {
+        const val = KEC_DATA.getGroupFactor(k, n).toFixed(2);
+        const isCell = isRow && n === activeGrpKey;
+        return `<td class="${isCell ? "hl-cell" : (n === activeGrpKey ? "hl-col" : "")}">${val}</td>`;
+      }).join("") + `</tr>`;
+  }).join("");
+
+  // ---- Table B(new): wiring-method × cable-family applicability ----
+  const METHOD_INFO = {
+    A1: "단열벽 속 배관 · 단심",
+    A2: "단열벽 속 배관 · 다심",
+    B1: "벽 매입·노출 배관 · 단심",
+    B2: "벽 매입·노출 배관 · 다심",
+    C:  "벽·천장 직접 고정",
+    D1: "지중 전선관·덕트 내",
+    D2: "지중 직접 매설",
+    E:  "사다리 트레이 · 다심",
+    F:  "사다리 트레이 · 단심"
+  };
+  const coreCols = [
+    { key: "single",       label: "단심 절연전선<small>HFIX·PVC</small>" },
+    { key: "single_cable", label: "단심 케이블<small>F-CV 1C</small>" },
+    { key: "multi",        label: "다심 케이블<small>F-CV·VV</small>" }
+  ];
+  const applyMap = {};
+  Object.keys(KEC_DATA.installPlaces).forEach(k => {
+    const pm = KEC_DATA.installPlaces[k].map;
+    Object.keys(pm).forEach(core => {
+      const mm = pm[core];
+      if (!mm) return;
+      applyMap[mm] = applyMap[mm] || { single: false, single_cable: false, multi: false };
+      applyMap[mm][core] = true;
+    });
+  });
+  const curCore = res.cable.coreType;
+  const methodHead = `<tr><th>공사방법</th><th>시공 조건</th>` +
+    coreCols.map(c => `<th class="${c.key === curCore ? "hl-th" : ""}">${c.label}</th>`).join("") + `</tr>`;
+  const methodRows2 = cols.map(m => {
+    const isRow = m === res.method;
+    const am = applyMap[m] || {};
+    return `<tr class="${isRow ? "hl-row" : ""}"><th>${m}</th><td class="left">${METHOD_INFO[m]}</td>` +
+      coreCols.map(c => {
+        const can = Boolean(am[c.key]);
+        const mark = can ? (m === "F" && c.key === "single_cable" ? "O*" : "O") : "×";
+        const isCell = isRow && c.key === curCore;
+        return `<td class="${isCell ? "hl-cell" : (c.key === curCore ? "hl-col" : "")}">${mark}</td>`;
+      }).join("") + `</tr>`;
+  }).join("");
+
+  // ---- Table E: voltage-drop limits + calculation formula ----
+  const vdBaseLVL = KEC_DATA.maxVdropPercent("LV", "lighting", 0);
+  const vdBaseLVP = KEC_DATA.maxVdropPercent("LV", "other", 0);
+  const vdBaseHVL = KEC_DATA.maxVdropPercent("HV", "lighting", 0);
+  const vdBaseHVP = KEC_DATA.maxVdropPercent("HV", "other", 0);
+  const curLoadKey = STATE.load === "lighting" ? "lighting" : "other";
+  const vdCell = (sup, ld, val) => {
+    const on = STATE.supply === sup && curLoadKey === ld;
+    const colOn = curLoadKey === ld;
+    return `<td class="${on ? "hl-cell" : (colOn ? "hl-col" : "")}">${val.toFixed(1)} %</td>`;
+  };
+  const vdLimitRows = `<tr class="${STATE.supply === "LV" ? "hl-row" : ""}"><th class="left">저압 (400/230V 계통)</th>` +
+    vdCell("LV", "lighting", vdBaseLVL) + vdCell("LV", "other", vdBaseLVP) + `</tr>` +
+    `<tr class="${STATE.supply === "HV" ? "hl-row" : ""}"><th class="left">고압 이상 (3.3kV~)</th>` +
+    vdCell("HV", "lighting", vdBaseHVL) + vdCell("HV", "other", vdBaseHVP) + `</tr>`;
+  const vdFormRows = Object.keys(KEC_DATA.vdropRule).map(k => {
+    const r = KEC_DATA.vdropRule[k];
+    const on = k === STATE.phase;
+    return `<tr class="${on ? "hl-row" : ""}"><th class="left">${r.label}</th><td class="left">e = ${r.coeff} × L × IB ÷ (1000 × A)</td><td>${r.baseV} V</td>` +
+      `<td class="${on ? "hl-cell" : ""}">${on ? `${r.coeff} 적용` : "—"}</td></tr>`;
+  }).join("");
+  const vdBaseNow = KEC_DATA.maxVdropPercent(STATE.supply, curLoadKey, 0);
+  const vdBonus = Number((res.maxVdrop - vdBaseNow).toFixed(3));
+
+  // ---- Table F: breaker standard ratings + protection coordination ----
+  const brkRows = Object.keys(KEC_DATA.breakers).map(k => {
+    const b = KEC_DATA.breakers[k];
+    const on = k === STATE.breakerType;
+    const list = b.ratings.map(r => r === res.In ? `<b class="hl-num">${r}</b>` : r).join(" · ");
+    return `<tr class="${on ? "hl-row" : ""}"><th class="left">${b.label}</th><td>I2 = ${b.i2Factor} × In</td>` +
+      `<td>${b.i2Factor} × In</td><td class="left ratings">${list} A</td><td class="${on ? "hl-cell" : ""}" style="white-space:nowrap">${on ? `${res.In} A` : "—"}</td></tr>`;
+  }).join("");
+
+  // ---- Table H: conduit selection (1/3 fill rule) ----
+  const condList = KEC_DATA.conduitID[STATE.conduit] || KEC_DATA.conduitID.metal;
+  const reqA = res.conduitRec ? res.conduitRec.reqArea : 0;
+  const wireA = res.conduitRec ? res.conduitRec.wireArea : 0;
+  const condRows2 = condList.map(c => {
+    const area = Math.PI * Math.pow(c.id / 2, 2);
+    const third = area / 3;
+    const ok = wireA > 0 && third >= wireA;
+    const on = res.conduitRec && res.conduitRec.specID === c.id;
+    return `<tr class="${on ? "hl-row" : ""}"><th>${c.name}</th><td>${c.id}</td><td>${area.toFixed(0)}</td>` +
+      `<td class="${on ? "hl-cell" : ""}">${third.toFixed(0)}</td><td>${ok ? "O (가능)" : "× (부족)"}</td></tr>`;
+  }).join("");
+
   // Table C: PE min size rule highlight
   const peRuleIdx = s.size <= 16 ? 0 : (s.size <= 35 ? 1 : 2);
   const peTableHtml = `<table>
@@ -1602,7 +1706,7 @@ function openPrintReport() {
     .page{ position:relative; width:210mm; height:297mm; padding:13mm 14mm 15mm; page-break-after:always; break-after:page; overflow:hidden; }
     .page:last-child{ page-break-after:auto; break-after:auto; }
     h1{ font-size:14.5pt; margin:0 0 8px; color:#0f2342; border-bottom:2.5px solid #0f2342; padding-bottom:5px; }
-    h2{ font-size:10.8pt; margin:11px 0 5px; color:#0f2342; }
+    h2{ font-size:10.2pt; margin:9px 0 4px; color:#0f2342; }
     .sub-tag{ font-size:8.8pt; color:#475569; margin:0 0 9px; }
     .box{ border:1.5px solid #334155; border-radius:7px; padding:8px 11px; background:#ffffff; margin-bottom:9px; }
     .conclusion{ border:2px solid #111827; background:#ffffff; border-radius:8px; padding:9px 12px; margin-bottom:10px; }
@@ -1612,12 +1716,23 @@ function openPrintReport() {
     th,td{ border:1px solid #64748b; padding:4px 5px; text-align:center; background:#ffffff; color:#111827; }
     th{ background:#ffffff; color:#111827; font-weight:800; border-bottom:1.5px solid #111827; }
     .left{ text-align:left; }
-    .tbl-compact td,.tbl-compact th{ padding:2.8px 4px; font-size:8.1pt; }
+    .tbl-compact td,.tbl-compact th{ padding:2.2px 3.5px; font-size:7.9pt; }
+    /* 3쪽은 표가 여섯 개라 한 단계 더 조밀하게 */
+    .page.p3{ padding-top:10mm; padding-bottom:12mm; }
+    .page.p3 h1{ font-size:12.8pt; margin-bottom:6px; padding-bottom:4px; }
+    .page.p3 h2{ font-size:9.8pt; margin:7px 0 3px; }
+    .page.p3 table{ margin-bottom:5px; line-height:1.26; }
+    .page.p3 .tbl-compact td,.page.p3 .tbl-compact th{ padding:1.5px 3px; font-size:7.5pt; }
+    .page.p3 .cite-box{ font-size:7.5pt; line-height:1.3; padding:4px 7px; margin-bottom:5px; }
+    .page.p3 .sub-tag{ font-size:8.2pt; margin-bottom:6px; }
     .hl-th{ background:#fef9c3 !important; color:#111827 !important; font-weight:900 !important; }
     .hl-col{ background:#fefce8 !important; color:#111827 !important; }
     .hl-row th{ background:#fef9c3 !important; color:#111827 !important; font-weight:900 !important; }
     .hl-row td{ background:#fef9c3 !important; color:#111827 !important; }
     .hl-cell{ background:#fef9c3 !important; color:#111827 !important; font-weight:900 !important; border:2px solid #b45309 !important; }
+    .hl-num{ background:#fff7ed; border:1px solid #b45309; border-radius:3px; font-weight:900; padding:0 2px; }
+    .ratings{ font-size:7pt; line-height:1.42; }
+    th small{ display:block; font-weight:500; font-size:7pt; color:#475569; }
     .pass-cell{ background:#ffffff !important; color:#111827 !important; font-weight:900; }
     .cite-box{ font-size:8.3pt; color:#111827; background:#ffffff; border:1px solid #64748b; border-radius:6px; padding:6px 9px; line-height:1.45; }
     .page-num{ position:absolute; bottom:7mm; left:0; right:0; text-align:center; font-size:9pt; font-weight:700; color:#64748b; }
@@ -1641,7 +1756,7 @@ function openPrintReport() {
     <button type="button" class="primary" id="btnPrintNow">🖨️ 인쇄 / 선명한 PDF</button>
     <button type="button" id="btnPdfSave">⬇️ PDF 파일 바로 저장</button>
     <button type="button" id="btnCloseWin">✕ 닫기</button>
-    <span class="hint" id="pdfStatus">A4 2쪽 산출서입니다. [⬇️ PDF 파일 바로 저장]은 파일로 바로 받고, [🖨️ 인쇄 / 선명한 PDF]는 인쇄 창에서 <b>PDF로 저장</b>을 고르면 글자가 그대로 살아 있는 가장 선명한 PDF가 됩니다.</span>
+    <span class="hint" id="pdfStatus">A4 3쪽 산출서입니다. [⬇️ PDF 파일 바로 저장]은 파일로 바로 받고, [🖨️ 인쇄 / 선명한 PDF]는 인쇄 창에서 <b>PDF로 저장</b>을 고르면 글자가 그대로 살아 있는 가장 선명한 PDF가 됩니다.</span>
   </div>
   <div id="reportPages">
   <div class="page">
@@ -1677,12 +1792,21 @@ function openPrintReport() {
       • ${res.cond === 2 ? KEC_DATA.citations.ampacity2c : KEC_DATA.citations.ampacity3c} · ${KEC_DATA.citations.ampacityTray}<br>
       • ${KEC_DATA.citations.tempGroup} · ${KEC_DATA.citations.peSize}
     </div>
-    <div class="page-num">1 / 2</div>
+    <div class="page-num">1 / 3</div>
   </div>
   <div class="page">
-    <h1>[별첨] 계산 근거표 — 적용 칸 하이라이트</h1>
-    <div class="sub-tag">이번 계산에 사용된 행·열과 적용 수치를 노란색 배경으로 강조했습니다. (${KEC_DATA.citations.handbook2024})</div>
-    <h2>A. 허용전류 기준표 (구리 · ${res.cable.insulation} 절연 · ${res.cond}도체 · 기중 40℃ / 지중 30℃)</h2>
+    <h1>[별첨 1] 공사방법 · 허용전류 · 주위온도 기준표</h1>
+    <div class="sub-tag">계산 순서(2단계 공사방법 → 허용전류, 3단계 주위온도)대로 배열했습니다. 이번 계산에 쓰인 행·열과 수치를 노란색으로 강조했습니다. (${KEC_DATA.citations.handbook2024})</div>
+    <h2>A. 공사방법 분류 및 전선별 적용 기준표 (KEC 232.3 · 표 232.2-3) — 2단계 첫머리</h2>
+    <table class="tbl-compact">
+      <thead>${methodHead}</thead>
+      <tbody>${methodRows2}</tbody>
+    </table>
+    <div class="cite-box" style="margin-bottom:8px;">
+      <b>적용 대조:</b> ${res.place.label} · ${res.cable.name} → <b>공사방법 ${res.method}</b>(${METHOD_INFO[res.method]}) 이 적용됩니다.&nbsp; O = 시공 가능 / × = 시공 불가<br>
+      * 단심 케이블의 F(사다리 트레이)는 <b>25㎟ 이상</b>부터 표 값이 적용됩니다(1.5~16㎟는 값 없음).
+    </div>
+    <h2>B. 허용전류 기준표 (구리 · ${res.cable.insulation} 절연 · ${res.cond}도체 · 기중 40℃ / 지중 30℃)</h2>
     <table class="tbl-compact">
       <thead><tr><th>단면적(㎟)</th>${cols.map(c => `<th class="${c === res.method ? "hl-th" : ""}">${c}</th>`).join("")}</tr></thead>
       <tbody>${tableRows}</tbody>
@@ -1690,18 +1814,61 @@ function openPrintReport() {
     <div class="cite-box" style="margin-bottom:8px;">
       <b>적용값 대조:</b> <b>${s.size} ㎟ · 방법 ${res.method} = ${s.baseA} A</b> × 온도(${res.tFactor}) × 집합(${res.gFactor})${res.hFactor<1?` × 고조파(${res.hFactor})`:""} = <b>${s.IZ} A</b> (40℃ 이하 주위온도는 안전측 1.00 고정)
     </div>
-    <h2>B. 주위온도 보정계수 (표 230-1-3-1) 및 집합 감소계수 (표 230-1-3-b)</h2>
+    <h2>C. 주위온도 보정계수 (표 230-1-3-1)</h2>
     <table class="tbl-compact">
       <thead><tr><th>절연체</th>${tempHeader}</tr></thead>
       <tbody>${tempXlpeRow}${tempPvcRow}</tbody>
     </table>
+    <div class="cite-box">
+      <b>적용 대조:</b> 주위온도 ${STATE.temp}℃ · ${res.cable.insulation} → 보정계수 <b>×${res.tFactor}</b> (40℃ 이하는 안전측 1.00 고정, 30℃ 기준표 이중 감액 금지)
+    </div>
+    <div class="page-num">2 / 3</div>
+  </div>
+  <div class="page p3">
+    <h1>[별첨 2] 집합감소 · 전압강하 · 차단기 · PE · 전선관 기준표</h1>
+    <div class="sub-tag">이번 계산에 적용된 행·열·수치를 노란색으로 강조했습니다. (${KEC_DATA.citations.tempGroup})
+    </div>
+    <h2>D. 집합 감소계수 전체 배치표 (표 230-1-3-b)</h2>
     <table class="tbl-compact">
-      <thead><tr><th>배치 형태</th>${grpHead}</tr></thead>
-      <tbody>${grpRow}</tbody>
+      <thead>${grpAllHead}</thead>
+      <tbody>${grpAllRows}</tbody>
     </table>
-    <h2>C. 보호도체(PE) 최소 단면적 기준 (KEC 142.3.2)</h2>
+    <div class="cite-box" style="margin-bottom:8px;">
+      <b>적용 대조:</b> ${layoutNames[STATE.layout] || "묶음·관내"} · ${STATE.circuits}회로 → <b>×${res.gFactor}</b>
+      &nbsp;|&nbsp; 10회로 이상(묶음): 12회로 0.45 · 16회로 0.41 · 20회로 0.38
+    </div>
+    <h2>E. 전압강하 허용 기준 (KEC 232.16 · 표 232.3-1)</h2>
+    <table class="tbl-compact">
+      <thead><tr><th style="width:34%">수전 전압</th><th class="${curLoadKey === "lighting" ? "hl-th" : ""}">조명</th><th class="${curLoadKey === "other" ? "hl-th" : ""}">동력·기타</th></tr></thead>
+      <tbody>${vdLimitRows}</tbody>
+    </table>
+    <table class="tbl-compact">
+      <thead><tr><th>배전 방식</th><th>간략 계산식</th><th>기준 전압</th><th>이번 적용</th></tr></thead>
+      <tbody>${vdFormRows}</tbody>
+    </table>
+    <div class="cite-box" style="margin-bottom:8px;">
+      <b>적용 대조:</b> ${res.vrule.label} · ${STATE.length}m · IB ${res.IB}A → e = ${res.vrule.coeff}×${STATE.length}×${res.IB}÷(1000×${s.size}) = <b>${s.eV}V</b> ÷ ${res.vrule.baseV}V = <b>${s.ePct}%</b><br>
+      허용 ${res.maxVdrop}%${vdBonus > 0 ? ` (기본 ${vdBaseNow.toFixed(1)}% + 100m 초과 가산 ${vdBonus.toFixed(2)}%)` : ""} 이내 → ${s.condVd ? "합격" : "불합격"}
+    </div>
+    <h2>F. 차단기 표준 정격 및 보호협조 기준 (KEC 212.4)</h2>
+    <table class="tbl-compact">
+      <thead><tr><th>차단기 종류</th><th>I2 배수</th><th>표준 정격 (A)</th><th>이번 적용</th></tr></thead>
+      <tbody>${brkRows}</tbody>
+    </table>
+    <div class="cite-box" style="margin-bottom:8px;">
+      <b>보호협조 식:</b> ① IB(${res.IB}A) ≤ In(${res.In}A) ≤ IZ(${s.IZ}A) → ${s.condCo1 ? "만족" : "불만족"} &nbsp; ② I2(${res.I2}A) ≤ 1.45×IZ(${(1.45 * s.IZ).toFixed(1)}A) → ${s.condCo2 ? "만족" : "불만족"}
+    </div>
+    <h2>G. 보호도체(PE) 최소 단면적 기준 (KEC 142.3.2)</h2>
     ${peTableHtml}
-    <div class="page-num">2 / 2</div>
+    <h2>H. 전선관 선정 기준 — 관내 1/3 규칙 (${STATE.conduit === "flex" ? "금속제가요전선관" : (STATE.conduit === "pvc" ? "합성수지관" : "금속관")})</h2>
+    <table class="tbl-compact">
+      <thead><tr><th>관 규격</th><th>내경(㎜)</th><th>내경 단면적(㎟)</th><th>1/3 허용(㎟)</th><th>필요 ${wireA}㎟ 판정</th></tr></thead>
+      <tbody>${condRows2}</tbody>
+    </table>
+    <div class="cite-box">
+      <b>적용 대조:</b> ${res.conduitRec ? res.conduitRec.wireDesc : "-"} → 전선 총단면적 ${res.conduitRec ? res.conduitRec.wireArea : "-"}㎟ × 3 = <b>필요 ${reqA}㎟</b> 이상 → <b>${res.conduitRec ? res.conduitRec.spec : "-"}</b> (${res.conduitRec ? res.conduitRec.fillRule : "-"})
+    </div>
+    <div class="page-num">3 / 3</div>
   </div>
   </div>
   <script>
@@ -1732,7 +1899,7 @@ function openPrintReport() {
       var orig = bPdf.textContent;
       bPdf.disabled = true;
       bPdf.textContent = '⏳ PDF 만드는 중...';
-      if (st) st.textContent = '잠시만 기다려 주세요. A4 2쪽을 PDF로 만드는 중입니다.';
+      if (st) st.textContent = '잠시만 기다려 주세요. A4 3쪽을 PDF로 만드는 중입니다.';
       try {
         if (!window.html2pdf) {
           if (st) st.textContent = 'PDF 도구를 처음 한 번만 내려받는 중입니다…';

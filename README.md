@@ -81,7 +81,7 @@ work/kec-calculator/
 - 계산기는 단계를 열고 닫을 때마다 `window.parent.postMessage({ type: 'kec-resize', height }, '*')` 를 보냅니다(ResizeObserver + MutationObserver). 위 스니펫이 iframe 높이를 맞춰 **이중 스크롤이 생기지 않습니다**.
 - iframe 안에서는 상단에 **[전체 화면]** 버튼이 나타나고, 포스팅 위에는 항상 **[🔍 계산기 전체 화면으로 크게 보기]** 링크를 둡니다(둘 다 같은 주소·같은 상태).
 - 복사: `navigator.clipboard.writeText` → 실패하면 `document.execCommand('copy')` 폴백. `allow="clipboard-write"` 필요.
-- 인쇄: `window.open` 독립 창(A4 2쪽) + `window.print()`. 팝업 허용 필요.
+- 인쇄: `window.open` 독립 창(A4 3쪽) + `window.print()`. 팝업 허용 필요.
 
 ## 3. 데이터 (v2.2 · 기중 40℃ 단일 기준)
 
@@ -119,7 +119,7 @@ python3 work/kec-calculator/test/verify.py      # 47개 전부 PASS
 
 - **수치 20개**: 계획서 v2.1 §13 케이스 15개(45℃ 케이스는 아래 참고) + v2.1 패치 5개(지중 자동 전환·트레이 F 25㎟~·PE 올림·대구경 경고·KS 차단기). 숫자는 v1과 동일하며 회귀 0.
 - **새 UI 18개**: 6단계 구조·근거 링크 / 아코디언 접힘과 한 줄 요약 / 부하 성격 1단계 / 선택지 한 줄 설명 / 거리 프리셋+직접 입력 / 수동 지정 잠금→해제 / 범위 위반 차단 / 자동 복귀 / kW 적용 버튼 / 상단 경로 바 / 결론 목록 / 16항목 자가검증 / 현장 판정 3종 / 용어 사전 검색 / 야외 고대비 / 360px 무가로스크롤·결론 위치 / 하단 저작권 표시.
-- **인쇄·복사·iframe·모드 9개**: A4 2쪽(1쪽 결론·요약, 2쪽 근거표 하이라이트·출처), 복사 폴백, iframe 높이 동기화, `?tab=ib|iz|vdrop`.
+- **인쇄·복사·iframe·모드 9개**: A4 3쪽(1쪽 결론·요약, 2쪽 공사방법·허용전류·주위온도, 3쪽 집합감소·전압강하·차단기·PE·전선관), 복사 폴백, iframe 높이 동기화, `?tab=ib|iz|vdrop`.
 - 화면 캡처는 `test/shots/` — mobile-360·375, desktop, step1~6, 결과 카드 3종, 야외 고대비, 현장 판정 3종, 인쇄 A4 두 쪽, iframe.
 
 ## 6. 계획서와 다르게 처리한 곳 (근거 있음)
