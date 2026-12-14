@@ -1777,10 +1777,14 @@ function switchPanel(name) {
 }
 
 function notifyParentHeight() {
-  if (window.parent && window.parent !== window) {
-    const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-    window.parent.postMessage({ type: "kec-resize", height: h + 16 }, "*");
-  }
+  if (!(window.parent && window.parent !== window)) return;
+  // 블로그 모드: 부모가 iframe 높이를 우리가 보낸 값으로 맞추기 때문에,
+  // 문서 높이(scrollHeight)를 그대로 보내면 그 높이가 다시 문서 높이가 돼서
+  // 단계를 옮길 때마다 iframe이 조금씩 더 커지는 래칫(누적) 현상이 생긴다.
+  // 실제 내용 높이(#appRoot)를 기준으로 보내면 매번 같은 값으로 안정된다.
+  const root = document.getElementById("appRoot");
+  const h = Math.ceil(root ? root.getBoundingClientRect().height : document.body.scrollHeight);
+  window.parent.postMessage({ type: "kec-resize", height: h + 16 }, "*");
 }
 
 function bindEvents() {
