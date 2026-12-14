@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KEC 원스톱 계산기 — 전선 하나 고르기</title>
+<meta name="description" content="현장에서 전선 굵기·차단기·접지선·전선관을 한 번에 고르는 KEC 실무 계산기 (기중 40℃ 기준)">
+<style>
+/* =====================================================================
+   KEC 원스톱 계산기 — 야외 고대비 + 애플식 카드
+   기본 17px · [글씨 크게] 22px · 터치 높이 52px
+   ===================================================================== */
+:root{
+  --bg:#060b14;
+  --bg-2:#0a1220;
+  --surface:#101b2d;
+  --surface-2:#152238;
+  --surface-3:#1b2b45;
+  --line:#243651;
+  --line-soft:rgba(255,255,255,.07);
+  --text:#f5f8ff;
+  --muted:#9db0cb;
+  --dim:#7487a3;
+  --emerald:#2ee6a8;
+  --emerald-dim:#0f5c45;
+  --coral:#ff6b7a;
+  --amber:#ffc35c;
+  --blue:#59a9ff;
+  --radius:20px;
+  --radius-sm:14px;
+  --tap:52px;
+  --fs:17px;
+  --shadow:0 10px 30px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
+  --shadow-soft:0 18px 40px rgba(0,0,0,.45);
+  --font:"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif;
+}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
+html.big{--fs:22px}
+*{box-sizing:border-box}
+body{
+  margin:0;background:
+    radial-gradient(1200px 600px at 12% -10%, #12213a 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 0%, #0d2437 0%, transparent 55%),
+    var(--bg);
+  color:var(--text);font-family:var(--font);font-size:1rem;line-height:1.55;
+  word-break:keep-all;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p,ol,ul{margin:0}
+button{font-family:inherit;color:inherit;font-size:inherit}
+a{color:var(--blue);text-decoration:none}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.ico{width:1.25em;height:1.25em;flex:0 0 auto;stroke:currentColor;stroke-width:2;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+
+/* ------------------------------------------------------------- 상단 경로 바 */
+#topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(6,11,20,.86);
+  -webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px);
+  border-bottom:1px solid var(--line-soft);
+}
+#topbar .row{display:flex;align-items:center;gap:.45rem;padding:.5rem .7rem;overflow-x:auto;white-space:nowrap;
+  scrollbar-width:none}
+#topbar .row::-webkit-scrollbar{display:none}
+.brand{display:inline-flex;align-items:center;gap:.45rem;font-weight:800;letter-spacing:-.02em;flex:0 0 auto}
+.brand .mark{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:10px;
+  background:linear-gradient(160deg,#2ee6a8,#59a9ff);color:#04140e;box-shadow:0 4px 14px rgba(46,230,168,.28)}
+.brand .txt{font-size:.92rem}
+.chip{
+  min-height:38px;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line);
+  background:rgba(21,34,56,.72);font-size:.82rem;font-weight:700;display:inline-flex;align-items:center;gap:.35rem;
+  cursor:pointer;flex:0 0 auto;color:var(--muted);transition:.2s
+}
+.chip .n{display:inline-flex;width:1.30rem;height:1.30rem;border-radius:999px;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:900;background:#20304a;color:#cfe0f8}
+.chip .v{color:var(--dim);font-weight:600;font-size:.78rem}
+.chip[aria-current="true"]{border-color:rgba(46,230,168,.55);background:rgba(46,230,168,.12);color:#dcfff4}
+.chip[aria-current="true"] .n{background:var(--emerald);color:#04231a}
+.tools{margin-left:auto;display:flex;gap:.4rem;flex:0 0 auto;position:sticky;right:0;
+  padding-left:.6rem;background:linear-gradient(90deg,rgba(6,11,20,0),rgba(6,11,20,.95) 35%)}
+.tool{min-height:40px;padding:.3rem .75rem;border-radius:12px;border:1px solid var(--line);
+  background:rgba(21,34,56,.8);font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:.35rem;transition:.2s}
+.tool:hover{border-color:#3a527a}
+.tool[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#2b1d00}
+#btn-full{display:none;border-color:rgba(89,169,255,.5);color:#cfe6ff}
+
+/* ----------------------------------------------------------------- 레이아웃 */
+.wrap{max-width:54rem;margin:0 auto;padding:1rem .85rem 3rem}
+.hero{padding:.6rem .15rem 1rem}
+.hero h1{font-size:1.65rem;letter-spacing:-.03em;font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#2ee6a8,#59a9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:.92rem;margin-top:.45rem}
+.presets{display:flex;gap:.55rem;overflow-x:auto;padding:.2rem .1rem .4rem;scrollbar-width:none}
+.presets::-webkit-scrollbar{display:none}
+.preset{
+  flex:0 0 auto;min-width:10.5rem;text-align:left;padding:.7rem .85rem;border-radius:var(--radius-sm);
+  border:1px solid var(--line);background:linear-gradient(180deg,var(--surface-2),var(--surface));
+  box-shadow:var(--shadow);cursor:pointer;transition:.22s
+}
+.preset:hover{transform:translateY(-1px);border-color:#365078}
+.preset[aria-pressed="true"]{border-color:rgba(46,230,168,.6);box-shadow:0 0 0 1px rgba(46,230,168,.35),var(--shadow)}
+.preset b{display:block;font-size:.95rem;font-weight:800;letter-spacing:-.01em}
+.preset small{display:block;color:var(--dim);font-size:.76rem;margin-top:.15rem}
+
+/* --------------------------------------------------------------- 결과 카드 */
+#result{
+  position:relative;border-radius:24px;padding:1.05rem 1.05rem 1rem;margin:.9rem 0 1.1rem;
+  background:
+    radial-gradient(600px 200px at 100% -10%, rgba(46,230,168,.18), transparent 70%),
+    linear-gradient(180deg,#0f2a24 0%, #0b1a2b 60%);
+  border:1px solid rgba(46,230,168,.45);
+  box-shadow:var(--shadow-soft);
+  overflow:hidden;
+}
+#result.bad{background:radial-gradient(600px 200px at 100% -10%, rgba(255,107,122,.18), transparent 70%),linear-gradient(180deg,#2a1218 0%, #0b1a2b 60%);
+  border-color:rgba(255,107,122,.5)}
+#result.blocked{background:radial-gradient(600px 200px at 100% -10%, rgba(255,195,92,.18), transparent 70%),linear-gradient(180deg,#2a2110 0%, #0b1a2b 60%);
+  border-color:rgba(255,195,92,.5)}
+.kicker{display:inline-flex;align-items:center;gap:.4rem;padding:.24rem .6rem;border-radius:999px;
+  background:rgba(46,230,168,.14);color:#8dffd4;font-size:.76rem;font-weight:800;letter-spacing:.01em}
+#result.bad .kicker{background:rgba(255,107,122,.15);color:#ffb3bb}
+#result.blocked .kicker{background:rgba(255,195,92,.15);color:#ffe0a3}
+.verdict-head{display:flex;align-items:center;gap:1rem;margin:.7rem 0 .2rem;flex-wrap:wrap}
+.verdict-copy{flex:1 1 12rem;min-width:0}
+.verdict-copy .cap{color:var(--dim);font-size:.78rem;font-weight:700;letter-spacing:.02em}
+.verdict-copy .wire{font-size:1.9rem;font-weight:900;letter-spacing:-.03em;line-height:1.15;margin-top:.1rem;
+  font-variant-numeric:tabular-nums}
+.verdict-copy .sub{color:var(--muted);font-size:.78rem;margin-top:.3rem;line-height:1.4}
+.cablefig{flex:0 0 auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+#result:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;
+  background:linear-gradient(90deg,#2ee6a8,#59a9ff 55%,#ffc35c);opacity:.85}
+.meta-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0 0}
+.meta-chips span{display:inline-flex;align-items:center;gap:.25rem;padding:.18rem .55rem;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line-soft);font-size:.72rem;color:var(--muted);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem;margin:.85rem 0 .2rem}
+.tile{background:rgba(8,18,31,.72);border:1px solid var(--line-soft);border-radius:14px;padding:.55rem .7rem}
+.tile .k{display:flex;align-items:center;gap:.3rem;font-size:.72rem;color:var(--dim);font-weight:700}
+.tile .v{font-size:1.12rem;font-weight:900;letter-spacing:-.01em;margin-top:.1rem;font-variant-numeric:tabular-nums}
+.tile .n{font-size:.7rem;color:var(--dim);margin-top:.1rem}
+.chk{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-top:.5rem;padding:.5rem .7rem;
+  border-radius:12px;background:rgba(8,18,31,.6);border:1px solid var(--line-soft);font-size:.85rem}
+.chk .lbl{color:var(--muted);font-weight:700;min-width:7rem}
+.chk .expr{font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.badge{margin-left:auto;display:inline-flex;align-items:center;gap:.25rem;padding:.14rem .5rem;border-radius:8px;
+  font-size:.72rem;font-weight:900}
+.badge.ok{background:rgba(46,230,168,.16);color:#8dffd4}
+.badge.bad{background:rgba(255,107,122,.16);color:#ffb3bb}
+
+/* 타임라인(탈락·합격 스토리) */
+.tl{list-style:none;padding:0;margin:1rem 0 .2rem;position:relative}
+.tl:before{content:"";position:absolute;left:.42rem;top:.55rem;bottom:.9rem;width:2px;
+  background:linear-gradient(180deg,rgba(46,230,168,.55),rgba(89,169,255,.25))}
+.tl li{position:relative;padding:0 0 .7rem 1.5rem;font-size:.88rem;color:#dfe9f8}
+.tl li:before{content:"";position:absolute;left:.12rem;top:.34rem;width:.66rem;height:.66rem;border-radius:999px;
+  background:var(--emerald);box-shadow:0 0 0 3px rgba(46,230,168,.16)}
+.tl li.final{font-weight:800;color:#fff}
+.tl li.final:before{background:var(--blue);box-shadow:0 0 0 3px rgba(89,169,255,.18)}
+.warnbox{margin-top:.6rem;padding:.6rem .8rem;border-radius:12px;border:1px solid rgba(255,195,92,.45);
+  background:rgba(255,195,92,.08);font-size:.83rem}
+.warnbox.danger{border-color:rgba(255,107,122,.5);background:rgba(255,107,122,.08)}
+.warnbox.info{border-color:rgba(89,169,255,.45);background:rgba(89,169,255,.07)}
+.warnbox b{display:flex;gap:.35rem;font-size:.86rem;margin-bottom:.1rem}
+.warnbox p{color:var(--muted)}
+.acts{display:flex;gap:.5rem;margin-top:.9rem;flex-wrap:wrap}
+.act{min-height:var(--tap);padding:.6rem 1rem;border-radius:14px;border:1px solid var(--line);
+  background:rgba(21,34,56,.85);font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem;
+  transition:.2s}
+.act:hover{transform:translateY(-1px)}
+.act.primary{background:linear-gradient(160deg,#2ee6a8,#25c78f);color:#03231a;border-color:transparent;
+  box-shadow:0 8px 22px rgba(46,230,168,.25)}
+.act.print{background:linear-gradient(160deg,#ffd77a,#ffc35c);color:#2b1d00;border-color:transparent;
+  box-shadow:0 8px 22px rgba(255,195,92,.2)}
+.cites{color:var(--dim);font-size:.72rem;margin-top:.7rem;line-height:1.5}
+.cites-box{border:0;background:transparent;padding:0;margin:.6rem 0 0}
+.cites-box>summary{color:var(--dim);font-size:.74rem;font-weight:700}
+.cites b{color:var(--muted)}
+
+/* ------------------------------------------------------------------ 스텝 */
+.course{position:relative;margin-top:.4rem}
+.step{position:relative;border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(21,34,56,.9),rgba(16,27,45,.9));
+  box-shadow:var(--shadow);margin:0 0 .7rem;overflow:hidden}
+.step>.head{display:flex;align-items:center;gap:.7rem;width:100%;padding:.8rem .9rem;background:transparent;border:0;
+  cursor:pointer;text-align:left}
+.step .num{flex:0 0 auto;width:2.1rem;height:2.1rem;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:.95rem;color:#04140e;background:linear-gradient(160deg,#2ee6a8,#59a9ff);
+  box-shadow:0 4px 14px rgba(46,230,168,.25)}
+.step.done .num{background:linear-gradient(160deg,#2ee6a8,#1fbf8e)}
+.step .ttl{font-weight:800;font-size:1rem;letter-spacing:-.01em;display:flex;align-items:center;gap:.4rem;min-width:0}
+.step .ttl .ico{color:var(--muted)}
+.step .sum{margin-left:auto;color:var(--dim);font-size:.78rem;font-weight:700;text-align:right;flex:0 0 auto;
+  max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step .chev{color:var(--dim);transition:transform .25s}
+.step.collapsed .chev{transform:rotate(-90deg)}
+.step .body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease}
+.step.collapsed .body{grid-template-rows:0fr}
+.step .body>div{overflow:hidden;min-height:0}
+.step .inner{padding:0 .9rem 1rem;border-top:1px solid var(--line-soft);padding-top:.85rem}
+.q{font-size:.86rem;font-weight:800;color:var(--muted);margin:.9rem 0 .45rem;display:flex;align-items:center;gap:.35rem}
+.q:first-child{margin-top:0}
+.opts{display:flex;flex-wrap:wrap;gap:.45rem}
+.opt{min-height:var(--tap);padding:.5rem .85rem;border-radius:13px;border:1px solid var(--line);
+  background:rgba(11,23,39,.75);font-size:.9rem;font-weight:800;cursor:pointer;transition:.18s;text-align:left}
+.opt small{display:block;font-size:.7rem;color:var(--dim);font-weight:600}
+.opt:hover{border-color:#3a527a}
+.opt[aria-pressed="true"]{background:linear-gradient(160deg,rgba(46,230,168,.22),rgba(89,169,255,.16));
+  border-color:rgba(46,230,168,.6);color:#eafff8;box-shadow:0 0 0 1px rgba(46,230,168,.35) inset}
+.opt[aria-pressed="true"] small{color:#9fe9cf}
+.field{margin-bottom:.6rem}
+.field label{display:block;font-size:.78rem;font-weight:800;color:var(--dim);margin-bottom:.3rem}
+.inp{width:100%;min-height:var(--tap);padding:.55rem .85rem;border-radius:12px;border:1px solid var(--line);
+  background:#08131f;color:var(--text);font-size:1.12rem;font-weight:800;font-variant-numeric:tabular-nums}
+.inp.small{font-size:.95rem;min-height:46px}
+.hint{color:var(--dim);font-size:.76rem;margin-top:.35rem}
+details{border:1px dashed rgba(120,150,190,.35);border-radius:12px;padding:.6rem .8rem;margin:.75rem 0 0;
+  background:rgba(8,18,31,.5)}
+details>summary{cursor:pointer;font-weight:800;font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.4rem}
+details[open]>summary{margin-bottom:.55rem}
+.checkline{display:flex;gap:.55rem;align-items:center;min-height:46px;font-size:.86rem;color:var(--muted)}
+.checkline input{width:22px;height:22px;accent-color:#2ee6a8}
+
+/* --------------------------------------------------------------- 탈락 표 */
+.trace{width:100%;border-collapse:separate;border-spacing:0;font-size:.8rem;margin-top:.5rem;overflow:hidden;
+  border-radius:12px;border:1px solid var(--line)}
+.trace th,.trace td{padding:.45rem .5rem;text-align:center;border-bottom:1px solid var(--line-soft)}
+.trace th{background:rgba(8,18,31,.9);color:var(--dim);font-size:.72rem;font-weight:800}
+.trace tr:last-child td{border-bottom:0}
+.trace td.no{color:#ff9aa4}
+.trace td.yes{color:#8dffd4;font-weight:900}
+.trace tr.hit td{background:rgba(46,230,168,.12)}
+.trace td.rs{text-align:left;color:var(--muted)}
+
+.links{display:flex;flex-wrap:wrap;gap:.4rem}
+.links a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:3.2rem;padding:.3rem .6rem;
+  border:1px solid var(--line);border-radius:10px;background:rgba(11,23,39,.7);color:var(--text);font-size:.8rem;font-weight:700}
+.links a:hover{border-color:#3a527a;color:#fff}
+footer.disclaimer{border-top:1px solid var(--line-soft);margin-top:1.4rem;padding:1rem .15rem .4rem;color:var(--dim);font-size:.76rem}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#ffd77a;color:#2b1d00;
+  font-weight:900;padding:.65rem 1rem;border-radius:14px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.86rem}
+[hidden]{display:none !important}
+
+/* ------------------------------------------------------------------ 반응형 */
+@media (min-width:620px){
+  .tiles{grid-template-columns:repeat(4,1fr)}
+  .verdict-copy .wire{font-size:2.2rem}
+  .hero h1{font-size:1.95rem}
+}
+@media (max-width:560px){
+  .brand .txt{display:none}
+  .chip .v{display:none}
+  .chip .l{display:none}
+  .chip[aria-current="true"] .l{display:inline}
+  .chip{padding:.3rem .55rem}
+  .wrap{padding:.85rem .7rem 2.6rem}
+  .verdict-copy .wire{font-size:1.55rem}
+  .cablefig{width:76px;height:76px}
+  .verdict-copy .sub{display:none}
+  #result{padding:.9rem .85rem}
+  .step .sum{max-width:40%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 아이콘 세트 (2px 선형 · SF Symbols 느낌) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13z"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0-9-9"/><path d="M3 12h3"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="1.6"/></symbol>
+  <symbol id="i-cable" viewBox="0 0 24 24"><path d="M3 7c3 0 3 10 6 10s3-10 6-10 3 10 6 10"/><circle cx="3" cy="7" r="1.4"/><circle cx="21" cy="17" r="1.4"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.5V5a2 2 0 1 0-4 0v9.5a4 4 0 1 0 4 0z"/><path d="M12 9v6"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 15 15 3l6 6L9 21z"/><path d="M7 11l2 2M10 8l2 2M13 5l2 2"/></symbol>
+  <symbol id="i-breaker" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 15V9h6v6z"/><path d="M12 3v1M12 20v1"/></symbol>
+  <symbol id="i-ground" viewBox="0 0 24 24"><path d="M12 3v10"/><path d="M7 13h10"/><path d="M9 17h6"/><path d="M10.5 20h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5M12 17.2v.2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></symbol>
+  <symbol id="i-trace" viewBox="0 0 24 24"><path d="M5 7h6M15 7h4M5 12h10M19 12h.01M5 17h4M13 17h6"/><circle cx="13" cy="7" r="1.6"/><circle cx="17" cy="12" r="1.6"/><circle cx="11" cy="17" r="1.6"/></symbol>
+</svg>
+
+<!-- 상단 고정 경로 바 -->
+<div id="topbar">
+  <div class="row">
+    <span class="brand"><span class="mark"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></span><span class="txt">KEC 원스톱</span></span>
+    <button class="chip" data-jump="step1" aria-current="true"><span class="n">1</span><span class="l">부하</span><span class="v" id="sum1">44A</span></button>
+    <button class="chip" data-jump="step2"><span class="n">2</span><span class="l">전선</span><span class="v" id="sum2">F-CV</span></button>
+    <button class="chip" data-jump="step3"><span class="n">3</span><span class="l">더위</span><span class="v" id="sum3">40℃</span></button>
+    <button class="chip" data-jump="step4"><span class="n">4</span><span class="l">거리</span><span class="v" id="sum4">60m</span></button>
+    <button class="chip" data-jump="step5"><span class="n">5</span><span class="l">차단기</span><span class="v" id="sum5">63A</span></button>
+    <button class="chip" data-jump="step6"><span class="n">6</span><span class="l">접지</span><span class="v" id="sum6">TN</span></button>
+    <span class="tools">
+      <button class="tool" id="btn-big" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-temp"/></svg>글씨 크게</button>
+      <button class="tool" id="btn-full"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg>전체 화면</button>
+    </span>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>여기엔 <em>뭘</em> 쓰면 되나요?</h1>
+    <p>전선 굵기·차단기·접지선·전선관을 한 번에. 기중 40℃ 기준표 하나로 계산합니다.</p>
+  </header>
+
+  <div class="presets" id="presets">
+    <button class="preset" data-preset="factory"><b>공장 3상 22kW 모터 펌프</b><small>기본값 · 44A · F-CV · 60m</small></button>
+    <button class="preset" data-preset="shop"><b>상가 3상 시스템 에어컨</b><small>11kW 실외기 · 22.9A · 40m</small></button>
+    <button class="preset" data-preset="outlet"><b>단상 220V 콘센트·전열</b><small>2kW 라인 · 25m · HFIX</small></button>
+  </div>
+
+  <!-- ============================== 결론 ============================== -->
+  <section id="result" aria-live="polite"></section>
+
+  <!-- ============================== 코스 ============================== -->
+  <div class="course">
+
+  <section class="step" id="step1" data-step="1">
+    <button class="head" data-toggle>
+      <span class="num">1</span>
+      <span class="ttl"><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>기계가 몇 A 먹어?</span>
+      <span class="sum" id="head1">명판 44A</span>
+      <svg class="ico chev" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+    <div class="body"><div><div class="inner">
+      <p class="q">어떤 부하인가요?</p>
+      <div class="opts" data-group="loadType">
+        <button class="opt" data-val="motor">전동기<small>모터·펌프·팬</small></button>
+        <button class="opt" data-val="light">조명<small>등·콘센트</small></button>
+        <button class="opt" data-val="general">전열·기타<small>에어컨·히터</small></button>
+      </div>
+      <p class="q">몇 상인가요?</p>
+      <div class="opts" data-group="phase">
+        <button class="opt" data-val="3">3상 380V<small>공장·동력</small></button>
+        <button class="opt" data-val="1">단상 220V<small>가정·상가</small></button>
+      </div>
+      <div class="field" style="margin-top:.85rem">
+        <label for="nameplate">명판에 적힌 A (가장 정확합니다)</label>
+        <input class="inp" id="nameplate" type="number" inputmode="decimal" step="0.1" min="0" placeholder="예: 44">
+      </div>
+      <details>
+        <summary><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>명판을 못 봤어요 — kW로 어림하기</summary>
+        <div class="field"><label for="kw">기계 용량 (kW)</label>
+          <input class="inp" id="kw" type="number" inputmode="decimal" step="0.1" min="0"></div>
+        <div class="opts" style="align-items:flex-end">
+          <div class="field" style="flex:1 1 7rem;margin:0"><label for="cos">역률 (모르면 0.85)</label>
+            <input class="inp small" id="cos" type="number" step="0.01" min="0.1" max="1"></div>
+          <div class="field" style="flex:1 1 7rem;margin:0"><label for="eff">효율 (모르면 0.90)</label>
+            <input class="inp small" id="eff" type="number" step="0.01" min="0.1" max="1"></div>
+        </div>
+        <p class="hint" id="estimate-line">어림값입니다. 실제 명판 A 확인 필요.</p>
+      </details>
+    </div></div></div>
+  </section>
+
+  <section class="step" id="step2" data-step="2">
+    <button class="head" data-toggle>
+      <span class="num">2</span>
+      <span class="ttl"><svg class="ico" aria-hidden="true"><use href="#i-cable"/></svg>선 어디로 지나가?</span>
+      <span class="sum" id="head2">F-CV · 전선관</span>
+      <svg class="ico chev" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+    <div class="body"><div><div class="inner">
+      <p class="q">어떤 전선인가요?</p>
+      <div class="opts" data-group="cable">
+        <button class="opt" data-val="fcv">F-CV 다심<small>케이블 3심</small></button>
+        <button class="opt" data-val="hfix">HFIX 단심<small>저독성 난연</small></button>
+        <button class="opt" data-val="fcv1">F-CV 단심<small>케이블 1심</small></button>
+        <button class="opt" data-val="vinyl">비닐 단심<small>PVC 70℃</small></button>
+        <button class="opt" data-val="vv">VV 다심<small>PVC 케이블</small></button>
+      </div>
+      <p class="q">어디로 지나가나요?</p>
+      <div class="opts" data-group="place">
+        <button class="opt" data-val="wall_conduit">콘크리트 벽 배관<small>B1·B2 · 제일 흔함</small></button>
+        <button class="opt" data-val="insulated_wall">단열벽 속 배관<small>A1·A2 · 보온병 속</small></button>
+        <button class="opt" data-val="surface_clip">벽·천장 노출 고정<small>C · 새들</small></button>
+        <button class="opt" data-val="ladder_tray">사다리 트레이<small>E·F · 바람 통함</small></button>
+        <button class="opt" data-val="ground_duct">땅 파고 관·덕트<small>D1 · 케이블 전용</small></button>
+        <button class="opt" data-val="ground_direct">땅속 직접 매설<small>D2 · 케이블 전용</small></button>
+      </div>
+      <p class="q">전선관은 무슨 관인가요?</p>
+      <div class="opts" data-group="conduit">
+        <button class="opt" data-val="pvc">경질 비닐관<small>PVC</small></button>
+        <button class="opt" data-val="cd">CD·PF관<small>합성수지 가요</small></button>
+        <button class="opt" data-val="metal">금속관<small>후강</small></button>
+      </div>
+      <p class="hint" id="place-note"></p>
+      <details>
+        <summary><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>전선 약호 풀이</summary>
+        <p class="hint"><b>HFIX</b> 450/750V 저독성 난연폴리올레핀절연전선(KS C 3341) · 절연체 XLPO 90℃ · 저독성(무할로겐)<br>
+          <b>F-CV</b> 0.6/1kV XLPE 절연 비닐 외장 케이블 90℃<br>
+          <b>비닐·VV</b> PVC 70℃ — 더운 곳·트레이에서는 HFIX/F-CV가 유리합니다.</p>
+      </details>
+    </div></div></div>
+  </section>
+
+  <section class="step" id="step3" data-step="3">
+    <button class="head" data-toggle>
+      <span class="num">3</span>
+      <span class="ttl"><svg class="ico" aria-hidden="true"><use href="#i-temp"/></svg>덥거나 묶였나?</span>
+      <span class="sum" id="head3">40℃ · 1회로</span>
+      <svg class="ico chev" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+    <div class="body"><div><div class="inner">
+      <p class="q">주위 온도</p>
+      <div class="opts" data-group="ambient"></div>
+      <p class="hint">40℃ 이하는 모두 <b>보정 1.00</b>. 시원하다고 전선을 가늘게 잡지 않습니다.</p>
+      <p class="q">같이 묶인 회로 수</p>
+      <div class="opts" data-group="circuits"></div>
+    </div></div></div>
+  </section>
+
+  <section class="step" id="step4" data-step="4">
+    <button class="head" data-toggle>
+      <span class="num">4</span>
+      <span class="ttl"><svg class="ico" aria-hidden="true"><use href="#i-ruler"/></svg>저 끝까지 몇 m?</span>
+      <span class="sum" id="head4">60m</span>
+      <svg class="ico chev" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+    <div class="body"><div><div class="inner">
+      <div class="field">
+        <label for="length">전선 길이 (m)</label>
+        <input class="inp" id="length" type="number" inputmode="decimal" step="1" min="1">
+      </div>
+      <p class="q">수전 방식</p>
+      <div class="opts" data-group="supply">
+        <button class="opt" data-val="low">저압 수전<small>조명 3% · 기타 5%</small></button>
+        <button class="opt" data-val="high">고압 이상 수전<small>조명 6% · 기타 8%</small></button>
+      </div>
+      <p class="q" id="q-system">배전 방식</p>
+      <div class="opts" data-group="system" id="opts-system">
+        <button class="opt" data-val="3P3W">3상 3선식<small>30.8 ÷ 380V</small></button>
+        <button class="opt" data-val="3P4W">3상 4선식<small>17.8 ÷ 220V</small></button>
+      </div>
+      <p class="hint">계수와 분모는 짝으로 계산합니다 — 4선식 17.8은 반드시 220V로 나눕니다.</p>
+    </div></div></div>
+  </section>
+
+  <section class="step" id="step5" data-step="5">
+    <button class="head" data-toggle>
+      <span class="num">5</span>
+      <span class="ttl"><svg class="ico" aria-hidden="true"><use href="#i-breaker"/></svg>차단기 몇 A?</span>
+      <span class="sum" id="head5">MCCB 63A</span>
+      <svg class="ico chev" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+    <div class="body"><div><div class="inner">
+      <div class="opts" data-group="breaker">
+        <button class="opt" data-val="mccb_iec">산업용 MCCB<small>IEC 정격 · 기본</small></button>
+        <button class="opt" data-val="mccb_ks">MCCB 국내 KS<small>15·30·60·75A</small></button>
+        <button class="opt" data-val="mcb">주택용 MCB<small>B·C·D형</small></button>
+      </div>
+      <details id="motor-box">
+        <summary><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>전동기 기동 조건</summary>
+        <div class="opts" style="align-items:flex-end">
+          <div class="field" style="flex:1 1 7rem;margin:0"><label for="startTime">기동시간 (초)</label>
+            <input class="inp small" id="startTime" type="number" step="0.5" min="0"></div>
+          <div class="field" style="flex:1 1 7rem;margin:0"><label for="beta">기동배율 β</label>
+            <input class="inp small" id="beta" type="number" step="0.1" min="1"></div>
+          <div class="field" style="flex:1 1 7rem;margin:0"><label for="delta">규약동작배율 δ</label>
+            <input class="inp small" id="delta" type="number" step="0.1" min="1"></div>
+        </div>
+        <p class="hint">β·δ는 제조사·기종마다 다릅니다. 위 값은 <b>LS MCCB 사례값</b>입니다.
+          기동 5초 이상 또는 8배 이상이면 δ 계산이 필수입니다.</p>
+      </details>
+    </div></div></div>
+  </section>
+
+  <section class="step" id="step6" data-step="6">
+    <button class="head" data-toggle>
+      <span class="num">6</span>
+      <span class="ttl"><svg class="ico" aria-hidden="true"><use href="#i-ground"/></svg>접지는 어떻게?</span>
+      <span class="sum" id="head6">TN · PE 16㎟</span>
+      <svg class="ico chev" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+    <div class="body"><div><div class="inner">
+      <p class="q">접지 계통</p>
+      <div class="opts" data-group="ground">
+        <button class="opt" data-val="tn">TN<small>보통 저압</small></button>
+        <button class="opt" data-val="tt">TT<small>단독 접지</small></button>
+        <button class="opt" data-val="it">IT<small>비접지</small></button>
+      </div>
+      <div class="field" id="rcd-field" style="margin-top:.7rem">
+        <label for="rcdmA">누전차단기 감도전류 I∆n (TT)</label>
+        <select class="inp small" id="rcdmA">
+          <option value="30">30 mA</option><option value="50">50 mA</option>
+          <option value="100">100 mA</option><option value="300">300 mA</option><option value="500">500 mA</option>
+        </select>
+      </div>
+      <details>
+        <summary><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>현장 조건 더 넣기</summary>
+        <label class="checkline"><input type="checkbox" id="inCeiling"> 이중천장(반자 속)에 넣습니다</label>
+        <label class="checkline"><input type="checkbox" id="highHarmonicLoad"> LED·인버터·전산 부하가 많습니다</label>
+        <div class="field"><label for="thdi">제3고조파 함유율 THDi (%)</label>
+          <input class="inp small" id="thdi" type="number" step="1" min="0" max="100"></div>
+        <label class="checkline"><input type="checkbox" id="control"> 제어회로입니다 (최소 1.5㎟)</label>
+      </details>
+    </div></div></div>
+  </section>
+
+  <section class="step" id="step-trace" data-step="7">
+    <button class="head" data-toggle>
+      <span class="num"><svg class="ico" aria-hidden="true" style="width:1.05rem;height:1.05rem"><use href="#i-trace"/></svg></span>
+      <span class="ttl">왜 이것만 남았나요?</span>
+      <span class="sum">후보 전선 탈락 기록</span>
+      <svg class="ico chev" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+    <div class="body"><div><div class="inner" id="trace"></div></div></div>
+  </section>
+
+  <section class="step" data-step="8">
+    <button class="head" data-toggle>
+      <span class="num"><svg class="ico" aria-hidden="true" style="width:1.05rem;height:1.05rem"><use href="#i-book"/></svg></span>
+      <span class="ttl">더 깊이 보기 — KEC 실무 1~17편</span>
+      <span class="sum">블로그</span>
+      <svg class="ico chev" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+    <div class="body"><div><div class="inner"><div class="links" id="bloglinks"></div></div></div></div>
+  </section>
+
+  </div>
+
+  <footer class="disclaimer" id="disclaimer"></footer>
+</div>
+
+<script src="kec-data.js"></script>
+<script src="kec-engine.js"></script>
+<script src="kec-app.js"></script>
+</body>
+</html>

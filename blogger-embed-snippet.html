@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEC 계산기 — 블로그(Blogspot) 삽입 스니펫</title>
+<style>
+  body{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;background:#f5f7fa;color:#16202e;margin:0;padding:18px;line-height:1.65}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:1.22rem;margin:0 0 6px;letter-spacing:-.02em} h2{font-size:1rem;margin:26px 0 6px}
+  .note{background:#fff;border:1px solid #dbe2ec;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 4px 14px rgba(16,32,60,.05)}
+  ol,ul{padding-left:1.2rem} li{margin:.35rem 0}
+  code{background:#eef1f6;padding:.1rem .35rem;border-radius:5px;font-size:.9em}
+  pre{background:#0b1420;color:#e8f0ff;padding:14px;border-radius:12px;overflow:auto;font-size:.8rem;line-height:1.55}
+  .ok{color:#0b7a45;font-weight:700}
+  .fullscreen{display:inline-flex;align-items:center;gap:.4rem;margin:10px 0;padding:.55rem .9rem;border-radius:10px;
+    background:#0e7a5f;color:#fff;text-decoration:none;font-weight:800;font-size:.9rem}
+  iframe{display:block;width:100%;border:1px solid #cfd8e6;border-radius:16px;background:#060b14}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>KEC 원스톱 계산기 — 블로그 삽입 스니펫</h1>
+  <p class="note">이 파일은 블로그에 붙일 <b>코드 조각</b>을 만들고, 붙이기 전에 <b>여기서 그대로 시험</b>하는 페이지입니다.
+    아래 미리보기에서 계산기가 뜨고, 조건을 바꿀 때 iframe 높이가 따라 커지고 줄면 정상입니다.</p>
+
+  <h2>1. 준비</h2>
+  <ol>
+    <li>계산기 파일 네 개(<code>index.html</code>, <code>kec-data.js</code>, <code>kec-engine.js</code>, <code>kec-app.js</code>)를 같은 폴더에 올립니다
+      (예: GitHub Pages <code>https://아이디.github.io/저장소/kec-calculator/</code>).</li>
+    <li>아래 코드에서 <code>https://yonggook.github.io/kec-calculator/index.html</code> 부분을 그 주소로 바꿉니다.</li>
+  </ol>
+
+  <h2>2. 블로그 글에 붙일 코드</h2>
+  <p>Blogger 편집기에서 <b>HTML 보기</b>로 바꾼 뒤, 글의 원하는 위치에 아래 블록을 통째로 붙여 넣습니다.</p>
+<pre id="snippet-code">&lt;div style="margin:18px 0"&gt;
+  &lt;p style="margin:0 0 8px"&gt;
+    &lt;a href="https://yonggook.github.io/kec-calculator/index.html?tab=all" target="_blank" rel="noopener"
+       style="display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:10px;
+              background:#0e7a5f;color:#fff;font-weight:800;text-decoration:none;font-size:14px"&gt;
+      🔍 계산기 전체 화면으로 크게 보기
+    &lt;/a&gt;
+  &lt;/p&gt;
+  &lt;iframe id="kec-frame"
+    src="https://yonggook.github.io/kec-calculator/index.html?tab=all"
+    title="KEC 원스톱 계산기 — 전선·차단기 선정"
+    loading="lazy"
+    allow="clipboard-write"
+    style="width:100%;height:2400px;border:1px solid #cfd8e6;border-radius:16px;background:#060b14;display:block"&gt;
+  &lt;/iframe&gt;
+&lt;/div&gt;
+&lt;script&gt;
+(function(){
+  var MIN = 600, MAX = 20000;
+  var frame = document.getElementById('kec-frame');
+  window.addEventListener('message', function (ev) {
+    var d = ev.data || {};
+    if (d.type !== 'kec-resize') return;          /* 계산기가 보내는 높이 신호 */
+    var h = Number(d.height);
+    if (!isFinite(h) || h &lt; MIN) return;
+    frame.style.height = Math.min(h + 8, MAX) + 'px';   /* 이중 스크롤 방지 */
+  });
+})();
+&lt;/script&gt;
+</pre>
+
+  <h2>3. 미리보기 (여기서 직접 확인)</h2>
+  <p class="note" id="embed-status">불러오는 중…</p>
+  <p><a class="fullscreen" id="full-link" href="./index.html?tab=all" target="_blank" rel="noopener">🔍 계산기 전체 화면으로 크게 보기</a></p>
+  <iframe id="kec-frame" src="./index.html?tab=all" title="KEC 원스톱 계산기 — 전선·차단기 선정"
+          loading="lazy" allow="clipboard-write" style="height:2400px"></iframe>
+
+  <h2>4. 이 스니펫이 하는 일</h2>
+  <ul>
+    <li><b>이중 스크롤 방지</b>: 계산기가 단계를 열고 닫거나 결과가 길어질 때마다
+      <code>window.parent.postMessage({ type: 'kec-resize', height }, '*')</code> 를 보내고, 위 스크립트가 iframe 높이를 그 값으로 맞춥니다.</li>
+    <li><b>전체 화면 비상구</b>: iframe 위의 <b>🔍 계산기 전체 화면으로 크게 보기</b> 링크와, 계산기 안의 <b>[전체 화면]</b> 버튼이 같은 주소를 새 탭으로 엽니다(지금 상태 포함).</li>
+    <li><b>복사·인쇄</b>: <code>allow="clipboard-write"</code> 로 iframe 안에서도 [복사]가 되고, [계산서 A4]는 별도 창을 엽니다(팝업 허용 필요).</li>
+    <li><b>모드 주소</b>: <code>?tab=ib</code>(부하전류) · <code>?tab=iz</code>(허용전류) · <code>?tab=vdrop</code>(전압강하) · <code>?tab=all</code>(전체).</li>
+  </ul>
+</div>
+<script>
+(function () {
+  var MIN = 600, MAX = 20000;
+  var frame = document.getElementById('kec-frame');
+  var status = document.getElementById('embed-status');
+  var got = false, last = 0;
+  window.addEventListener('message', function (ev) {
+    var d = ev.data || {};
+    if (d.type !== 'kec-resize') return;
+    var h = Number(d.height);
+    if (!isFinite(h) || h < MIN) return;
+    frame.style.height = Math.min(h + 8, MAX) + 'px';
+    last = h;
+    if (!got) {
+      got = true;
+      status.innerHTML = '<span class="ok">연결됨</span> — 계산기가 높이를 보내 왔습니다(현재 ' + Math.round(h) + 'px).';
+    }
+  });
+  // 전체 화면 링크에 현재 모드 주소를 그대로 붙인다.
+  var q = location.search || '';
+  document.getElementById('full-link').href = './index.html' + (q || '?tab=all');
+})();
+</script>
+</body>
+</html>
