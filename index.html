@@ -1,412 +1,1786 @@
 <!DOCTYPE html>
 <!--
-  Copyright (c) 2026 Spring 블로그 (https://unicyberdog.blogspot.com/). All Rights Reserved.
-  - 허용: 개인·현장 실무자의 무료 사용, 계산서 PDF 출력 및 결과 공유, 원 블로그 링크 공유
-  - 금지: 본 HTML/CSS/JS 소스 코드의 무단 복제, 상업적 재배포, 타 블로그·웹사이트 무단 iframe 삽입
-  - 비고: 본 도구에 인용된 KEC 규정 및 표준 수치는 관련 규정 원문을 따릅니다.
+==============================================================================
+KEC 전선·차단기 계산 v2.26
+Copyright (c) 2026 Spring 블로그 (https://unicyberdog.blogspot.com/). All Rights Reserved.
+- 허용: 개인·현장 실무자의 무료 사용, 계산서 PDF 출력 및 결과 공유, 원 블로그 링크 공유
+- 금지: 본 HTML/CSS/JS 소스 코드의 무단 복제, 상업적 재배포, 타 블로그·웹사이트 무단 iframe 삽입
+- 비고: 본 도구에 인용된 KEC 규정 및 표준 수치는 관련 규정 원문을 따릅니다.
+==============================================================================
 -->
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KEC 원스톱 계산기 — 전선·차단기 현장 판정</title>
-<meta name="description" content="현장에서 전선 굵기·차단기·접지선·전선관을 한 번에 고르는 KEC 실무 계산기 (기중 40℃ 기준)">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KEC 전선·차단기 계산 v2.26</title>
 <style>
-/* =====================================================================
-   KEC 원스톱 계산기 — 밝은 백색 기본 · 야외 고대비 토글 · 글씨 크게
-   기본 17px · [글씨 크게] 22px · 터치 높이 52px · 외부 CDN 없음
-   ===================================================================== */
 :root{
-  --bg:#f2f5fa;
-  --card:#ffffff;
-  --ink:#0f172a;
-  --ink2:#334155;
-  --sub:#64748b;
-  --line:#e2e8f0;
-  --line2:#cbd5e1;
-  --navy:#1e3a8a;
-  --navy2:#1d4ed8;
-  --navy-soft:#eef3ff;
-  --emerald:#059669;
-  --emerald-soft:#ecfdf5;
-  --crimson:#dc2626;
-  --crimson-soft:#fef2f2;
-  --amber:#d97706;
-  --amber-soft:#fffbeb;
-  --sky:#0369a1;
-  --sky-soft:#f0f9ff;
-  --tile:#f8fafc;
-  --r:16px;
-  --r2:12px;
-  --tap:52px;
-  --fs:17px;
-  --shadow:0 1px 2px rgba(15,23,42,.05), 0 8px 22px rgba(15,23,42,.06);
-  --shadow-lg:0 3px 8px rgba(15,23,42,.06), 0 18px 40px rgba(15,23,42,.10);
-  --font:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#f2f5fa; --card:#ffffff; --navy:#0f2342; --navy2:#1b3b6f; --blue:#1d4ed8;
+  --blue-soft:#e8f0fe; --ink:#111827; --muted:#4b5563; --line:#d1d9e6;
+  --ok:#0f766e; --ok-bg:#e6f7f4; --ok-bd:#5eead4;
+  --warn:#b45309; --warn-bg:#fef3c7; --warn-bd:#f59e0b;
+  --err:#b91c1c; --err-bg:#fee2e2; --err-bd:#ef4444;
+  --fs:18px; --rad:16px; --shadow:0 8px 24px rgba(15,35,66,.08);
 }
-html{font-size:var(--fs);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:100px}
-html.big{--fs:22px}
-/* 야외 고대비 — 굵은 글씨 · 진한 흑백 + 노랑 테두리 */
-html.hc{
-  --bg:#000000; --card:#0f172a; --ink:#ffffff; --ink2:#ffffff; --sub:#e2e8f0;
-  --line:#facc15; --line2:#facc15; --navy:#facc15; --navy2:#facc15; --navy-soft:#1e293b;
-  --emerald:#facc15; --emerald-soft:#1b2638; --crimson:#fca5a5; --crimson-soft:#2a1414;
-  --amber:#facc15; --amber-soft:#332b0d; --sky:#93c5fd; --sky-soft:#122236; --tile:#16233a;
-  --shadow:none; --shadow-lg:none;
+body.large{ --fs:22px; }
+body.hc{
+  --bg:#0b1220; --card:#111b2e; --navy:#000000; --navy2:#0f172a; --blue:#60a5fa;
+  --blue-soft:#1e293b; --ink:#ffffff; --muted:#e2e8f0; --line:#475569;
+  --ok:#34d399; --ok-bg:#064e3b; --ok-bd:#10b981;
+  --warn:#fbbf24; --warn-bg:#451a03; --warn-bd:#f59e0b;
+  --err:#fca5a5; --err-bg:#450a0a; --err-bd:#f87171;
+  --shadow:none;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1rem;line-height:1.55;
-  word-break:keep-all;-webkit-font-smoothing:antialiased}
-html.hc body{font-weight:700}
-h1,h2,h3,p,ul,ol{margin:0}
-button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
-a{color:var(--navy2);text-decoration:none}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
-[hidden]{display:none !important}
-html.hc .card,html.hc .step{border-width:2px !important;border-color:#facc15 !important}
-html.hc a{color:#facc15;text-decoration:underline}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:var(--fs); line-height:1.55; -webkit-font-smoothing:antialiased; }
+button,input,select{ font-family:inherit; font-size:inherit; color:inherit; }
+a{ color:var(--blue); text-decoration:none; }
+a:hover{ text-decoration:underline; }
+.wrap{ max-width:1220px; margin:0 auto; padding:14px 14px 48px; }
 
-/* ------------------------------------------------------------- 상단(얇게) */
-#topbar{position:sticky;top:0;z-index:60;background:var(--card);border-bottom:1px solid var(--line)}
-#topbar{box-shadow:0 2px 10px rgba(15,23,42,.05)}
-html.hc #topbar{border-bottom-width:2px}
-.bar1{display:flex;align-items:center;gap:8px;padding:6px 10px}
-.brand{display:flex;align-items:center;gap:6px;min-width:0}
-.mark{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;
-  background:linear-gradient(150deg,#1e3a8a,#0ea5e9);color:#fff;flex:0 0 auto}
-.bname{font-weight:900;letter-spacing:-.03em;font-size:.95rem;white-space:nowrap}
-.bkey{font-size:.68rem;font-weight:900;color:var(--sub);border:1px solid var(--line);border-radius:999px;
-  padding:1px 7px;white-space:nowrap}
-.tools{margin-left:auto;display:flex;gap:5px;flex:0 0 auto}
-.tool{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);
-  display:grid;place-items:center;font-size:1rem;line-height:1;transition:.15s}
-.tool:hover{border-color:var(--line2)}
-.tool[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:#7c2d12}
-html.hc .tool[aria-pressed="true"]{background:#facc15;color:#000}
-#btn-full{display:none}
-#btn-hc{color:#b45309}
-/* 상단 고정 경로 한 줄 */
-.pathbar{display:flex;align-items:center;gap:6px;padding:0 10px 7px;overflow-x:auto;white-space:nowrap;
-  scrollbar-width:none;font-size:.78rem;line-height:1.3}
-.pathbar::-webkit-scrollbar{display:none}
-.pb{font-weight:800;color:var(--ink2);flex:0 0 auto}
-.pb.k{color:var(--navy2)}
-.pb.res{background:var(--navy);color:#fff;padding:3px 10px;border-radius:8px;font-weight:900;cursor:pointer;border:0}
-.pb.res.bad{background:var(--crimson)}
-.pb.res.blocked{background:var(--amber);color:#3b2400}
-html.hc .pb.res{color:#000}
-.arw{color:var(--sub);font-weight:900;flex:0 0 auto}
+/* Header */
+.hero{ background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff;
+  border-radius:20px; padding:18px 20px 16px; box-shadow:var(--shadow); margin-bottom:14px; }
+.hero-top{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+.hero-title-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.hero h1{ margin:0; font-size:1.35em; letter-spacing:-.02em; line-height:1.25; }
+.badge-basis{ display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  padding:4px 11px; border-radius:999px; font-size:.72em; font-weight:700; color:#e0f2fe; }
+.tool-bar{ display:flex; flex-wrap:wrap; gap:8px; }
+.tbtn{ min-height:44px; padding:8px 13px; border-radius:12px; border:1.5px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.1); color:#fff; font-weight:700; font-size:.8em; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; transition:.15s; }
+.tbtn:hover,.tbtn.on{ background:#fff; color:#0f2342; border-color:#fff; }
 
-/* ----------------------------------------------------------------- 레이아웃 */
-.wrap{max-width:1180px;margin:0 auto;padding:10px 10px 44px}
-.presets{display:flex;gap:8px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:none}
-.presets::-webkit-scrollbar{display:none}
-.preset{flex:0 0 auto;min-width:190px;min-height:64px;text-align:left;padding:9px 11px;border-radius:var(--r2);
-  border:2px solid var(--line);background:var(--card);box-shadow:var(--shadow);transition:.15s}
-.preset:hover{border-color:var(--line2)}
-.preset b{display:block;font-size:.86rem;font-weight:900;letter-spacing:-.01em}
-.preset small{display:block;color:var(--sub);font-size:.72rem;font-weight:800;margin-top:2px}
-.preset[aria-pressed="true"]{border-color:var(--navy2);background:var(--navy-soft)}
-html.hc .preset[aria-pressed="true"]{background:#facc15;color:#000}
-html.hc .preset[aria-pressed="true"] small{color:#000}
+/* Mode Tabs */
+.tabs{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; }
+.tab{ min-height:48px; border-radius:12px; border:1.5px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.08); color:#e2e8f0; font-weight:700; font-size:.84em;
+  cursor:pointer; padding:8px 6px; transition:.15s; }
+.tab.active{ background:#ffffff; color:#0f2342; border-color:#fff; box-shadow:0 4px 12px rgba(0,0,0,.18); }
 
-.rail{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
-.rail::-webkit-scrollbar{display:none}
-.rchip{flex:0 0 auto;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);
-  background:var(--card);font-size:.75rem;font-weight:900;color:var(--sub);display:flex;align-items:center;gap:5px;transition:.15s}
-.rchip.done{color:var(--emerald);border-color:#a7f3d0;background:var(--emerald-soft)}
-.rchip.now{background:var(--navy);color:#fff;border-color:var(--navy)}
-html.hc .rchip.now{color:#000}
+/* Presets */
+.presets{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.pbtn{ flex:1 1 220px; min-height:48px; padding:10px 12px; border-radius:12px;
+  border:2px solid var(--line); background:var(--card); color:var(--ink); font-weight:700;
+  font-size:.82em; cursor:pointer; text-align:left; transition:.15s; }
+.pbtn:hover,.pbtn.on{ border-color:var(--blue); background:var(--blue-soft); }
+.pbtn small{ display:block; font-weight:500; color:var(--muted); font-size:.86em; margin-top:2px; }
 
-.layout{display:grid;gap:12px;min-width:0}
-.col-steps{display:grid;gap:10px;min-width:0}
-.col-side{display:grid;gap:12px;min-width:0}
-.bottom-row{display:grid;gap:12px;margin-top:12px}
-@media (min-width:860px){.bottom-row{grid-template-columns:1fr 1fr;align-items:start}}
-@media (max-width:560px){.pb.mid,.arw.mid{display:none}}
-@media (min-width:1040px){
-  .layout{grid-template-columns:minmax(0,1fr) 396px;align-items:start}
-  .sticky-wrap{position:sticky;top:92px;max-height:calc(100vh - 102px);overflow:auto;border-radius:var(--r);scrollbar-width:thin}
-  html.big .sticky-wrap{top:100px;max-height:calc(100vh - 110px)}
-}
+/* Sticky Path & Course Map */
+.path-bar{ position:sticky; top:0; z-index:20; background:var(--card); border:2px solid var(--navy2);
+  border-radius:14px; padding:8px 12px; margin-bottom:12px; box-shadow:var(--shadow);
+  font-size:.8em; font-weight:700; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.path-bar::-webkit-scrollbar{ display:none; }
+.path-bar .path-chip{ display:inline-flex; align-items:center; gap:3px; padding:3px 9px; border-radius:8px;
+  background:var(--ok-bg); color:var(--ok); border:1.5px solid var(--ok-bd); font-weight:700; font-size:.94em;
+  cursor:pointer; white-space:nowrap; flex-shrink:0; transition:.15s; }
+.path-bar .path-chip:hover{ border-color:var(--blue); color:var(--blue); background:var(--blue-soft); }
+.path-bar .here{ display:inline-flex; align-items:center; background:var(--blue-soft); color:var(--blue); border:1.5px solid var(--blue); padding:3px 10px; border-radius:8px; font-weight:800; font-size:.94em; white-space:nowrap; flex-shrink:0; }
+.path-bar .path-arr{ color:var(--muted); font-weight:800; flex-shrink:0; }
+.course{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-bottom:14px; }
+@media(max-width:720px){ .course{ grid-template-columns:repeat(3,1fr); } .tab{ font-size:.82em; padding:8px 4px; } .path-bar{ flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 10px; } }
+.cnode{ min-height:58px; border-radius:12px; border:2px solid var(--line); background:var(--card);
+  padding:7px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:3px; font-size:.74em; font-weight:700; color:var(--muted); transition:.15s; }
+.cnode svg{ width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.cnode.active{ border-color:var(--blue); background:var(--blue-soft); color:var(--blue); transform:translateY(-1px); }
+.cnode.done{ background:var(--ok-bg); border-color:var(--ok-bd); color:var(--ok); }
 
-/* ------------------------------------------------------------------- 카드 */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+/* Accordion Step Cards */
+.step-card{ background:var(--card); border:2px solid var(--line); border-radius:var(--rad);
+  margin-bottom:11px; overflow:hidden; box-shadow:var(--shadow); transition:.15s; }
+.step-card.open{ border-color:var(--blue); }
+.step-head{ width:100%; min-height:58px; padding:13px 16px; border:0; background:transparent;
+  display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer; text-align:left; }
+.step-title{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:.98em; }
+.snum{ width:30px; height:30px; border-radius:999px; background:var(--navy2); color:#fff;
+  display:inline-flex; align-items:center; justify-content:center; font-size:.82em; flex-shrink:0; }
+.step-card.open .snum{ background:var(--blue); }
+.step-sum{ font-size:.98em; color:var(--muted); font-weight:700; text-align:right; flex-shrink:0; }
+.step-body{ display:none; padding:4px 16px 18px; border-top:1px solid var(--line); }
+.step-card.open .step-body{ display:block; }
 
-/* ------------------------------------------------------------------- 단계 */
-.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
-  overflow:hidden;scroll-margin-top:98px}
-.step.open{border-color:var(--line2);box-shadow:var(--shadow-lg)}
-.step-head{display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;text-align:left}
-.snum{flex:0 0 auto;width:30px;height:30px;border-radius:999px;display:grid;place-items:center;
-  font-size:.9rem;font-weight:900;background:var(--navy-soft);color:var(--navy)}
-.step.open .snum{background:var(--navy);color:#fff}
-html.hc .step.open .snum{color:#000}
-html.hc .res-top{color:#000}
-html.hc .res-top .badge{background:rgba(0,0,0,.32);color:#fff}
-html.hc .qtab[aria-pressed="true"] small{color:#000}
-.stitle{flex:1 1 auto;min-width:0}
-.skicker{display:block;font-size:.67rem;font-weight:900;color:var(--navy2);letter-spacing:.02em}
-.sname{display:block;font-size:.97rem;font-weight:900;letter-spacing:-.02em;margin-top:1px}
-.ssum{display:block;font-size:.75rem;font-weight:900;color:var(--emerald);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.step.open .ssum{display:none}
-.sedit{font-size:.68rem;font-weight:900;color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:3px 7px;flex:0 0 auto}
-.step.open .sedit{display:none}
-.schev{flex:0 0 auto;color:var(--sub);font-size:.72rem;font-weight:900;transition:transform .2s}
-.step.open .schev{transform:rotate(180deg)}
-.step-body{display:none;padding:0 12px 12px;border-top:1px solid var(--line)}
-.step.open .step-body{display:block}
+/* Controls */
+.q-label{ display:block; font-weight:800; margin:14px 0 8px; font-size:.92em; }
+.q-label small{ font-weight:500; color:var(--muted); margin-left:6px; font-size:.82em; }
+.btn-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:8px; }
+.opt{ min-height:52px; padding:10px 12px; border-radius:12px; border:2px solid var(--line);
+  background:var(--card); text-align:left; cursor:pointer; font-weight:700; font-size:.86em; transition:.15s; }
+.opt:hover{ border-color:var(--blue); }
+.opt.on{ border-color:var(--blue); background:var(--blue-soft); color:var(--navy); }
+body.hc .opt.on{ color:#fff; }
+.opt.disabled{ opacity:.48; cursor:not-allowed; }
+.opt small{ display:block; font-weight:500; font-size:.8em; color:var(--muted); margin-top:3px; line-height:1.35; }
+.row2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.inp{ width:100%; min-height:50px; padding:10px 14px; border-radius:12px; border:2px solid var(--line);
+  background:var(--card); font-weight:700; font-size:.96em; }
+.inp:focus{ outline:none; border-color:var(--blue); }
+.helper{ margin-top:8px; padding:10px 12px; border-radius:12px; background:var(--bg);
+  border:1.5px solid var(--line); font-size:.82em; color:var(--muted); }
+.wire-card{ display:flex; align-items:center; gap:10px; }
+.wire-svg{ width:38px; height:38px; flex-shrink:0; }
+.step-nav{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px;
+  padding-top:12px; border-top:1px dashed var(--line); }
+.nbtn{ min-height:48px; padding:10px 18px; border-radius:12px; border:2px solid var(--blue);
+  background:var(--blue); color:#fff; font-weight:800; font-size:.88em; cursor:pointer; }
+.nbtn.ghost{ background:transparent; color:var(--blue); }
+.blog-link{ font-size:.78em; font-weight:700; }
 
-.q{font-size:.79rem;font-weight:900;color:var(--ink2);margin:12px 0 6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.q:first-child{margin-top:11px}
-.q .opt-n{display:inline-grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:6px;
-  background:var(--navy-soft);color:var(--navy2);font-size:.68rem;font-weight:900}
-.opts{display:grid;gap:7px;grid-template-columns:1fr 1fr}
-.opts.one{grid-template-columns:1fr}
-.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:400px){.opts.three{grid-template-columns:1fr 1fr}}
-.opt{min-height:var(--tap);padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);
-  text-align:left;font-weight:900;font-size:.86rem;line-height:1.3;transition:.14s}
-.opt:hover{border-color:var(--line2)}
-.opt small{display:block;font-size:.69rem;font-weight:700;color:var(--sub);margin-top:2px;line-height:1.35}
-.opt[aria-pressed="true"]{border-color:var(--navy2);background:var(--navy-soft);color:var(--navy)}
-.opt[aria-pressed="true"] small{color:var(--ink2)}
-html.hc .opt[aria-pressed="true"]{background:#facc15;color:#000}
-html.hc .opt[aria-pressed="true"] small{color:#000}
+/* Alert boxes */
+.alert{ margin-top:10px; padding:12px 14px; border-radius:12px; border:2px solid; font-size:.84em; font-weight:600; }
+.alert.warn{ background:var(--warn-bg); border-color:var(--warn-bd); color:var(--warn); }
+.alert.err{ background:var(--err-bg); border-color:var(--err-bd); color:var(--err); }
+.alert.ok{ background:var(--ok-bg); border-color:var(--ok-bd); color:var(--ok); }
+.alert.info{ background:var(--bg); border-color:var(--line); color:var(--muted); }
+.fix-btn{ margin-top:8px; min-height:42px; padding:6px 12px; border-radius:10px; border:2px solid currentColor;
+  background:var(--card); color:inherit; font-weight:800; font-size:.85em; cursor:pointer; margin-right:6px; }
 
-.field{margin-top:11px}
-.field>label{display:block;font-size:.75rem;font-weight:900;color:var(--ink2);margin-bottom:5px}
-.inp{width:100%;min-height:var(--tap);padding:8px 12px;border-radius:12px;border:2px solid var(--line2);
-  background:var(--card);color:var(--ink);font-size:1.1rem;font-weight:900;font-variant-numeric:tabular-nums}
-.inp:focus{border-color:var(--navy2);outline:none}
-.inp.sm{min-height:46px;font-size:.95rem}
-html.hc .inp{background:#000;color:#facc15;border-color:#facc15}
-.hint{font-size:.73rem;color:var(--sub);margin-top:6px;line-height:1.5}
-.hint b{color:var(--ink2)}
+/* Result Card */
+.result-box{ background:var(--card); border:3px solid var(--ok-bd); border-radius:20px;
+  padding:20px; margin-top:18px; box-shadow:var(--shadow); }
+.result-box.fail{ border-color:var(--err-bd); }
+.status-pill{ display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:999px;
+  font-weight:900; font-size:.9em; margin-bottom:12px; }
+.status-pill.pass{ background:var(--ok-bg); color:var(--ok); border:2px solid var(--ok-bd); }
+.status-pill.fail{ background:var(--err-bg); color:var(--err); border:2px solid var(--err-bd); }
+.kpi-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:10px 0 14px; }
+.kpi{ background:var(--bg); border:2px solid var(--line); border-radius:14px; padding:12px 14px; }
+.kpi-label{ font-size:.76em; font-weight:700; color:var(--muted); }
+.kpi-val{ font-size:1.45em; font-weight:900; color:var(--navy); margin-top:2px; line-height:1.2; }
+body.hc .kpi-val{ color:#fff; }
+.kpi-sub{ font-size:.74em; color:var(--muted); margin-top:4px; }
+.story{ background:var(--bg); border:2px solid var(--blue); border-radius:var(--rad);
+  padding:14px 16px; margin:12px 0; font-size:.86em; }
+.story h3{ margin:0 0 8px; font-size:1em; color:var(--navy); }
+body.hc .story h3{ color:#fff; }
+.story ul{ margin:0; padding-left:20px; }
+.story li{ margin-bottom:5px; }
+#resultMount .story h3{ margin:0 0 14px; }
+#resultMount .story ul{ list-style:none; padding-left:0; margin:0; }
+#resultMount .story li{ margin-bottom:14px; }
+#resultMount .story li:last-child{ margin-bottom:0; }
+.act-bar{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.abtn{ flex:1 1 200px; min-height:52px; padding:12px 14px; border-radius:12px; border:0;
+  font-weight:800; font-size:.9em; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.abtn.primary{ background:var(--navy); color:#fff; }
+.abtn.blue{ background:var(--blue); color:#fff; }
+.abtn.line{ background:var(--card); color:var(--ink); border:2px solid var(--line); }
 
-.ibline{margin-top:11px;padding:9px 11px;border-radius:12px;border:1px solid #a7f3d0;background:var(--emerald-soft);
-  font-weight:900;font-size:.85rem;color:#065f46;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.4}
-.ibline.warn{border-color:#fcd34d;background:var(--amber-soft);color:#92400e}
-.ibline .tag{font-size:.66rem;padding:2px 7px;border-radius:999px;background:#fff;border:1px solid currentColor;font-weight:900}
-html.hc .ibline{color:#facc15;background:#1b2638}
+/* Tables */
+details.cand{ margin-top:14px; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--bg); }
+details.cand summary{ font-weight:800; cursor:pointer; font-size:.86em; }
+.tbl-wrap{ overflow-x:auto; margin-top:10px; }
+table.dt{ width:100%; border-collapse:collapse; font-size:.78em; background:var(--card); }
+table.dt th,table.dt td{ border:1px solid var(--line); padding:7px 8px; text-align:center; white-space:nowrap; }
+table.dt th{ background:var(--navy); color:#fff; }
+table.dt tr.pick{ background:var(--ok-bg); font-weight:800; }
+table.dt tr.drop{ opacity:.62; }
 
-/* 접이식 보조 상자 */
-.sub{margin-top:11px;border:1px solid var(--line);border-radius:12px;background:var(--tile);padding:9px 11px}
-.sub-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
-  font-size:.79rem;font-weight:900;color:var(--ink2);text-align:left;min-height:38px}
-.sub-head .chev{color:var(--sub);font-size:.7rem}
-.sub-body{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);display:grid;gap:8px}
-.three-in{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-@media (max-width:400px){.three-in{grid-template-columns:1fr 1fr}}
-.three-in label{display:block;font-size:.68rem;font-weight:900;color:var(--sub);margin-bottom:3px}
-.checkline{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.83rem;font-weight:800;color:var(--ink2);cursor:pointer}
-.checkline input{width:22px;height:22px;accent-color:#1d4ed8;flex:0 0 auto}
-html.hc .checkline input{accent-color:#facc15}
+/* Verify tab only: softer pale green background */
+#panel-verify .alert.ok{ background:#f3fbf9; border-color:#99e6d8; }
+#panel-verify table.dt tr.pick{ background:#f6fcfb; }
+body.hc #panel-verify .alert.ok{ background:#083328; }
+body.hc #panel-verify table.dt tr.pick{ background:#0c2823; }
 
-/* 단계 하단 */
-.step-foot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;
-  align-items:center;justify-content:space-between;gap:8px}
-.blogl{font-size:.76rem;font-weight:900;color:var(--navy2);display:inline-flex;align-items:center;gap:4px;min-height:38px}
-.btn{min-height:var(--tap);padding:0 16px;border-radius:13px;font-weight:900;font-size:.9rem;display:inline-flex;
-  align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);transition:.15s}
-.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.btn.primary:hover{filter:brightness(1.1)}
-.btn.print{background:var(--amber);color:#3b2400;border-color:var(--amber)}
-.btn.go{background:var(--navy);color:#fff;border-color:var(--navy)}
-html.hc .btn.primary,html.hc .btn.go{background:#facc15;color:#000;border-color:#fff}
-html.hc .btn.print{background:#facc15;color:#000}
-html.hc .btn{background:#1e293b;color:#fff;border-color:#facc15}
 
-/* ------------------------------------------------------------- 결과 카드 */
-#result{overflow:hidden;border-width:2px}
-#result.ok{border-color:var(--emerald)}
-#result.bad{border-color:var(--crimson)}
-#result.blocked{border-color:var(--amber)}
-.res-top{padding:10px 13px;color:#fff;background:var(--emerald);display:flex;align-items:center;
-  justify-content:space-between;gap:8px;font-weight:900;font-size:.92rem;line-height:1.3}
-#result.bad .res-top{background:var(--crimson)}
-#result.blocked .res-top{background:var(--amber);color:#3b2400}
-.res-top .badge{font-size:.66rem;font-weight:900;background:rgba(255,255,255,.24);padding:2px 8px;border-radius:999px;flex:0 0 auto}
-.res-body{padding:11px 13px 13px;display:grid;gap:10px}
-.vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.wire{font-size:1.42rem;font-weight:900;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
-.wire-cap{font-size:.7rem;font-weight:900;color:var(--sub)}
-.wire-sub{font-size:.72rem;color:var(--sub);font-weight:700;margin-top:2px;line-height:1.4}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.tile{border:1px solid var(--line);border-radius:12px;background:var(--tile);padding:8px 9px;min-width:0}
-.tile .k{font-size:.68rem;font-weight:900;color:var(--sub)}
-.tile .v{font-size:1.2rem;font-weight:900;color:var(--navy);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
-.tile .v small{font-size:.7rem;font-weight:900}
-.tile.em .v{color:#047857}
-.tile.bad .v{color:var(--crimson)}
-.tile .n{font-size:.66rem;font-weight:800;color:var(--sub);line-height:1.35}
-html.hc .tile .v{color:#facc15}
-html.hc .tile.em .v,html.hc .tile.bad .v{color:#facc15}
-.chk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;border-radius:10px;
-  background:var(--tile);border:1px solid var(--line);font-size:.78rem}
-.chk .lbl{font-weight:900;color:var(--ink2);min-width:6.4rem}
-.chk .expr{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink2);overflow-wrap:anywhere;flex:1 1 auto}
-.bdg{margin-left:auto;font-size:.68rem;font-weight:900;padding:2px 8px;border-radius:8px;flex:0 0 auto}
-.bdg.ok{background:var(--emerald-soft);color:#047857;border:1px solid #a7f3d0}
-.bdg.bad{background:var(--crimson-soft);color:var(--crimson);border:1px solid #fca5a5}
-html.hc .bdg.ok,html.hc .bdg.bad{color:#000;background:#facc15;border-color:#fff}
-.story{border:1px solid var(--line);border-radius:12px;background:var(--sky-soft);padding:9px 11px}
-.story h4{font-size:.79rem;font-weight:900;color:var(--sky);margin:0 0 5px}
-html.hc .story h4{color:#facc15}
-.story ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}
-.story li{font-size:.77rem;line-height:1.5;color:var(--ink2);padding-left:.85rem;position:relative}
-.story li:before{content:"";position:absolute;left:0;top:.5em;width:5px;height:5px;border-radius:999px;background:var(--sky)}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cites{border-top:1px dashed var(--line);padding-top:8px;font-size:.68rem;color:var(--sub);line-height:1.5}
-.cites summary{cursor:pointer;font-weight:900;color:var(--sub);min-height:32px;display:flex;align-items:center}
-details>summary{list-style:none}
-details>summary::-webkit-details-marker{display:none}
-details>summary::after{content:"▾";margin-left:auto;font-size:.75rem;color:var(--sub)}
-details[open]>summary::after{content:"▴"}
-.sub>details>summary{font-size:.79rem;font-weight:900;color:var(--ink2);min-height:36px;display:flex;align-items:center;gap:6px}
+/* Quick Tools & Verify */
+.panel{ display:none; }
+.panel.show{ display:block; }
+.qcard{ background:var(--card); border:2px solid var(--line); border-radius:var(--rad);
+  padding:18px; margin-bottom:14px; box-shadow:var(--shadow); }
+.qcard h2{ margin:0 0 10px; font-size:1.08em; }
+.swatch{ display:inline-block; width:22px; height:22px; border-radius:6px; border:1.5px solid #334155; vertical-align:middle; margin-right:6px; }
+.sw-pe{ background:repeating-linear-gradient(45deg,#16a34a,#16a34a 6px,#facc15 6px,#facc15 12px); }
 
-/* 접힌 한 줄 공통 (자가검증·탈락 후보) */
-.oneline{border:1px solid var(--line);border-radius:10px;background:var(--tile);padding:0 9px}
-.oneline>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;
-  font-size:.77rem;font-weight:900;color:var(--ink2)}
-.oneline .ok{color:#047857}
-html.hc .oneline .ok{color:#facc15}
-.oneline .body{padding:2px 0 9px}
+/* Glossary Modal */
+.modal-bg{ display:none; position:fixed; inset:0; background:rgba(15,23,42,.68); z-index:100;
+  padding:16px; overflow-y:auto; align-items:center; justify-content:center; }
+.modal-bg.open{ display:flex; }
+.modal{ max-width:760px; width:100%; background:var(--card); border-radius:18px; padding:20px;
+  border:2px solid var(--line); max-height:88vh; overflow-y:auto; }
+.disclaimer{ margin-top:18px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line);
+  background:var(--card); font-size:.76em; color:var(--muted); text-align:center; }
+.toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f2342; color:#fff;
+  padding:10px 18px; border-radius:999px; font-size:.84em; font-weight:700; opacity:0; pointer-events:none; transition:.2s; z-index:200; }
+.toast.show{ opacity:1; }
 
-/* 표 */
-.tbl{width:100%;border-collapse:collapse;font-size:.73rem;font-variant-numeric:tabular-nums}
-.tbl th,.tbl td{border:1px solid var(--line);padding:4px 5px;text-align:center;line-height:1.35}
-.tbl th{background:var(--tile);font-weight:900;color:var(--ink2)}
-.tbl tr.hit td{background:var(--emerald-soft);font-weight:900}
-html.hc .tbl tr.hit td{background:#facc15;color:#000}
-.tbl td.no{color:var(--crimson);font-weight:900}
-.tbl td.yes{color:var(--emerald);font-weight:900}
-html.hc .tbl td.no,html.hc .tbl td.yes{color:#facc15}
-.tbl td.rs{text-align:left;color:var(--sub)}
-.tbl.cmp td:nth-child(3){text-align:left}
+/* Manual Simulation Safety Guardrails */
+.auto-box{ margin-top:12px; padding:12px 14px; border-radius:12px; background:var(--ok-bg);
+  border:2px solid var(--ok-bd); color:var(--ok); font-size:.88em; font-weight:700; }
+details.sim-box{ margin-top:12px; border:2px dashed var(--line); border-radius:12px;
+  padding:10px 12px; background:var(--bg); }
+details.sim-box[open]{ border-color:var(--warn-bd); background:var(--warn-bg); }
+details.sim-box summary{ cursor:pointer; font-weight:800; font-size:.86em; color:var(--muted); }
+details.sim-box[open] summary{ color:var(--warn); margin-bottom:8px; }
+.sim-banner{ background:var(--warn-bg); border:2.5px solid var(--warn-bd); color:var(--warn);
+  border-radius:14px; padding:12px 14px; margin-bottom:12px; font-size:.88em; font-weight:800;
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+.abtn:disabled{ background:#94a3b8 !important; color:#f1f5f9 !important; cursor:not-allowed; opacity:.85; }
+.copy-notice{ margin-top:6px; font-size:.92em; font-weight:700; color:var(--ink); }
 
-/* 경고 */
-.warn{border:1px solid #fcd34d;background:var(--amber-soft);border-radius:11px;padding:8px 10px;
-  font-size:.77rem;color:#78350f;line-height:1.5}
-.warn.d{border-color:#fca5a5;background:var(--crimson-soft);color:#7f1d1d}
-.warn.i{border-color:#bae6fd;background:var(--sky-soft);color:#075985}
-.warn>b:first-child{display:block;font-size:.79rem;margin-bottom:2px}
-html.hc .warn,html.hc .warn.d,html.hc .warn.i{background:#1e293b;color:#fff;border-color:#facc15}
-
-/* ------------------------------------------------- 현장 판정 3종 · 용어 */
-#quick{padding:12px 13px}
-.qhead{display:flex;align-items:center;gap:7px;font-weight:900;font-size:.94rem;letter-spacing:-.01em}
-.qhead small{display:block;font-size:.7rem;font-weight:800;color:var(--sub);letter-spacing:0}
-.qtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.qtab{min-height:60px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:900;
-  font-size:.72rem;display:grid;place-items:center;gap:3px;padding:6px 3px;line-height:1.25;text-align:center}
-.qtab b{font-size:1.15rem;line-height:1}
-.qtab[aria-pressed="true"]{border-color:var(--navy2);background:var(--navy-soft);color:var(--navy)}
-html.hc .qtab[aria-pressed="true"]{background:#facc15;color:#000}
-.qpanel{margin-top:10px;display:grid;gap:9px}
-.qres{border:1px solid var(--line);border-radius:12px;background:var(--tile);padding:10px 11px;font-size:.8rem;line-height:1.55}
-.qres .big{font-size:.98rem;font-weight:900;color:var(--navy);line-height:1.35}
-html.hc .qres .big{color:#facc15}
-.swatch{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.25);vertical-align:-2px}
-.qsmall{font-size:.72rem;color:var(--sub);font-weight:800}
-.qlist{margin:6px 0 0;padding-left:1.05em;display:grid;gap:3px;font-size:.76rem;line-height:1.5;list-style:disc}
-.qlist li{font-weight:700}
-.warn .qlist{color:inherit;font-weight:600}
-
-#glossary{padding:12px 13px}
-.gsearch{width:100%;min-height:46px;padding:7px 11px;border-radius:11px;border:2px solid var(--line2);
-  background:var(--card);color:var(--ink);font-size:.88rem;font-weight:800;margin-top:9px}
-.gsearch:focus{border-color:var(--navy2);outline:none}
-html.hc .gsearch{background:#000;color:#facc15;border-color:#facc15}
-.glist{margin-top:8px;display:grid;max-height:270px;overflow:auto}
-.gitem{padding:6px 0;border-top:1px dashed var(--line);font-size:.78rem;line-height:1.45}
-.gitem b{font-weight:900}
-.gitem .off{color:var(--sub);font-weight:800;font-size:.73rem;margin-left:4px}
-.gempty{font-size:.76rem;color:var(--sub);padding:8px 0}
-
-footer#disclaimer{border-top:1px solid var(--line);margin-top:16px;padding:12px 2px 4px;color:var(--sub);
-  font-size:.72rem;line-height:1.55}
-footer#disclaimer .copy{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);
-  font-size:.66rem;line-height:1.5;color:var(--sub);font-weight:800;overflow-wrap:anywhere}
-html.hc footer#disclaimer .copy{color:#e2e8f0}
-
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0f172a;color:#fff;
-  font-weight:900;padding:11px 16px;border-radius:13px;z-index:99;box-shadow:0 12px 30px rgba(0,0,0,.3);
-  font-size:.85rem;max-width:92vw;text-align:center}
-
-/* ---------------------------------------------------------------- 반응형 */
-@media (max-width:360px){
-  .wrap{padding:8px 8px 40px}
-  .bkey{display:none}
-  .wire{font-size:1.28rem}
-  .chk .lbl{min-width:5.4rem}
-}
-@media (max-width:520px){
-  .qtabs{grid-template-columns:1fr 1fr 1fr}
-  .qtab{font-size:.68rem}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
-
-/* ---------------------------------------------------------------- 인쇄 */
-@media print{
-  #topbar,.presets,.rail,#quick,#glossary,footer#disclaimer,.acts,.step-foot{display:none !important}
-  .card,.step{box-shadow:none !important;border-color:#999 !important}
-  .layout{display:block}
-  .step-body{display:block !important}
+/* Responsive Split Layout: PC 2-column (Steps Left + Sticky Result Right), Mobile 1-column (Result strictly below Step 6) */
+.calc-layout{ display:grid; grid-template-columns:1fr; gap:16px; align-items:start; }
+.calc-steps{ order:1; min-width:0; }
+.calc-result{ order:2; min-width:0; position:static; }
+.calc-result .result-box{ margin-top:4px; }
+.path-jump{ cursor:pointer; padding:3px 4px; border-radius:6px; background:transparent;
+  color:var(--ink); border:0; font-weight:900; white-space:nowrap; flex-shrink:0; }
+.path-jump:hover{ text-decoration:underline; }
+@media (min-width: 960px){
+  .calc-layout{ grid-template-columns:minmax(0, 1.15fr) minmax(360px, 0.85fr); gap:18px; }
+  .calc-steps{ order:1; }
+  .calc-result{ order:2; position:sticky; top:66px; }
+  .calc-result .result-box{ margin-top:0; }
+  .calc-result .kpi-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
 }
 </style>
 </head>
 <body>
-
-<!-- 상단 고정: 얇은 헤더 + 경로 한 줄 -->
-<header id="topbar">
-  <div class="bar1">
-    <div class="brand">
-      <span class="mark" aria-hidden="true">⚡</span>
-      <span class="bname">KEC 원스톱</span>
-      <span class="bkey">현장 판정</span>
-    </div>
-    <div class="tools">
-      <button class="tool" id="btn-big" aria-pressed="false" aria-label="글씨 크게" title="글씨 크게">🔎</button>
-      <button class="tool" id="btn-hc" aria-pressed="false" aria-label="야외 고대비" title="야외 고대비">☀️</button>
-      <button class="tool" id="btn-gloss" aria-label="현장 용어 사전" title="현장 용어 사전">📖</button>
-      <button class="tool" id="btn-full" aria-label="전체 화면" title="전체 화면">⛶</button>
-    </div>
-  </div>
-  <div class="pathbar" id="pathbar" aria-live="polite"></div>
-</header>
-
-<main class="wrap">
-  <div class="presets" id="presets">
-    <button class="preset" data-act="preset" data-preset="factory" aria-pressed="true">
-      <b>🏭 공장 3상 22kW 모터 펌프</b><small>44A · F-CV 3C(B2) · 40℃·60m</small></button>
-    <button class="preset" data-act="preset" data-preset="shop" aria-pressed="false">
-      <b>❄️ 상가 3상 시스템 에어컨</b><small>22.9A · F-CV · 40℃·40m</small></button>
-    <button class="preset" data-act="preset" data-preset="outlet" aria-pressed="false">
-      <b>🏠 단상 220V 콘센트·전열</b><small>2kW 라인 · HFIX · 25m</small></button>
-  </div>
-
-  <nav class="rail" id="rail" aria-label="단계 바로가기"></nav>
-
-  <div class="layout">
-    <div class="col-steps" id="steps"></div>
-    <aside class="col-side">
-      <div class="sticky-wrap">
-        <section id="result" class="card" aria-live="polite"></section>
+<div class="wrap" id="appRoot">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-title-row">
+        <h1>KEC 전선·차단기 계산</h1>
+        <span class="badge-basis">구리 도체 · 기중 40℃ · 지중 30℃ 단일 기준 (v2.26)</span>
       </div>
-    </aside>
+      <div class="tool-bar">
+        <button class="tbtn" id="btnLarge" type="button">🔍 글씨 크게</button>
+        <button class="tbtn" id="btnHC" type="button">☀️ 야외 고대비</button>
+        <button class="tbtn" id="btnDict" type="button">📖 현장 용어 사전</button>
+      </div>
+    </div>
+    <div class="tabs" id="mainTabs">
+      <button class="tab active" data-panel="calc" type="button">전선·차단기</button>
+      <button class="tab" data-panel="quick" type="button">확인사항</button>
+      <button class="tab" data-panel="verify" type="button">자가검증</button>
+    </div>
+  </header>
+
+  <!-- PANEL 1: ONE-STOP CALCULATOR -->
+  <section id="panel-calc" class="panel show">
+    <div class="presets">
+      <button class="pbtn on" id="pre-pump" type="button">🏭 공장 3상 22kW 모터 펌프<small>380V · 명판 44A · F-CV 3C · B2 · 60m (3·9편 사례)</small></button>
+      <button class="pbtn" id="pre-home" type="button">🏠 단상 220V 콘센트·전열<small>220V · 16A · HFIX · B1 · 25m · 주택용 MCB</small></button>
+      <button class="pbtn" id="pre-shop" type="button">🏢 상가 3상 4선식 간선·조명<small>380V 4선 · 50A · 트레이(E) · 45℃ · 100m</small></button>
+    </div>
+
+    <div class="path-bar" id="pathBar"></div>
+    <nav class="course" id="courseMap"></nav>
+
+    <div class="calc-layout">
+      <div class="calc-steps">
+    <!-- STEP 1 -->
+    <div class="step-card open" data-step="1">
+      <button class="step-head" type="button">
+        <span class="step-title"><span class="snum">1</span>기계가 몇 암페어(A)나 먹어? (설계전류 IB)</span>
+        <span class="step-sum" id="sum-1"></span>
+      </button>
+      <div class="step-body">
+        <label class="q-label">배전 방식 선택</label>
+        <div class="btn-grid" id="grp-phase">
+          <button class="opt" data-val="single2w" type="button">단상 2선식 (220V)<small>콘센트·조명·일반 가전 (2도체)</small></button>
+          <button class="opt on" data-val="three3w" type="button">3상 3선식 (380V)<small>동력·전동기 전용 (3도체)</small></button>
+          <button class="opt" data-val="three4w" type="button">3상 4선식 (380/220V)<small>간선·조명+동력 공용 (3도체+N)</small></button>
+        </div>
+
+        <label class="q-label">부하 성격 <small>전압강하 허용치와 최소 굵기에 연동됩니다</small></label>
+        <div class="btn-grid" id="grp-load">
+          <button class="opt on" data-val="other" type="button">동력 · 콘센트 · 일반 (기타)<small>저압 5% / 고압 8% · 최소 2.5㎟</small></button>
+          <button class="opt" data-val="lighting" type="button">조명 부하 (전등)<small>저압 3% / 고압 6% · 최소 2.5㎟</small></button>
+          <button class="opt" data-val="control" type="button">제어 회로<small>최소 1.5㎟ 연동선 허용</small></button>
+        </div>
+
+        <div class="row2" style="margin-top:12px;">
+          <div>
+            <label class="q-label" for="inpIB">1순위 · 명판 정격전류 IB [A]</label>
+            <input class="inp" id="inpIB" type="number" step="0.1" min="0.5" max="800" value="44">
+            <div class="helper">기계 앞면 명판에 적힌 정격전류(A)가 가장 정확합니다.</div>
+          </div>
+          <div>
+            <label class="q-label" for="inpKW">보조 · 명판을 못 봤을 때 kW로 어림</label>
+            <div style="display:flex; gap:6px;">
+              <input class="inp" id="inpKW" type="number" step="0.1" min="0.1" value="22" placeholder="kW">
+              <button class="nbtn ghost" id="btnApplyKW" type="button" style="white-space:nowrap;">IB에 적용</button>
+            </div>
+            <div class="helper" id="kwEstBox"></div>
+          </div>
+        </div>
+
+        <label class="q-label">제3고조파(LED·인버터·전산장비) 함유율 THDi <small>KEC 231.3.2 · 표 H252-5-1</small></label>
+        <div class="btn-grid" id="grp-harm">
+          <button class="opt on" data-val="0" type="button">일반 부하 (0~15%)<small>저감 없음 (1.0)</small></button>
+          <button class="opt" data-val="20" type="button">15 ~ 33% (LED·전산 많음)<small>선전류 0.86 · 중성선=상도체 이상</small></button>
+          <button class="opt" data-val="40" type="button">33% 초과 (고조파 심함)<small>중성선 1.45×IB 기준 검토</small></button>
+        </div>
+        <div id="warn-step1"></div>
+        <div class="step-nav">
+          <a class="blog-link" href="https://unicyberdog.blogspot.com/2026/12/kec-3.html" target="_blank" rel="noopener">📘 왜 IB부터 구할까? → KEC 실무 3편</a>
+          <button class="nbtn" data-go="2" type="button">다음: 2. 전선·자리 고르기 ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-card" data-step="2">
+      <button class="step-head" type="button">
+        <span class="step-title"><span class="snum">2</span>무슨 선으로 어디로 지나가? (전선 · 공사방법)</span>
+        <span class="step-sum" id="sum-2"></span>
+      </button>
+      <div class="step-body">
+        <label class="q-label">전선 종류 선택 <small>단심/다심에 따라 A1·A2 / B1·B2 / E·F가 자동 지정됩니다</small></label>
+        <div class="btn-grid" id="grp-cable"></div>
+        <div class="helper" id="cableInfoBox"></div>
+
+        <label class="q-label">시공 자리 선택</label>
+        <div class="btn-grid" id="grp-place"></div>
+
+        <div class="row2" style="margin-top:12px;">
+          <div>
+            <label class="q-label" for="selConduit">전선관 재질 (배관 공사 시)</label>
+            <select class="inp" id="selConduit">
+              <option value="metal">금속관 (후강·박강)</option>
+              <option value="pvc">합성수지관 (CD관 · PVC관)</option>
+              <option value="flex">금속제 가요전선관 (2종)</option>
+            </select>
+          </div>
+          <div>
+            <label class="q-label">이중천장(반자 속) 통과 여부</label>
+            <button class="opt" id="btnCeiling" type="button" style="width:100%;">이중천장(반자 속) 시공: <span id="lblCeiling">아니오</span><small>합성수지관은 2022.01.01부터 이중천장 금지</small></button>
+          </div>
+        </div>
+        <div id="warn-step2"></div>
+        <div class="step-nav">
+          <a class="blog-link" href="https://unicyberdog.blogspot.com/2026/12/kec-5.html" target="_blank" rel="noopener">📘 허용온도와 A1~G → KEC 실무 4·5편</a>
+          <div>
+            <button class="nbtn ghost" data-go="1" type="button">◀ 이전</button>
+            <button class="nbtn" data-go="3" type="button">다음: 3. 더위·뭉침 ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-card" data-step="3">
+      <button class="step-head" type="button">
+        <span class="step-title"><span class="snum">3</span>여름에 뜨겁거나 선을 묶어가? (온도·집합 보정)</span>
+        <span class="step-sum" id="sum-3"></span>
+      </button>
+      <div class="step-body">
+        <div class="row2">
+          <div>
+            <label class="q-label" for="selTemp">현장 주위온도 [℃] <small>40℃ 이하 1.00 고정</small></label>
+            <select class="inp" id="selTemp">
+              <option value="30">30℃ (시원한 실내 — 보수 1.00 고정)</option>
+              <option value="35">35℃ (일반 실내 — 보수 1.00 고정)</option>
+              <option value="40" selected>40℃ (여름·분전반 기본 기준 1.00)</option>
+              <option value="45">45℃ (기계실·옥외·보일러 옆)</option>
+              <option value="50">50℃ (고온 기계실·지붕 아래)</option>
+              <option value="55">55℃ (열원 인접 구역)</option>
+              <option value="60">60℃ (고열 구역)</option>
+              <option value="65">65℃ (XLPE 90℃ 전용)</option>
+            </select>
+          </div>
+          <div>
+            <label class="q-label" for="selCircuits">같은 자리에 묶인 회로(다심케이블) 수</label>
+            <select class="inp" id="selCircuits">
+              <option value="1" selected>1회로 (단독)</option>
+              <option value="2">2회로</option><option value="3">3회로</option><option value="4">4회로</option>
+              <option value="5">5회로</option><option value="6">6회로</option><option value="7">7회로</option>
+              <option value="8">8회로</option><option value="9">9회로 이상</option>
+              <option value="12">12회로 (묶음/관내)</option><option value="16">16회로 (묶음/관내)</option><option value="20">20회로 (묶음/관내)</option>
+            </select>
+          </div>
+        </div>
+        <label class="q-label" for="selLayout">다회로 배치 형태 (표 230-1-3-b)</label>
+        <select class="inp" id="selLayout">
+          <option value="bundled" selected>기중·벽면 묶음 · 매설 · 전선관 수납 (가장 보수적)</option>
+          <option value="solidTray">벽 또는 막힘형 트레이 단일층</option>
+          <option value="woodCeiling">목재 천장면 아래 직접 고정 단일층</option>
+          <option value="ventTray">환기형 수평·수직 트레이 단일층</option>
+          <option value="ladder">사다리 지지대 · 클리트 단일층</option>
+        </select>
+        <div class="helper" id="factorBox"></div>
+        <div id="warn-step3"></div>
+        <div class="step-nav">
+          <a class="blog-link" href="https://unicyberdog.blogspot.com/2026/12/kec-6.html" target="_blank" rel="noopener">📘 온도·집합 보정계수 → KEC 실무 6편</a>
+          <div>
+            <button class="nbtn ghost" data-go="2" type="button">◀ 이전</button>
+            <button class="nbtn" data-go="4" type="button">다음: 4. 먼 거리 ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step-card" data-step="4">
+      <button class="step-head" type="button">
+        <span class="step-title"><span class="snum">4</span>저 끝까지 몇 미터(m)야? (전압강하 탈락 검증)</span>
+        <span class="step-sum" id="sum-4"></span>
+      </button>
+      <div class="step-body">
+        <div class="row2">
+          <div>
+            <label class="q-label">수전 방식 (KEC 232.16 · 표 232.3-1)</label>
+            <div class="btn-grid" id="grp-supply">
+              <button class="opt on" data-val="LV" type="button">저압 수전 (A)<small>조명 3% · 기타 5%</small></button>
+              <button class="opt" data-val="HV" type="button">고압 이상 수전 (B)<small>조명 6% · 기타 8%</small></button>
+            </div>
+          </div>
+          <div>
+            <label class="q-label" for="inpLen">배선 길이 L [m] <small>100m 초과 시 m당 0.005% 가산(최대 0.5%)</small></label>
+            <input class="inp" id="inpLen" type="number" step="1" min="1" max="1000" value="60">
+            <div class="helper" id="vdropRuleBox"></div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <a class="blog-link" href="https://unicyberdog.blogspot.com/2026/12/kec-7.html" target="_blank" rel="noopener">📘 전압강하 3%·5% 공식 → KEC 실무 7편</a>
+          <div>
+            <button class="nbtn ghost" data-go="3" type="button">◀ 이전</button>
+            <button class="nbtn" data-go="5" type="button">다음: 5. 차단기 ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step-card" data-step="5">
+      <button class="step-head" type="button">
+        <span class="step-title"><span class="snum">5</span>차단기 몇 암페어(A) 달아? (보호협조 IB ≤ In ≤ IZ)</span>
+        <span class="step-sum" id="sum-5"></span>
+      </button>
+      <div class="step-body">
+        <label class="q-label">차단기 종류</label>
+        <div class="btn-grid" id="grp-btype">
+          <button class="opt on" data-val="mccb_iec" type="button">산업용 MCCB (IEC 표준)<small>I2 = 1.3×In · 32/50/63/80A</small></button>
+          <button class="opt" data-val="mccb_ks" type="button">산업용 MCCB (국내 KS 관용)<small>I2 = 1.3×In · 30/50/60/75A</small></button>
+          <button class="opt" data-val="mcb" type="button">주택용 MCB (세대·객실)<small>I2 = 1.45×In · 380V 125A 이하</small></button>
+        </div>
+
+        <div class="auto-box" id="autoSelectBox"></div>
+
+        <div id="mcbCurveWrap" style="margin-top:10px;">
+          <label class="q-label" for="selMcbCurve">주택용 MCB 순시트립 형 (MCB 선택 시)</label>
+          <select class="inp" id="selMcbCurve">
+            <option value="C">C형 (5~10 In — 조명·콘센트·소형모터)</option>
+            <option value="B">B형 (3~5 In — 난방·온수기)</option>
+            <option value="D">D형 (10~20 In — 돌입전류 큰 부하·변압기)</option>
+          </select>
+        </div>
+
+        <details class="sim-box" id="manualSimBox">
+          <summary>🔧 현장 보유 자재로 직접 시험해 보기 (선택 · 기본 자동 계산)</summary>
+          <p style="margin:4px 0 10px;font-size:.8em;color:var(--muted);">평소에는 건드리지 않아도 자동 계산됩니다. 현장에 남아 있는 차단기나 전선으로 합격 여부만 미리 시험할 때 열어 쓰세요.</p>
+          <div class="row2">
+            <div>
+              <label class="q-label" for="selInMode" style="margin-top:4px;">차단기 정격 In 수동 시험</label>
+              <select class="inp" id="selInMode"></select>
+            </div>
+            <div>
+              <label class="q-label" for="selSizeMode" style="margin-top:4px;">전선 굵기 수동 시험</label>
+              <select class="inp" id="selSizeMode"></select>
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="fix-btn" id="btnResetManual" type="button" style="margin:0;">↺ 자동 추천으로 되돌리기</button>
+          </div>
+        </details>
+
+        <label class="q-label">전동기 기동 조건 (일반 부하는 비워 두세요)</label>
+        <div class="row2">
+          <div>
+            <input class="inp" id="inpStartSec" type="number" step="0.5" min="0" value="4" placeholder="기동시간 (초)">
+            <small style="color:var(--muted);font-size:.76em;">기동시간 [초] (2초 이하 무시 / 5초 이상 δ 확인)</small>
+          </div>
+          <div>
+            <input class="inp" id="inpBeta" type="number" step="0.1" min="0" value="7.2" placeholder="기동배율 β (예: 7.2)">
+            <small style="color:var(--muted);font-size:.76em;">전전압 기동배율 β (보통 6~8배)</small>
+          </div>
+          <div>
+            <input class="inp" id="inpDelta" type="number" step="0.1" min="0" value="5.8" placeholder="규약동작배율 δ (예: 5.8)">
+            <small style="color:var(--muted);font-size:.76em;">제조사 특성곡선 δ (LS 사례 5.8, 타사 상이)</small>
+          </div>
+        </div>
+        <div id="warn-step5"></div>
+        <div class="step-nav">
+          <a class="blog-link" href="https://unicyberdog.blogspot.com/2026/12/kec-9.html" target="_blank" rel="noopener">📘 보호협조 공식 → KEC 실무 8·9편</a>
+          <div>
+            <button class="nbtn ghost" data-go="4" type="button">◀ 이전</button>
+            <button class="nbtn" data-go="6" type="button">다음: 6. 땅속 접지 ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="step-card" data-step="6">
+      <button class="step-head" type="button">
+        <span class="step-title"><span class="snum">6</span>접지선(PE)과 배관은 몇 짜리? (접지 · 관경)</span>
+        <span class="step-sum" id="sum-6"></span>
+      </button>
+      <div class="step-body">
+        <div class="row2">
+          <div>
+            <label class="q-label">접지 계통 방식 (KEC 142)</label>
+            <div class="btn-grid" id="grp-sys">
+              <button class="opt on" data-val="TN" type="button">TN-C-S / TN-S<small>한국 저압 수전 대부분 · 과전류차단</small></button>
+              <button class="opt" data-val="TT" type="button">TT 계통<small>독립 접지극 · 누전차단기(RCD) 필수</small></button>
+              <button class="opt" data-val="IT" type="button">IT 계통<small>비접지·절연감시 · 특수설비</small></button>
+            </div>
+          </div>
+          <div>
+            <div id="ttRcdWrap" style="display:none;">
+              <label class="q-label" for="selRcd">TT 누전차단기(RCD) 정격감도전류</label>
+              <select class="inp" id="selRcd">
+                <option value="30" selected>30 mA (일반 콘센트 추가보호 권장)</option>
+                <option value="50">50 mA</option>
+                <option value="100">100 mA</option>
+                <option value="300">300 mA (간선용)</option>
+                <option value="500">500 mA</option>
+              </select>
+            </div>
+            <div class="helper" id="earthBox"></div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <a class="blog-link" href="https://unicyberdog.blogspot.com/2026/12/kec-13.html" target="_blank" rel="noopener">📘 접지·TN·TT 계통 → KEC 실무 13·14편</a>
+          <button class="nbtn ghost" data-go="5" type="button">◀ 이전</button>
+        </div>
+      </div>
+    </div>
+
+      </div><!-- /.calc-steps -->
+      <aside class="calc-result" id="resultSection">
+        <!-- UNIFIED FINAL RESULT -->
+        <div id="resultMount"></div>
+      </aside>
+    </div><!-- /.calc-layout -->
+  </section>
+
+  <!-- PANEL 2: QUICK TOOLS -->
+  <section id="panel-quick" class="panel">
+    <div class="qcard">
+      <h2>🎨 KEC 전선 색깔 변환</h2>
+      <p style="margin:0 0 10px;font-size:.84em;color:var(--muted);">예전 내선규정 색을 누르면 현재 KEC 공식 색상과 증설 표기법을 바로 알려 줍니다.</p>
+      <div class="btn-grid" id="qt-color-btns">
+        <button class="opt on" data-old="R" type="button"><span class="swatch" style="background:#111;"></span>예전 R상 (흑색)</button>
+        <button class="opt" data-old="S" type="button"><span class="swatch" style="background:#dc2626;"></span>예전 S상 (적색)</button>
+        <button class="opt" data-old="T" type="button"><span class="swatch" style="background:#2563eb;"></span>예전 T상 (청색)</button>
+        <button class="opt" data-old="N" type="button"><span class="swatch" style="background:#e5e7eb;"></span>예전 N선 (백/회색)</button>
+        <button class="opt" data-old="E" type="button"><span class="swatch" style="background:#16a34a;"></span>예전 접지선 (단색 녹색)</button>
+      </div>
+      <div class="story" id="qt-color-out" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="qcard">
+      <h2>🔥 소방 배선(내열 · 내화) 구분</h2>
+      <div class="btn-grid" id="qt-fire-btns">
+        <button class="opt on" data-fire="power" type="button">비상전원 · 중계기 간선 · 비상콘센트<small>전원 공급 배선</small></button>
+        <button class="opt" data-fire="ctrl" type="button">표시 · 경보 · 제어용 배선<small>신호 전달 배선</small></button>
+        <button class="opt" data-fire="detect" type="button">자동화재탐지 감지기 회로<small>감지기 연결</small></button>
+      </div>
+      <div class="story" id="qt-fire-out" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="qcard">
+      <h2>🧪 절연저항 · 사용전검사 퀵 체크</h2>
+      <div class="btn-grid" id="qt-ins-btns">
+        <button class="opt on" data-ins="lv500" type="button">일반 저압 (500V 이하 · FELV)<small>220V · 380V 일반 현장</small></button>
+        <button class="opt" data-ins="lv1000" type="button">500V 초과 저압<small>500V 초과 ~ 1,000V 이하</small></button>
+        <button class="opt" data-ins="selv" type="button">특별저압 (SELV · PELV)<small>AC 50V · DC 120V 이하 안전절연</small></button>
+        <button class="opt" data-ins="spd" type="button">SPD · 전자기기 분리 불가 시<small>시험전압 손상 우려</small></button>
+        <button class="opt" data-ins="live" type="button">정전 불가 전로 (병원·전산실)<small>활선 누설전류 점검</small></button>
+      </div>
+      <div class="story" id="qt-ins-out" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- PANEL 3: 16-ITEM SELF VERIFICATION -->
+  <section id="panel-verify" class="panel">
+    <div class="qcard">
+      <h2>✅ KEC 계산 엔진 16항목 자동 수치 자가검증</h2>
+      <p style="margin:0 0 12px;font-size:.84em;color:var(--muted);">계획서 v2.1·v2.2 기준(40℃ 단일 기준표, 이중 감액 0건, 4선식 분모 220V, 45℃ 유지 / 55℃ 상승, 대구경 경고)을 실시간으로 검산합니다.</p>
+      <div id="verifySummary"></div>
+      <div class="tbl-wrap"><table class="dt" id="verifyTable"></table></div>
+    </div>
+  </section>
+
+  <footer class="disclaimer" id="disclaimerFooter"></footer>
+</div>
+
+<!-- GLOSSARY MODAL -->
+<div class="modal-bg" id="dictModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:1.1em;">📖 현장 어르신 말 ↔ KEC 공식 기호 사전</h2>
+      <button class="nbtn ghost" id="btnCloseDict" type="button" style="min-height:40px;padding:6px 12px;">닫기 ✕</button>
+    </div>
+    <div class="tbl-wrap"><table class="dt" id="dictTable" style="text-align:left;"></table></div>
   </div>
+</div>
 
-  <div class="bottom-row">
-    <section id="quick" class="card" aria-label="현장 판정 3종"></section>
-    <section id="glossary" class="card" aria-label="현장 용어 사전"></section>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================================
+// KEC_DATA v2.2 — 구리 도체 · 기중 40℃ · 지중 30℃ 단일 기준 통합 데이터 모듈
+// 주의: 기중 30℃ 기준표나 0.91 온도보정계수 혼입 금지 (이중 감액 원천 차단)
+// ============================================================================
+const KEC_DATA = {
+  meta: {
+    version: "2.26",
+    basis: "ambient_40C_ground_30C",
+    basisLabel: "구리 도체 · 기중 40℃ · 지중 30℃ (KEC핸드북 기준)",
+    disclaimer: "본 계산서는 KEC 실무 참고용 약식 산출서이며, 최종 설계·시공 및 검사는 KEC 원문·설계도서·제조사 특성곡선을 우선합니다.",
+    copyright: "© 2026 Spring 블로그 (unicyberdog.blogspot.com). All Rights Reserved.",
+    usage: "현장 실무·개인 학습용 무료 사용 가능 | 소스 코드 무단 복제·수정 및 타 사이트 재배포 금지 (KEC 규정 및 표 수치는 원 출처 기준)"
+  },
+  citations: {
+    overload: "KEC 212.4 (식 212.4-1·212.4-2)",
+    minSize: "KEC 231.3.1",
+    neutralHarmonic: "KEC 231.3.2 · KEC핸드북 표 H252-5-1",
+    wiringMethod: "KEC 232.3 · 표 232.2-3 · KEC핸드북 표 A230-1-1",
+    voltageDrop: "KEC 232.16 · 표 232.3-1",
+    ampacity2c: "KEC핸드북 표 230-1-2-1(PVC) · 표 230-1-2-2(XLPE)",
+    ampacity3c: "KEC핸드북 표 230-1-2-4(XLPE) · KEC 핸드북(2024) 부록 표 A230-1-2 (기중 40℃·지중 30℃ 환산)",
+    ampacityTray: "KEC핸드북 표 230-1-2-11(XLPE E·F) · KEC 핸드북(2024) 부록 표 A230-1-2 (기중 40℃ 환산)",
+    handbook2024: "KEC 핸드북(2024) 부록 표 A230-1-2 (기중 40℃·지중 30℃ 환산 적용)",
+    tempGroup: "KEC핸드북 표 230-1-3-1(주위온도) · 표 230-1-3-b(집합감소)",
+    peSize: "KEC 142.3.1 · 142.3.2 (표 142.3-1)",
+    bonding: "KEC 143",
+    ttRcd: "KEC 211.2.4 · KEC 시공 가이드북(2022) 8.10 표 8-7",
+    guidebookCase: "KEC 시공 가이드북(2022) 6.3 표 6-6 (소수점 절사 적용 시 B2 10·16·25㎟는 54·72·95A)",
+    largeCert: "KEC 시공 가이드북(2022) 2.4 (95㎟ 초과 전선 제조사 자체시험성적서 원본 확인)",
+    wireColor: "KEC 121.2 · KS C IEC 60445"
+  },
+  cables: {
+    HFIX: {
+      name: "HFIX (저독성 난연전선)",
+      fullName: "450/750V 저독성 난연폴리올레핀절연전선 (KS C 3341)",
+      insulation: "XLPE",
+      insulationLabel: "XLPO (가교폴리올레핀, 90℃) · 저독성(무할로겐)",
+      note: "저독성(무할로겐)은 화재 시 연기·유독가스가 적다는 뜻이며 완전 무독을 뜻하지 않습니다.",
+      coreType: "single", allowUnderground: false, allowDirectTray: false, layers: ["#b45309","#0ea5e9"]
+    },
+    PVC_WIRE: {
+      name: "450/750V 비닐절연전선",
+      fullName: "450/750V 비닐절연전선 (KS C IEC 60227-3)",
+      insulation: "PVC",
+      insulationLabel: "PVC (비닐, 70℃)",
+      note: "일반 옥내 배선용 비닐절연전선. 구 HIV 규격은 폐지되었습니다.",
+      coreType: "single", allowUnderground: false, allowDirectTray: false, layers: ["#b45309","#94a3b8"]
+    },
+    FCV_MULTI: {
+      name: "F-CV / CV 다심케이블",
+      fullName: "0.6/1kV 가교폴리에틸렌 절연 비닐 외장 케이블 (다심)",
+      insulation: "XLPE",
+      insulationLabel: "XLPE (가교폴리에틸렌, 90℃) + 난연 비닐 외장",
+      note: "대표 전력 케이블. FR-CV·TFR-CV는 난연성 CV의 제조사 상품명입니다(내화 FR-8과 구별).",
+      coreType: "multi", allowUnderground: true, allowDirectTray: true, layers: ["#b45309","#f59e0b","#1e293b"]
+    },
+    FCV_SINGLE: {
+      name: "F-CV / CV 단심케이블",
+      fullName: "0.6/1kV 가교폴리에틸렌 절연 비닐 외장 케이블 (단심)",
+      insulation: "XLPE",
+      insulationLabel: "XLPE (90℃) 단심 · 트레이(F)는 25㎟ 이상부터",
+      note: "대구경 간선·트레이 단심 포설 시 삼각배치(trefoil) 보수 기준을 적용합니다.",
+      coreType: "single_cable", allowUnderground: true, allowDirectTray: true, layers: ["#b45309","#f59e0b","#1e293b"]
+    },
+    VV_MULTI: {
+      name: "VV 다심케이블 (PVC)",
+      fullName: "0.6/1kV 비닐 절연 비닐 외장 케이블 (다심)",
+      insulation: "PVC",
+      insulationLabel: "PVC (비닐, 70℃) + 비닐 외장",
+      note: "이중천장 케이블 배선 등에 사용되나 XLPE 대비 허용전류가 낮습니다.",
+      coreType: "multi", allowUnderground: true, allowDirectTray: true, layers: ["#b45309","#94a3b8","#334155"]
+    }
+  },
+  installPlaces: {
+    insulated_wall: { label: "단열벽 속 배관", map: { single:"A1", single_cable:"A1", multi:"A2" },
+      desc: "스티로폼 단열재 벽 속 파이프. 열이 갇혀 전선 체력이 가장 바닥" },
+    wall_conduit: { label: "콘크리트 벽 매입 · 노출 배관", map: { single:"B1", single_cable:"B1", multi:"B2" },
+      desc: "쇠파이프·PVC관 노출 또는 콘크리트 매입. 가장 흔한 공사" },
+    surface_clip: { label: "벽·천장 케이블 직접 고정", map: { single:"C", single_cable:"C", multi:"C" },
+      desc: "새들로 벽·천장에 케이블을 직접 고정" },
+    ladder_tray: { label: "사다리 트레이 (케이블트레이)", map: { single:null, single_cable:"F", multi:"E" },
+      desc: "통풍이 잘되는 트레이 위 포설 (난연성 케이블 전용, 단심 F는 25㎟~)" },
+    ground_duct: { label: "땅 파고 관·덕트에 묻기", map: { single:null, single_cable:"D1", multi:"D1" },
+      desc: "지중 전선관(FEP 등)·덕트 내부 케이블 포설 (케이블 전용)" },
+    ground_direct: { label: "땅속에 케이블 직접 매설", map: { single:null, single_cable:"D2", multi:"D2" },
+      desc: "지중 직접 매설용 외장 케이블 포설 (케이블 전용)" }
+  },
+  sizes: [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300],
+  ampacity: {
+    2: {
+      XLPE: {
+        1.5:{A1:17,A2:16.8,B1:21,B2:20,C:22,D1:23,D2:25,E:24,F:null},
+        2.5:{A1:24,A2:23,B1:28,B2:27,C:30,D1:31,D2:33,E:33,F:null},
+        4:{A1:32,A2:30,B1:38,B2:36,C:41,D1:40,D2:43,E:45,F:null},
+        6:{A1:41,A2:38,B1:49,B2:46,C:53,D1:49,D2:54,E:57,F:null},
+        10:{A1:56,A2:52,B1:68,B2:63,C:73,D1:66,D2:72,E:78,F:null},
+        16:{A1:74,A2:69,B1:91,B2:83,C:97,D1:85,D2:93,E:105,F:null},
+        25:{A1:97,A2:90,B1:121,B2:108,C:126,D1:108,D2:120,E:135,F:146},
+        35:{A1:119,A2:110,B1:149,B2:133,C:156,D1:129,D2:144,E:168,F:182},
+        50:{A1:144,A2:132,B1:180,B2:159,C:190,D1:153,D2:170,E:205,F:220},
+        70:{A1:182,A2:167,B1:230,B2:201,C:245,D1:189,D2:209,E:263,F:282},
+        95:{A1:219,A2:200,B1:279,B2:241,C:299,D1:222,D2:251,E:320,F:343},
+        120:{A1:253,A2:230,B1:322,B2:278,C:348,D1:252,D2:285,E:373,F:398},
+        150:{A1:289,A2:264,B1:358,B2:304,C:401,D1:285,D2:319,E:430,F:459},
+        185:{A1:329,A2:299,B1:409,B2:349,C:461,D1:319,D2:360,E:493,F:523},
+        240:{A1:386,A2:351,B1:481,B2:418,C:545,D1:367,D2:417,E:583,F:618},
+        300:{A1:442,A2:402,B1:549,B2:484,C:631,D1:415,D2:467,E:674,F:713}
+      },
+      PVC: {
+        1.5:{A1:12.5,A2:12,B1:15,B2:14,C:17,D1:19.6,D2:19.5,E:19,F:null},
+        2.5:{A1:17,A2:16,B1:21,B2:20,C:23,D1:26,D2:25,E:26,F:null},
+        4:{A1:23,A2:22,B1:28,B2:26,C:31,D1:33,D2:34,E:35,F:null},
+        6:{A1:30,A2:28,B1:36,B2:33,C:40,D1:41,D2:43,E:44,F:null},
+        10:{A1:40,A2:37,B1:50,B2:45,C:55,D1:53,D2:57,E:61,F:null},
+        16:{A1:53,A2:50,B1:66,B2:60,C:74,D1:69,D2:74,E:82,F:null},
+        25:{A1:70,A2:65,B1:88,B2:78,C:97,D1:88,D2:98,E:104,F:114},
+        35:{A1:86,A2:80,B1:109,B2:97,C:120,D1:106,D2:117,E:129,F:141},
+        50:{A1:104,A2:96,B1:131,B2:116,C:146,D1:125,D2:139,E:157,F:171},
+        70:{A1:131,A2:121,B1:167,B2:146,C:185,D1:154,D2:171,E:202,F:218},
+        95:{A1:158,A2:145,B1:202,B2:175,C:224,D1:182,D2:205,E:245,F:264},
+        120:{A1:183,A2:167,B1:234,B2:202,C:260,D1:206,D2:232,E:285,F:306},
+        150:{A1:209,A2:191,B1:261,B2:224,C:299,D1:232,D2:261,E:330,F:353},
+        185:{A1:238,A2:216,B1:297,B2:256,C:341,D1:260,D2:295,E:378,F:403},
+        240:{A1:279,A2:253,B1:348,B2:299,C:401,D1:299,D2:340,E:447,F:475},
+        300:{A1:319,A2:291,B1:398,B2:343,C:461,D1:337,D2:380,E:516,F:547}
+      }
+    },
+    3: {
+      XLPE: {
+        1.5:{A1:15.5,A2:15,B1:18.2,B2:17.5,C:20,D1:19.5,D2:21,E:21,F:null},
+        2.5:{A1:21,A2:20,B1:25,B2:24,C:27,D1:26,D2:28,E:29,F:null},
+        4:{A1:28,A2:27,B1:34,B2:32,C:36,D1:33,D2:36,E:38,F:null},
+        6:{A1:36,A2:35,B1:44,B2:40,C:47,D1:41,D2:46,E:49,F:null},
+        10:{A1:49,A2:46,B1:60,B2:55,C:65,D1:54,D2:60,E:68,F:null},
+        16:{A1:66,A2:62,B1:80,B2:73,C:87,D1:70,D2:78,E:91,F:null},
+        25:{A1:87,A2:81,B1:106,B2:96,C:108,D1:89,D2:99,E:116,F:123},
+        35:{A1:107,A2:99,B1:131,B2:116,C:134,D1:107,D2:120,E:144,F:154},
+        50:{A1:128,A2:118,B1:159,B2:140,C:163,D1:126,D2:142,E:175,F:188},
+        70:{A1:163,A2:149,B1:202,B2:177,C:208,D1:155,D2:175,E:224,F:244},
+        95:{A1:197,A2:179,B1:245,B2:212,C:253,D1:183,D2:210,E:271,F:298},
+        120:{A1:227,A2:207,B1:284,B2:244,C:293,D1:207,D2:239,E:315,F:349},
+        150:{A1:259,A2:236,B1:311,B2:273,C:338,D1:233,D2:267,E:363,F:404},
+        185:{A1:295,A2:268,B1:349,B2:309,C:386,D1:261,D2:301,E:415,F:464},
+        240:{A1:346,A2:315,B1:410,B2:362,C:455,D1:301,D2:349,E:490,F:552},
+        300:{A1:396,A2:360,B1:468,B2:414,C:524,D1:339,D2:390,E:565,F:640}
+      },
+      PVC: {
+        1.5:{A1:11.7,A2:11.3,B1:13.5,B2:13,C:15,D1:16,D2:17,E:16,F:null},
+        2.5:{A1:16,A2:15,B1:18,B2:17,C:21,D1:21,D2:21,E:22,F:null},
+        4:{A1:21,A2:20,B1:24,B2:23,C:28,D1:27,D2:29,E:30,F:null},
+        6:{A1:27,A2:25,B1:31,B2:30,C:36,D1:34,D2:36,E:37,F:null},
+        10:{A1:37,A2:34,B1:44,B2:40,C:50,D1:45,D2:48,E:52,F:null},
+        16:{A1:49,A2:45,B1:59,B2:54,C:66,D1:57,D2:62,E:70,F:null},
+        25:{A1:64,A2:59,B1:77,B2:70,C:84,D1:73,D2:82,E:88,F:96},
+        35:{A1:77,A2:72,B1:96,B2:86,C:104,D1:87,D2:98,E:110,F:119},
+        50:{A1:94,A2:86,B1:117,B2:103,C:125,D1:103,D2:116,E:133,F:145},
+        70:{A1:118,A2:109,B1:149,B2:130,C:160,D1:127,D2:144,E:172,F:188},
+        95:{A1:143,A2:131,B1:180,B2:156,C:194,D1:150,D2:172,E:207,F:230},
+        120:{A1:164,A2:150,B1:208,B2:179,C:225,D1:171,D2:196,E:242,F:268},
+        150:{A1:188,A2:171,B1:228,B2:196,C:260,D1:193,D2:219,E:278,F:310},
+        185:{A1:213,A2:194,B1:258,B2:222,C:297,D1:216,D2:247,E:317,F:356},
+        240:{A1:249,A2:227,B1:301,B2:258,C:351,D1:249,D2:285,E:374,F:422},
+        300:{A1:285,A2:259,B1:343,B2:295,C:404,D1:281,D2:320,E:432,F:488}
+      }
+    }
+  },
+  tempFactor(ins, t) {
+    if (t <= 40) return 1.00;
+    const m = { XLPE:{45:0.95,50:0.90,55:0.83,60:0.78,65:0.71}, PVC:{45:0.90,50:0.81,55:0.70,60:0.57} };
+    return m[ins] && m[ins][t] !== undefined ? m[ins][t] : null;
+  },
+  groupFactor: {
+    bundled:     {1:1.00,2:0.80,3:0.70,4:0.65,5:0.60,6:0.57,7:0.54,8:0.52,9:0.50,12:0.45,16:0.41,20:0.38},
+    solidTray:   {1:1.00,2:0.85,3:0.79,4:0.75,5:0.73,6:0.72,7:0.72,8:0.71,9:0.70},
+    woodCeiling: {1:0.95,2:0.81,3:0.72,4:0.68,5:0.66,6:0.64,7:0.63,8:0.62,9:0.61},
+    ventTray:    {1:1.00,2:0.88,3:0.82,4:0.77,5:0.75,6:0.73,7:0.73,8:0.72,9:0.72},
+    ladder:      {1:1.00,2:0.87,3:0.82,4:0.80,5:0.80,6:0.79,7:0.79,8:0.78,9:0.78}
+  },
+  getGroupFactor(layout, n) {
+    const t = this.groupFactor[layout] || this.groupFactor.bundled;
+    if (t[n] !== undefined) return t[n];
+    return t[9];
+  },
+  vdropRule: {
+    single2w: { coeff: 35.6, baseV: 220, loadedCond: 2, wiresWithPE: 3, label: "단상 2선식 (분모 220V)" },
+    three3w:  { coeff: 30.8, baseV: 380, loadedCond: 3, wiresWithPE: 4, label: "3상 3선식 (선간 380V)" },
+    three4w:  { coeff: 17.8, baseV: 220, loadedCond: 3, wiresWithPE: 5, label: "3상 4선식 (상전압 220V)" }
+  },
+  maxVdropPercent(supply, load, len) {
+    const base = { LV:{lighting:3.0,other:5.0,control:5.0}, HV:{lighting:6.0,other:8.0,control:8.0} }[supply][load];
+    const bonus = len > 100 ? Math.min(0.5, (len - 100) * 0.005) : 0;
+    return Number((base + bonus).toFixed(3));
+  },
+  breakers: {
+    mccb_iec: { label: "산업용 MCCB (IEC 표준)", i2Factor: 1.3,
+      ratings: [16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800] },
+    mccb_ks:  { label: "산업용 MCCB (국내 KS 관용)", i2Factor: 1.3,
+      ratings: [15,20,30,40,50,60,75,100,125,150,175,200,225,250,300,400,500,600,800] },
+    mcb:      { label: "주택용 MCB (세대·객실용)", i2Factor: 1.45,
+      ratings: [6,10,15,16,20,25,30,32,40,50,63,80,100,125] }
+  },
+  peMinSize(S) {
+    const calcMin = S <= 16 ? S : S <= 35 ? 16 : S / 2;
+    const std = this.sizes.find(x => x >= calcMin) || calcMin;
+    return { calcMin, std, mainMin: 6 };
+  },
+  ttEarthLimit: { 30:1667, 50:1000, 100:500, 300:167, 500:100 },
+  // 대표 전선 완성 외경 [mm] (KS 일반 참고치 — 전선관 1/3 산정용)
+  wireOD: {
+    single: {1.5:3.2,2.5:3.8,4:4.4,6:5.0,10:6.4,16:7.8,25:9.6,35:11.0,50:12.8,70:14.8,95:17.2,120:19.0,150:21.2,185:23.6,240:26.8,300:29.8},
+    multi3: {1.5:10.5,2.5:11.5,4:13.0,6:14.5,10:17.0,16:20.0,25:24.0,35:27.0,50:31.0,70:36.0,95:41.0,120:45.0,150:50.0,185:55.0,240:62.0,300:68.0},
+    multi4: {1.5:11.5,2.5:12.5,4:14.0,6:15.5,10:18.5,16:22.0,25:26.5,35:30.0,50:34.5,70:40.0,95:45.5,120:50.0,150:55.5,185:61.0,240:69.0,300:76.0}
+  },
+  conduitID: {
+    metal: [{name:"16C(박강19)",id:16},{name:"22C(박강25)",id:22},{name:"28C(박강31)",id:28},{name:"36C(박강39)",id:36},{name:"42C(박강51)",id:42},{name:"54C",id:54},{name:"70C",id:70},{name:"82C",id:82},{name:"104C",id:104}],
+    pvc:   [{name:"16mm(CD14)",id:16},{name:"22mm(CD22)",id:22},{name:"28mm(CD28)",id:28},{name:"36mm",id:36},{name:"42mm",id:42},{name:"54mm",id:54},{name:"70mm",id:70},{name:"82mm",id:82},{name:"100mm",id:100}],
+    flex:  [{name:"16mm(2종)",id:16},{name:"22mm(2종)",id:22},{name:"28mm(2종)",id:28},{name:"36mm(2종)",id:36},{name:"42mm(2종)",id:42},{name:"54mm(2종)",id:54},{name:"70mm(2종)",id:70},{name:"82mm(2종)",id:82}]
+  },
+  glossary: [
+    ['"기계가 몇 암페어(A)나 먹어?"','설계전류 (IB)','모터나 조명이 정상 운전할 때 평상시 끌어 쓰는 실제 전류'],
+    ['"차단기 몇짜리 달 거야?"','정격전류 (In)','차단기 앞면에 적힌 숫자 (20A, 32A, 50A, 63A...)'],
+    ['"선 몇 스퀘어 깔아? 불 안 나?"','허용전류 (IZ)','전선 피복이 녹거나 타지 않고 연속 버틸 수 있는 체력 한계선'],
+    ['"사고 나면 차단기가 몇 A에 떨어져?"','규약동작전류 (I2)','정해진 시간(60분) 안에 반드시 떨어지는 전류 (MCCB 1.3×In, MCB 1.45×In)'],
+    ['"파이프야, 트레이야, 단열벽이야?"','공사방법 (A1~F)','열이 얼마나 잘 빠져나가는지 나누는 시공 조건'],
+    ['"여름에 뜨겁고 선을 묶어가면?"','보정계수','더위·다회로 뭉침 때문에 줄어드는 전선 체력을 깎아 주는 계수'],
+    ['"저 끝에 100m나 먼데 힘 딸리지?"','전압강하 (e)','전선 저항으로 말단 전압이 떨어지는 현상 (저압 3·5%, 고압 6·8%)'],
+    ['"선이 타기 전에 차단기가 떨어져야지!"','보호협조','IB ≤ In ≤ IZ 및 I2 ≤ 1.45×IZ (기계 < 차단기 < 전선 체력)'],
+    ['"땅에 박으면 몇 옴 나와야 해?"','접지저항 (Ra)','TT 계통에서 Ra × IΔn ≤ 50V를 만족해야 감전을 막음 (100Ω 권장)']
+  ]
+};
+
+// ============================================================================
+// PURE CALCULATION ENGINE (Used by UI, PDF Report & 16-Item Self Verification)
+// ============================================================================
+function calculateKEC(cfg) {
+  const cable = KEC_DATA.cables[cfg.cable];
+  const place = KEC_DATA.installPlaces[cfg.place];
+  const vrule = KEC_DATA.vdropRule[cfg.phase];
+  const brk = KEC_DATA.breakers[cfg.breakerType];
+  const method = place.map[cable.coreType];
+  const cond = vrule.loadedCond;
+  const warnings = [];
+
+  if (!method) {
+    return { valid: false, reason: `${cable.name}은(는) "${place.label}"에 직접 시공할 수 없습니다.`, fixCable: "FCV_MULTI" };
+  }
+  const tFactor = KEC_DATA.tempFactor(cable.insulation, Number(cfg.temp));
+  if (tFactor === null) {
+    return { valid: false, reason: `PVC(70℃) 전선은 주위온도 ${cfg.temp}℃에서 사용할 수 없습니다. XLPE(90℃) 전선으로 바꾸세요.`, fixCable: "FCV_MULTI" };
+  }
+  const gFactor = KEC_DATA.getGroupFactor(cfg.layout, Number(cfg.circuits));
+  const hFactor = Number(cfg.harmonics) === 20 ? 0.86 : 1.00;
+  const totalFactor = Number((tFactor * gFactor * hFactor).toFixed(4));
+
+  // Effective design current (if THDi > 33% on 3-phase 4-wire, neutral 1.45*IB check)
+  const IB = Number(cfg.ib);
+  const effectiveIB = (Number(cfg.harmonics) === 40 && cfg.phase === "three4w") ? Number((IB * 1.45).toFixed(2)) : IB;
+
+  // Breaker In determination
+  let startInMin = 0;
+  const sSec = Number(cfg.startSec || 0), beta = Number(cfg.beta || 0), delta = Number(cfg.delta || 0);
+  if (beta > 0 && delta > 0) {
+    startInMin = Number(((IB * beta) / delta).toFixed(2));
+  }
+  const minRequiredIn = Math.max(IB, startInMin);
+  const autoIn = brk.ratings.find(r => r >= minRequiredIn) || brk.ratings[brk.ratings.length - 1];
+  const In = cfg.manualIn ? Number(cfg.manualIn) : autoIn;
+  const I2 = Number((In * brk.i2Factor).toFixed(2));
+
+  // Min cross-section floor (KEC 231.3.1)
+  const minFloor = cfg.load === "control" ? 1.5 : 2.5;
+  const maxVdrop = KEC_DATA.maxVdropPercent(cfg.supply, cfg.load, Number(cfg.length));
+
+  // Evaluate every standard cable size (1.5 ~ 300 mm2)
+  const candidates = KEC_DATA.sizes.map(size => {
+    const baseA = KEC_DATA.ampacity[cond][cable.insulation][size][method];
+    if (baseA === null) {
+      return { size, baseA: null, IZ: null, eV: null, ePct: null, pass: false, dropReason: "표 없음 (방법 F는 25㎟~)" };
+    }
+    const IZ = Number((baseA * totalFactor).toFixed(2));
+    const eV = Number(((vrule.coeff * Number(cfg.length) * IB) / (1000 * size)).toFixed(2));
+    const ePct = Number(((eV / vrule.baseV) * 100).toFixed(2));
+    const condFloor = size >= minFloor;
+    const condAmpIB = IZ >= effectiveIB;
+    const condCo1 = IB <= In && In <= IZ;
+    const condCo2 = I2 <= Number((1.45 * IZ).toFixed(2));
+    const condVd = ePct <= maxVdrop;
+
+    const reasons = [];
+    if (!condFloor) reasons.push(`최소단면적 미달(${minFloor}㎟ 규정)`);
+    if (!condAmpIB) reasons.push(`허용전류 부족(IZ ${IZ}A < ${effectiveIB}A)`);
+    else if (!condCo1) reasons.push(In < IB ? `차단기(${In}A) < 부하(${IB}A)` : `보호협조 탈락(IZ ${IZ}A < In ${In}A)`);
+    if (!condCo2) reasons.push(`규약동작 탈락(I2 ${I2}A > 1.45×IZ ${(1.45*IZ).toFixed(1)}A)`);
+    if (!condVd) reasons.push(`전압강하 초과(${ePct}% > ${maxVdrop}%)`);
+
+    return {
+      size, baseA, IZ, eV, ePct,
+      condFloor, condAmpIB, condCo1, condCo2, condVd,
+      pass: reasons.length === 0,
+      dropReason: reasons.join(" · ")
+    };
+  });
+
+  // Pick surviving smallest cable (or manualSize if user tests one)
+  const autoPick = candidates.find(c => c.pass) || null;
+  const isManualIn = Boolean(cfg.manualIn);
+  const isManualSize = Boolean(cfg.manualSize);
+  const isManual = isManualIn || isManualSize;
+  const selected = isManualSize
+    ? (candidates.find(c => c.size === Number(cfg.manualSize)) || autoPick)
+    : autoPick;
+
+  // Guardrail 3: Oversized accidental-tap detection (>= 2 steps above autoPick)
+  let oversizedSteps = 0;
+  let oversizedWarning = false;
+  if (isManualSize && autoPick && selected && selected.pass) {
+    const autoIdx = KEC_DATA.sizes.indexOf(autoPick.size);
+    const selIdx = KEC_DATA.sizes.indexOf(selected.size);
+    if (autoIdx >= 0 && selIdx - autoIdx >= 2) {
+      oversizedSteps = selIdx - autoIdx;
+      oversizedWarning = true;
+    }
+  }
+
+  // Warnings
+  if (cfg.ceiling && cfg.conduit === "pvc" && (cfg.place === "wall_conduit" || cfg.place === "insulated_wall")) {
+    warnings.push({ type: "err", msg: "이중천장(반자 속)에는 합성수지관(CD·PVC관)을 시설할 수 없습니다(2022.01.01 시행). 금속관이나 케이블 배선으로 바꾸세요.", fix: "metal" });
+  }
+  if (Number(cfg.harmonics) === 20) {
+    warnings.push({
+      type: "info",
+      msg: cfg.phase === "three4w"
+        ? "제3고조파(THDi 15~33%) 반영 완료: 허용전류 저감계수 0.86을 적용해 선정했습니다. 중성선은 선도체와 같거나 큰 굵기를 유지하세요 (KEC 231.3.2)."
+        : "제3고조파(THDi 15~33%) 반영 완료: 허용전류 저감계수 0.86을 적용해 선정했습니다 (표 H252-5-1)."
+    });
+  } else if (Number(cfg.harmonics) === 40 && cfg.phase === "three4w") {
+    warnings.push({
+      type: "info",
+      msg: "제3고조파 33% 초과 반영 완료: 3상 4선식 중성선 전류 1.45×IB(" + effectiveIB + "A) 기준으로 전선 굵기를 자동 선정했습니다 (KEC 231.3.2 · 중성선 축소 불가)."
+    });
+  }
+  if (sSec >= 5 || (beta >= 8 && IB > 0)) {
+    warnings.push({ type: "warn", msg: "기동시간 5초 이상 또는 기동전류 8배 이상 전동기입니다. 제조사 특성곡선의 규약동작배율(δ)을 반드시 확인하세요." });
+  } else if (beta >= 6) {
+    warnings.push({ type: "warn", msg: `기동전류가 정격의 ${beta}배입니다. 기동 중 차단기가 떨어지지 않는지 차단기 제조사 특성곡선을 확인하세요.` });
+  }
+  if (Number(cfg.length) > 200) {
+    warnings.push({ type: "warn", msg: `배선 길이 ${cfg.length}m: 100m 초과 전압강하 가산은 상한 0.5%에서 멈춥니다(현재 허용 ${maxVdrop}%).` });
+  }
+  if (cfg.breakerType === "mcb" && (IB > 125 || In > 125)) {
+    warnings.push({ type: "err", msg: "주택용 MCB 정격 범위는 380V 이하 · 125A 이하입니다. 산업용 MCCB로 전환하세요.", fix: "mccb" });
+  }
+
+  let pe = null, conduitRec = null, floorRaised = false;
+  if (selected && selected.size) {
+    pe = KEC_DATA.peMinSize(selected.size);
+    const calcOnlyMin = candidates.find(c => c.baseA !== null && c.condAmpIB && c.condCo1 && c.condCo2 && c.condVd);
+    if (calcOnlyMin && calcOnlyMin.size < minFloor && selected.size === minFloor) floorRaised = true;
+
+    if (selected.size >= 70) warnings.push({ type: "warn", msg: "70㎟ 이상 대구경은 도체 리액턴스 비중이 커지므로 간략식 외 일반식(임피던스) 전압강하 검토를 권장합니다." });
+    if (selected.size > 95) warnings.push({ type: "warn", msg: "95㎟ 초과 전선은 KC·KS 인증마크가 없을 경우 해당 KS표준에 따른 제조사 자체시험성적서 원본을 검사 시 확인해야 합니다." });
+    if (selected.size >= 240) warnings.push({ type: "warn", msg: "240㎟ 이상은 굴곡·포설이 어려우므로 동일 규격·동일 길이 병렬 포설(4가닥 이상은 버스덕트)을 함께 검토하세요." });
+
+    // Conduit calculation (1/3 fill ratio, PE included)
+    const peOD = KEC_DATA.wireOD.single[pe.std] || 10;
+    let wireArea = 0, wireDesc = "";
+    if (cable.coreType === "multi") {
+      const mKey = cfg.phase === "three4w" ? "multi4" : "multi3";
+      const cOD = KEC_DATA.wireOD[mKey][selected.size] || 30;
+      wireArea = Math.PI * (cOD / 2) ** 2 + Math.PI * (peOD / 2) ** 2;
+      wireDesc = `${cable.name} 1본(외경 약 ${cOD}mm) + 별도 PE 1가닥`;
+    } else {
+      const sOD = KEC_DATA.wireOD.single[selected.size] || 10;
+      const powerCnt = vrule.wiresWithPE - 1;
+      wireArea = powerCnt * Math.PI * (sOD / 2) ** 2 + Math.PI * (peOD / 2) ** 2;
+      wireDesc = `단심 총 ${vrule.wiresWithPE}가닥 (전력 ${powerCnt} + PE 1)`;
+    }
+    const reqArea = wireArea * 3;
+    const cList = KEC_DATA.conduitID[cfg.conduit] || KEC_DATA.conduitID.metal;
+    const cPick = cList.find(c => Math.PI * (c.id / 2) ** 2 >= reqArea);
+    conduitRec = {
+      spec: cPick ? cPick.name : "덕트 또는 트레이 시공 권장 (관경 초과)",
+      wireDesc,
+      fillRule: cfg.conduit === "flex" ? "관내 1/3 이하 권장" : "관내 단면적 1/3(33.3%) 이하",
+      wiresCount: vrule.wiresWithPE
+    };
+  }
+
+  return {
+    valid: true, cfg, cable, place, vrule, brk, method, cond,
+    tFactor, gFactor, hFactor, totalFactor, IB, effectiveIB,
+    startInMin, autoIn, In, I2, minFloor, maxVdrop,
+    candidates, autoPick, selected, pe, conduitRec, floorRaised, warnings,
+    isManual, isManualIn, isManualSize, oversizedSteps, oversizedWarning,
+    pass: Boolean(selected && selected.pass),
+    ttLimit: KEC_DATA.ttEarthLimit[Number(cfg.rcd)] || 1667
+  };
+}
+
+// ============================================================================
+// APP STATE & UI RENDERING
+// ============================================================================
+const STATE = {
+  openStep: 1,
+  phase: "three3w", load: "other", ib: 44, kw: 22, harmonics: 0,
+  cable: "FCV_MULTI", place: "wall_conduit", conduit: "metal", ceiling: false,
+  temp: 40, circuits: 1, layout: "bundled",
+  supply: "LV", length: 60,
+  breakerType: "mccb_iec", manualIn: "", mcbCurve: "C",
+  startSec: 4, beta: 7.2, delta: 5.8,
+  sys: "TN", rcd: 30, manualSize: ""
+};
+
+const COURSE_META = [
+  { step:1, name:"1.기계·IB", svg:'<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>' },
+  { step:2, name:"2.전선·자리", svg:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>' },
+  { step:3, name:"3.더위·뭉침", svg:'<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>' },
+  { step:4, name:"4.먼 거리", svg:'<path d="M3 12h18M7 8v8M12 10v4M17 8v8"/>' },
+  { step:5, name:"5.차단기", svg:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+  { step:6, name:"6.접지·배관", svg:'<path d="M12 3v11M5 14h14M7 18h10M10 22h4"/>' }
+];
+
+function wireCrossSvg(layers) {
+  const outer = layers[2] || layers[1];
+  const mid = layers[1];
+  const core = layers[0];
+  return `<svg class="wire-svg" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="18" fill="${outer}"/>
+    <circle cx="20" cy="20" r="13" fill="${mid}"/>
+    <circle cx="20" cy="20" r="7.5" fill="${core}"/>
+  </svg>`;
+}
+
+function buildStaticControls() {
+  // Cable cards
+  const gc = document.getElementById("grp-cable");
+  gc.innerHTML = Object.entries(KEC_DATA.cables).map(([k, c]) =>
+    `<button class="opt" data-val="${k}" type="button">
+      <div class="wire-card">${wireCrossSvg(c.layers)}
+        <div>${c.name}<small>${c.insulationLabel}</small></div>
+      </div>
+    </button>`
+  ).join("");
+
+  // Install places
+  const gp = document.getElementById("grp-place");
+  gp.innerHTML = Object.entries(KEC_DATA.installPlaces).map(([k, p]) =>
+    `<button class="opt" data-val="${k}" type="button">${p.label}<small>${p.desc}</small></button>`
+  ).join("");
+
+  // Glossary table
+  document.getElementById("dictTable").innerHTML =
+    `<thead><tr><th>현장 어르신 말씀</th><th>KEC 공식 기호</th><th>왜 따지나요?</th></tr></thead><tbody>` +
+    KEC_DATA.glossary.map(r => `<tr><td style="text-align:left;font-weight:700;">${r[0]}</td><td><b>${r[1]}</b></td><td style="text-align:left;white-space:normal;">${r[2]}</td></tr>`).join("") +
+    `</tbody>`;
+
+  document.getElementById("disclaimerFooter").innerHTML =
+    `<div>${KEC_DATA.meta.disclaimer}</div>` +
+    `<div class="copy-notice">${KEC_DATA.meta.copyright}</div>` +
+    `<div style="margin-top:2px;">${KEC_DATA.meta.usage}</div>`;
+}
+
+function setBtnGroup(id, val) {
+  document.querySelectorAll(`#${id} .opt`).forEach(b => b.classList.toggle("on", b.dataset.val === String(val)));
+}
+
+function openStep(step) {
+  STATE.openStep = Number(step);
+  document.querySelectorAll(".step-card").forEach(c => c.classList.toggle("open", Number(c.dataset.step) === STATE.openStep));
+  renderAll();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3600);
+}
+
+function syncManualControls(res) {
+  const selIn = document.getElementById("selInMode");
+  const selSz = document.getElementById("selSizeMode");
+  const brk = KEC_DATA.breakers[STATE.breakerType];
+  selIn.innerHTML = `<option value="">자동 추천 (${res.valid ? res.autoIn + " A" : "-"})</option>` +
+    brk.ratings.map(r => `<option value="${r}" ${String(r) === String(STATE.manualIn) ? "selected" : ""}>수동 시험: ${r} A</option>`).join("");
+
+  const autoSzLabel = res.valid && res.autoPick ? `${res.autoPick.size} ㎟` : "없음";
+  selSz.innerHTML = `<option value="">자동 최적 추천 (${autoSzLabel})</option>` +
+    KEC_DATA.sizes.map(sz => `<option value="${sz}" ${String(sz) === String(STATE.manualSize) ? "selected" : ""}>수동 시험: ${sz} ㎟</option>`).join("");
+
+  const autoBox = document.getElementById("autoSelectBox");
+  if (res.valid) {
+    autoBox.innerHTML = `자동 선정 결과: 차단기 <b>${res.autoIn} A</b> · 전선 굵기 <b>${autoSzLabel}</b>` +
+      (res.isManual ? ` <span style="color:var(--warn);"> (현재 수동 시험 중: ${res.In} A · ${res.selected ? res.selected.size + " ㎟" : "-"})</span>` : "");
+  } else {
+    autoBox.innerHTML = "⚠️ 앞 단계의 전선·시공자리 조합을 먼저 확인해 주세요.";
+  }
+}
+
+function renderAll() {
+  setBtnGroup("grp-phase", STATE.phase);
+  setBtnGroup("grp-load", STATE.load);
+  setBtnGroup("grp-harm", STATE.harmonics);
+  setBtnGroup("grp-cable", STATE.cable);
+  setBtnGroup("grp-place", STATE.place);
+  setBtnGroup("grp-supply", STATE.supply);
+  setBtnGroup("grp-btype", STATE.breakerType);
+  setBtnGroup("grp-sys", STATE.sys);
+
+  document.getElementById("inpIB").value = STATE.ib;
+  document.getElementById("inpKW").value = STATE.kw;
+  document.getElementById("selConduit").value = STATE.conduit;
+  document.getElementById("lblCeiling").textContent = STATE.ceiling ? "예 (이중천장 통과)" : "아니오";
+  document.getElementById("btnCeiling").classList.toggle("on", STATE.ceiling);
+  document.getElementById("selTemp").value = STATE.temp;
+  document.getElementById("selCircuits").value = STATE.circuits;
+  document.getElementById("selLayout").value = STATE.layout;
+  document.getElementById("inpLen").value = STATE.length;
+  document.getElementById("selMcbCurve").value = STATE.mcbCurve;
+  document.getElementById("selMcbCurve").disabled = STATE.breakerType !== "mcb";
+  document.getElementById("mcbCurveWrap").style.display = STATE.breakerType === "mcb" ? "block" : "none";
+  document.getElementById("inpStartSec").value = STATE.startSec;
+  document.getElementById("inpBeta").value = STATE.beta;
+  document.getElementById("inpDelta").value = STATE.delta;
+  document.getElementById("selRcd").value = STATE.rcd;
+  document.getElementById("ttRcdWrap").style.display = STATE.sys === "TT" ? "block" : "none";
+
+  // kW estimate display
+  const kw = Number(STATE.kw || 0);
+  const estA = STATE.phase === "single2w"
+    ? (kw * 1000) / (220 * 0.85)
+    : (kw * 1000) / (Math.sqrt(3) * 380 * 0.85 * 0.90);
+  document.getElementById("kwEstBox").innerHTML =
+    `어림 전류: <b>약 ${estA.toFixed(1)} A</b> (역률 0.85${STATE.phase === "single2w" ? "" : " · 효율 0.90"} 기준) — <b>실제 명판 A 확인 필요</b>`;
+
+  // Cable detail info
+  const cab = KEC_DATA.cables[STATE.cable];
+  document.getElementById("cableInfoBox").innerHTML =
+    `<b>${cab.fullName}</b><br>${cab.insulationLabel} · ${cab.note}`;
+
+  // Place button disabled hint for single-core wires
+  document.querySelectorAll("#grp-place .opt").forEach(b => {
+    const m = KEC_DATA.installPlaces[b.dataset.val].map[cab.coreType];
+    b.classList.toggle("disabled", m === null);
+  });
+
+  const res = calculateKEC(STATE);
+  syncManualControls(res);
+
+  // Course map & sticky path bar
+  document.getElementById("courseMap").innerHTML = COURSE_META.map(c =>
+    `<button class="cnode ${STATE.openStep === c.step ? "active" : (c.step < STATE.openStep ? "done" : "")}" data-go="${c.step}" type="button">
+      <svg viewBox="0 0 24 24">${c.svg}</svg><span>${c.name}</span>
+    </button>`
+  ).join("");
+
+  const phaseShort = STATE.phase === "single2w" ? "단상" : (STATE.phase === "three4w" ? "3상4선" : "3상");
+  const stepShortVals = {
+    1: `${phaseShort} ${STATE.ib}A`,
+    2: `${cab.name.split(" ")[0]} ${res.method || "불가"}`,
+    3: `${STATE.temp}℃·${STATE.circuits}회로`,
+    4: `${STATE.length}m`,
+    5: res.valid ? `${res.In}A` : "-",
+    6: `${STATE.sys}·PE ${res.valid && res.pe ? res.pe.std + "㎟" : "-"}`
+  };
+  const prevChips = COURSE_META
+    .filter(c => c.step < STATE.openStep)
+    .map(c => `<button type="button" class="path-chip" data-go="${c.step}" title="${c.name} 단계로 이동">${stepShortVals[c.step]}</button>`)
+    .join('<span class="path-arr">·</span>');
+  const curMeta = COURSE_META.find(c => c.step === STATE.openStep);
+  const pathBarEl = document.getElementById("pathBar");
+  pathBarEl.innerHTML =
+    (prevChips ? `${prevChips}<span class="path-arr">·</span>` : "") +
+    `<span class="here">${curMeta.name} (${stepShortVals[STATE.openStep]})</span><span class="path-arr">➔</span>` +
+    `<button type="button" class="path-jump" onclick="scrollToResult()" title="아래 최종 결과로 이동">${res.valid && res.selected ? `${res.isManual ? "수동: " : "결론: "}${res.selected.size}㎟ · ${res.In}A` : "⚠️ 조건 확인"}</button>`;
+  const hereEl = pathBarEl.querySelector(".here");
+  if (hereEl && pathBarEl.scrollWidth > pathBarEl.clientWidth) {
+    pathBarEl.scrollLeft = Math.max(0, hereEl.offsetLeft - 48);
+  }
+
+  // Step summaries
+  document.getElementById("sum-1").textContent = `${KEC_DATA.vdropRule[STATE.phase].label.split(" ")[0]} · ${STATE.ib}A`;
+  document.getElementById("sum-2").textContent = `${cab.name.split(" ")[0]} · ${res.method || "시공불가"}`;
+  document.getElementById("sum-3").textContent = `${STATE.temp}℃ · ${STATE.circuits}회로 (×${res.valid ? res.totalFactor : "-"})`;
+  document.getElementById("sum-4").textContent = `${STATE.length}m · 허용 ${KEC_DATA.maxVdropPercent(STATE.supply, STATE.load, Number(STATE.length))}%`;
+  document.getElementById("sum-5").textContent = res.valid ? `${res.In}A (${STATE.breakerType === "mcb" ? "MCB " + STATE.mcbCurve + "형" : "MCCB"})` : "-";
+  document.getElementById("sum-6").textContent = `${STATE.sys} · PE ${res.valid && res.pe ? res.pe.std + "㎟" : "-"}`;
+
+  // Helper boxes inside steps
+  if (res.valid) {
+    document.getElementById("factorBox").innerHTML =
+      `적용 공식: <b>IZ = 40℃ 기준표 × 온도(${res.tFactor.toFixed(2)}) × 집합(${res.gFactor.toFixed(2)})${res.hFactor < 1 ? ` × 고조파(${res.hFactor})` : ""} = 기준표 × ${res.totalFactor}</b>` +
+      (Number(STATE.temp) < 40 ? ` <br>※ 주위온도 ${STATE.temp}℃도 안전측 보수 원칙으로 <b>1.00 고정</b>합니다.` : "");
+    const vr = res.vrule;
+    document.getElementById("vdropRuleBox").innerHTML =
+      `간략식: <b>e = ${vr.coeff} × L × I ÷ (1000 × A)</b>, 분모 <b>${vr.baseV}V</b> · 허용 한계 <b>${res.maxVdrop}%</b> (분기 권장 2%)`;
+  }
+  document.getElementById("earthBox").innerHTML = STATE.sys === "TT"
+    ? `TT 계통 ${STATE.rcd}mA RCD 접지저항 한계: <b>Ra ≤ ${KEC_DATA.ttEarthLimit[STATE.rcd]} Ω</b> (안전율 고려 <b>100 Ω 이하 권장</b>)`
+    : `${STATE.sys} 계통: 주 접지도체 최소 <b>구리 6㎟</b> (피뢰시스템 접속 시 <b>16㎟</b>), 보호도체(PE)는 상도체 굵기 연동.`;
+
+  renderResult(res);
+  notifyParentHeight();
+}
+
+function renderResult(res) {
+  const mount = document.getElementById("resultMount");
+  if (!res.valid) {
+    mount.innerHTML = `<div class="result-box fail">
+      <div class="status-pill fail">🚨 조합 불가 — 조건을 바꿔 주세요</div>
+      <p style="margin:6px 0 12px;font-weight:700;">${res.reason}</p>
+      <button class="abtn blue" type="button" onclick="quickFixCable('${res.fixCable}')">🔧 F-CV 다심케이블(90℃)로 자동 전환하기</button>
+    </div>`;
+    return;
+  }
+
+  const s = res.selected;
+  const ok = res.pass;
+  const gbNote = (res.cable.coreType === "multi" && res.method === "B2" && res.cond === 3 && [10,16,25].includes(s ? s.size : 0))
+    ? `<li><b>블로그 3·9편 표 6-6 대조:</b> 공식 원표(KEC핸드북 표 230-1-2-4) 반올림은 10·16·25㎟가 55·73·96A이며, 가이드북 표 6-6은 소수점 버림으로 54·72·95A를 적용합니다(결론 동일).</li>` : "";
+
+  const warnHtml = res.warnings.map(w =>
+    `<div class="alert ${w.type}">${w.type === "err" ? "🚨 " : (w.type === "info" ? "ℹ️ " : "⚠️ ")}${w.msg}` +
+    (w.fix === "metal" ? `<br><button class="fix-btn" type="button" onclick="STATE.conduit='metal';renderAll();">🔧 금속관으로 바로 바꾸기</button>` : "") +
+    (w.fix === "mccb" ? `<br><button class="fix-btn" type="button" onclick="STATE.breakerType='mccb_iec';STATE.manualIn='';renderAll();">🔧 산업용 MCCB로 전환하기</button>` : "") +
+    `</div>`
+  ).join("");
+
+  const fixBar = !ok ? `<div class="alert err">
+    🚨 현재 선택한 조건(${s ? s.size + "㎟" : "규격초과"} / ${res.In}A)이 KEC 기준에 불합격입니다. 아래 버튼으로 바로 해결하세요.<br>
+    ${res.autoPick ? `<button class="fix-btn" type="button" onclick="STATE.manualSize='';STATE.manualIn='';renderAll();">🔧 합격 조합(${res.autoPick.size}㎟ + ${res.autoIn}A)으로 자동 맞춤</button>` : ""}
+    ${STATE.place !== "ladder_tray" && res.cable.allowDirectTray ? `<button class="fix-btn" type="button" onclick="STATE.place='ladder_tray';STATE.manualSize='';renderAll();">🔧 사다리 트레이(E/F)로 바꾸기</button>` : ""}
+  </div>` : "";
+
+  const peText = res.pe
+    ? (res.pe.calcMin === res.pe.std ? `${res.pe.std} ㎟` : `${res.pe.std} ㎟ (규정최소 ${res.pe.calcMin}㎟)`)
+    : "-";
+
+  const candRows = res.candidates.map(c => {
+    const cls = s && c.size === s.size ? (c.pass ? "pick" : "drop") : (c.pass ? "" : "drop");
+    return `<tr class="${cls}">
+      <td><b>${c.size} ㎟</b></td>
+      <td>${c.baseA === null ? "—" : c.baseA + " A"}</td>
+      <td>${c.IZ === null ? "—" : c.IZ + " A"}</td>
+      <td>${c.ePct === null ? "—" : c.eV + "V (" + c.ePct + "%)"}</td>
+      <td style="text-align:left;white-space:normal;">${c.pass ? "✅ 합격" : "❌ " + c.dropReason}</td>
+      <td>${c.baseA !== null ? `<button type="button" style="cursor:pointer;padding:2px 7px;border-radius:6px;border:1px solid var(--line);" onclick="STATE.manualSize=${c.size};renderAll();">시험</button>` : ""}</td>
+    </tr>`;
+  }).join("");
+
+  const manualBanner = res.isManual ? `<div class="sim-banner">
+    <span>⚠️ 수동 시뮬레이션 중입니다 (자동 최적값: <b>${res.autoPick ? res.autoPick.size + "㎟" : "-"} · ${res.autoIn}A</b>)</span>
+    <button class="fix-btn" type="button" onclick="resetManual()" style="margin:0;">↺ 자동 추천으로 되돌리기</button>
+  </div>` : "";
+
+  const oversizedAlert = res.oversizedWarning ? `<div class="alert warn">
+    ⚠️ <b>과다 규격 확인:</b> 기준은 통과하지만 자동 추천(<b>${res.autoPick.size}㎟</b>)보다 <b>${res.oversizedSteps}단계 큰 규격(${s.size}㎟)</b>이 수동 선택되어 있습니다. 실수로 누르셨다면 자동 추천으로 되돌리세요.<br>
+    <button class="fix-btn" type="button" onclick="resetManual()">↺ 자동 최적 추천(${res.autoPick.size}㎟)으로 되돌리기</button>
+  </div>` : "";
+
+  mount.innerHTML = `<div class="result-box ${ok ? "" : "fail"}">
+    ${manualBanner}
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span class="status-pill ${ok ? "pass" : "fail"}">${ok ? (res.isManual ? "✅ 수동 시험 합격" : "✅ 합격 · 이곳에는 이걸 쓰세요") : "🚨 불합격 · 조건 수정 필요"}</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">추천 전선 굵기 (${res.method})</div>
+        <div class="kpi-val">${s ? s.size + " ㎟" : "단일 규격 초과"}</div>
+        <div class="kpi-sub">${res.cable.name} · 보정 IZ ${s ? s.IZ + "A" : "-"}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">추천 차단기 (${res.brk.label.split(" ")[0]})</div>
+        <div class="kpi-val">${res.In} A</div>
+        <div class="kpi-sub">I2 = ${res.I2}A ≤ 1.45×IZ(${s ? (1.45*s.IZ).toFixed(1) : "-"}A)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">전압강하 (${STATE.length}m)</div>
+        <div class="kpi-val">${s ? s.ePct + " %" : "-"}</div>
+        <div class="kpi-sub">${s ? s.eV + "V / " + res.vrule.baseV + "V" : ""} · 허용 ${res.maxVdrop}% 이내</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">보호도체(PE) · 전선관</div>
+        <div class="kpi-val">${peText}</div>
+        <div class="kpi-sub">${res.conduitRec ? res.conduitRec.spec : "-"}</div>
+      </div>
+    </div>
+
+    ${fixBar}
+    ${oversizedAlert}
+    ${warnHtml}
+
+    <div class="story">
+      <h3>왜 이 조합 하나만 남았나요?</h3>
+      <ul>
+        <li><b>1. 부하와 차단기:</b> 설계전류 <b>IB = ${res.IB}A</b>${res.startInMin > res.IB ? `에 기동 조건(β ${STATE.beta} ÷ δ ${STATE.delta} → 최소 ${res.startInMin}A)을 반영해` : "를 넘기기 위해"} 표준 차단기 <b>In = ${res.In}A</b>(${res.brk.label})를 선정했습니다.</li>
+        <li><b>2. 전선 체력(허용전류):</b> <b>${res.cable.name} · 공사방법 ${res.method}(${res.cond}도체)</b> 40℃ 기준표에 온도(${res.tFactor}) × 집합(${res.gFactor})${res.hFactor < 1 ? ` × 고조파(${res.hFactor})` : ""}를 곱해 <b>IZ = ${s ? s.IZ : "-"}A</b>를 확보했습니다.${res.floorRaised ? ` (계산상 1.5㎟도 가능하나 KEC 231.3.1 최소단면적 규정에 따라 <b>2.5㎟</b>로 올렸습니다.)` : ""}</li>
+        <li><b>3. 전압강하 탈락 검증:</b> ${STATE.length}m 구간 전압강하는 <b>${s ? s.ePct : "-"}%</b> (${s ? s.eV : "-"}V ÷ ${res.vrule.baseV}V)로 ${STATE.supply === "LV" ? "저압" : "고압 이상"} ${STATE.load === "lighting" ? "조명" : "동력·기타"} 기준 <b>${res.maxVdrop}% 이내</b>입니다 (분기회로 권장 2%).</li>
+        <li><b>4. 과부하 보호협조 (KEC 212.4):</b> 조건 1 <b>${res.IB} ≤ ${res.In} ≤ ${s ? s.IZ : "-"}</b>, 조건 2 <b>I2(${res.I2}A) ≤ 1.45×IZ(${s ? (1.45*s.IZ).toFixed(1) : "-"}A)</b> → <b>${ok ? "두 조건 모두 합격" : "불합격"}</b>.</li>
+        <li><b>5. 접지·배관:</b> 상도체 ${s ? s.size : "-"}㎟ 기준 보호도체 <b>PE ${peText}</b>, 배관은 <b>${res.conduitRec ? `${res.conduitRec.wireDesc} → ${res.conduitRec.spec} (${res.conduitRec.fillRule})` : "-"}</b>.${STATE.sys === "TT" ? ` TT 계통 ${STATE.rcd}mA RCD 접지저항 한계 <b>${res.ttLimit}Ω 이하</b>(100Ω 권장).` : ""}</li>
+        ${gbNote}
+      </ul>
+      <div style="margin-top:16px;font-size:.82em;color:var(--muted);">
+        <b>적용 근거(화이트리스트):</b> ${KEC_DATA.citations.overload} · ${KEC_DATA.citations.voltageDrop} · ${res.cond === 2 ? KEC_DATA.citations.ampacity2c : KEC_DATA.citations.ampacity3c} · ${KEC_DATA.citations.tempGroup} · ${KEC_DATA.citations.peSize}
+      </div>
+    </div>
+
+    <div class="act-bar">
+      <button class="abtn blue" type="button" ${ok ? 'onclick="openPrintReport()"' : 'disabled title="불합격 조합은 제출용 계산서로 출력할 수 없습니다"'}>${ok ? "📘 감리·제출용 계산서 PDF (A4 2쪽)" : "🔒 불합격 조합은 제출용 PDF 출력 불가"}</button>
+      <button class="abtn blue" type="button" onclick="copySummary()">📘 카톡·문자용 결과 복사</button>
+    </div>
+
+    <details class="cand">
+      <summary>🔎 후보 전선 탈락 내역 전체 보기 (1.5 ~ 300㎟ 클릭 시 직접 시험 가능)</summary>
+      <div class="tbl-wrap">
+        <table class="dt">
+          <thead><tr><th>굵기</th><th>40℃ 기준</th><th>보정 IZ</th><th>전압강하</th><th>판정 및 탈락 사유</th><th>시험</th></tr></thead>
+          <tbody>${candRows}</tbody>
+        </table>
+      </div>
+    </details>
+  </div>`;
+}
+
+function quickFixCable(cKey) {
+  STATE.cable = cKey;
+  STATE.manualSize = "";
+  renderAll();
+}
+function resetManual() {
+  STATE.manualSize = "";
+  STATE.manualIn = "";
+  const box = document.getElementById("manualSimBox");
+  if (box) box.open = false;
+  renderAll();
+  showToast("자동 최적 추천으로 되돌렸습니다.");
+}
+function scrollToResult() {
+  const el = document.getElementById("resultSection");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function copySummary() {
+  const res = calculateKEC(STATE);
+  if (!res.valid || !res.selected) return showToast("복사할 유효 결과가 없습니다.");
+  const s = res.selected;
+  const txt = [
+    `[KEC 실무 전선·차단기 산출 요약 (기중 40℃ 기준)]`,
+    `• 조건: ${res.vrule.label}, IB=${res.IB}A, ${res.cable.name}, ${res.place.label}(${res.method}), ${STATE.temp}℃, ${STATE.circuits}회로, ${STATE.length}m`,
+    `• 추천 전선: ${s.size}㎟ (기준 ${s.baseA}A × 온도 ${res.tFactor} × 집합 ${res.gFactor} = IZ ${s.IZ}A)`,
+    `• 추천 차단기: ${res.In}A (${res.brk.label}) | 보호협조 ${res.IB} ≤ ${res.In} ≤ ${s.IZ}, I2 ${res.I2} ≤ ${(1.45*s.IZ).toFixed(1)}A`,
+    `• 전압강하: ${s.eV}V / ${res.vrule.baseV}V = ${s.ePct}% (허용 ${res.maxVdrop}% 이내)`,
+    `• 접지·배관: PE ${res.pe.std}㎟ | ${res.conduitRec.spec} (${res.conduitRec.wireDesc})`,
+    `• 근거: ${KEC_DATA.citations.overload}, ${KEC_DATA.citations.voltageDrop}, ${KEC_DATA.citations.tempGroup}`
+  ].join("\n");
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast("카톡·문자용 7줄 요약을 복사했습니다!"))
+      .catch(() => fallbackCopy(txt));
+  } else fallbackCopy(txt);
+}
+
+function fallbackCopy(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast("계산 결과를 복사했습니다!"); }
+  catch (e) { showToast("복사 권한이 제한되어 있습니다."); }
+  document.body.removeChild(ta);
+}
+
+// ============================================================================
+// INDEPENDENT A4 2-PAGE PRINT REPORT (window.open + auto-highlighted table)
+// ============================================================================
+function openPrintReport() {
+  const res = calculateKEC(STATE);
+  if (!res.valid || !res.selected || !res.pass) {
+    return showToast("불합격 조합은 제출용 계산서로 출력할 수 없습니다.");
+  }
+  const s = res.selected;
+  const cols = ["A1","A2","B1","B2","C","D1","D2","E","F"];
+  const tblObj = KEC_DATA.ampacity[res.cond][res.cable.insulation];
+
+  // Table A: Ampacity reference table (row + col + exact intersection highlight)
+  const tableRows = KEC_DATA.sizes.map(sz => {
+    const isRow = sz === s.size;
+    return `<tr class="${isRow ? "hl-row" : ""}"><th>${sz}</th>` + cols.map(c => {
+      const v = tblObj[sz][c];
+      const isCell = isRow && c === res.method;
+      const isCol = c === res.method;
+      return `<td class="${isCell ? "hl-cell" : (isCol ? "hl-col" : "")}">${v === null ? "—" : v}</td>`;
+    }).join("") + `</tr>`;
+  }).join("");
+
+  // Table B1: Temperature correction table with active cell highlight
+  const tempCols = [
+    { key: 40, label: "≤40℃", xlpe: "1.00", pvc: "1.00" },
+    { key: 45, label: "45℃",  xlpe: "0.95", pvc: "0.90" },
+    { key: 50, label: "50℃",  xlpe: "0.90", pvc: "0.81" },
+    { key: 55, label: "55℃",  xlpe: "0.83", pvc: "0.70" },
+    { key: 60, label: "60℃",  xlpe: "0.78", pvc: "0.57" },
+    { key: 65, label: "65℃",  xlpe: "0.71", pvc: "—" }
+  ];
+  const curTempKey = Number(STATE.temp) <= 40 ? 40 : Number(STATE.temp);
+  const curIns = res.cable.insulation; // "XLPE" or "PVC"
+  const tempHeader = tempCols.map(t => `<th class="${t.key === curTempKey ? "hl-th" : ""}">${t.label}</th>`).join("");
+  const tempXlpeRow = `<tr class="${curIns === "XLPE" ? "hl-row" : ""}"><th class="${curIns === "XLPE" ? "hl-th" : ""}">XLPE·EPR (90℃)</th>` +
+    tempCols.map(t => {
+      const isCell = curIns === "XLPE" && t.key === curTempKey;
+      const isCol = t.key === curTempKey;
+      return `<td class="${isCell ? "hl-cell" : (isCol ? "hl-col" : "")}">${t.xlpe}</td>`;
+    }).join("") + `</tr>`;
+  const tempPvcRow = `<tr class="${curIns === "PVC" ? "hl-row" : ""}"><th class="${curIns === "PVC" ? "hl-th" : ""}">PVC (70℃)</th>` +
+    tempCols.map(t => {
+      const isCell = curIns === "PVC" && t.key === curTempKey;
+      const isCol = t.key === curTempKey;
+      return `<td class="${isCell ? "hl-cell" : (isCol ? "hl-col" : "")}">${t.pvc}</td>`;
+    }).join("") + `</tr>`;
+
+  // Table B2: Group reduction table for selected layout with active cell highlight
+  const layoutNames = {
+    bundled: "기중·벽면 묶음·매설·전선관 수납",
+    solidTray: "벽·막힘형 트레이 단일층",
+    woodCeiling: "목재 천장면 아래 직접 고정",
+    ventTray: "환기형 트레이 단일층",
+    ladder: "사다리 지지대·클리트 단일층"
+  };
+  const grpCounts = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const curCirc = Number(STATE.circuits);
+  const activeGrpKey = grpCounts.includes(curCirc) ? curCirc : 9;
+  const grpHead = grpCounts.map(n => `<th class="${n === activeGrpKey ? "hl-th" : ""}">${n === 9 ? "9+" : n}회로</th>`).join("");
+  const grpRow = `<tr class="hl-row"><th class="hl-th">${layoutNames[STATE.layout] || "묶음·관내"}</th>` +
+    grpCounts.map(n => {
+      const val = KEC_DATA.getGroupFactor(STATE.layout, n).toFixed(2);
+      const isCell = n === activeGrpKey;
+      return `<td class="${isCell ? "hl-cell" : ""}">${val}</td>`;
+    }).join("") + `</tr>`;
+
+  // Table C: PE min size rule highlight
+  const peRuleIdx = s.size <= 16 ? 0 : (s.size <= 35 ? 1 : 2);
+  const peTableHtml = `<table>
+    <thead><tr><th>상도체 단면적 (S)</th><th>보호도체(PE) 최소 기준</th><th>이번 계산 적용</th></tr></thead>
+    <tbody>
+      <tr class="${peRuleIdx === 0 ? "hl-row" : ""}"><td>S ≤ 16 ㎟</td><td class="${peRuleIdx === 0 ? "hl-cell" : ""}">S (상도체와 동일)</td><td class="${peRuleIdx === 0 ? "hl-cell" : ""}">${peRuleIdx === 0 ? `상도체 ${s.size}㎟ → PE ${res.pe.std}㎟` : "—"}</td></tr>
+      <tr class="${peRuleIdx === 1 ? "hl-row" : ""}"><td>16 &lt; S ≤ 35 ㎟</td><td class="${peRuleIdx === 1 ? "hl-cell" : ""}">16 ㎟</td><td class="${peRuleIdx === 1 ? "hl-cell" : ""}">${peRuleIdx === 1 ? `상도체 ${s.size}㎟ → PE ${res.pe.std}㎟` : "—"}</td></tr>
+      <tr class="${peRuleIdx === 2 ? "hl-row" : ""}"><td>S &gt; 35 ㎟</td><td class="${peRuleIdx === 2 ? "hl-cell" : ""}">S ÷ 2 (표준 규격 올림)</td><td class="${peRuleIdx === 2 ? "hl-cell" : ""}">${peRuleIdx === 2 ? `상도체 ${s.size}㎟ → 최소 ${res.pe.calcMin}㎟ → 발주 ${res.pe.std}㎟` : "—"}</td></tr>
+    </tbody>
+  </table>`;
+
+  const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>전선굵기_차단기_산출서</title>
+  <style>
+    @page{ size:A4 portrait; margin:0; }
+    *{ box-sizing:border-box; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    html,body{ margin:0; padding:0; background:#fff; color:#111827; font-family:"Malgun Gothic","Noto Sans KR",sans-serif; font-size:9.8pt; line-height:1.42; }
+    .page{ position:relative; width:210mm; height:297mm; padding:13mm 14mm 15mm; page-break-after:always; break-after:page; overflow:hidden; }
+    .page:last-child{ page-break-after:auto; break-after:auto; }
+    h1{ font-size:14.5pt; margin:0 0 8px; color:#0f2342; border-bottom:2.5px solid #0f2342; padding-bottom:5px; }
+    h2{ font-size:10.8pt; margin:11px 0 5px; color:#0f2342; }
+    .sub-tag{ font-size:8.8pt; color:#475569; margin:0 0 9px; }
+    .box{ border:1.5px solid #334155; border-radius:7px; padding:8px 11px; background:#ffffff; margin-bottom:9px; }
+    .conclusion{ border:2px solid #111827; background:#ffffff; border-radius:8px; padding:9px 12px; margin-bottom:10px; }
+    .conclusion .big{ font-size:13pt; font-weight:900; color:#111827; }
+    .conclusion .small{ font-size:9pt; color:#334155; font-weight:700; margin-top:2px; }
+    table{ width:100%; border-collapse:collapse; margin-bottom:8px; font-size:8.7pt; }
+    th,td{ border:1px solid #64748b; padding:4px 5px; text-align:center; background:#ffffff; color:#111827; }
+    th{ background:#ffffff; color:#111827; font-weight:800; border-bottom:1.5px solid #111827; }
+    .left{ text-align:left; }
+    .tbl-compact td,.tbl-compact th{ padding:2.8px 4px; font-size:8.1pt; }
+    .hl-th{ background:#fef9c3 !important; color:#111827 !important; font-weight:900 !important; }
+    .hl-col{ background:#fefce8 !important; color:#111827 !important; }
+    .hl-row th{ background:#fef9c3 !important; color:#111827 !important; font-weight:900 !important; }
+    .hl-row td{ background:#fef9c3 !important; color:#111827 !important; }
+    .hl-cell{ background:#fef9c3 !important; color:#111827 !important; font-weight:900 !important; border:2px solid #b45309 !important; }
+    .pass-cell{ background:#ffffff !important; color:#111827 !important; font-weight:900; }
+    .cite-box{ font-size:8.3pt; color:#111827; background:#ffffff; border:1px solid #64748b; border-radius:6px; padding:6px 9px; line-height:1.45; }
+    .page-num{ position:absolute; bottom:7mm; left:0; right:0; text-align:center; font-size:9pt; font-weight:700; color:#64748b; }
+  </style></head><body>
+  <div class="page">
+    <h1>KEC 실무 전선 굵기 · 차단기 보호협조 산출서</h1>
+    <div class="sub-tag">적용 기준: ${KEC_DATA.meta.basisLabel}${res.isManual ? ` | <b>[수동 지정 검증 · 자동 최적값: ${res.autoPick ? res.autoPick.size + "㎟" : "-"} / ${res.autoIn}A]</b>` : ""}</div>
+    <div class="conclusion">
+      <div class="big">최종 선정: ${res.cable.name} ${s.size} ㎟ + ${res.In} A (${res.brk.label})</div>
+      <div class="small">보정 허용전류 IZ = ${s.IZ} A · 전압강하 ${s.ePct}% (허용 ${res.maxVdrop}% 이내) · 보호도체 PE ${res.pe.std} ㎟ · 전선관 ${res.conduitRec.spec}</div>
+    </div>
+    <h2>① 목적과 의미</h2>
+    <div class="box">부하전류(IB ${res.IB}A)가 흐르는 회로에서 절연체 허용온도 초과에 의한 전선 과열·화재와 말단 전압강하를 막고, 과부하 시 전선이 손상되기 전에 차단기(${res.In}A)가 먼저 차단되도록 보호협조(KEC 212.4)를 검증한 약식 산출서입니다.</div>
+    <h2>② 현장 조건 및 최종 추천 결과</h2>
+    <table>
+      <tr><th>배전 방식</th><td>${res.vrule.label}</td><th>부하 성격</th><td>${STATE.load === "lighting" ? "조명" : (STATE.load === "control" ? "제어회로" : "동력·일반")}</td></tr>
+      <tr><th>설계전류 IB</th><td><b>${res.IB} A</b></td><th>전선 · 공사방법</th><td>${res.cable.name} · <b>${res.method}</b> (${res.cond}도체)</td></tr>
+      <tr><th>주위온도 · 회로수</th><td>${STATE.temp}℃(×${res.tFactor}) · ${STATE.circuits}회로(×${res.gFactor})</td><th>배선 길이 · 수전</th><td>${STATE.length}m · ${STATE.supply === "LV" ? "저압" : "고압 이상"} 수전</td></tr>
+      <tr><th>최종 추천 전선</th><td class="hl-cell">${s.size} ㎟ (IZ = ${s.IZ} A)</td><th>최종 추천 차단기</th><td class="hl-cell">${res.In} A (${res.brk.label})</td></tr>
+      <tr><th>보호도체 (PE)</th><td><b>${res.pe.std} ㎟</b> (최소 ${res.pe.calcMin}㎟)</td><th>전선관 추천</th><td>${res.conduitRec.spec} (${res.conduitRec.wireDesc})</td></tr>
+    </table>
+    <h2>③ 단계별 계산 과정 및 판정</h2>
+    <table>
+      <thead><tr><th>검증 항목</th><th>계산 과정</th><th>기준</th><th>판정</th></tr></thead>
+      <tbody>
+        <tr><td>허용전류 (IZ)</td><td class="left">기준표 ${s.baseA}A × 온도 ${res.tFactor} × 집합 ${res.gFactor}${res.hFactor<1?` × 고조파 ${res.hFactor}`:""} = <b>${s.IZ} A</b></td><td>IZ ≥ ${res.effectiveIB}A</td><td class="pass-cell">${s.condAmpIB ? "합격" : "불합격"}</td></tr>
+        <tr><td>전압강하 (e)</td><td class="left">e = ${res.vrule.coeff}×${STATE.length}×${res.IB}÷(1000×${s.size}) = ${s.eV}V → ÷${res.vrule.baseV}V = <b>${s.ePct}%</b></td><td>≤ ${res.maxVdrop}%</td><td class="pass-cell">${s.condVd ? "합격" : "불합격"}</td></tr>
+        <tr><td>보호협조 1식</td><td class="left">IB(${res.IB}A) ≤ In(${res.In}A) ≤ IZ(${s.IZ}A)</td><td>KEC 212.4</td><td class="pass-cell">${s.condCo1 ? "합격" : "불합격"}</td></tr>
+        <tr><td>보호협조 2식</td><td class="left">I2 = ${res.brk.i2Factor}×${res.In} = <b>${res.I2}A</b> ≤ 1.45×${s.IZ} = <b>${(1.45*s.IZ).toFixed(1)}A</b></td><td>KEC 212.4</td><td class="pass-cell">${s.condCo2 ? "합격" : "불합격"}</td></tr>
+      </tbody>
+    </table>
+    <h2>④ 적용 규정 근거</h2>
+    <div class="cite-box">
+      • ${KEC_DATA.citations.overload} · ${KEC_DATA.citations.voltageDrop} · ${KEC_DATA.citations.minSize}<br>
+      • ${res.cond === 2 ? KEC_DATA.citations.ampacity2c : KEC_DATA.citations.ampacity3c} · ${KEC_DATA.citations.ampacityTray}<br>
+      • ${KEC_DATA.citations.tempGroup} · ${KEC_DATA.citations.peSize}
+    </div>
+    <div class="page-num">1 / 2</div>
   </div>
+  <div class="page">
+    <h1>[별첨] 계산 근거표 — 적용 칸 하이라이트</h1>
+    <div class="sub-tag">이번 계산에 사용된 행·열과 적용 수치를 노란색 배경으로 강조했습니다. (${KEC_DATA.citations.handbook2024})</div>
+    <h2>A. 허용전류 기준표 (구리 · ${res.cable.insulation} 절연 · ${res.cond}도체 · 기중 40℃ / 지중 30℃)</h2>
+    <table class="tbl-compact">
+      <thead><tr><th>단면적(㎟)</th>${cols.map(c => `<th class="${c === res.method ? "hl-th" : ""}">${c}</th>`).join("")}</tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+    <div class="cite-box" style="margin-bottom:8px;">
+      <b>적용값 대조:</b> <b>${s.size} ㎟ · 방법 ${res.method} = ${s.baseA} A</b> × 온도(${res.tFactor}) × 집합(${res.gFactor})${res.hFactor<1?` × 고조파(${res.hFactor})`:""} = <b>${s.IZ} A</b> (40℃ 이하 주위온도는 안전측 1.00 고정)
+    </div>
+    <h2>B. 주위온도 보정계수 (표 230-1-3-1) 및 집합 감소계수 (표 230-1-3-b)</h2>
+    <table class="tbl-compact">
+      <thead><tr><th>절연체</th>${tempHeader}</tr></thead>
+      <tbody>${tempXlpeRow}${tempPvcRow}</tbody>
+    </table>
+    <table class="tbl-compact">
+      <thead><tr><th>배치 형태</th>${grpHead}</tr></thead>
+      <tbody>${grpRow}</tbody>
+    </table>
+    <h2>C. 보호도체(PE) 최소 단면적 기준 (KEC 142.3.2)</h2>
+    ${peTableHtml}
+    <div class="page-num">2 / 2</div>
+  </div>
+  <script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>
+  </body></html>`;
 
-  <footer id="disclaimer"></footer>
-</main>
+  const w = window.open("", "_blank", "width=900,height=1000");
+  if (!w) return showToast("팝업이 차단되었습니다. 카톡·네이버 앱이라면 오른쪽 위 메뉴(⋮) → [기본 브라우저(크롬·사파리)로 열기] 후 눌러 주세요.");
+  w.document.open(); w.document.write(html); w.document.close();
+}
 
-<script src="kec-data.js"></script>
-<script src="kec-engine.js"></script>
-<script src="kec-app.js"></script>
+// ============================================================================
+// QUICK TOOLS (3 FIELD UTILITIES)
+// ============================================================================
+const QT_COLOR = {
+  R: `<h3>예전 R상(흑색) → 현재 KEC: <span class="swatch" style="background:#78350f;"></span>L1 갈색</h3><p><b>함정 주의!</b> 지금 흑색은 L1이 아니라 <b>L2(두 번째 상)</b>입니다. 기존 설비 증설 시 기존 흑색 선 끝과 연결점에 <b>갈색(L1) 컬러 슬리브·밴드</b>를 영구 표기하세요.</p>`,
+  S: `<h3>예전 S상(적색) → 현재 KEC: <span class="swatch" style="background:#111;"></span>L2 흑색</h3><p>적색은 KEC 상별 색상에 없습니다. 신설 선은 <b>흑색(L2)</b>으로 시공하고, 기존 적색 선 연결부·종단부에 <b>흑색(L2) 슬리브</b>를 표기합니다.</p>`,
+  T: `<h3>예전 T상(청색) → 현재 KEC: <span class="swatch" style="background:#6b7280;"></span>L3 회색</h3><p><b>가장 위험한 함정!</b> 지금 청색은 상선이 아니라 <b>중성선(N)</b>입니다. 청색을 T상으로 오접속하지 않도록 반드시 검전기로 확인하고 기존 선 끝에 <b>회색(L3) 슬리브</b>를 남기세요.</p>`,
+  N: `<h3>예전 N선(백·회색) → 현재 KEC: <span class="swatch" style="background:#2563eb;"></span>N 청색</h3><p>예전 회색 중성선은 현재 L3 상선 색과 겹칩니다. 신설 중성선은 <b>청색(N)</b>, 기존 중성선 끝에는 <b>청색 마킹</b>을 하세요. (한전 PEN은 녹황+청색 마킹)</p>`,
+  E: `<h3>예전 접지선(단색 녹색) → 현재 KEC: <span class="swatch sw-pe"></span>PE 녹황교차</h3><p>보호도체(PE)는 <b>녹색 바탕에 노란 줄(녹황교차)</b> 전용이며 다른 상선 대용으로 절대 사용할 수 없습니다.</p>`
+};
+const QT_FIRE = {
+  power: `<h3>내화배선 적용 (840℃ · 30분 견딤)</h3><ul><li><b>전선:</b> FR-8 내화케이블, 내화 버스덕트, MI 케이블</li><li><b>대체 시공:</b> 내열전선(HFIX 등)을 금속관·합성수지관에 넣어 내화구조 벽·바닥 표면에서 <b>25mm 이상 매설</b></li><li><b>주의:</b> FR-CV는 '난연' 케이블이지 '내화' 케이블이 아니므로 소방 전원배선에 쓰면 검사 불합격!</li></ul>`,
+  ctrl: `<h3>내열배선 적용 (380℃ · 15분 견딤)</h3><ul><li><b>전선:</b> HFIX, FR-3, 난연성 CV (표시·경보·제어용)</li><li><b>시공:</b> 내열케이블은 케이블트레이 직접 포설 가능, 노출 배선 시 HFIX는 금속관 또는 금속제가요전선관 수납</li></ul>`,
+  detect: `<h3>자동화재탐지설비 감지기 회로</h3><ul><li><b>전선:</b> HFIX (450/750V 저독성 난연폴리올레핀절연전선)</li><li><b>필수 확인:</b> 감지기 사이는 <b>송배전식</b> 접속, 회로 맨 끝부분에 <b>종단저항</b> 설치 여부를 도통시험 전 눈으로 확인</li></ul>`
+};
+const QT_INS = {
+  lv500: `<h3>일반 저압 (500V 이하 · FELV)</h3><ul><li><b>DC 시험전압:</b> 500 V</li><li><b>합격 기준:</b> <b>1.0 MΩ 이상</b> (예전 0.1~0.4MΩ 합격 기준 폐지!)</li><li>선간 분리가 어려운 전자기기가 있으면 기기 접속 전에 측정 가능</li></ul>`,
+  lv1000: `<h3>500V 초과 저압 (500V 초과 ~ 1,000V 이하)</h3><ul><li><b>DC 시험전압:</b> 1,000 V</li><li><b>합격 기준:</b> <b>1.0 MΩ 이상</b></li></ul>`,
+  selv: `<h3>특별저압 (SELV · PELV, AC 50V / DC 120V 이하)</h3><ul><li><b>DC 시험전압:</b> 250 V</li><li><b>합격 기준:</b> <b>0.5 MΩ 이상</b> (단, 기본절연만 있는 FELV는 500V 측정 · 1.0MΩ 기준!)</li></ul>`,
+  spd: `<h3>SPD · 전자기기 분리 불가 시</h3><ul><li><b>DC 시험전압:</b> <b>250 V</b>로 낮춰 측정 가능</li><li><b>합격 기준:</b> 전압을 낮춰도 기준은 <b>1.0 MΩ 이상 유지!</b> (0.5MΩ 아님)</li><li>측정 기록에 "SPD 미분리로 250V 측정" 사유를 명시하세요.</li></ul>`,
+  live: `<h3>정전 불가 전로 (활선 점검)</h3><ul><li><b>판정 기준:</b> <b>저항성 누설전류(Ior) 1 mA 이하</b>이면 적합</li><li>LED·인버터 때문에 용량성 누설전류(Ioc)로 RCD가 자주 떨어지면 <b>IGR 누전차단기</b>로 교체 검토</li></ul>`
+};
+
+// ============================================================================
+// 16-ITEM AUTOMATED SELF VERIFICATION
+// ============================================================================
+function runVerification() {
+  const basePump = { phase:"three3w", load:"other", ib:44, harmonics:0, cable:"FCV_MULTI", place:"wall_conduit",
+    conduit:"metal", ceiling:false, temp:40, circuits:1, layout:"bundled", supply:"LV", length:60,
+    breakerType:"mccb_iec", manualIn:"", startSec:4, beta:7.2, delta:5.8, sys:"TN", rcd:30, manualSize:"" };
+
+  const tests = [
+    ["1. 3·9편 22kW 44A 사례", () => { const r = calculateKEC(basePump); return [r.selected.size===16 && r.In===63 && r.selected.ePct===1.34 && r.pe.std===16, `${r.selected.size}㎟ / ${r.In}A / ${r.selected.ePct}% / PE ${r.pe.std}㎟`]; }],
+    ["2. 35℃ 보수 1.00 고정", () => { const r = calculateKEC({...basePump, temp:35}); return [r.tFactor===1.00 && r.selected.IZ===73, `온도계수 ${r.tFactor}, IZ ${r.selected.IZ}A`]; }],
+    ["3. 45℃ 판정 (16㎟ 유지 합격)", () => { const r = calculateKEC({...basePump, temp:45}); return [r.selected.size===16 && r.selected.IZ===69.35 && r.pass, `73×0.95=${r.selected.IZ}A ≥ 63A → 16㎟ 유지`]; }],
+    ["3-1. 55℃ 상승 (16㎟ 탈락→25㎟)", () => { const r = calculateKEC({...basePump, temp:55}); return [r.selected.size===25 && r.pass, `16㎟(60.59A<63A) 탈락 → ${r.selected.size}㎟(${r.selected.IZ}A)`]; }],
+    ["4. 이중감액 0.91 코드 부재 점검", () => { const f40 = KEC_DATA.tempFactor("XLPE",40); return [f40===1.00, `40℃ 계수=${f40} (0.91 혼입 0건)`]; }],
+    ["5. 3상 4선식 50A 100m 16㎟ (분모 220V)", () => { const r = calculateKEC({...basePump, phase:"three4w", ib:50, length:100, startSec:0, beta:0, delta:0, manualSize:16}); return [r.selected.eV===5.56 && r.selected.ePct===2.53, `e'=${r.selected.eV}V / 220V = ${r.selected.ePct}%`]; }],
+    ["6. 단상 220V 20A 50m 6㎟", () => { const r = calculateKEC({...basePump, phase:"single2w", cable:"HFIX", ib:20, length:50, startSec:0, beta:0, delta:0, manualSize:6}); return [r.selected.eV===5.93 && r.selected.ePct===2.7, `e=${r.selected.eV}V (${r.selected.ePct}%)`]; }],
+    ["7. 저압 조명 250m 가산 상한 3.5%", () => { const v = KEC_DATA.maxVdropPercent("LV","lighting",250); return [v===3.5, `허용 ${v}% (3% + 상한 0.5%)`]; }],
+    ["8. 최소 단면적 바닥선 (1.5→2.5㎟)", () => { const r = calculateKEC({...basePump, phase:"single2w", cable:"HFIX", ib:8, length:10, startSec:0, beta:0, delta:0, breakerType:"mcb"}); return [r.selected.size===2.5 && r.floorRaised, `${r.selected.size}㎟ 상향 (KEC 231.3.1)`]; }],
+    ["9. 이중천장 + CD관 금지 경고", () => { const r = calculateKEC({...basePump, ceiling:true, conduit:"pvc"}); return [r.warnings.some(w => w.msg.includes("이중천장")), `경고 점등 확인`]; }],
+    ["10. THDi 20% 저감 0.86 & 3상4선 중성선 반영", () => { const r = calculateKEC({...basePump, phase:"three4w", harmonics:20}); return [r.hFactor===0.86 && r.warnings.some(w => w.type==="info" && w.msg.includes("중성선")), `저감계수 ${r.hFactor}, 반영 완료 안내 확인`]; }],
+    ["11. 보호협조 합격 (63A · 16㎟)", () => { const r = calculateKEC({...basePump, manualIn:63, manualSize:16}); return [r.pass && r.I2===81.9, `44 ≤ 63 ≤ ${r.selected.IZ}, I2=${r.I2}A`]; }],
+    ["12. 보호협조 탈락 (63A · 10㎟)", () => { const r = calculateKEC({...basePump, manualIn:63, manualSize:10}); return [!r.pass && !r.selected.condCo1, `IZ(${r.selected.IZ}A) < In(63A) 탈락`]; }],
+    ["13. TT 계통 30mA RCD 접지저항", () => { const r = calculateKEC({...basePump, sys:"TT", rcd:30}); return [r.ttLimit===1667, `Ra ≤ ${r.ttLimit}Ω (100Ω 권장)`]; }],
+    ["14. 3상 4선 단심 HFIX 5가닥 산정", () => { const r = calculateKEC({...basePump, phase:"three4w", cable:"HFIX", startSec:0, beta:0, delta:0}); return [r.conduitRec.wiresCount===5, `${r.conduitRec.wireDesc}`]; }],
+    ["15. 대구경 120㎟ PE 발주 규격 & 성적서 경고", () => { const pe = KEC_DATA.peMinSize(120); const r = calculateKEC({...basePump, ib:260, place:"ladder_tray", startSec:0, beta:0, delta:0}); return [pe.std===70 && r.warnings.some(w => w.msg.includes("95㎟ 초과")), `120㎟→PE ${pe.std}㎟, ${r.selected.size}㎟ 성적서 경고`]; }]
+  ];
+
+  let okCnt = 0;
+  const rows = tests.map(([name, fn]) => {
+    const [ok, detail] = fn();
+    if (ok) okCnt++;
+    return `<tr class="${ok ? "pick" : "drop"}"><td style="text-align:left;font-weight:700;">${name}</td><td style="text-align:left;white-space:normal;">${detail}</td><td><b>${ok ? "✅ PASS" : "❌ FAIL"}</b></td></tr>`;
+  }).join("");
+
+  document.getElementById("verifySummary").innerHTML =
+    `<div class="alert ${okCnt === tests.length ? "ok" : "err"}" style="margin:0 0 12px;">총 ${tests.length}개 항목 중 <b>${okCnt}개 통과</b> (${okCnt === tests.length ? "전체 정상" : "오류 확인 필요"})</div>`;
+  document.getElementById("verifyTable").innerHTML =
+    `<thead><tr><th>검증 항목</th><th>계산 출력값</th><th>결과</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+// ============================================================================
+// PRESETS, EVENTS, URL ROUTING & IFRAME AUTO-RESIZE
+// ============================================================================
+function applyPreset(kind) {
+  document.querySelectorAll(".pbtn").forEach(b => b.classList.remove("on"));
+  STATE.manualIn = ""; STATE.manualSize = ""; STATE.ceiling = false;
+  if (kind === "pump") {
+    document.getElementById("pre-pump").classList.add("on");
+    Object.assign(STATE, { phase:"three3w", load:"other", ib:44, kw:22, harmonics:0, cable:"FCV_MULTI",
+      place:"wall_conduit", conduit:"metal", temp:40, circuits:1, layout:"bundled", supply:"LV", length:60,
+      breakerType:"mccb_iec", startSec:4, beta:7.2, delta:5.8, sys:"TN", rcd:30 });
+  } else if (kind === "home") {
+    document.getElementById("pre-home").classList.add("on");
+    Object.assign(STATE, { phase:"single2w", load:"other", ib:16, kw:3.5, harmonics:0, cable:"HFIX",
+      place:"wall_conduit", conduit:"pvc", temp:40, circuits:1, layout:"bundled", supply:"LV", length:25,
+      breakerType:"mcb", mcbCurve:"C", startSec:0, beta:0, delta:0, sys:"TN", rcd:30 });
+  } else if (kind === "shop") {
+    document.getElementById("pre-shop").classList.add("on");
+    Object.assign(STATE, { phase:"three4w", load:"lighting", ib:50, kw:28, harmonics:20, cable:"FCV_MULTI",
+      place:"ladder_tray", conduit:"metal", temp:45, circuits:2, layout:"ventTray", supply:"LV", length:100,
+      breakerType:"mccb_iec", startSec:0, beta:0, delta:0, sys:"TN", rcd:30 });
+  }
+  renderAll();
+}
+
+function switchPanel(name) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.panel === name));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("show", p.id === "panel-" + name));
+  if (name === "verify") runVerification();
+  notifyParentHeight();
+}
+
+function notifyParentHeight() {
+  if (window.parent && window.parent !== window) {
+    const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    window.parent.postMessage({ type: "kec-resize", height: h + 16 }, "*");
+  }
+}
+
+function bindEvents() {
+  const syncLargeBtn = (on) => {
+    const b = document.getElementById("btnLarge");
+    b.classList.toggle("on", on);
+    b.textContent = on ? "🔎 글씨 작게" : "🔍 글씨 크게";
+  };
+  document.getElementById("btnLarge").onclick = () => {
+    const on = document.body.classList.toggle("large");
+    syncLargeBtn(on);
+    try { localStorage.setItem("kec_large", on ? "1" : "0"); } catch (e) {}
+    notifyParentHeight();
+  };
+  document.getElementById("btnHC").onclick = () => {
+    const on = document.body.classList.toggle("hc");
+    document.getElementById("btnHC").classList.toggle("on", on);
+    try { localStorage.setItem("kec_hc", on ? "1" : "0"); } catch (e) {}
+  };
+  document.getElementById("btnDict").onclick = () => document.getElementById("dictModal").classList.add("open");
+  document.getElementById("btnCloseDict").onclick = () => document.getElementById("dictModal").classList.remove("open");
+  document.getElementById("dictModal").onclick = e => { if (e.target.id === "dictModal") e.target.classList.remove("open"); };
+
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => switchPanel(t.dataset.panel));
+  document.getElementById("pre-pump").onclick = () => applyPreset("pump");
+  document.getElementById("pre-home").onclick = () => applyPreset("home");
+  document.getElementById("pre-shop").onclick = () => applyPreset("shop");
+
+  document.querySelectorAll(".step-head").forEach(h => h.onclick = () => openStep(h.parentElement.dataset.step));
+  document.addEventListener("click", e => {
+    const go = e.target.closest("[data-go]");
+    if (go) openStep(go.dataset.go);
+  });
+
+  const bindGroup = (id, key, numeric = false) => {
+    document.getElementById(id).addEventListener("click", e => {
+      const b = e.target.closest(".opt");
+      if (!b || b.classList.contains("disabled")) return;
+      STATE[key] = numeric ? Number(b.dataset.val) : b.dataset.val;
+      if (key === "breakerType") STATE.manualIn = "";
+      if (key === "cable" || key === "place" || key === "phase") STATE.manualSize = "";
+      renderAll();
+    });
+  };
+  bindGroup("grp-phase","phase");
+  bindGroup("grp-load","load");
+  bindGroup("grp-harm","harmonics",true);
+  bindGroup("grp-cable","cable");
+  bindGroup("grp-place","place");
+  bindGroup("grp-supply","supply");
+  bindGroup("grp-btype","breakerType");
+  bindGroup("grp-sys","sys");
+
+  document.getElementById("inpIB").oninput = e => { STATE.ib = Math.max(0.5, Number(e.target.value) || 0.5); STATE.manualIn = ""; STATE.manualSize = ""; renderAll(); };
+  document.getElementById("inpKW").oninput = e => { STATE.kw = Number(e.target.value) || 0; renderAll(); };
+  document.getElementById("btnApplyKW").onclick = () => {
+    const kw = Number(STATE.kw || 0);
+    const est = STATE.phase === "single2w" ? (kw * 1000) / (220 * 0.85) : (kw * 1000) / (Math.sqrt(3) * 380 * 0.85 * 0.90);
+    STATE.ib = Number(est.toFixed(1)); STATE.manualIn = ""; STATE.manualSize = "";
+    renderAll(); showToast(`어림 전류 ${STATE.ib}A 적용 (실제 명판 확인 필요)`);
+  };
+  document.getElementById("selConduit").onchange = e => { STATE.conduit = e.target.value; renderAll(); };
+  document.getElementById("btnCeiling").onclick = () => { STATE.ceiling = !STATE.ceiling; renderAll(); };
+  document.getElementById("selTemp").onchange = e => { STATE.temp = Number(e.target.value); STATE.manualSize = ""; renderAll(); };
+  document.getElementById("selCircuits").onchange = e => { STATE.circuits = Number(e.target.value); STATE.manualSize = ""; renderAll(); };
+  document.getElementById("selLayout").onchange = e => { STATE.layout = e.target.value; STATE.manualSize = ""; renderAll(); };
+  document.getElementById("inpLen").oninput = e => { STATE.length = Math.max(1, Number(e.target.value) || 1); STATE.manualSize = ""; renderAll(); };
+  document.getElementById("selInMode").onchange = e => { STATE.manualIn = e.target.value; renderAll(); };
+  document.getElementById("selSizeMode").onchange = e => { STATE.manualSize = e.target.value; renderAll(); };
+  document.getElementById("btnResetManual").onclick = () => resetManual();
+  document.getElementById("selMcbCurve").onchange = e => { STATE.mcbCurve = e.target.value; renderAll(); };
+  document.getElementById("inpStartSec").oninput = e => { STATE.startSec = Number(e.target.value) || 0; STATE.manualIn = ""; renderAll(); };
+  document.getElementById("inpBeta").oninput = e => { STATE.beta = Number(e.target.value) || 0; STATE.manualIn = ""; renderAll(); };
+  document.getElementById("inpDelta").oninput = e => { STATE.delta = Number(e.target.value) || 0; STATE.manualIn = ""; renderAll(); };
+  document.getElementById("selRcd").onchange = e => { STATE.rcd = Number(e.target.value); renderAll(); };
+
+  // Quick tools
+  const bindQT = (id, dict, outId, attr) => {
+    document.getElementById(outId).innerHTML = Object.values(dict)[0];
+    document.getElementById(id).addEventListener("click", e => {
+      const b = e.target.closest(".opt"); if (!b) return;
+      document.querySelectorAll(`#${id} .opt`).forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+      document.getElementById(outId).innerHTML = dict[b.dataset[attr]];
+      notifyParentHeight();
+    });
+  };
+  bindQT("qt-color-btns", QT_COLOR, "qt-color-out", "old");
+  bindQT("qt-fire-btns", QT_FIRE, "qt-fire-out", "fire");
+  bindQT("qt-ins-btns", QT_INS, "qt-ins-out", "ins");
+}
+
+function initApp() {
+  buildStaticControls();
+  bindEvents();
+  try {
+    if (localStorage.getItem("kec_large") === "1") { document.body.classList.add("large"); const lb = document.getElementById("btnLarge"); lb.classList.add("on"); lb.textContent = "🔎 글씨 작게"; }
+    if (localStorage.getItem("kec_hc") === "1") { document.body.classList.add("hc"); document.getElementById("btnHC").classList.add("on"); }
+  } catch (e) {}
+
+  // URL parameter routing (?tab=ib|iz|vdrop|all|quick|verify)
+  const tab = new URLSearchParams(location.search).get("tab");
+  if (tab === "quick") switchPanel("quick");
+  else if (tab === "verify") switchPanel("verify");
+  else if (tab === "ib") openStep(1);
+  else if (tab === "iz") openStep(2);
+  else if (tab === "vdrop") openStep(4);
+  else renderAll();
+
+  if (window.ResizeObserver) new ResizeObserver(notifyParentHeight).observe(document.getElementById("appRoot"));
+}
+
+initApp();
+</script>
 </body>
 </html>
