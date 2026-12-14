@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ==============================================================================
-KEC 전선·차단기 계산 v2.26
+KEC 전선·차단기 계산 v2.27
 Copyright (c) 2026 Spring 블로그 (https://unicyberdog.blogspot.com/). All Rights Reserved.
 - 허용: 개인·현장 실무자의 무료 사용, 계산서 PDF 출력 및 결과 공유, 원 블로그 링크 공유
 - 금지: 본 HTML/CSS/JS 소스 코드의 무단 복제, 상업적 재배포, 타 블로그·웹사이트 무단 iframe 삽입
@@ -12,7 +12,7 @@ Copyright (c) 2026 Spring 블로그 (https://unicyberdog.blogspot.com/). All Rig
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KEC 전선·차단기 계산 v2.26</title>
+<title>KEC 전선·차단기 계산 v2.27</title>
 <style>
 :root{
   --bg:#f2f5fa; --card:#ffffff; --navy:#0f2342; --navy2:#1b3b6f; --blue:#1d4ed8;
@@ -249,7 +249,7 @@ details.sim-box[open] summary{ color:var(--warn); margin-bottom:8px; }
     <div class="hero-top">
       <div class="hero-title-row">
         <h1>KEC 전선·차단기 계산</h1>
-        <span class="badge-basis">구리 도체 · 기중 40℃ · 지중 30℃ 단일 기준 (v2.26)</span>
+        <span class="badge-basis">구리 도체 · 기중 40℃ · 지중 30℃ 단일 기준 (v2.27)</span>
       </div>
       <div class="tool-bar">
         <button class="tbtn" id="btnLarge" type="button">🔍 크게</button>
@@ -635,7 +635,7 @@ details.sim-box[open] summary{ color:var(--warn); margin-bottom:8px; }
 // ============================================================================
 const KEC_DATA = {
   meta: {
-    version: "2.26",
+    version: "2.27",
     basis: "ambient_40C_ground_30C",
     basisLabel: "구리 도체 · 기중 40℃ · 지중 30℃ (KEC핸드북 기준)",
     disclaimer: "본 계산서는 KEC 실무 참고용 약식 산출서이며, 최종 설계·시공 및 검사는 KEC 원문·설계도서·제조사 특성곡선을 우선합니다.",
@@ -1095,6 +1095,59 @@ function setBtnGroup(id, val) {
   document.querySelectorAll(`#${id} .opt`).forEach(b => b.classList.toggle("on", b.dataset.val === String(val)));
 }
 
+// 숫자 입력칸: 사용자가 지우거나 고쳐 쓰는 동안에는 절대 값을 덮어쓰지 않는다.
+// (예전에는 input 이벤트마다 최소값을 되써 넣어서, 배선길이 60을 백스페이스로 지우면
+//  곧바로 "1"이 되살아나 20m 같은 값을 입력할 수 없었습니다.)
+function setInputNumber(id, value) {
+  const el = document.getElementById(id);
+  if (!el || el === document.activeElement) return;   // 입력 중인 칸은 그대로 둔다
+  if (String(el.value) !== String(value)) el.value = value;
+}
+
+// 입력 중에는 빈칸·범위 밖 값도 화면에 그대로 두고 계산에만 유효한 숫자를 반영한다.
+// 입력칸에서 손을 뗄 때(blur/change)만 비었거나 범위 밖이면 마지막 유효값으로 정리한다.
+function bindNumberInput(id, key, opts = {}) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const min = opts.min != null ? opts.min : 0;
+  const max = opts.max != null ? opts.max : Infinity;
+  const after = opts.after || null;
+  const commit = num => {
+    STATE[key] = num;
+    if (after) after();
+    renderAll();
+  };
+  let valueAtFocus = null;                              // 칸을 맨 처음 눌렀을 때의 값 (비우고 손을 뗀 경우 복원용)
+  el.addEventListener("focus", () => { valueAtFocus = el.value; });
+  el.addEventListener("input", () => {
+    const raw = String(el.value).trim();
+    if (raw === "") return;                       // 지우는 중: 빈칸을 그대로 둔다
+    const num = Number(raw);
+    if (!Number.isFinite(num) || num < min) return; // 범위 밖이면 계산만 그대로 둔다
+    commit(Math.min(num, max));
+  });
+  const settle = () => {
+    const raw = String(el.value).trim();
+    const num = Number(raw);
+    if (raw === "" || !Number.isFinite(num) || num < min) {
+      // 비었거나 너무 작으면 이 칸을 건드리기 전 값으로 되돌린다 (계산도 그 값으로).
+      const back = (valueAtFocus !== null && valueAtFocus !== "" && Number.isFinite(Number(valueAtFocus)))
+        ? Number(valueAtFocus) : Number(STATE[key]);
+      el.value = back;
+      if (Number(STATE[key]) !== back) commit(back);
+    } else if (num > max) {
+      el.value = max;
+      commit(max);
+    } else {
+      if (String(num) !== raw) el.value = num;   // "05" → "5" 처럼 보기 좋게 정리
+      if (Number(STATE[key]) !== num) commit(num);
+    }
+    valueAtFocus = null;
+  };
+  el.addEventListener("blur", settle);
+  el.addEventListener("change", settle);
+}
+
 // Height the sticky path bar currently steals at the top of the viewport (+ breathing room).
 function stickyBarOffset() {
   const bar = document.getElementById("pathBar");
@@ -1105,22 +1158,41 @@ function stickyBarOffset() {
 }
 
 // Bring a step card's header to the very top of the viewport, just below the sticky path bar.
-// Runs after the previous card has collapsed and the new one has expanded, so the measured
-// position is the settled layout (two frames are enough for style + layout flush).
+// The target is measured ONCE, after the previous card has collapsed and the new one has
+// expanded (two frames are enough for the style + layout flush), and the page is moved there
+// with ONE scroll. The old build scrolled smoothly first and then corrected the position 480ms
+// later with an instant jump; because opening an upper card also shortens the document, that
+// correction landed in the middle of the animation and the page snapped a second time — most
+// visibly when pressing "◀ 이전", and worst on the largest jumps (6→5 … 2→1).
+const KEC_HEAD_GAP = 2;   // same breathing room as the CSS scroll-margin-top of .step-card
+let kecFocusSeq = 0;      // a newer step pick cancels moves still waiting on a frame/timer
+
 function focusStep(step, smooth = true) {
   const card = document.querySelector(`.step-card[data-step="${step}"]`);
   if (!card) return;
+  const seq = ++kecFocusSeq;
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canSmooth = ("scrollBehavior" in document.documentElement.style);
+  const mode = (smooth && !reduce && canSmooth) ? "smooth" : "auto";
+  const embedded = !!(window.parent && window.parent !== window);
+
   const jump = () => {
-    stickyBarOffset();
-    card.scrollIntoView({ behavior: (smooth && !reduce) ? "smooth" : "auto", block: "start", inline: "nearest" });
-    // Second pass: if anything above (e.g. iframe resize handshake) shifted the layout,
-    // correct the residual offset once, without animation.
-    if (smooth && !reduce) setTimeout(() => {
-      const off = stickyBarOffset();
-      const delta = card.getBoundingClientRect().top - off;
-      if (Math.abs(delta) > 6) window.scrollBy({ top: delta, behavior: "auto" });
-    }, 480);
+    if (seq !== kecFocusSeq) return;
+    const off = stickyBarOffset() + KEC_HEAD_GAP;
+    if (embedded) {
+      // In the blog post the iframe is grown to its content height, so the document that
+      // actually scrolls is the parent page. Send the new height first and let the parent
+      // apply it, then hand the scroll request up with scrollIntoView.
+      notifyParentHeight();
+      setTimeout(() => {
+        if (seq !== kecFocusSeq) return;
+        card.scrollIntoView({ behavior: mode, block: "start", inline: "nearest" });
+      }, 90);
+      return;
+    }
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const y = Math.min(Math.max(0, window.scrollY + card.getBoundingClientRect().top - off), maxY);
+    window.scrollTo({ top: y, behavior: mode });
   };
   requestAnimationFrame(() => requestAnimationFrame(jump));
 }
@@ -1169,21 +1241,21 @@ function renderAll() {
   setBtnGroup("grp-btype", STATE.breakerType);
   setBtnGroup("grp-sys", STATE.sys);
 
-  document.getElementById("inpIB").value = STATE.ib;
-  document.getElementById("inpKW").value = STATE.kw;
+  setInputNumber("inpIB", STATE.ib);
+  setInputNumber("inpKW", STATE.kw);
   document.getElementById("selConduit").value = STATE.conduit;
   document.getElementById("lblCeiling").textContent = STATE.ceiling ? "예 (이중천장 통과)" : "아니오";
   document.getElementById("btnCeiling").classList.toggle("on", STATE.ceiling);
   document.getElementById("selTemp").value = STATE.temp;
   document.getElementById("selCircuits").value = STATE.circuits;
   document.getElementById("selLayout").value = STATE.layout;
-  document.getElementById("inpLen").value = STATE.length;
+  setInputNumber("inpLen", STATE.length);
   document.getElementById("selMcbCurve").value = STATE.mcbCurve;
   document.getElementById("selMcbCurve").disabled = STATE.breakerType !== "mcb";
   document.getElementById("mcbCurveWrap").style.display = STATE.breakerType === "mcb" ? "block" : "none";
-  document.getElementById("inpStartSec").value = STATE.startSec;
-  document.getElementById("inpBeta").value = STATE.beta;
-  document.getElementById("inpDelta").value = STATE.delta;
+  setInputNumber("inpStartSec", STATE.startSec);
+  setInputNumber("inpBeta", STATE.beta);
+  setInputNumber("inpDelta", STATE.delta);
   document.getElementById("selRcd").value = STATE.rcd;
   document.getElementById("ttRcdWrap").style.display = STATE.sys === "TT" ? "block" : "none";
 
@@ -1673,6 +1745,9 @@ function runVerification() {
 // PRESETS, EVENTS, URL ROUTING & IFRAME AUTO-RESIZE
 // ============================================================================
 function applyPreset(kind) {
+  // 프리셋을 누를 때 입력칸에 커서가 남아 있으면, 새 값이 화면에 반영되지 않으므로 먼저 확정한다.
+  const ae = document.activeElement;
+  if (ae && ae.tagName === "INPUT") ae.blur();
   document.querySelectorAll(".pbtn").forEach(b => b.classList.remove("on"));
   STATE.manualIn = ""; STATE.manualSize = ""; STATE.ceiling = false;
   if (kind === "pump") {
@@ -1759,8 +1834,8 @@ function bindEvents() {
   bindGroup("grp-btype","breakerType");
   bindGroup("grp-sys","sys");
 
-  document.getElementById("inpIB").oninput = e => { STATE.ib = Math.max(0.5, Number(e.target.value) || 0.5); STATE.manualIn = ""; STATE.manualSize = ""; renderAll(); };
-  document.getElementById("inpKW").oninput = e => { STATE.kw = Number(e.target.value) || 0; renderAll(); };
+  bindNumberInput("inpIB", "ib", { min: 0.5, max: 800, after: () => { STATE.manualIn = ""; STATE.manualSize = ""; } });
+  bindNumberInput("inpKW", "kw", { min: 0, max: 100000 });
   document.getElementById("btnApplyKW").onclick = () => {
     const kw = Number(STATE.kw || 0);
     const est = STATE.phase === "single2w" ? (kw * 1000) / (220 * 0.85) : (kw * 1000) / (Math.sqrt(3) * 380 * 0.85 * 0.90);
@@ -1772,14 +1847,14 @@ function bindEvents() {
   document.getElementById("selTemp").onchange = e => { STATE.temp = Number(e.target.value); STATE.manualSize = ""; renderAll(); };
   document.getElementById("selCircuits").onchange = e => { STATE.circuits = Number(e.target.value); STATE.manualSize = ""; renderAll(); };
   document.getElementById("selLayout").onchange = e => { STATE.layout = e.target.value; STATE.manualSize = ""; renderAll(); };
-  document.getElementById("inpLen").oninput = e => { STATE.length = Math.max(1, Number(e.target.value) || 1); STATE.manualSize = ""; renderAll(); };
+  bindNumberInput("inpLen", "length", { min: 1, max: 1000, after: () => { STATE.manualSize = ""; } });
   document.getElementById("selInMode").onchange = e => { STATE.manualIn = e.target.value; renderAll(); };
   document.getElementById("selSizeMode").onchange = e => { STATE.manualSize = e.target.value; renderAll(); };
   document.getElementById("btnResetManual").onclick = () => resetManual();
   document.getElementById("selMcbCurve").onchange = e => { STATE.mcbCurve = e.target.value; renderAll(); };
-  document.getElementById("inpStartSec").oninput = e => { STATE.startSec = Number(e.target.value) || 0; STATE.manualIn = ""; renderAll(); };
-  document.getElementById("inpBeta").oninput = e => { STATE.beta = Number(e.target.value) || 0; STATE.manualIn = ""; renderAll(); };
-  document.getElementById("inpDelta").oninput = e => { STATE.delta = Number(e.target.value) || 0; STATE.manualIn = ""; renderAll(); };
+  bindNumberInput("inpStartSec", "startSec", { min: 0, max: 600, after: () => { STATE.manualIn = ""; } });
+  bindNumberInput("inpBeta", "beta", { min: 0, max: 20, after: () => { STATE.manualIn = ""; } });
+  bindNumberInput("inpDelta", "delta", { min: 0, max: 20, after: () => { STATE.manualIn = ""; } });
   document.getElementById("selRcd").onchange = e => { STATE.rcd = Number(e.target.value); renderAll(); };
 
   // Quick tools
