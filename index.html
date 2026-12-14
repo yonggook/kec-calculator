@@ -202,10 +202,17 @@ body.hc #panel-verify table.dt tr.pick{ background:#0c2823; }
 
 /* Glossary Modal */
 .modal-bg{ display:none; position:fixed; inset:0; background:rgba(15,23,42,.68); z-index:100;
-  padding:16px; overflow-y:auto; align-items:center; justify-content:center; }
+  /* 블로그 iframe처럼 문서 높이가 화면보다 훨씬 긴 곳에서도 보이도록 위쪽 기준으로 연다.
+     (iframe은 내부 스크롤이 없어 position:fixed가 iframe 전체 높이 기준이 되므로,
+      가운데 정렬하면 화면 밖 아래쪽에 뜬다.) */
+  padding:72px 16px 24px; overflow-y:auto; align-items:flex-start; justify-content:center; }
 .modal-bg.open{ display:flex; }
 .modal{ max-width:760px; width:100%; background:var(--card); border-radius:18px; padding:20px;
-  border:2px solid var(--line); max-height:88vh; overflow-y:auto; }
+  border:2px solid var(--line); max-height:min(82vh, 720px); overflow-y:auto; -webkit-overflow-scrolling:touch; }
+@media (max-width:560px){
+  .modal-bg{ padding:64px 10px 16px; }
+  .modal{ padding:16px; max-height:min(82vh, 600px); }
+}
 .disclaimer{ margin-top:18px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line);
   background:var(--card); font-size:.76em; color:var(--muted); text-align:center; }
 .toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f2342; color:#fff;
@@ -1610,7 +1617,29 @@ function openPrintReport() {
     .pass-cell{ background:#ffffff !important; color:#111827 !important; font-weight:900; }
     .cite-box{ font-size:8.3pt; color:#111827; background:#ffffff; border:1px solid #64748b; border-radius:6px; padding:6px 9px; line-height:1.45; }
     .page-num{ position:absolute; bottom:7mm; left:0; right:0; text-align:center; font-size:9pt; font-weight:700; color:#64748b; }
+    #reportPages{ background:#fff; }
+    #reportPages .page:last-child{ page-break-after:auto; break-after:auto; }
+    /* 상단 PDF·인쇄 도구 바 — 종이에는 찍히지 않는다 */
+    .no-print{ position:sticky; top:0; left:0; z-index:9; display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+      width:100vw; max-width:100%; box-sizing:border-box;
+      padding:10px 14px; background:#0f2342; color:#fff; font-family:"Malgun Gothic","Noto Sans KR",sans-serif; font-size:12.5px; }
+    .no-print button{ font:inherit; font-weight:800; border-radius:9px; border:1.5px solid rgba(255,255,255,.45);
+      background:rgba(255,255,255,.12); color:#fff; padding:8px 13px; cursor:pointer; }
+    .no-print button:hover:not(:disabled){ background:#fff; color:#0f2342; }
+    .no-print button.primary{ background:#0e7a5f; border-color:#0e7a5f; }
+    .no-print button.primary:hover:not(:disabled){ background:#0a5f4a; color:#fff; }
+    .no-print button:disabled{ opacity:.7; cursor:progress; }
+    .no-print .hint{ font-size:11.5px; color:#cbd5e1; line-height:1.35; flex:1 1 240px; }
+    @media print{ .no-print{ display:none !important; } }
+    @media screen and (max-width:560px){ .no-print{ font-size:11.5px; padding:8px 10px; } .no-print button{ padding:7px 10px; } }
   </style></head><body>
+  <div class="no-print" id="pdfBar">
+    <button type="button" class="primary" id="btnPrintNow">🖨️ 인쇄 / 선명한 PDF</button>
+    <button type="button" id="btnPdfSave">⬇️ PDF 파일 바로 저장</button>
+    <button type="button" id="btnCloseWin">✕ 닫기</button>
+    <span class="hint" id="pdfStatus">A4 2쪽 산출서입니다. [⬇️ PDF 파일 바로 저장]은 파일로 바로 받고, [🖨️ 인쇄 / 선명한 PDF]는 인쇄 창에서 <b>PDF로 저장</b>을 고르면 글자가 그대로 살아 있는 가장 선명한 PDF가 됩니다.</span>
+  </div>
+  <div id="reportPages">
   <div class="page">
     <h1>KEC 실무 전선 굵기 · 차단기 보호협조 산출서</h1>
     <div class="sub-tag">적용 기준: ${KEC_DATA.meta.basisLabel}${res.isManual ? ` | <b>[수동 지정 검증 · 자동 최적값: ${res.autoPick ? res.autoPick.size + "㎟" : "-"} / ${res.autoIn}A]</b>` : ""}</div>
@@ -1670,7 +1699,83 @@ function openPrintReport() {
     ${peTableHtml}
     <div class="page-num">2 / 2</div>
   </div>
-  <script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>
+  </div>
+  <script>
+  (function(){
+    var CDN = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js';
+    var FILE = 'KEC_전선_차단기_계산서.pdf';
+    var bar = document.getElementById('pdfBar');
+    var bPrint = document.getElementById('btnPrintNow');
+    var bPdf = document.getElementById('btnPdfSave');
+    var bClose = document.getElementById('btnCloseWin');
+    var st = document.getElementById('pdfStatus');
+    var HINT = st ? st.innerHTML : '';
+
+    bPrint.onclick = function(){ window.print(); };
+    bClose.onclick = function(){ window.close(); };
+
+    function loadScript(src){
+      return new Promise(function(res, rej){
+        var s = document.createElement('script');
+        s.src = src; s.async = true;
+        s.onload = function(){ res(); };
+        s.onerror = function(){ rej(new Error('CDN load failed')); };
+        document.head.appendChild(s);
+      });
+    }
+
+    bPdf.onclick = async function(){
+      var orig = bPdf.textContent;
+      bPdf.disabled = true;
+      bPdf.textContent = '⏳ PDF 만드는 중...';
+      if (st) st.textContent = '잠시만 기다려 주세요. A4 2쪽을 PDF로 만드는 중입니다.';
+      try {
+        if (!window.html2pdf) {
+          if (st) st.textContent = 'PDF 도구를 처음 한 번만 내려받는 중입니다…';
+          await loadScript(CDN);
+        }
+        if (!window.html2pdf) throw new Error('html2pdf unavailable');
+        bar.style.display = 'none';
+        await new Promise(function(r){ setTimeout(r, 150); });
+
+        var pageEls = Array.prototype.slice.call(document.querySelectorAll('#reportPages .page'));
+        if (!pageEls.length) pageEls = Array.prototype.slice.call(document.querySelectorAll('.page'));
+        if (!pageEls.length) throw new Error('no pages');
+
+        // 1) 쪽마다 따로 그림으로 바꿔 둔다 (쪽 경계에서 빈 된장이 끼지 않게)
+        var H2O = { margin: 0, image: { type: 'jpeg', quality: 0.95 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, logging: false } };
+        var imgs = [];
+        for (var pi = 0; pi < pageEls.length; pi++) {
+          var cv = await window.html2pdf().set(H2O).from(pageEls[pi]).toCanvas().get('canvas');
+          imgs.push(cv.toDataURL('image/jpeg', 0.95));
+        }
+
+        // 2) jsPDF를 얻어 A4 한 장에 1쪽씩 정확히 담는다
+        var JOPT = { jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true } };
+        var seed = document.createElement('div');
+        seed.style.cssText = 'position:fixed;left:-5000px;top:0;width:8px;height:8px;background:#fff;';
+        document.body.appendChild(seed);
+        var pdf = await window.html2pdf().set(Object.assign({ margin: 0, html2canvas: { scale: 1 } }, JOPT)).from(seed).toPdf().get('pdf');
+        document.body.removeChild(seed);
+        if (pdf.getNumberOfPages) { var cn = pdf.getNumberOfPages(); while (cn > 1) { pdf.deletePage(cn); cn--; } }
+        for (var pi2 = 0; pi2 < imgs.length; pi2++) {
+          if (pi2 > 0) pdf.addPage('a4', 'portrait');
+          pdf.addImage(imgs[pi2], 'JPEG', 0, 0, 210, 297);
+        }
+        pdf.save(FILE);
+        if (st) st.innerHTML = '<b>PDF 파일을 저장했습니다.</b> (' + FILE + ') 더 선명한 글자가 필요하면 [🖨️ 인쇄 / 선명한 PDF]에서 "PDF로 저장"을 고르세요.';
+      } catch (err) {
+        if (st) st.innerHTML = '<b>PDF 자동 저장이 안 되었습니다.</b> 위의 [🖨️ 인쇄 / 선명한 PDF] 버튼을 누른 뒤 인쇄 대상에서 <b>PDF로 저장</b>을 선택해 주세요. (인쇄로 만든 PDF가 글자가 가장 선명합니다.)';
+      } finally {
+        bar.style.display = '';
+        bPdf.disabled = false;
+        bPdf.textContent = orig;
+        if (st && !st.innerHTML) st.innerHTML = HINT;
+      }
+    };
+  })();
+  <\/script>
   </body></html>`;
 
   const w = window.open("", "_blank", "width=900,height=1000");
