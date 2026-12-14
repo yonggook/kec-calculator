@@ -102,6 +102,11 @@ a:hover{ text-decoration:underline; }
 .step-sum{ font-size:.98em; color:var(--muted); font-weight:700; text-align:right; flex-shrink:0; }
 .step-body{ display:none; padding:4px 16px 18px; border-top:1px solid var(--line); }
 .step-card.open .step-body{ display:block; }
+/* Sticky path bar aware jump offset: step cards and result section land right below the stuck bar.
+   --kec-sticky-h is refreshed from the live bar height in JS before every jump. */
+:root{ --kec-sticky-h:56px; }
+.step-card{ scroll-margin-top: calc(var(--kec-sticky-h) + 2px); }
+#resultSection{ scroll-margin-top: calc(var(--kec-sticky-h) + 2px); }
 
 /* Controls */
 .q-label{ display:block; font-weight:800; margin:14px 0 8px; font-size:.92em; }
@@ -1090,10 +1095,41 @@ function setBtnGroup(id, val) {
   document.querySelectorAll(`#${id} .opt`).forEach(b => b.classList.toggle("on", b.dataset.val === String(val)));
 }
 
-function openStep(step) {
+// Height the sticky path bar currently steals at the top of the viewport (+ breathing room).
+function stickyBarOffset() {
+  const bar = document.getElementById("pathBar");
+  const h = bar ? Math.ceil(bar.getBoundingClientRect().height || bar.offsetHeight || 0) : 0;
+  const off = h + 8;
+  document.documentElement.style.setProperty("--kec-sticky-h", off + "px");
+  return off;
+}
+
+// Bring a step card's header to the very top of the viewport, just below the sticky path bar.
+// Runs after the previous card has collapsed and the new one has expanded, so the measured
+// position is the settled layout (two frames are enough for style + layout flush).
+function focusStep(step, smooth = true) {
+  const card = document.querySelector(`.step-card[data-step="${step}"]`);
+  if (!card) return;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const jump = () => {
+    stickyBarOffset();
+    card.scrollIntoView({ behavior: (smooth && !reduce) ? "smooth" : "auto", block: "start", inline: "nearest" });
+    // Second pass: if anything above (e.g. iframe resize handshake) shifted the layout,
+    // correct the residual offset once, without animation.
+    if (smooth && !reduce) setTimeout(() => {
+      const off = stickyBarOffset();
+      const delta = card.getBoundingClientRect().top - off;
+      if (Math.abs(delta) > 6) window.scrollBy({ top: delta, behavior: "auto" });
+    }, 480);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(jump));
+}
+
+function openStep(step, opts = {}) {
   STATE.openStep = Number(step);
   document.querySelectorAll(".step-card").forEach(c => c.classList.toggle("open", Number(c.dataset.step) === STATE.openStep));
   renderAll();
+  if (opts.focus !== false) focusStep(STATE.openStep);
 }
 
 function showToast(msg) {
@@ -1364,7 +1400,9 @@ function resetManual() {
 }
 function scrollToResult() {
   const el = document.getElementById("resultSection");
-  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!el) return;
+  stickyBarOffset();
+  requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" })));
 }
 
 function copySummary() {
@@ -1772,9 +1810,9 @@ function initApp() {
   const tab = new URLSearchParams(location.search).get("tab");
   if (tab === "quick") switchPanel("quick");
   else if (tab === "verify") switchPanel("verify");
-  else if (tab === "ib") openStep(1);
-  else if (tab === "iz") openStep(2);
-  else if (tab === "vdrop") openStep(4);
+  else if (tab === "ib") openStep(1, { focus: false });
+  else if (tab === "iz") openStep(2, { focus: false });
+  else if (tab === "vdrop") openStep(4, { focus: false });
   else renderAll();
 
   if (window.ResizeObserver) new ResizeObserver(notifyParentHeight).observe(document.getElementById("appRoot"));
