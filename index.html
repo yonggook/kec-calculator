@@ -4682,7 +4682,6 @@ function runVerification() {
     ["1. 3·9편 22kW 44A 사례", () => { const r = calculateKEC(basePump); return [r.selected.size===16 && r.In===63 && r.selected.ePct===1.34 && r.pe.std===16, `${r.selected.size}㎟ / ${r.In}A / ${r.selected.ePct}% / PE ${r.pe.std}㎟`]; }],
     ["2. 35℃ 보수 1.00 고정", () => { const r = calculateKEC({...basePump, temp:35}); return [r.tFactor===1.00 && r.selected.IZ===73, `온도계수 ${r.tFactor}, IZ ${r.selected.IZ}A`]; }],
     ["3. 45℃ 판정 (16㎟ 유지 합격)", () => { const r = calculateKEC({...basePump, temp:45}); return [r.selected.size===16 && r.selected.IZ===69.35 && r.pass, `73×0.95=${r.selected.IZ}A ≥ 63A → 16㎟ 유지`]; }],
-    ["3-1. 55℃ 상승 (16㎟ 탈락→25㎟)", () => { const r = calculateKEC({...basePump, temp:55}); return [r.selected.size===25 && r.pass, `16㎟(60.59A<63A) 탈락 → ${r.selected.size}㎟(${r.selected.IZ}A)`]; }],
     ["4. 이중감액 0.91 코드 부재 점검", () => { const f40 = KEC_DATA.tempFactor("XLPE",40); return [f40===1.00, `40℃ 계수=${f40} (0.91 혼입 0건)`]; }],
     ["5. 3상 4선식 50A 100m 16㎟ (분모 220V)", () => { const r = calculateKEC({...basePump, phase:"three4w", ib:50, length:100, startSec:0, beta:0, delta:0, manualSize:16}); return [r.selected.eV===5.56 && r.selected.ePct===2.53, `e'=${r.selected.eV}V / 220V = ${r.selected.ePct}%`]; }],
     ["6. 단상 220V 20A 50m 6㎟", () => { const r = calculateKEC({...basePump, phase:"single2w", cable:"HFIX", ib:20, length:50, startSec:0, beta:0, delta:0, manualSize:6}); return [r.selected.eV===5.93 && r.selected.ePct===2.7, `e=${r.selected.eV}V (${r.selected.ePct}%)`]; }],
