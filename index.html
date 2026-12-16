@@ -146,6 +146,14 @@ body.hc .course{ background:rgba(11,18,32,.95); }
 body.hc .opt.on{ color:#fff; }
 .opt.disabled{ opacity:.48; cursor:not-allowed; }
 .opt small{ display:block; font-weight:500; font-size:.8em; color:var(--muted); margin-top:3px; line-height:1.35; }
+/* 한 묶음 중 하나만 고르는 라디오형(.opt) 그룹: 고르지 않은 항목은 글씨만 살짝 흐리게.
+   테두리·배경은 그대로 두고, 누리면(hover·키보드 포커스) 원래 색으로 돌아온다. 비활성(.disabled)은 손대지 않는다. */
+.btn-grid .opt:not(.on):not(.disabled){ color:color-mix(in srgb, var(--ink) 68%, var(--card)); }
+.btn-grid .opt:not(.on):not(.disabled) small{ color:color-mix(in srgb, var(--muted) 82%, var(--card)); transition:color .15s; }
+.btn-grid .opt:not(.on):not(.disabled):hover,
+.btn-grid .opt:not(.on):not(.disabled):focus-visible{ color:var(--ink); }
+.btn-grid .opt:not(.on):not(.disabled):hover small,
+.btn-grid .opt:not(.on):not(.disabled):focus-visible small{ color:var(--muted); }
 .row2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
 .inp{ width:100%; min-height:50px; padding:10px 14px; border-radius:12px; border:2px solid var(--line);
   background:var(--card); font-weight:700; font-size:.96em; }
@@ -376,6 +384,9 @@ body.hc .sc-mode-btn.on{ border-color:var(--blue); background:var(--blue-soft); 
 .sc-chip:hover{ border-color:var(--ink); color:var(--ink); }
 .sc-chip.on{ border-color:var(--ink); background:var(--ink); color:#fff; }
 body.hc .sc-chip.on{ border-color:#fff; background:#fff; color:#000; }
+/* 같은 단일선택 흐림 규칙: 단락전류 판정 방식(변압기 %Z / 고장점 직접 입력)과 차단시간 칩 */
+.sc-mode-bar .sc-mode-btn:not(.on):not(:hover){ color:color-mix(in srgb, var(--muted) 82%, var(--card)); }
+.sc-time-chips .sc-chip:not(.on):not(:hover){ color:color-mix(in srgb, var(--muted) 82%, var(--card)); }
 .sc-intro{ padding:9px 11px; border-radius:8px; background:var(--bg); border:1px solid var(--line);
   font-size:.83em; line-height:1.65; color:var(--ink); margin-bottom:12px; }
 .sc-intro b{ color:var(--ink); }
