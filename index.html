@@ -692,21 +692,22 @@ body.hc .toast{ background:#f8fafc; color:#0f172a; border:1.5px solid #60a5fa; }
           <div class="radio-grid-2" id="grp-phase" role="radiogroup" aria-label="배전 방식">
             <button class="opt radio-card on" data-val="three4w" type="button" role="radio" aria-checked="true">
               <span class="radio-dot" aria-hidden="true"></span>
-              <span class="radio-txt">3상 4선식 (380/220V)<small>간선·조명+동력 공용 (3도체+N)</small></span>
+              <span class="radio-txt">3상 4선식 (380/220V)</span>
             </button>
             <button class="opt radio-card" data-val="three3w" type="button" role="radio" aria-checked="false">
               <span class="radio-dot" aria-hidden="true"></span>
-              <span class="radio-txt">3상 3선식 (380V)<small>동력·전동기 전용 (3도체)</small></span>
+              <span class="radio-txt">3상 3선식 (380V)</span>
             </button>
             <button class="opt radio-card" data-val="single2w" type="button" role="radio" aria-checked="false">
               <span class="radio-dot" aria-hidden="true"></span>
-              <span class="radio-txt">단상 2선식 (220V)<small id="lblSingle2wSub">콘센트·조명·일반 가전 (2도체)</small></span>
+              <span class="radio-txt">단상 2선식 (220V)</span>
             </button>
             <button class="opt radio-card" data-val="single3w" type="button" role="radio" aria-checked="false">
               <span class="radio-dot" aria-hidden="true"></span>
-              <span class="radio-txt">단상 3선식 (110/220V)<small>구옥·특수 분전 (2도체+N)</small></span>
+              <span class="radio-txt">단상 3선식 (110/220V)</span>
             </button>
           </div>
+          <div class="helper" id="phaseDescBox" style="margin-top:8px;"></div>
 
           <div id="harmSectionWrap">
             <label class="sub-label">제3고조파 (3상 4선식 · LED·인버터·전산장비)</label>
@@ -819,10 +820,11 @@ body.hc .toast{ background:#f8fafc; color:#0f172a; border:1.5px solid #60a5fa; }
         <label class="q-label">단락 차단용량(kA) · 차단시간</label>
         <div class="sub-card">
           <button class="sc-toggle-title" id="btnScEnable" type="button" aria-expanded="false" style="gap:12px; align-items:center;">
-            <span style="font-size:.94em; font-weight:500; color:var(--muted); line-height:1.55; text-align:left;">단락 발생 시 유한한 큰 고장전류(<b>I<sub>단락</sub></b>)가 흐릅니다.<br>그 순간 열에너지(<b>E = V · I · t</b>)가 쌓여 설비를 태웁니다.<br>그래서 <b>전류</b>와 <b>시간</b>을 동시에 제어합니다.</span>
+            <span style="font-size:.94em; font-weight:500; color:var(--muted); line-height:1.5; text-align:left;">단락 사고 시 차단용량(kA)과 전선 내열을 계산합니다.</span>
             <span class="sc-switch" aria-hidden="true"></span>
           </button>
           <div id="scFieldsWrap" style="display:none; margin-top:12px;">
+            <div class="sc-intro" style="margin-bottom:10px; line-height:1.55;">단락 발생 시 유한한 큰 고장전류(<b>I<sub>단락</sub></b>)가 흐릅니다.<br>그 순간 열에너지(<b>E = V · I · t</b>)가 쌓여 설비를 태웁니다.<br>그래서 <b>전류</b>와 <b>시간</b>을 동시에 제어합니다.</div>
 
             <div class="sc-sec">
               <div class="sc-sec-head">① 차단기는 버틸 수 있나요? (전류)</div>
@@ -880,10 +882,11 @@ body.hc .toast{ background:#f8fafc; color:#0f172a; border:1.5px solid #60a5fa; }
           <label class="q-label">직입기동 전동기 차단기 보정</label>
           <div class="sub-card">
             <button class="sc-toggle-title" id="btnMotorEnable" type="button" aria-expanded="false" style="gap:12px; align-items:center;">
-              <span style="font-size:.94em; font-weight:500; color:var(--muted); line-height:1.5; text-align:left;">Y-Δ가 아닌 전동기를 직입기동하면 처음 돌 때 평소의 6~8배 전류가 잠깐 흐르므로, 이때 차단기가 떨어지지 않도록 최소 용량을 계산합니다.</span>
+              <span style="font-size:.94em; font-weight:500; color:var(--muted); line-height:1.5; text-align:left;">직입기동 시 차단기가 떨어지지 않도록 최소 용량을 계산합니다.</span>
               <span class="sc-switch" aria-hidden="true"></span>
             </button>
             <div id="motorFieldsWrap" style="display:none; margin-top:12px;">
+              <div class="sc-intro" style="margin-bottom:8px;">Y-Δ가 아닌 전동기는 처음 돌 때 평소 6~8배 전류가 잠깐 흐릅니다.</div>
               <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin-bottom:8px;">
                 <button class="motor-btn" id="btnFillMotorStd" type="button">일반 모터 표준 (3초·5.5배·5.8)</button>
                 <button class="motor-btn" id="btnFillDol" type="button">중부하 직입기동 (4초·7.2배·5.8)</button>
@@ -915,7 +918,7 @@ body.hc .toast{ background:#f8fafc; color:#0f172a; border:1.5px solid #60a5fa; }
           <a class="blog-link" href="https://unicyberdog.blogspot.com/2026/12/kec-9.html" target="_blank" rel="noopener" title="참고 글 보기 (8·9편)" aria-label="참고 글 보기 (8·9편)">📘</a>
           <div>
             <button class="nbtn ghost" data-go="1" type="button">◀ 이전</button>
-            <button class="nbtn" data-go="3" type="button">다음: 3. 장소·전선관·전선 ▶</button>
+            <button class="nbtn" data-go="3" type="button">다음: 3. 경로·전선관·전선 ▶</button>
           </div>
         </div>
       </div>
@@ -924,17 +927,17 @@ body.hc .toast{ background:#f8fafc; color:#0f172a; border:1.5px solid #60a5fa; }
     <!-- STEP 3 (공사방법·전선) -->
     <div class="step-card" data-step="3">
       <button class="step-head" type="button">
-        <span class="step-title"><span class="snum">3</span>장소·전선관·전선</span>
+        <span class="step-title"><span class="snum">3</span>경로·전선관·전선</span>
         <span class="step-sum" id="sum-3"></span>
       </button>
       <div class="step-body">
-        <label class="q-label">장소</label>
+        <label class="q-label">경로</label>
         <div class="conn-tabs" id="grp-place-zone" role="radiogroup" aria-label="시공 위치 구분">
           <button class="opt on" data-val="air" type="button" role="radio" aria-checked="true">실내 · 건물 (기중)</button>
           <button class="opt" data-val="ug" type="button" role="radio" aria-checked="false">땅속 (지중)</button>
         </div>
         <div class="conn-panel" id="placeConnPanel">
-          <div class="radio-grid-2" id="grp-place" role="radiogroup" aria-label="시공 장소"></div>
+          <div class="radio-grid-2" id="grp-place" role="radiogroup" aria-label="시공 경로"></div>
           <div class="helper" id="placeInfoBox"></div>
         </div>
 
@@ -1729,14 +1732,13 @@ const KEC_DATA = {
   },
   tempFactor(ins, t, isUnderground = false, ug20Mode = false) {
     if (isUnderground) {
-      if (ug20Mode && t < 30) {
-        // KESC Ⅰ 표 240-3 지중 20℃ 기준 보정계수를 30℃ 표(XLPE 0.93 / PVC 0.89) 기준으로 환산
-        const mgLow = {
-          XLPE: {10:1.15, 15:1.12, 20:1.08, 25:1.03},
-          PVC:  {10:1.24, 15:1.18, 20:1.12, 25:1.07}
+      if (ug20Mode) {
+        // KESC Ⅰ 표 240-3 지중 20℃ 원표 기준 보정계수 (20℃ = 1.00)
+        const mg20 = {
+          XLPE: {10:1.07, 15:1.04, 20:1.00, 25:0.96, 30:0.93, 35:0.89, 40:0.85, 45:0.80, 50:0.76, 55:0.71, 60:0.65, 65:0.60},
+          PVC:  {10:1.10, 15:1.05, 20:1.00, 25:0.95, 30:0.89, 35:0.84, 40:0.77, 45:0.71, 50:0.63, 55:0.55, 60:0.45}
         };
-        if (mgLow[ins] && mgLow[ins][t] !== undefined) return mgLow[ins][t];
-        return 1.00;
+        return mg20[ins] && mg20[ins][t] !== undefined ? mg20[ins][t] : null;
       }
       if (t <= 30) return 1.00;
       // KESC Ⅰ 표 240-3(10~50℃) · KS C IEC 60364-5-52 표 B.52.15(55~65℃ 포함) 20℃ 기준값을 지중 30℃ 기준(XLPE 0.93 / PVC 0.89)으로 환산 후 안전측 소수 2자리 버림
@@ -2530,7 +2532,10 @@ function calculateKEC(cfg) {
 
   // Evaluate every standard cable size (1.5 ~ 300 mm2)
   const candidates = KEC_DATA.sizes.map(size => {
-    const baseA = KEC_DATA.ampacity[cond][cable.insulation][size][method];
+    const rawBaseA = KEC_DATA.ampacity[cond][cable.insulation][size][method];
+    const baseA = (rawBaseA !== null && ug20Mode && (method === "D1" || method === "D2"))
+      ? Math.round(rawBaseA / (cable.insulation === "PVC" ? 0.89 : 0.93))
+      : rawBaseA;
     if (baseA === null) {
       return { size, baseA: null, IZ: null, eV: null, ePct: null, totalVdPct: null, R: null, X: null, pass: false, dropReason: "표 없음 (방법 F는 25㎟~)" };
     }
@@ -3151,7 +3156,7 @@ const STATE = {
 const COURSE_META = [
   { step:1, name:"1.부하", svg:'<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>' },
   { step:2, name:"2.차단기", svg:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
-  { step:3, name:"3.장소·전선관·전선", svg:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>' },
+  { step:3, name:"3.경로·전선관·전선", svg:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>' },
   { step:4, name:"4.감소", svg:'<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>' },
   { step:5, name:"5.거리", svg:'<path d="M3 12h18M7 8v8M12 10v4M17 8v8"/>' },
   { step:6, name:"6.접지", svg:'<path d="M12 3v11M5 14h14M7 18h10M10 22h4"/>' }
@@ -3360,6 +3365,18 @@ function showToast(msg, opts = {}) {
 
 function renderAll() {
   setBtnGroup("grp-phase", STATE.phase);
+  const phaseDescEl = document.getElementById("phaseDescBox");
+  if (phaseDescEl) {
+    const phaseDescMap = {
+      three4w: "간선이나 조명과 동력을 함께 쓰는 공용 배전 방식입니다 (3도체 + 중성선 N).",
+      three3w: "모터·펌프 등 3상 동력 전용 배전 방식입니다 (3도체).",
+      single2w: STATE.load === "control"
+        ? "제어·조작 회로용 단상 배전 방식입니다 (2도체)."
+        : "콘센트·조명·일반 가전에 쓰는 표준 단상 배전 방식입니다 (2도체).",
+      single3w: "구옥이나 110V·220V 겸용 특수 분전에 쓰는 배전 방식입니다 (2도체 + 중성선 N)."
+    };
+    phaseDescEl.textContent = phaseDescMap[STATE.phase] || "";
+  }
   setBtnGroup("grp-ibmode", STATE.ibMode);
   const ibConnEl = document.getElementById("ibConnPanel");
   if (ibConnEl) ibConnEl.classList.toggle("tab-right", STATE.ibMode === "amp");
@@ -3382,12 +3399,6 @@ function renderAll() {
     document.querySelectorAll("#grp-phase .opt").forEach(b => {
       b.style.display = (isCtrlLoad && b.dataset.val !== "single2w") ? "none" : "";
     });
-  }
-  const s2wSubEl = document.getElementById("lblSingle2wSub");
-  if (s2wSubEl) {
-    s2wSubEl.textContent = isCtrlLoad
-      ? "릴레이·MC 코일·신호·표시등 (2도체)"
-      : "콘센트·조명·일반 가전 (2도체)";
   }
   if (STATE.phase !== "three4w") STATE.harmonics = 0;
   const harmWrapEl = document.getElementById("harmSectionWrap");
@@ -3524,12 +3535,19 @@ function renderAll() {
   if (chkUg20El) chkUg20El.checked = isUg20Now;
 
   const tempOptsHtml = isUGNow
-    ? ((isUg20Now
-        ? `<option value="15">15℃ (서늘한 지반 · XLPE 1.12 / PVC 1.18)</option>
-       <option value="20">20℃ (검사기준 지중 표준 · XLPE 1.08 / PVC 1.12)</option>
-       <option value="25">25℃ (보통 지반 · XLPE 1.03 / PVC 1.07)</option>
-       <option value="30">30℃ (국내환경 지중 기준 · 1.00)</option>`
-        : `<option value="30">30℃ (지중 기본 1.00 · 20~25℃ 보수 고정)</option>`) + `
+    ? (isUg20Now
+        ? `<option value="15">15℃ (서늘한 지반 · XLPE 1.04 / PVC 1.05)</option>
+       <option value="20">20℃ (검사기준 지중 표준 · 1.00 기준)</option>
+       <option value="25">25℃ (보통 지반 · XLPE 0.96 / PVC 0.95)</option>
+       <option value="30">30℃ (따뜻한 지반 · XLPE 0.93 / PVC 0.89)</option>
+       <option value="35">35℃ (고온 지반 · XLPE 0.89 / PVC 0.84)</option>
+       <option value="40">40℃ (열배관 인접 · XLPE 0.85 / PVC 0.77)</option>
+       <option value="45">45℃ (고온 열원 · XLPE 0.80 / PVC 0.71)</option>
+       <option value="50">50℃ (증기·온수관 근접 · XLPE 0.76 / PVC 0.63)</option>
+       <option value="55">55℃ (고열 지반 · XLPE 0.71 / PVC 0.55)</option>
+       <option value="60">60℃ (초고열 지반 · XLPE 0.65 / PVC 0.45)</option>
+       <option value="65">65℃ (XLPE 90℃ 전용 · 0.60)</option>`
+        : `<option value="30">30℃ (지중 기본 1.00 · 20~25℃ 보수 고정)</option>
        <option value="35">35℃ (따뜻한 지반 · XLPE 0.95 / PVC 0.94)</option>
        <option value="40">40℃ (열배관 인접 · XLPE 0.91 / PVC 0.86)</option>
        <option value="45">45℃ (고온 지반 · XLPE 0.86 / PVC 0.79)</option>
@@ -3637,7 +3655,7 @@ function renderAll() {
   document.getElementById("pickCableMain").textContent = cab.name;
   document.getElementById("pickCableSub").textContent = `${cab.insulation === "PVC" ? "PVC 70℃" : "XLPE 90℃"} · ${cab.flameRetardant ? "난연" : "비난연"} · ${ampTblInfo.display}`;
   document.getElementById("cableInfoBox").innerHTML =
-    `<b>주요용도:</b> ${cab.usage}`;
+    `<b>용도:</b> ${cab.usage}`;
 
   // Space-first UX: all install place buttons stay clickable; incompatible cables are disabled in #selCable
   document.querySelectorAll("#grp-place .opt").forEach(b => b.classList.remove("disabled"));
@@ -3817,7 +3835,7 @@ function renderAll() {
     }
     const cabInfoEl2 = document.getElementById("cableInfoBox");
     if (cabInfoEl2 && res.selected.baseA !== null) {
-      cabInfoEl2.innerHTML += `<br><b>선정 전선:</b> <span class="res-val">${res.selected.size} ㎟</span> · 허용전류 <span class="res-val">${res.selected.baseA} A</span> (공사방법 ${res.method} · ${cab.insulation} ${cab.insulation === "PVC" ? "70℃" : "90℃"})`;
+      cabInfoEl2.innerHTML += `<br><b>선정:</b> <span class="res-val">${res.selected.size} ㎟</span> · 허용전류 <span class="res-val">${res.selected.baseA} A</span> (공사방법 ${res.method} · ${cab.insulation} ${cab.insulation === "PVC" ? "70℃" : "90℃"})`;
     }
   }
   if (res.valid) {
@@ -3825,8 +3843,8 @@ function renderAll() {
     if (tempResEl) {
       const tKind = res.isUnderground ? "토양온도" : "주위온도";
       const tBase = res.isUnderground ? 30 : 40;
-      const tNote = res.ug20Mode && Number(STATE.temp) < 30
-        ? "지중 20℃ 검사기준 환산"
+      const tNote = res.ug20Mode
+        ? "지중 20℃ 검사기준"
         : (Number(STATE.temp) <= tBase ? "보수 값 적용" : `${cab.insulation}(${cab.insulation === "PVC" ? "70℃" : "90℃"}) 절연`);
       const ugBasisNote = res.isUnderground
         ? (res.ug20Mode
@@ -3891,7 +3909,7 @@ function renderAll() {
     const vdFinalPct = (s5Pick && s5Pick.eV !== null) ? (res.upVdrop > 0 ? s5Pick.totalVdPct : s5Pick.ePct) : null;
     const vdVerdictTail = vdFinalPct !== null
       ? (s5Pick.condVd
-        ? ` 그러므로 <b>${vdFinalPct}% ≤ ${res.maxVdrop}%</b>여서 <span style="color:var(--ok);font-weight:800;">적합합니다.</span>`
+        ? ` 그러므로 <b>${vdFinalPct}% ≤ ${res.maxVdrop}%</b>여서 <span style="color:var(--blue);font-weight:800;">적합합니다.</span>`
         : ` 그러므로 <b>${vdFinalPct}% &gt; ${res.maxVdrop}%</b>여서 <span style="color:var(--err);font-weight:800;">부적합합니다.</span>`)
       : "";
     const vdLimitSentence = `<br>기준은 분전반~부하 구간은 <b>2% 이내</b>로 권장하지만, 수전점부터 부하까지 전체 합산 <b>${res.maxVdrop}% 이하</b>입니다.${vdVerdictTail}`;
@@ -4466,7 +4484,10 @@ function openPrintReport() {
   const tableRows = KEC_DATA.sizes.map(sz => {
     const isRow = sz === s.size;
     return `<tr class="${isRow ? "hl-row" : ""}"><th>${sz}</th>` + cols.map(c => {
-      const v = tblObj[sz][c];
+      const rawV = tblObj[sz][c];
+      const v = (rawV !== null && res.ug20Mode && (c === "D1" || c === "D2"))
+        ? Math.round(rawV / (res.cable.insulation === "PVC" ? 0.89 : 0.93))
+        : rawV;
       const isCell = isRow && c === res.method;
       const isCol = c === res.method;
       return `<td class="${isCell ? "hl-cell" : (isCol ? "hl-col" : "")}">${v === null ? "—" : v}</td>`;
@@ -4477,17 +4498,17 @@ function openPrintReport() {
   const tempCols = isUndergroundPdf
     ? (res.ug20Mode
         ? [
-            { key: 15, label: "15℃",  xlpe: "1.12", pvc: "1.18" },
-            { key: 20, label: "20℃",  xlpe: "1.08", pvc: "1.12" },
-            { key: 25, label: "25℃",  xlpe: "1.03", pvc: "1.07" },
-            { key: 30, label: "30℃",  xlpe: "1.00", pvc: "1.00" },
-            { key: 35, label: "35℃",  xlpe: "0.95", pvc: "0.94" },
-            { key: 40, label: "40℃",  xlpe: "0.91", pvc: "0.86" },
-            { key: 45, label: "45℃",  xlpe: "0.86", pvc: "0.79" },
-            { key: 50, label: "50℃",  xlpe: "0.81", pvc: "0.70" },
-            { key: 55, label: "55℃*", xlpe: "0.76", pvc: "0.61" },
-            { key: 60, label: "60℃*", xlpe: "0.69", pvc: "0.50" },
-            { key: 65, label: "65℃*", xlpe: "0.64", pvc: "—" }
+            { key: 15, label: "15℃",  xlpe: "1.04", pvc: "1.05" },
+            { key: 20, label: "20℃",  xlpe: "1.00", pvc: "1.00" },
+            { key: 25, label: "25℃",  xlpe: "0.96", pvc: "0.95" },
+            { key: 30, label: "30℃",  xlpe: "0.93", pvc: "0.89" },
+            { key: 35, label: "35℃",  xlpe: "0.89", pvc: "0.84" },
+            { key: 40, label: "40℃",  xlpe: "0.85", pvc: "0.77" },
+            { key: 45, label: "45℃",  xlpe: "0.80", pvc: "0.71" },
+            { key: 50, label: "50℃",  xlpe: "0.76", pvc: "0.63" },
+            { key: 55, label: "55℃*", xlpe: "0.71", pvc: "0.55" },
+            { key: 60, label: "60℃*", xlpe: "0.65", pvc: "0.45" },
+            { key: 65, label: "65℃*", xlpe: "0.60", pvc: "—" }
           ]
         : [
             { key: 30, label: "≤30℃", xlpe: "1.00", pvc: "1.00" },
@@ -4699,7 +4720,7 @@ function openPrintReport() {
     const eq = res.vdropMode === "impedance"
       ? `e = ${r.kLabel} × IB × ${mkFrac("L", "1000")} × (R·cosθ + X·sinθ)`
       : `e = ${mkFrac(`${r.coeff} × L × IB`, "1000 × S")}`;
-    const app = res.vdropMode === "impedance" ? `${r.kLabel} · cosθ ${res.pf.toFixed(2)}` : `${r.coeff} 적용`;
+    const app = `적용 (${s.eV}V · ${s.ePct}%)`;
     return `<tr class="${on ? "hl-row" : ""}"><th class="left">${r.label}</th><td class="left">${eq}</td><td>${r.baseV} V</td>` +
       `<td class="${on ? "hl-cell" : ""}">${on ? app : "—"}</td></tr>`;
   }).join("");
@@ -4751,8 +4772,15 @@ function openPrintReport() {
       : `J. 전선관 선정 기준 — 관내 1/3 규칙 (${conduitMatLabel})`;
     sectionHHtml = `<h2>${hTitle}</h2>
     <div class="cite-box">
-      전선관 안에서 열이 쌓이거나 입선 중 피복이 상하지 않도록, 전선 전체 단면적은 관 안쪽 단면적의 ${res.conduitRec.isMixedActive ? "32% 이하(서로 다른 굵기 혼합 입선)" : "1/3(33.3%) 이하"}로 맞춘다.<br>
-      전선 구성(${flatParens(res.conduitRec.wireDesc)}${res.conduitRec.groupingLabel ? ` · ${flatParens(res.conduitRec.groupingLabel)}` : ""})의 총단면적은 ${res.conduitRec.wireArea}㎟이므로, 필요한 관 안쪽 단면적은 <b>${reqA}㎟ 이상</b>이다. 이에 따라 <b>${res.conduitRec.spec}</b> (서류 표기 ${res.conduitRec.stdSpec} · 실제 점유율 ${res.conduitRec.fillPct}%)을 선정한다.${res.conduitRec.guideApplied ? `<br>※ 입선 여유 반영: 면적 계산상 ${res.conduitRec.areaPickSpec}도 가능하나, 현장 입선 여유와 표준 최소 규격(${res.conduitRec.guidePickSpec})을 반영해 한 단계 올렸다.` : ""}<br>
+      전선관 안에서 열이 쌓이거나 입선 중 피복이 상하지 않도록, 전선 전체 단면적은 관 안쪽 단면적의 ${res.conduitRec.isMixedActive ? "32% 이하(서로 다른 굵기 혼합 입선)" : "1/3(33.3%) 이하"}로 맞춥니다.<br>
+      ${(() => {
+        const pickedPipe = condList.find(c => c.id === res.conduitRec.specID);
+        const pArea = pickedPipe ? Math.round(Math.PI * Math.pow(pickedPipe.id / 2, 2)) : null;
+        const pAllow = pArea !== null ? Math.round(pArea * (res.conduitRec.isMixedActive ? 0.32 : (1 / 3))) : null;
+        const limTxt = res.conduitRec.isMixedActive ? "32% 허용" : "1/3 허용";
+        const detail = pArea !== null ? `(관 단면적 <b>${pArea}㎟</b> · ${limTxt} <b>${pAllow}㎟</b>)` : "";
+        return `전선 구성(${flatParens(res.conduitRec.wireDesc)}${res.conduitRec.groupingLabel ? ` · ${flatParens(res.conduitRec.groupingLabel)}` : ""})의 총단면적은 <b>${res.conduitRec.wireArea}㎟</b>입니다. 아래 표에서 ${limTxt} 단면적이 <b>${res.conduitRec.wireArea}㎟ 이상</b>인 <b>${res.conduitRec.spec}</b>${detail}을 선정합니다.`;
+      })()}${res.conduitRec.guideApplied ? `<br>※ 입선 여유 반영: 면적 계산상 ${res.conduitRec.areaPickSpec}도 가능하나, 현장 입선 여유와 표준 최소 규격(${res.conduitRec.guidePickSpec})을 반영해 한 단계 올렸습니다.` : ""}<br>
       ※ 시공 확인: ${pdfConduitType.kecRule.replace(/\s*\(KEC[^)]*\)/g, "").replace(/\s*\(KS[^)]*\)/g, "")}${res.conduitRec.mixedSizeNote ? `<br>※ ${res.conduitRec.mixedSizeNote}` : ""}
     </div>
     <table class="tbl-compact">
@@ -4834,9 +4862,9 @@ function openPrintReport() {
   const peTableHtml = `<table class="tbl-compact">
     <thead><tr><th>상도체 단면적 (S)</th><th>보호도체(PE) 최소 기준</th><th>이번 계산 적용</th></tr></thead>
     <tbody>
-      <tr class="${peRuleIdx === 0 ? "hl-row" : ""}"><td>S ≤ 16 ㎟</td><td class="${peRuleIdx === 0 ? "hl-cell" : ""}">S (별도 포설 시 보호 2.5㎟ / 비보호 4㎟)</td><td class="${peRuleIdx === 0 ? "hl-cell" : ""}">${peRuleIdx === 0 ? `상도체 ${s.size}㎟ → PE ${res.pe.std}㎟${res.pe.floorRaised ? (res.pe.unprotectedPE ? " (비보호 최소 4㎟)" : " (최소 2.5㎟)") : ""}` : "—"}</td></tr>
+      <tr class="${peRuleIdx === 0 ? "hl-row" : ""}"><td>S ≤ 16 ㎟</td><td class="${peRuleIdx === 0 ? "hl-cell" : ""}">상도체와 같은 굵기 (S)</td><td class="${peRuleIdx === 0 ? "hl-cell" : ""}">${peRuleIdx === 0 ? `상도체 ${s.size}㎟ → PE ${res.pe.std}㎟${res.pe.floorRaised ? (res.pe.unprotectedPE ? " (무보호 최소 4㎟)" : " (최소 2.5㎟)") : ""}` : "—"}</td></tr>
       <tr class="${peRuleIdx === 1 ? "hl-row" : ""}"><td>16 &lt; S ≤ 35 ㎟</td><td class="${peRuleIdx === 1 ? "hl-cell" : ""}">16 ㎟</td><td class="${peRuleIdx === 1 ? "hl-cell" : ""}">${peRuleIdx === 1 ? `상도체 ${s.size}㎟ → PE ${res.pe.std}㎟` : "—"}</td></tr>
-      <tr class="${peRuleIdx === 2 ? "hl-row" : ""}"><td>35 ㎟ &lt; S</td><td class="${peRuleIdx === 2 ? "hl-cell" : ""}">S ÷ 2 (표준 규격 올림)</td><td class="${peRuleIdx === 2 ? "hl-cell" : ""}">${peRuleIdx === 2 ? `상도체 ${s.size}㎟ → 최소 ${res.pe.calcMin}㎟ → 발주 ${res.pe.std}㎟` : "—"}</td></tr>
+      <tr class="${peRuleIdx === 2 ? "hl-row" : ""}"><td>35 ㎟ &lt; S</td><td class="${peRuleIdx === 2 ? "hl-cell" : ""}">상도체 절반 (S ÷ 2 · 표준 규격 올림)</td><td class="${peRuleIdx === 2 ? "hl-cell" : ""}">${peRuleIdx === 2 ? `상도체 ${s.size}㎟ → 최소 ${res.pe.calcMin}㎟ → 발주 ${res.pe.std}㎟` : "—"}</td></tr>
     </tbody>
   </table>`;
 
@@ -4914,9 +4942,9 @@ function openPrintReport() {
     </table>
     ${ttRcdTableHtml}`;
 
-  const totalPages = res.sc.enable ? 7 : 6;
+  const totalPages = res.sc.enable ? 8 : 7;
   const scPdfAnnexNote = res.sc.enable
-    ? `<br><b>단락 보호 검토:</b> 예상 단락전류 Isc(${res.sc.isc}kA) ≤ 차단용량 Icu(${res.sc.icu}kA) · 전선 열적내량 Smin(${res.sc.minSize}㎟) ≤ S(${s.size}㎟) → 상세 검산 및 계수표는 <b>[별첨 6]</b> 참조`
+    ? `<br><b>단락 보호 검토:</b> 예상 단락전류 Isc(${res.sc.isc}kA) ≤ 차단용량 Icu(${res.sc.icu}kA) · 전선 열적내량 Smin(${res.sc.minSize}㎟) ≤ S(${s.size}㎟) → 상세 검산 및 계수표는 <b>[별첨 7]</b> 참조`
     : "";
 
   // ---- [별첨 6] K·L항: 단락전류·단락용량 산출 절차 & 단락 보호 검증 기준표 (res.sc.enable === true일 때 출력) ----
@@ -4936,7 +4964,7 @@ function openPrintReport() {
     ? `<div class="causal-sep"></div><b>※ 이번 계산 적용(변압기 2차 직하 약식):</b> ${trPdf.kva.toLocaleString()} kVA · %Z ${trPdf.zPct}% (${trPdf.isSingle ? "단상 220V" : "3상 380V"}) ⇒ IT = <b>${trPdf.itA.toLocaleString()} A</b> ⇒ I단락 = <b>${trPdf.iscKA} kA</b> · 단락용량 Ps = <b>${trPdf.psMVA} MVA</b>`
     : `<div class="causal-sep"></div><span style="color:#475569;">※ 이번 계산은 설치점 예상 단락전류 <b>I단락 = ${res.sc.isc} kA</b> (단락용량 <b>Ps = ${res.sc.ps} MVA</b>)를 직접 입력해 검증했습니다. 말단 분전반은 동일 기준용량으로 환산한 계통·변압기·선로 임피던스(R·X 벡터 합)를 반영해 정밀 산정합니다.</span>`;
   const annex6Html = res.sc.enable ? `<div class="page annex annex-3">
-    <h1>[별첨 6] 단락전류·단락용량 산출 절차 및 단락 보호 기준표</h1>
+    <h1>[별첨 7] 단락전류·단락용량 산출 절차 및 단락 보호 기준표</h1>
     <div class="sub-tag">변압기 %Z 기반 단락전류(I단락)·단락용량(Ps) 산출 절차 → 차단용량(${scCapPdf}) 및 전선 단락 열적 내량(I단락²·t ≤ k²·S²) 순으로 정리했습니다.</div>
     <h2>K. 예상 단락전류(I단락) · 단락용량(Ps) 산출 절차 및 변압기 %Z 기준 (KS C IEC 60076-5)</h2>
     <div class="cite-box causal-box">
@@ -4979,7 +5007,7 @@ function openPrintReport() {
       ※ 분기 차단기 용량이 예상 단락전류보다 작더라도, 위쪽 메인 차단기가 단락전류를 충분히 끊을 수 있고 제조사 협조표(백업·종속차단 표)로 동시 보호가 확인된 조합이라면 적용할 수 있다.<br>
       ※ 대형 유도전동기가 다수 운전 중인 공장 모선은 단락 시 전동기 기여 단락전류를 별도로 더해야 한다.
     </div>
-    <div class="page-num">7 / ${totalPages}</div>
+    <div class="page-num">8 / ${totalPages}</div>
   </div>` : "";
 
   // ---- [별첨 1] B항 도입부: 부하전류(IB) 산출 -> 차단기 정격전류(In) 2가지 동시 충족 ----
@@ -5061,7 +5089,7 @@ function openPrintReport() {
       : `최소 규격은 <b>${s.size} ㎟</b> (기준 허용전류 <b>${s.baseA} A</b>)이다.`);
   const ampIntroBoxHtml = `<div class="cite-box causal-box">
     <b>1) 필요한 전선 기준 허용전류(I0) 계산:</b><br>
-    앞에서 차단기 정격이 <b>In = ${res.In} A</b>로 정해졌으므로, 현장 환경 보정(온도·묶인 회로${isUndergroundPdf ? "·토양" : ""}·고조파)을 반영한 뒤에도 ${reqIZSym} 이상을 감당할 전선 굵기(㎟)를 찾는다. ${res.ug20Mode ? "지중 20℃ 검사기준이 적용되어 30℃ 기본표에 상향 계수를 반영한다." : "표준 환경(기중 40℃ · 지중 30℃)의 기준 허용전류를 <b>I0</b>라 한다."}<br>
+    앞에서 차단기 정격이 <b>In = ${res.In} A</b>로 정해졌으므로, 현장 환경 보정(온도·묶인 회로${isUndergroundPdf ? "·토양" : ""}·고조파)을 반영한 뒤에도 ${reqIZSym} 이상을 감당할 전선 굵기(㎟)를 찾는다. ${isUndergroundPdf ? (res.ug20Mode ? "지중 20℃ 검사기준(부록 230-1)의 기준 허용전류를 <b>I0</b>라 한다." : "지중 30℃ 기준(부록 230-2)의 기준 허용전류를 <b>I0</b>라 한다.") : "기중 40℃ 기준(부록 230-2)의 기준 허용전류를 <b>I0</b>라 한다."}<br>
     <div style="margin:2.5px 0;color:#1e293b;">
       • 적용 계수 ([별첨 3] 근거): <b>${tempTermName}(${tFactorStr})</b> [${STATE.temp}℃·${res.cable.insulation}${res.ug20Mode ? "·지중 20℃ 검사기준" : ""}], <b>집합감소계수(${gFactorStr})</b> [${grpDescShort}]${res.sFactor !== 1 ? `, <b>토양열저항계수(${sFactorStr})</b> [${res.soilRes} K·m/W]` : ""}, <b>고조파저감계수(${hFactorStr})</b> [${harmDescShort}] → 종합 <b>${res.totalFactor}</b>
     </div>
@@ -5111,18 +5139,72 @@ function openPrintReport() {
     </table>`
     : "";
   const sectionFHarmHtml = `<h2>F. 고조파저감계수 기준표 (KEC 231.3.2 · KEC핸드북 표 H252-5-1)</h2>
-    <div class="cite-box">${harmMeaning} <span style="color:#475569;">(THDi 45% 초과 특수 부하는 별도 중성선 전류 산정 필요)</span></div>
+    <div class="cite-box">${harmMeaning}${curHarm === 40 ? ` <span style="color:#475569;">(THDi 45% 초과 특수 부하는 별도 중성선 전류 산정 필요)</span>` : ""}</div>
     <table class="tbl-compact">
       <thead><tr><th class="left" style="width:27%">제3고조파 함유율 (THDi)</th><th class="left" style="width:31%">선정 기준 전류</th><th style="width:25%">고조파저감계수</th><th style="width:17%">이번 적용</th></tr></thead>
       <tbody>${harmRowsHtml}</tbody>
     </table>`;
 
-  const citeLinesPdf = [
-    `• 보호·전압강하: KEC 212.4 (과부하 보호협조)${STATE.breakerType === "mcb" ? ", IEC 60898-1 (주택용 MCB)" : ""}${res.sc.enable ? `, KEC 212.5 · 표 212.5-1 (단락 보호)${trPdf ? ", KS C IEC 60076-5 (변압기 %Z)" : ""}` : ""}, KEC 232.3.9 (표 232.3-1), KEC 231.3.1`,
-    `• 공사·허용전류: KEC 232.2 (표 232.2-2 · 표 232.2-3), KEC핸드북 ${res.ampTable.tblNo} (${res.cable.insulation} ${res.cond}도체)${res.ampTable.trayNo ? `, ${res.ampTable.trayNo} (트레이 E·F)` : ""}, KEC 핸드북(2024) ${res.ug20Mode ? "부록 230-1·230-2 (지중 20℃ 검사기준 적용)" : "부록 230-2"}`,
-    `• 보정계수: ${isUndergroundPdf ? (res.ug20Mode ? "KESC Ⅰ 표 240-3 (지중 20℃ 검사기준 · 30℃ 표 환산 적용) · IEC 60364-5-52 표 B.52.15, 표 240-5 (토양 열저항률)" : "KESC Ⅰ 표 240-3 · IEC 60364-5-52 표 B.52.15 (지중 토양온도 30℃ 환산), 표 240-5 (토양 열저항률)") : "KEC핸드북 표 230-1-3-1 (주위온도)"}, ${res.grpInfo.mode !== "air" ? res.grpInfo.citation : "표 230-1-3-b (집합감소)"}${Number(STATE.harmonics) > 0 ? ", KEC 231.3.2 · 표 H252-5-1 (고조파)" : ""}`,
-    `• 접지·시공: KEC 142.3.2 (표 142.3-1 · 보호도체)${STATE.sys === "TT" ? ", KEC 211.2.6 3 (TT 계통 RCD 접지저항)" : ""}${(() => { const co = usesConduitPdf ? KEC_DATA.conduits[KEC_DATA.normalizeConduitKey(STATE.conduit)] : null; const fNote = res.conduitRec.isMixedActive ? ", 구 내선규정 참고 (이종 전선 32%)" : ""; return (co && co.standard ? `, ${co.standard} (${flatParens(co.fieldTitle || "전선관")})` : "") + fNote; })()}${STATE.ceiling && usesConduitPdf && !res.conduitRec.isGroundDuct ? ", KEC 232.11.1 (이중천장 합성수지관 금지)" : ""}${usesConduitPdf && !res.conduitRec.isGroundDuct ? ", KCS 31 65 10 (콘크리트 슬래브·벽 매입 1/3 · 36관 제한), KCS 41 34 01 (조적벽 배관 홈파기 1/3)" : ""}${STATE.place === "metal_duct" ? ", KEC 232.31 (금속덕트)" : (STATE.place === "ground_direct" ? ", KEC 334.1 (지중 직접 매설)" : (STATE.place === "ladder_tray" ? ", KEC 232.41 (케이블트레이), KEC 143 (등전위 본딩)" : (STATE.place === "surface_clip" ? ", KEC 232.51 (케이블 직접 고정)" : "")))}`
-  ].join("<br>");
+  const citeLinesPdf = (() => {
+    const protParts = ["KEC 212.4 (과부하 보호협조)"];
+    if (STATE.breakerType === "mcb") protParts.push("IEC 60898-1 (주택용 MCB)");
+    if (res.sc.enable) {
+      protParts.push("KEC 212.5 · 표 212.5-1 (단락 보호)");
+      if (trPdf) protParts.push("KS C IEC 60076-5 (변압기 %Z)");
+    }
+    const ampParts = [
+      `KEC핸드북 ${res.ampTable.tblNo} (${res.cable.insulation} ${res.cond}도체)`,
+      ...(res.ampTable.trayNo ? [`${res.ampTable.trayNo} (트레이 E·F)`] : []),
+      isUndergroundPdf
+        ? (res.ug20Mode ? "KEC 핸드북(2024) 부록 230-1 (지중 20℃ 기준)" : "KEC 핸드북(2024) 부록 230-2 (지중 30℃ 기준)")
+        : "KEC 핸드북(2024) 부록 230-2 (기중 40℃ 기준)",
+      "KEC 231.3.1 (최소 단면적)"
+    ];
+    const facParts = isUndergroundPdf
+      ? [
+          res.ug20Mode ? "KESC Ⅰ 표 240-3 (지중 토양온도 20℃ 기준)" : "KESC Ⅰ 표 240-3 (지중 토양온도 30℃ 기준)",
+          "KESC Ⅰ 표 240-5 (토양 열저항률)",
+          res.grpInfo.mode !== "air" ? res.grpInfo.citation : "표 230-1-3-b (관내 묶음 집합감소)"
+        ]
+      : [
+          "KEC핸드북 표 230-1-3-1 (기중 주위온도 40℃ 기준)",
+          res.grpInfo.mode !== "air" ? res.grpInfo.citation : "표 230-1-3-b (집합감소)"
+        ];
+    facParts.push("KEC 231.3.2 · 표 H252-5-1 (고조파)");
+
+    const earthParts = ["KEC 142.3.2 (표 142.3-1 · 보호도체)"];
+    if (STATE.sys === "TT") earthParts.push("KEC 211.2.6 3 (TT 계통 RCD 접지저항)");
+    if (STATE.place === "ladder_tray") earthParts.push("KEC 143 (트레이 등전위 본딩)");
+
+    const constParts = [];
+    if (usesConduitPdf) {
+      const co = KEC_DATA.conduits[KEC_DATA.normalizeConduitKey(STATE.conduit)];
+      if (co && co.standard) constParts.push(`${co.standard} (${flatParens(co.fieldTitle || "전선관")})`);
+      if (res.conduitRec.isMixedActive) constParts.push("이종 전선 혼합 입선 32% 참고");
+      if (!res.conduitRec.isGroundDuct) {
+        if (STATE.ceiling) constParts.push("KEC 232.11.1 (이중천장 합성수지관 금지)");
+        constParts.push("KCS 31 65 10 (콘크리트 슬래브·벽 매입 1/3 · 36관 제한)", "KCS 41 34 01 (조적벽 배관 홈파기 1/3)");
+      }
+    } else if (STATE.place === "metal_duct") {
+      constParts.push("KEC 232.31 (금속덕트)");
+    } else if (STATE.place === "ground_direct") {
+      constParts.push("KEC 334.1 (지중 직접 매설)");
+    } else if (STATE.place === "ladder_tray") {
+      constParts.push("KEC 232.41 (케이블트레이)");
+    } else if (STATE.place === "surface_clip") {
+      constParts.push("KEC 232.51 (케이블 직접 고정)");
+    }
+
+    return [
+      `• 공사방법: KEC 232.2 (표 232.2-2 · 표 232.2-3)`,
+      `• 보호: ${protParts.join(", ")}`,
+      `• 허용전류: ${ampParts.join(", ")}`,
+      `• 보정계수: ${facParts.join(", ")}`,
+      `• 전압강하: KEC 232.3.9 (표 232.3-1)`,
+      `• 접지: ${earthParts.join(", ")}`,
+      ...(constParts.length ? [`• 시공: ${constParts.join(", ")}`] : [])
+    ].join("<br>");
+  })();
 
   const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>전선굵기_차단기_산출서</title>
   <style>
@@ -5260,7 +5342,7 @@ function openPrintReport() {
     ${STATE.govShowSign
       ? `<div class="p1-head"><h1>${pdfTitleText}</h1>${govSignHtml}</div>`
       : `<h1>${pdfTitleText}</h1>`}
-    <div class="sub-tag">적용 기준: ${KEC_DATA.meta.basisLabel}${res.status === "conditional" ? ` | <b>[조건부 적합 · 현장 확인사항 필독]</b>` : ""}${res.isManual ? ` | <b>[수동 지정 검증 · 자동 최적값: ${res.autoIn}A / ${res.autoPick ? res.autoPick.size + "㎟" : "-"}]</b>` : ""}</div>
+    <div class="sub-tag">적용 기준: 구리 도체 전용 · ${isUndergroundPdf ? (res.ug20Mode ? "지중 20℃ 검사기준 (KEC 핸드북 부록 230-1)" : "지중 30℃ 기준 (KEC 핸드북 부록 230-2)") : "기중 40℃ 기준 (KEC 핸드북 부록 230-2)"}${res.status === "conditional" ? ` | <b>[조건부 적합 · 현장 확인사항 필독]</b>` : ""}${res.isManual ? ` | <b>[수동 지정 검증 · 자동 최적값: ${res.autoIn}A / ${res.autoPick ? res.autoPick.size + "㎟" : "-"}]</b>` : ""}</div>
     ${govMetaTableHtml}
     <h2>① 목적과 의미</h2>
     <div class="box">부하에 전기를 안전하게 보내고 과부하${res.sc.enable ? "나 단락(합선)" : ""} 사고가 날 때 회로를 빠르게 끊어 주기 위해, <b>부하 → 차단기 → 전선 → ${usesConduitPdf ? "접지·전선관" : "접지·포설"}</b> 순서로 규격을 정하고 안전 기준 충족 여부를 검증한 ${isGovMode ? "계산서" : "산출서"}입니다.<br>먼저 부하 전류(IB)에 맞춰 차단기(In)를 고른 뒤, 현장 온도·묶인 회로 수${isUndergroundPdf ? "·토양 상태" : ""}·고조파에 따른 전선 여유 변화와 배선 거리의 전압강하를 반영해 전선 굵기를 확정하고, 이에 맞는 접지선(PE)과 ${usesConduitPdf ? "전선관" : "포설 방식"}을 연결했습니다.</div>
@@ -5284,7 +5366,7 @@ function openPrintReport() {
     </div>
     <h2>③ 최종 추천 결과</h2>
     <div class="box rec-list">
-      <div><span class="rk">1. 공사방법</span><div class="rv"><b>${res.method}</b> · ${placeReportLabel} · ${res.cond}도체${STATE.ceiling && usesConduitPdf && !res.conduitRec.isGroundDuct ? " · 이중천장" : ""}</div></div>
+      <div><span class="rk">1. 공사방법</span><div class="rv"><b>${placeReportLabel} · ${res.cond}도체</b> (${res.method})${STATE.ceiling && usesConduitPdf && !res.conduitRec.isGroundDuct ? " · 이중천장" : ""}</div></div>
       <div><span class="rk">2. 설계전류</span><div class="rv"><b>${res.IB} A</b>${res.ibMode === "kw" ? ` (${res.kwInput}kW · 역률 ${res.pf.toFixed(2)} · 효율 ${res.eff.toFixed(2)})` : " (명판 전류 입력)"}${hasMotorStartPdf ? ` · 기동 최소 <b>${res.startInMin} A</b>` : (Number(STATE.startSec) > 0 ? ` · 기동 ${STATE.startSec}초` : "")}${Number(STATE.harmonics) === 40 && STATE.phase === "three4w" ? ` · 중성선 기준 <b>${res.effectiveIB} A</b>` : ""}</div></div>
       <div><span class="rk">3. 차 단 기</span><div class="rv"><b>${res.In} A${res.sc.enable ? ` · ${scCapPdf} ${res.sc.icu} kA` : ""}</b> · ${flatParens(res.brk.label).replace(/ 관용/g, "")}${STATE.breakerType === "mcb" ? ` · ${STATE.mcbCurve}형` : ""}${res.isManualIn ? " · <b>[수동]</b>" : ""}<div class="rec-sub">① 부하 ${res.IB}A ≤ 차단기 <b>${res.In}A</b> ≤ 전선 ${s.IZ}A &nbsp;·&nbsp; ② 확실동작 <b>${res.I2}A</b> (${res.brk.i2Factor}×${res.In}) ≤ 한계 ${(1.45 * s.IZ).toFixed(1)}A${hasMotorStartPdf ? `<br>전동기 기동: 최소 ${res.startInMin}A ≤ 차단기 <b>${res.In}A</b>` : ""}</div></div></div>
       <div><span class="rk">4. 전선 종류</span><div class="rv"><b>${res.cable.name}</b> · 구리 ${res.cable.insulation} ${res.cable.insulation === "PVC" ? "70℃" : "90℃"} · <b>${(() => {
@@ -5332,7 +5414,7 @@ function openPrintReport() {
     <div class="sub-tag">공사방법 결정 → 설계전류 산출 및 차단기 선정(보호협조) 순으로 배열했습니다.</div>
     <h2>A. 공사방법 분류 및 전선별 적용 기준표 (KEC 232.2 · 표 232.2-2 · 표 232.2-3)</h2>
     <div class="cite-box">
-      시공 장소와 전선 구조에 따라 열이 빠져나가는 조건이 달라지므로 먼저 공사방법을 정한다. <b>${placeReportLabel}</b> 조건에 ${res.cable.name}${koSubject(res.cable.name)} 사용되어 <b>공사방법 ${res.method}</b>에 해당한다.
+      시공 경로와 전선 구조에 따라 열이 빠져나가는 조건이 달라지므로 먼저 공사방법을 정한다. <b>${placeReportLabel}</b> 조건에 ${res.cable.name}${koSubject(res.cable.name)} 사용되어 <b>공사방법 ${res.method}</b>에 해당한다.
     </div>
     <table class="tbl-compact">
       <thead>${methodHead}</thead>
@@ -5351,7 +5433,7 @@ function openPrintReport() {
   <div class="page annex annex-2">
     <h1>[별첨 2] 공사방법에 따른 허용전류 기준표</h1>
     <div class="sub-tag">선정된 차단기(In)를 감당할 전선 굵기(㎟) 역산 및 공사방법별 기준 허용전류표입니다.</div>
-    <h2>C. 공사방법에 따른 허용전류 기준표 (${res.ampTable.tblNo}·${res.cable.insulation === "PVC" ? "표 230-1-2-10" : "표 230-1-2-11"} · 구리 · ${res.cable.insulation} · ${res.cond}도체 · 기중 40℃/지중 30℃)</h2>
+    <h2>C. 공사방법에 따른 허용전류 기준표 (${res.ampTable.tblNo}·${res.cable.insulation === "PVC" ? "표 230-1-2-10" : "표 230-1-2-11"} · 구리 · ${res.cable.insulation} · ${res.cond}도체 · ${isUndergroundPdf ? (res.ug20Mode ? "지중 20℃ 기준 · 부록 230-1" : "지중 30℃ 기준 · 부록 230-2") : "기중 40℃ 기준 · 부록 230-2"})</h2>
     ${ampIntroBoxHtml}
     <table class="tbl-compact">
       <thead><tr><th>단면적(㎟)</th>${cols.map(c => `<th class="${c === res.method ? "hl-th" : ""}">${c}</th>`).join("")}</tr></thead>
@@ -5363,11 +5445,13 @@ function openPrintReport() {
   <div class="page annex annex-3">
     <h1>[별첨 3] 허용전류 감소요인 기준표</h1>
     <div class="sub-tag">현장 환경에 따른 허용전류 감소요인별 기준표입니다.</div>
-    <h2>${isUndergroundPdf ? (res.ug20Mode ? "D. 지중 토양온도계수 기준표 (KESC Ⅰ 표 240-3 · 지중 20℃ 검사기준 · 30℃ 표 환산)" : "D. 지중 토양온도계수 기준표 (KESC Ⅰ 표 240-3 · *55~65℃ IEC B.52.15 · 30℃ 환산 안전측 버림)") : "D. 주위온도계수 기준표 (표 230-1-3-1 · 기중 40℃ 기준)"}</h2>
+    <h2>${isUndergroundPdf ? (res.ug20Mode ? "D. 지중 토양온도계수 기준표 (KESC Ⅰ 표 240-3 · 지중 20℃ 기준)" : "D. 지중 토양온도계수 기준표 (KESC Ⅰ 표 240-3 · 지중 30℃ 기준)") : "D. 주위온도계수 기준표 (표 230-1-3-1 · 기중 40℃ 기준)"}</h2>
     <div class="cite-box">
       ${isUndergroundPdf
-        ? (res.ug20Mode && Number(STATE.temp) < 30
-          ? `지중 20℃ 검사기준이 적용되어, ${res.cable.insulation} 절연은 토양온도 ${STATE.temp}℃에서 30℃ 기본표 대비 <b>×${tFactorStr}</b>로 상향 보정된다.`
+        ? (res.ug20Mode
+          ? (Number(STATE.temp) === 20
+            ? `지중 20℃ 검사기준의 표준 토양온도(20℃)이므로 토양온도계수 <b>1.00</b>을 그대로 적용한다.`
+            : `지중 20℃ 검사기준에서 ${res.cable.insulation} 절연은 토양온도 ${STATE.temp}℃일 때 토양온도계수 <b>${tFactorStr}</b>을 적용한다.`)
           : (Number(STATE.temp) <= 30
             ? `지중 포설의 기준 토양온도는 30℃이므로 30℃ 이하에서는 보수 원칙에 따라 <b>1.00</b>이 적용된다(20~25℃ 상향 미적용). 즉 토양온도가 높을수록 방열이 어려워 적은 허용전류만 인정된다.`
             : `${res.cable.insulation} 절연은 지중 토양온도 ${STATE.temp}℃에서 30℃ 환산 기준 <b>${tFactorStr}</b>만 인정된다. 즉 토양온도가 높을수록 방열이 어려워 적은 허용전류만 인정된다.`))
@@ -5419,17 +5503,22 @@ function openPrintReport() {
     </div>
     <div class="page-num">5 / ${totalPages}</div>
   </div>
-  <div class="page annex annex-5">
-    <h1>[별첨 5] 보호도체(PE) · 접지 계통 · ${usesConduitPdf ? "전선관 기준표" : "포설 시공 기준"}</h1>
-    <div class="sub-tag">보호도체(PE) → 접지 계통(TN·TT·IT) → ${usesConduitPdf ? "전선관 선정 기준 (관내 1/3 규칙)" : "포설 시공 기준"} 순으로 배열했습니다.</div>
+  <div class="page annex">
+    <h1>[별첨 5] 보호도체(PE) · 접지 계통 기준표</h1>
+    <div class="sub-tag">보호도체(PE) 최소 단면적 기준 → 접지 계통별(TN·TT·IT) 차단·감시 기준 순으로 배열했습니다.</div>
     <h2>H. 보호도체(PE) 최소 단면적 기준 (KEC 142.3.2)</h2>
     <div class="cite-box">
-      지락·누전 시 고장전류를 안전하게 흘려 차단기를 동작시키려면 상도체 굵기에 비례한 보호도체(PE) 단면적이 필요하다. 앞 단계에서 상도체가 <b>${s.size} ㎟</b>로 확정되었으므로 보호도체(PE)는 <b>${res.pe.std} ㎟</b>(규정 최소 ${res.pe.calcMin}㎟${res.pe.floorRaised ? (res.pe.unprotectedPE ? " · 비보호 단독 포설 최소 4㎟ 적용" : " · 별도 포설 최소 2.5㎟ 적용") : ""})로 선정한다. <span style="color:#475569;">(기계적 보호 없는 단독 포설은 최소 4㎟, 주 접지도체는 최소 6㎟)</span>
+      지락·누전 시 고장전류를 안전하게 흘려 차단기를 동작시키려면 상도체 굵기에 비례한 보호도체(PE) 단면적이 필요하다. 앞 단계에서 상도체가 <b>${s.size} ㎟</b>로 확정되었으므로 보호도체(PE)는 <b>${res.pe.std} ㎟</b>(규정 최소 ${res.pe.calcMin}㎟${res.pe.floorRaised ? (res.pe.unprotectedPE ? " · 무보호 단독 포설 최소 4㎟ 적용" : " · 별도 포설 최소 2.5㎟ 적용") : ""})로 선정한다. <span style="color:#475569;">전선관·케이블 밖에 접지선을 따로 깔 때는 보호가 있으면 최소 2.5㎟, 보호가 없으면 최소 4㎟, 건물 주 접지선은 최소 6㎟를 사용합니다.</span>
     </div>
     ${peTableHtml}
     ${sectionEarthSysHtml}
-    ${sectionHHtml}
     <div class="page-num">6 / ${totalPages}</div>
+  </div>
+  <div class="page annex">
+    <h1>[별첨 6] ${usesConduitPdf ? "전선관 선정 · 시공 기준표" : "포설 시공 기준"}</h1>
+    <div class="sub-tag">${usesConduitPdf ? "전선관 관내 1/3 규칙 기준표 및 벽·슬래브 매입 시공 기준입니다." : "선택한 포설 방식의 시공 기준 및 확인사항입니다."}</div>
+    ${sectionHHtml}
+    <div class="page-num">7 / ${totalPages}</div>
   </div>
   ${annex6Html}
   </div>
