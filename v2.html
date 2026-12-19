@@ -6,18 +6,21 @@
 <title>KEC 배선설계 v2.75</title>
 <style>
   :root{
-    --bg:#f5f5f7;
+    --bg:#eaedf2;
     --surface:#ffffff;
-    --sub:#f1f2f5;
-    --track:#ececf0;
-    --ink:#1d1d1f;
-    --secondary:#6e6e73;
-    --tertiary:#86868b;
-    --accent:#0071e3;
-    --accent-soft:rgba(0,113,227,.10);
+    --sub:#f3f5f8;
+    --track:#eef1f5;
+    --ink:#191f28;
+    --text:#191f28;
+    --border:rgba(15,23,42,.08);
+    --primary:#3182f6;
+    --secondary:#4e5968;
+    --tertiary:#8b95a1;
+    --accent:#3182f6;
+    --accent-soft:rgba(49,130,246,.11);
     --green:#16a34a;
-    --shadow:0 2px 14px rgba(0,0,0,.045), 0 0 1px rgba(0,0,0,.04);
-    --radius:20px;
+    --shadow:0 4px 18px rgba(15,23,42,.06), 0 0 0 1px rgba(15,23,42,.04);
+    --radius:22px;
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{
@@ -30,22 +33,39 @@
 
 
   /* Live Theme Palettes */
-  body.big{ font-size:18.5px; }
-  body.th-dark{
+  html.big, html.big body{ font-size:19.5px; }
+  html.th-dark, body.th-dark{
     color-scheme:dark;
     --bg:#0b1120; --surface:#111827; --sub:#1e293b; --track:#0f172a;
-    --ink:#f8fafc; --secondary:#cbd5e1; --tertiary:#94a3b8;
+    --ink:#f8fafc; --text:#f8fafc; --border:rgba(148,163,184,.22); --primary:#38bdf8;
+    --secondary:#cbd5e1; --tertiary:#94a3b8;
     --accent:#38bdf8; --accent-soft:rgba(56,189,248,.16);
+    --green:#22c55e;
     --shadow:0 6px 24px rgba(0,0,0,.38), 0 0 0 1px #1e293b;
   }
-  body.th-dark .top-glass{ background:rgba(11,17,32,.84); }
+  body.th-dark .top-glass{ background:rgba(11,17,32,.86); }
   body.th-dark .opt.on{ background:var(--accent); color:#0b1120; }
   body.th-dark .side-btn.pri, body.th-dark .next-btn, body.th-dark .sheet-submit{ color:#0b1120; }
   body.th-dark .card.open .snum{ color:#0b1120; }
-  body.th-dark .fld select, body.th-dark .fld input, body.th-dark .sel-inline{ background:#0f172a; color:#f8fafc; }
-  body.th-dark .alert-drop, body.th-dark .mobile-why{ background:rgba(17,24,39,.96); }
+  body.th-dark .fld select, body.th-dark .fld input, body.th-dark .sel-inline, body.th-dark .num-wrap{ background:#0f172a; color:#f8fafc; }
+  body.th-dark .num-wrap input{ color:#f8fafc; }
+  body.th-dark .alert-drop, body.th-dark .mobile-why{ background:rgba(17,24,39,.97); }
   body.th-dark .sw-row input{ background:#334155; }
-  body.th-dark .live-col + .live-col{ border-left-color:rgba(255,255,255,.12); }
+  body.th-dark .side-status{ color:#4ade80; }
+  body.th-dark .side-status.check{ color:#fbbf24; }
+  body.th-dark .side-status.warn, body.th-dark .side-status.tip{ color:#38bdf8; }
+  body.th-dark .side-status.err{ color:#f87171; }
+  body.th-dark .gate-badge.ok{ color:#4ade80; border-color:rgba(74,222,128,.32); background:rgba(34,197,94,.14); }
+  body.th-dark .gate-badge.check{ color:#fbbf24; border-color:rgba(251,191,36,.34); background:rgba(245,158,11,.15); }
+  body.th-dark .gate-badge.err{ color:#f87171; border-color:rgba(248,113,113,.36); background:rgba(239,68,68,.16); }
+  body.th-dark .obs-tr.err, body.th-dark .obs-tr.err .obs-a, body.th-dark .obs-tag-err{ color:#fca5a5; }
+  body.th-dark .obs-tr.err{ background:rgba(239,68,68,.16); }
+  body.th-dark .obs-tr.check{ background:rgba(245,158,11,.14); }
+  body.th-dark .obs-tag-warn{ color:#fbbf24; }
+  body.th-dark .obs-tr.obs-tap:hover{ background:rgba(56,189,248,.12); }
+  body.th-dark .alert-pill.check, body.th-dark .alert-tag.check{ background:rgba(245,158,11,.2); color:#fbbf24; }
+  body.th-dark .alert-pill.warn, body.th-dark .alert-pill.tip, body.th-dark .alert-tag.warn, body.th-dark .alert-tag.tip{ background:rgba(56,189,248,.2); color:#38bdf8; }
+  body.th-dark .alert-pill.err, body.th-dark .alert-tag.err{ background:rgba(239,68,68,.22); color:#fca5a5; }
 
   .kpi-tap{ cursor:pointer; transition:transform .13s ease, background .13s ease; }
   .kpi-tap:active{ transform:scale(.98); }
@@ -76,7 +96,7 @@
   /* Sticky Frosted Top 1-Line Live Bar */
   .top-glass{
     position:sticky; top:0; z-index:40;
-    background:rgba(245,245,247,.8);
+    background:rgba(234,237,242,.86);
     backdrop-filter:saturate(180%) blur(22px);
     -webkit-backdrop-filter:saturate(180%) blur(22px);
   }
@@ -89,18 +109,17 @@
   }
   .live-bar.is-warn{ box-shadow:0 2px 12px rgba(217,119,6,.16), 0 0 0 1.5px rgba(217,119,6,.45); }
   .live-bar.is-err{ box-shadow:0 2px 12px rgba(220,38,38,.18), 0 0 0 1.5px rgba(220,38,38,.55); }
-  .live-items{ display:flex; align-items:center; flex:1 1 auto; min-width:0; }
-  .live-col{ flex:1 1 0; min-width:0; padding:0 8px; display:flex; flex-direction:column; }
-  .live-col:first-child{ padding-left:0; }
-  .live-col + .live-col{ border-left:1px solid rgba(0,0,0,.08); }
-  .live-k{ font-size:.74rem; font-weight:600; color:var(--tertiary); line-height:1.2; }
-  .live-v{
-    font-size:.96rem; font-weight:800; color:var(--ink);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    margin-top:1px; letter-spacing:-.02em;
-  }
-  .live-v .pe{ font-weight:600; color:var(--secondary); font-size:.82rem; }
+  .mob-status-wrap{ display:flex; align-items:center; min-width:0; flex:1 1 auto; }
+  .mob-status-wrap .side-status{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .live-actions{ display:flex; align-items:center; gap:5px; flex:0 0 auto; }
+  .live-why-btn{
+    height:32px; padding:0 10px; border-radius:999px; border:0;
+    background:var(--bg); color:var(--ink); font:inherit; font-size:.76rem; font-weight:700;
+    display:inline-flex; align-items:center; gap:4px; cursor:pointer; white-space:nowrap;
+    transition:transform .14s ease, background .14s ease, color .14s ease;
+  }
+  .live-why-btn:active{ transform:scale(.95); background:var(--track); }
+  .live-why-btn.on{ background:var(--accent-soft); color:var(--accent); }
   .alert-pill{
     display:none; align-items:center; height:28px; padding:0 9px;
     border-radius:999px; border:0; font:inherit; font-size:.72rem; font-weight:700;
@@ -138,7 +157,7 @@
   .alert-x{ border:0; background:var(--bg); color:var(--secondary); width:24px; height:24px; border-radius:50%; font-size:.88rem; cursor:pointer; flex:0 0 24px; }
 
   /* Main Container */
-  .wrap{ max-width:560px; margin:0 auto; padding:16px 14px 96px; }
+  .wrap{ max-width:560px; margin:0 auto; padding:16px 14px 36px; }
   .hero{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 14px; padding:0 4px 12px; }
   .hero-title{ display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; }
   .hero h1{ margin:0; font-size:1.58rem; font-weight:800; letter-spacing:-.035em; line-height:1.15; white-space:nowrap; }
@@ -150,7 +169,16 @@
   }
 
   /* Step Cards */
-  .card{ background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:12px; overflow:hidden; }
+  .card{ background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:12px; overflow:hidden; transition:background .18s ease, box-shadow .18s ease; }
+  .card:not(.open){ background:rgba(255,255,255,.68); box-shadow:inset 0 0 0 1px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.03); }
+  .card:not(.open):hover{ background:rgba(255,255,255,.92); box-shadow:inset 0 0 0 1px rgba(49,130,246,.24), 0 2px 8px rgba(15,23,42,.05); }
+  .card:not(.open) .snum{ background:var(--accent-soft); color:var(--accent); }
+  .card:not(.open) .stitle{ color:#333d4b; }
+  body.th-dark .card{ box-shadow:0 8px 28px rgba(0,0,0,.42), 0 0 0 1px rgba(56,189,248,.24); }
+  body.th-dark .card:not(.open){ background:rgba(17,24,39,.52); box-shadow:inset 0 0 0 1px rgba(148,163,184,.12); }
+  body.th-dark .card:not(.open):hover{ background:rgba(30,41,59,.74); box-shadow:inset 0 0 0 1px rgba(56,189,248,.28); }
+  body.th-dark .card:not(.open) .snum{ background:rgba(56,189,248,.14); color:var(--accent); }
+  body.th-dark .card:not(.open) .stitle{ color:#cbd5e1; }
   .card-head{
     width:100%; border:0; background:transparent; padding:15px 17px;
     display:flex; align-items:center; justify-content:space-between; gap:10px;
@@ -171,33 +199,32 @@
   .card-body{ display:none; padding:0 17px 17px; }
   .card.open .card-body{ display:block; }
 
-  .global-guide{
-    position:fixed; left:0; right:0; bottom:0; z-index:45;
-    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-    background:rgba(248,251,255,.96);
-    border-top:1.5px solid rgba(0,113,227,.26);
-    backdrop-filter:saturate(180%) blur(20px);
-    -webkit-backdrop-filter:saturate(180%) blur(20px);
-    box-shadow:0 -6px 22px rgba(0,0,0,.09);
-    font-size:.86rem; font-weight:400; color:var(--ink); line-height:1.46;
-    display:flex; align-items:center;
-    min-height:58px;
-  }
+  .global-guide{ display:none; }
   .global-guide-inner{ max-width:560px; margin:0 auto; width:100%; }
-  .global-guide b{ color:inherit; font-weight:400; }
-  body.th-dark .global-guide{
-    background:rgba(15,23,42,.96);
-    border-top-color:rgba(56,189,248,.34);
-    box-shadow:0 -6px 24px rgba(0,0,0,.48);
+  .global-guide b, .mobile-guide b{ color:inherit; font-weight:400; }
+  .mobile-guide{
+    display:none; margin-top:7px; border-radius:15px; padding:11px 14px;
+    background:rgba(248,251,255,.97);
+    border:1.5px solid rgba(0,113,227,.28);
+    box-shadow:0 8px 24px rgba(15,23,42,.1);
+    font-size:.84rem; font-weight:400; color:var(--ink); line-height:1.46;
+    animation:dropIn .16s ease-out;
+  }
+  .mobile-guide.open{ display:block; }
+  body.th-dark .mobile-guide{
+    background:rgba(15,23,42,.97);
+    border-color:rgba(56,189,248,.36);
+    box-shadow:0 10px 28px rgba(0,0,0,.5);
   }
   @media (min-width:880px){
     .global-guide{
+      display:flex;
       position:sticky; top:12px; left:auto; right:auto; bottom:auto; z-index:30;
       margin:0 0 12px; padding:11px 15px; border-radius:16px;
       background:rgba(248,251,255,.97);
       border:1.5px solid rgba(0,113,227,.28);
       box-shadow:0 8px 24px rgba(15,23,42,.08);
-      font-size:.82rem; line-height:1.42;
+      font-size:.82rem; font-weight:400; color:var(--ink); line-height:1.42;
       align-items:flex-start;
       height:112px; min-height:112px; max-height:112px; overflow-y:auto;
     }
@@ -210,8 +237,11 @@
   }
 
   /* Compact Rows */
-  .q-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; }
-  .q-k{ font-size:.95rem; font-weight:700; color:var(--ink); white-space:nowrap; flex-shrink:0; }
+  .q-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; }
+  .card-body > .q-row + .q-row{ border-top:1px solid rgba(15,23,42,.055); }
+  body.th-dark .card-body > .q-row + .q-row{ border-top-color:rgba(148,163,184,.10); }
+  .q-k{ font-size:.91rem; font-weight:600; color:var(--secondary); white-space:nowrap; flex-shrink:0; letter-spacing:-.01em; }
+  body.th-dark .q-k{ color:#94a3b8; }
   .seg{
     display:inline-flex; flex-wrap:nowrap; background:var(--track);
     border-radius:10px; padding:3px; gap:2px; max-width:100%; overflow-x:auto; scrollbar-width:none;
@@ -227,7 +257,7 @@
   .opt:active{ opacity:.65; }
 
   /* Grouped Sub-Card */
-  .sub-box{ margin:7px 0; padding:10px 11px; border-radius:14px; background:var(--bg); }
+  .sub-box{ margin:8px 0; padding:11px 12px; border-radius:15px; background:var(--sub); }
   .sub-card{
     margin-top:10px; padding:11px 12px; border-radius:13px;
     background:var(--surface);
@@ -429,6 +459,8 @@
 /* === v2.75 Distance-Ordered Tabular Observation Window === */
 .obs-sheet{ display:flex; flex-direction:column; gap:2px; font-size:0.78rem; line-height:1.45; color:var(--text); }
 .obs-tr{ display:grid; grid-template-columns:56px 1fr auto; align-items:baseline; gap:6px; padding:3px 4px; border-radius:6px; }
+.obs-tr.obs-tap{ cursor:pointer; transition:background .12s ease; }
+.obs-tr.obs-tap:hover{ background:rgba(0,113,227,.06); }
 .obs-tr.sub{ padding:2px 4px; font-size:0.74rem; color:var(--secondary); }
 .obs-tr.sub .obs-k{ padding-left:8px; font-weight:600; color:var(--secondary); }
 .obs-tr.err{ background:rgba(220,38,38,.07); color:#b91c1c; }
@@ -450,35 +482,20 @@
   <header class="top-glass">
     <div class="top-inner">
       <div class="live-bar" id="liveBar">
-        <div class="live-items">
-          <div class="live-col kpi-tap" id="tapLvBrk" role="button" tabindex="0" title="탭하여 수동 정격 변경">
-            <span class="live-k">차단기</span>
-            <span class="live-v" id="lvBrk">MCCB 60A</span>
-          </div>
-          <div class="live-col kpi-tap" id="tapLvWire" role="button" tabindex="0" title="탭하여 수동 굵기 변경">
-            <span class="live-k">전선 · 보호도체</span>
-            <span class="live-v" id="lvWire">F-CV 16㎟ <span class="pe">PE 16</span></span>
-          </div>
-          <div class="live-col">
-            <span class="live-k">배관</span>
-            <span class="live-v" id="lvCond">HI-VE 28</span>
-          </div>
+        <div class="mob-status-wrap">
+          <span class="side-status" id="mobStatus"><span class="side-dot"></span><span id="mobStatusTxt">입력 정상</span></span>
         </div>
         <div class="live-actions">
           <button class="alert-pill" id="btnAlertPill" type="button" aria-expanded="false"></button>
-          <button class="live-icon-btn" id="btnMobileWhy" type="button" aria-label="계산 근거" title="계산 근거" aria-expanded="false">
+          <button class="live-why-btn" id="btnMobileWhy" type="button" aria-label="산출 결과 보기" title="산출 결과 보기" aria-expanded="false">결과</button>
+          <button class="live-icon-btn" id="btnMobileGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          </button>
-          <button class="live-icon-btn" id="btnCopyMsg" type="button" aria-label="문자 복사" title="문자 복사">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
-          </button>
-          <button class="live-icon-btn" id="btnReport" type="button" aria-label="보고서" title="보고서">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
           </button>
         </div>
       </div>
       <div class="alert-drop" id="alertDrop" role="status" aria-live="polite"></div>
       <div class="mobile-why" id="mobileWhyDrop"></div>
+      <div class="mobile-guide" id="mobileGuideDrop" role="status" aria-live="polite"></div>
     </div>
   </header>
 
@@ -525,9 +542,9 @@
         <div class="q-row stack-sm">
           <span class="q-k">배전</span>
           <div class="seg" id="grpPhase">
-            <button class="opt" data-val="single2w" type="button">단상2선</button>
             <button class="opt on" data-val="three4w" type="button">3상4선</button>
             <button class="opt" data-val="three3w" type="button">3상3선</button>
+            <button class="opt" data-val="single2w" type="button">단상2선</button>
             <button class="opt" data-val="single3w" type="button">단상3선</button>
           </div>
         </div>
@@ -573,13 +590,13 @@
         <!-- All options flat & visible (no hidden details fold) -->
         <div class="sub-box">
           <div class="sw-grid col3">
-            <label class="sw-row"><span>단락 검토</span><input type="checkbox" id="chkSc"></label>
-            <label class="sw-row"><span>전동기 기동</span><input type="checkbox" id="chkMotor"></label>
-            <label class="sw-row"><span>PE 단독노출</span><input type="checkbox" id="chkPeUnprot"></label>
+            <label class="sw-row"><span>단락</span><input type="checkbox" id="chkSc"></label>
+            <label class="sw-row"><span>전동기</span><input type="checkbox" id="chkMotor"></label>
+            <label class="sw-row"><span>PE노출</span><input type="checkbox" id="chkPeUnprot"></label>
           </div>
 
           <div class="cond-blk sub-card" id="scWrap">
-            <div class="sub-card-title">단락 검토</div>
+            <div class="sub-card-title">단락</div>
             <div class="seg" id="grpScMode" style="width:100%;margin-bottom:8px;background:rgba(0,0,0,.06);">
               <button class="opt on" data-val="tr" type="button" style="flex:1;">변압기 자동계산</button>
               <button class="opt" data-val="direct" type="button" style="flex:1;">단락전류 직접입력</button>
@@ -605,15 +622,15 @@
           <div class="cond-blk sub-card" id="motorWrap">
             <div class="sub-card-title">전동기 기동</div>
             <div class="seg" id="grpMotorMode" style="width:100%;margin-bottom:6px;background:rgba(0,0,0,.06);flex-wrap:wrap;">
-              <button class="opt on" data-val="dol" type="button" style="flex:1;">직입 (DOL)</button>
+              <button class="opt on" data-val="dol" type="button" style="flex:1;">직입</button>
               <button class="opt" data-val="yd" type="button" style="flex:1;">Y-Δ 기동</button>
-              <button class="opt" data-val="vfd" type="button" style="flex:1;">인버터 (VFD)</button>
+              <button class="opt" data-val="vfd" type="button" style="flex:1;">인버터</button>
             </div>
             <div class="q-row cond show" id="dolDutyRow" style="padding:2px 0 0;">
               <span class="q-k" style="font-size:.82rem;color:var(--secondary);font-weight:700;">기동 부하</span>
               <div class="seg" id="grpDolDuty" style="background:rgba(0,0,0,.06);flex-wrap:wrap;">
-                <button class="opt on" data-val="normal" type="button" style="padding:5px 10px;">일반 기동 (3초)</button>
-                <button class="opt" data-val="heavy" type="button" style="padding:5px 10px;">중부하 기동 (10초)</button>
+                <button class="opt on" data-val="normal" type="button" style="padding:5px 10px;">일반 3초</button>
+                <button class="opt" data-val="heavy" type="button" style="padding:5px 10px;">중부하 10초</button>
               </div>
             </div>
             <div class="q-row cond" id="ydSecRow" style="padding:2px 0 0;">
@@ -638,11 +655,6 @@
       </button>
       <div class="card-body">
         <div class="q-row" style="gap:8px;">
-          <span class="q-k">같은 경로 회로 수</span>
-          <select id="selCircuits" class="sel-inline" style="width:136px;text-align:center;" aria-label="같은 경로 회로 수"></select>
-        </div>
-
-        <div class="q-row" style="gap:8px;">
           <span class="q-k">배선 경로</span>
           <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:0;flex-wrap:wrap;">
             <label class="sw-row cond" id="ug20Row" style="gap:6px;font-size:.78rem;color:var(--secondary);">
@@ -650,44 +662,47 @@
               <input type="checkbox" id="chkUg20">
             </label>
             <div class="seg" id="grpZone">
-              <button class="opt on" data-val="air" type="button">실내·옥외</button>
-              <button class="opt" data-val="ug" type="button">땅속</button>
+              <button class="opt on" data-val="air" type="button">기중</button>
+              <button class="opt" data-val="ug" type="button">지중</button>
             </div>
           </div>
         </div>
 
-        <div class="seg" id="grpRoute" style="display:grid;width:100%;gap:3px;margin:4px 0 6px;"></div>
+        <div class="q-row" style="gap:8px;">
+          <span class="q-k">공사 방법</span>
+          <select id="selRoute" class="sel-inline" style="width:136px;text-align:center;" aria-label="공사 방법"></select>
+        </div>
 
-        <!-- Unified Conduit · Cable · Grouping · Layout Card -->
-        <div class="sub-box">
-          <div class="sel-row">
-            <div class="fld cond-blk show" id="conduitFldWrap">
-              <label for="selConduit">배관</label>
-              <select id="selConduit"></select>
-            </div>
-            <div class="fld cable-right">
-              <label for="selCable">전선 · 케이블</label>
-              <select id="selCable"></select>
-            </div>
-          </div>
+        <div class="q-row cond show" id="conduitFldWrap" style="gap:8px;">
+          <span class="q-k">배관</span>
+          <select id="selConduit" class="sel-inline" style="min-width:168px;max-width:66%;text-align:center;" aria-label="배관"></select>
+        </div>
 
-          <div class="cond-blk show" id="multiDetailBox" style="margin-top:4px;">
-            <div class="q-row cond show" id="cgWrap" style="padding:4px 0 0;">
-              <span class="q-k" style="font-size:.82rem;color:var(--secondary);font-weight:700;">배관 수</span>
-              <select id="selPipeNum" class="sel-inline" style="width:auto;min-width:152px;text-align:center;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.04);" aria-label="배관 수"></select>
-            </div>
-            <div class="q-row cond" id="layoutRow" style="gap:8px;padding:4px 0 0;">
-              <span class="q-k" id="layoutLbl" style="font-size:.82rem;color:var(--secondary);font-weight:700;">배치 형태</span>
-              <div style="display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;">
-                <select id="selLayout" class="sel-inline" style="width:auto;min-width:130px;max-width:190px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.04);" aria-label="배치 형태"></select>
-                <select id="selTiers" class="sel-inline cond-blk" style="width:82px;text-align:center;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.04);" aria-label="트레이 단 수">
-                  <option value="1" selected>1단</option>
-                  <option value="2">2단</option>
-                  <option value="3">3단</option>
-                  <option value="6">4~6단</option>
-                </select>
-              </div>
-            </div>
+        <div class="q-row" style="gap:8px;">
+          <span class="q-k">전선 · 케이블</span>
+          <select id="selCable" class="sel-inline" style="min-width:168px;max-width:66%;text-align:center;" aria-label="전선 · 케이블"></select>
+        </div>
+
+        <div class="q-row" style="gap:8px;">
+          <span class="q-k">함께 포설 회로</span>
+          <select id="selCircuits" class="sel-inline" style="width:136px;text-align:center;" aria-label="함께 포설 회로"></select>
+        </div>
+
+        <div class="q-row cond show" id="cgWrap" style="gap:8px;">
+          <span class="q-k">배관 수</span>
+          <select id="selPipeNum" class="sel-inline" style="width:auto;min-width:152px;max-width:72%;text-align:center;" aria-label="배관 수"></select>
+        </div>
+
+        <div class="q-row cond" id="layoutRow" style="gap:8px;">
+          <span class="q-k" id="layoutLbl">배치 형태</span>
+          <div style="display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;min-width:0;">
+            <select id="selLayout" class="sel-inline" style="width:auto;min-width:130px;max-width:190px;text-align:center;" aria-label="배치 형태"></select>
+            <select id="selTiers" class="sel-inline cond-blk" style="width:82px;text-align:center;" aria-label="트레이 단 수">
+              <option value="1" selected>1단</option>
+              <option value="2">2단</option>
+              <option value="3">3단</option>
+              <option value="6">4~6단</option>
+            </select>
           </div>
         </div>
 
@@ -798,16 +813,15 @@
         <div class="q-row" style="gap:8px;">
           <span class="q-k" id="capLbl">부하 용량</span>
           <div style="display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;min-width:0;">
-            <div class="seg" id="grpCapMode" style="flex-wrap:wrap;">
-              <button class="opt on" data-val="kw" type="button" style="padding:6px 8px;">kW</button>
-              <button class="opt" data-val="hp" type="button" style="padding:6px 8px;">HP</button>
-              <button class="opt" data-val="kva" type="button" style="padding:6px 8px;">kVA</button>
-              <button class="opt" data-val="amp" type="button" style="padding:6px 8px;">A</button>
-            </div>
-            <div class="num-wrap" style="width:110px;flex:0 0 110px;">
+            <div class="num-wrap" style="width:116px;flex:0 0 116px;">
               <input id="inpCap" type="number" inputmode="decimal" step="0.1" min="0.1" value="22">
-              <span class="unit" id="capUnit">kW</span>
             </div>
+            <select id="selCapMode" class="sel-inline" aria-label="부하 단위" style="width:88px;text-align:center;">
+              <option value="kw" selected>kW</option>
+              <option value="hp">HP</option>
+              <option value="kva">kVA</option>
+              <option value="amp">A</option>
+            </select>
           </div>
         </div>
 
@@ -977,7 +991,7 @@ const DEFAULT_ST = {
   bldg: "biz", supply: "HV", phase: "three4w", sys: "TN", rcd: "0",
   breaker: "mccb_ks", curve: "C", scMode: "tr", motorMode: "dol", dolDuty: "normal", ydSec: "main",
   zone: "air", route: "ladder_tray", conduit: "HI_VE", cable: "FCV_MULTI",
-  bundle: "multi", circuits: "3", parallel: "2", cg: "shared", layout: "ladder", tiers: "1",
+  bundle: "single", circuits: "1", parallel: "2", cg: "shared", layout: "ladder", tiers: "1",
   temp: "40", soil: "normal", len: "30", vdMode: "simple",
   load: "power", capMode: "kw", cap: "22",
   manualIn: "", manualSize: ""
@@ -2308,6 +2322,7 @@ function calculateKEC(cfg) {
     if (effectiveIB > In) {
       warnings.push({
         type: "warn",
+        fix: "raise_in_neutral",
         msg: `제3고조파 33% 초과로 중성선 전류(${effectiveIB}A)가 차단기 정격(${In}A)을 초과합니다. 4극 차단기(중성극 검출) 사용 시 정상 운전 중 트립될 수 있으므로 차단기 상향 또는 중성선 보호 방식을 확인하세요.`
       });
     }
@@ -2381,7 +2396,7 @@ function calculateKEC(cfg) {
       warnings.push({ type: "warn", msg: "70㎟ 이상 굵은 전선은 간략식 오차가 커지므로 일반식(임피던스) 전압강하로 확인하는 것을 권장합니다.", fix: "impedance" });
     }
     if (selected.size > 95) warnings.push({ type: "warn", msg: "95㎟ 초과 전선은 KC·KS 인증마크가 없으면 제조사 시험성적서 원본을 검사 시 확인해야 합니다." });
-    if (selected.size >= 240) warnings.push({ type: "warn", msg: "240㎟ 이상은 굴곡·포설이 어려우므로 동일 규격·동일 길이 병렬 포설(4가닥 이상은 버스덕트)을 함께 검토하세요." });
+    if (selected.size >= 240) warnings.push({ type: "warn", fix: "parallel2", msg: "240㎟ 이상은 굴곡·포설이 어려우므로 동일 규격·동일 길이 병렬 포설(4가닥 이상은 버스덕트)을 함께 검토하세요." });
 
     // Conduit / installation method calculation (conduit 1/3 rule only for conduit/duct places; non-conduit shows method & OD ref)
     const isConduitPlace = cfg.place === "wall_conduit" || cfg.place === "insulated_wall";
@@ -2660,6 +2675,7 @@ function calculateKEC(cfg) {
   if (cfg.sys === "TN" && tnLoop && tnLoop.zsMax !== null && tnLoop.zsMax <= 0.05) {
     warnings.push({
       type: "warn",
+      fix: "rcd100",
       msg: `차단기 용량이 커서(${In}A) 누전 시 0.4초 안에 떨어지려면 회로 전체 저항을 ${tnLoop.zsMax} Ω 이하로 맞춰야 합니다. 현장 선로 저항만으로도 이 값을 넘기 쉬우므로 누전차단기(ELCB)나 지락보호장치(GR) 설치를 함께 검토하세요.`
     });
   }
@@ -2864,6 +2880,18 @@ function buildObservationHtmlV275(res, alerts) {
     ? (st.breaker === "mcb" ? `ELB(${st.curve}형)` : "ELB")
     : (st.breaker === "mcb" ? `MCB(${st.curve}형)` : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)"));
   const brkErr = (res.sc && res.sc.enable && !res.sc.icuPass) || (st.manualIn && Number(st.manualIn) < res.IB);
+  const ydI2Scale = (res.cfg && res.cfg.ydBranch) ? (1 / Math.sqrt(3)) : 1;
+  const i2ValNum = Number(((res.I2 || 0) * ydI2Scale).toFixed(2));
+  const izLimNum = sel.IZ != null ? Number((1.45 * sel.IZ).toFixed(2)) : null;
+  const fmtI2 = (v) => {
+    const r1 = Number(v.toFixed(1));
+    return Number.isInteger(r1) ? String(r1) : r1.toFixed(1);
+  };
+  const i2Pass = izLimNum != null && i2ValNum <= izLimNum + 1e-6;
+  const i2Fail = izLimNum != null && !i2Pass;
+  const i2Txt = izLimNum != null
+    ? `${fmtI2(i2ValNum)} A ${i2Pass ? "≤" : "&gt;"} ${fmtI2(izLimNum)} A`
+    : `${fmtI2(i2ValNum)} A ≤ -`;
 
   // 보호 (누전 · 단락 · 전동기 — 켜진 것만 표시, 없으면 공백)
   const protParts = [];
@@ -2909,7 +2937,7 @@ function buildObservationHtmlV275(res, alerts) {
   const loadMeta = st.load === "power"
     ? `역률 ${pfVal.toFixed(2)}·효율 ${effVal.toFixed(2)}`
     : `역률 ${pfVal.toFixed(2)}`;
-  const loadTxt = `${loadLbl} <strong style="font-weight:800;">${activeKw.toFixed(1)}kW</strong>`;
+  const loadTxt = `<strong style="font-weight:800;">${activeKw.toFixed(1)}kW</strong>`;
   const ibNum = `${Number(res.IB || 0).toFixed(1)} A`;
 
   // 전압강하
@@ -2975,38 +3003,32 @@ function buildObservationHtmlV275(res, alerts) {
   const peErr = document.getElementById("chkPeUnprot").checked && (st.route === "surface_clip" || st.route === "ladder_tray") && res.pe && Number(res.pe.rawMin || res.pe.std) < 4;
 
   return `
-    <div class="gate-row">
-      <span class="gate-badge ${calcBadgeCls}"><span class="gd"></span>${calcBadgeTxt}</span>
-      <span class="gate-badge ${fieldBadgeCls}"><span class="gd"></span>${fieldBadgeTxt}</span>
-    </div>
     <div class="obs-sheet">
-      <div class="obs-sec">전류 협조</div>
       <div class="obs-tr"><span class="obs-k">전압</span><span class="obs-m">${phaseLbl}</span><span class="obs-a"></span></div>
-      <div class="obs-tr ${brkErr ? "err" : ""}"><span class="obs-k">차단기</span><span class="obs-m">${brkName}</span><span class="obs-a">${Number(res.In || 0).toFixed(1)} A</span></div>
-      <div class="obs-tr sub"><span class="obs-k">보호</span><span class="obs-m">${protTxt}</span><span class="obs-a"></span></div>
-      <div class="obs-tr ${wireErr ? "err" : ""}"><span class="obs-k">전선</span><span class="obs-m">${cabShort} ${sel.size || "-"}㎟${parTag}${res.cfg && res.cfg.ydBranch ? " · 6선(58%)" : ""}${baseTxt}</span><span class="obs-a">${izNum}</span></div>
-      <div class="obs-tr sub"><span class="obs-k">감소계수</span><span class="obs-m">${derateTxt}</span><span class="obs-a"></span></div>
       <div class="obs-tr"><span class="obs-k">부하</span><span class="obs-m">${loadTxt}</span><span class="obs-a">${ibNum}</span></div>
-      <div class="obs-tr sub"><span class="obs-k">&nbsp;</span><span class="obs-m">(${loadMeta})</span><span class="obs-a"></span></div>
+      <div class="obs-tr sub"><span class="obs-k">&nbsp;</span><span class="obs-m">${loadMeta}</span><span class="obs-a"></span></div>
+      <div class="obs-tr obs-tap ${brkErr ? "err" : ""}" data-spec="brk" role="button" tabindex="0" title="눌러서 차단기 정격 수동 변경"><span class="obs-k">차단기</span><span class="obs-m">${brkName}</span><span class="obs-a">${Number(res.In || 0).toFixed(1)} A</span></div>
+      <div class="obs-tr sub ${i2Fail ? "err" : ""}"><span class="obs-k">&nbsp;</span><span class="obs-m">${i2Txt}</span><span class="obs-a"></span></div>
+      ${protParts.length ? `<div class="obs-tr sub"><span class="obs-k">보호</span><span class="obs-m">${protTxt}</span><span class="obs-a"></span></div>` : ""}
+      <div class="obs-tr obs-tap ${wireErr ? "err" : ""}" data-spec="wire" role="button" tabindex="0" title="눌러서 전선 굵기 수동 변경"><span class="obs-k">전선</span><span class="obs-m">${cabShort} ${sel.size || "-"}㎟${parTag}${res.cfg && res.cfg.ydBranch ? " · 6선(58%)" : ""}${baseTxt}</span><span class="obs-a">${izNum}</span></div>
+      <div class="obs-tr sub"><span class="obs-k">감소</span><span class="obs-m">${derateTxt}</span><span class="obs-a"></span></div>
+      <div class="obs-tr ${peErr ? "err" : ""}"><span class="obs-k">접지</span><span class="obs-m">${peTxt}</span><span class="obs-a"></span></div>
       <div class="obs-sep"></div>
-      <div class="obs-sec">전압 손실</div>
       <div class="obs-tr ${vdOk ? "" : "err"}"><span class="obs-k">전압강하</span><span class="obs-m">${vdTxt}</span><span class="obs-a"></span></div>
       <div class="obs-tr sub"><span class="obs-k">거리</span><span class="obs-m">${st.len} m</span><span class="obs-a"></span></div>
       <div class="obs-sep"></div>
-      <div class="obs-sec">물리 시공</div>
       <div class="obs-tr ${pipeCls}"><span class="obs-k">배관</span><span class="obs-m">${pipeTxt}</span><span class="obs-a"></span></div>
-      <div class="obs-tr ${peErr ? "err" : ""}"><span class="obs-k">접지</span><span class="obs-m">${peTxt}</span><span class="obs-a"></span></div>
     </div>`;
 }
 
 // Populate 1(단독) ~ 20 circuits
 document.getElementById("selCircuits").innerHTML =
-  `<option value="1">1회로 (단독)</option>` +
-  Array.from({ length: 19 }, (_, i) => `<option value="${i + 2}"${i + 2 === 3 ? " selected" : ""}>${i + 2}회로</option>`).join("");
+  `<option value="1" selected>1회로 (단독)</option>` +
+  Array.from({ length: 19 }, (_, i) => `<option value="${i + 2}">${i + 2}회로</option>`).join("");
 
 const GUIDE = {
   bldg: {
-    biz: "샘플 입력입니다. 기본값 입력 후 항목을 변경하면 선택 해제됩니다.<br>전원: 고압수전 · 3상4선(380V) · TN · MCCB(KS)<br>경로: 실내 트레이(사다리형 1단) · F-CV 다심 · 3회로 · 40℃ · 30m<br>부하: 전력 22kW · 역률 0.85 · 효율 0.90",
+    biz: "샘플 입력입니다. 기본값 입력 후 항목을 변경하면 선택 해제됩니다.<br>전원: 고압수전 · 3상4선(380V) · TN · MCCB(KS)<br>경로: 실내 트레이(사다리형 1단) · F-CV 다심 · 단독 1회로 · 40℃ · 30m<br>부하: 전력 22kW · 역률 0.85 · 효율 0.90",
     motor: "샘플 입력입니다. 기본값 입력 후 항목을 변경하면 선택 해제됩니다.<br>전원: 고압수전 · 3상3선(380V) · TN · MCCB(KS) · 직입 기동(5초)<br>경로: 실내 일반 배관(박강 C관) · F-CV 다심 · 단독 1회로 · 40℃ · 30m<br>부하: 전력 15kW · 역률 0.85 · 효율 0.90",
     home: "샘플 입력입니다. 기본값 입력 후 항목을 변경하면 선택 해제됩니다.<br>전원: 저압수전 · 단상2선(220V) · TN · MCB(C형)<br>경로: 실내 일반 배관(HI-VE관) · HFIX 단심 · 단독 1회로 · 30℃ · 20m<br>부하: 전력 3kW · 역률 0.95 · 효율 1.00"
   },
@@ -3070,7 +3092,7 @@ const RCD_GUIDE = {
   "500": "누전 500mA (ELB): 대형 동력·상위 주간선의 지락·화재 보호용입니다. 인체 감전 보호용이 아니므로 하위 분기에는 30mA·15mA를 따로 둡니다."
 };
 
-function setGuide(id, html) { const el = document.getElementById("globalGuideTxt"); if (el) el.innerHTML = html; const box = document.getElementById("globalGuide"); if (box) box.scrollTop = 0; }
+function setGuide(id, html) { const el = document.getElementById("globalGuideTxt"); if (el) el.innerHTML = html; const mob = document.getElementById("mobileGuideDrop"); if (mob) mob.innerHTML = html; const box = document.getElementById("globalGuide"); if (box) box.scrollTop = 0; }
 function goStep(n) { document.querySelectorAll(".card").forEach(c => c.classList.toggle("open", Number(c.dataset.step) === n)); }
 
 let _appBooted = false;
@@ -3129,62 +3151,106 @@ function syncLayoutOptions() {
 }
 
 function renderRoutes() {
-  const wrap = document.getElementById("grpRoute");
+  const sel = document.getElementById("selRoute");
   const list = ROUTES[st.zone];
   if (!list.some(r => r.val === st.route)) st.route = list[0].val;
-  wrap.style.gridTemplateColumns = st.zone === "ug" ? "repeat(2,1fr)" : "repeat(auto-fit,minmax(84px,1fr))";
-  wrap.innerHTML = list.map(r =>
-    `<button class="opt ${st.route === r.val ? "on" : ""}" data-val="${r.val}" type="button" style="white-space:normal;line-height:1.22;padding:7px 5px;text-align:center;">${r.label}</button>`
+  sel.innerHTML = list.map(r =>
+    `<option value="${r.val}"${st.route === r.val ? " selected" : ""}>${r.label}</option>`
   ).join("");
-  wrap.querySelectorAll(".opt").forEach(btn => {
-    btn.addEventListener("click", () => {
-      st.route = btn.dataset.val;
-      if (st.route === "ground_duct") st.conduit = "ELP";
-      syncLayoutOptions();
-      setGuide("guide2", list.find(r => r.val === st.route).desc);
-      renderRoutes();
-      syncUI();
-    });
-  });
+  sel.value = st.route;
 }
+document.getElementById("selRoute").addEventListener("change", e => {
+  const list = ROUTES[st.zone];
+  st.route = e.target.value;
+  if (st.route === "ground_duct") st.conduit = "ELP";
+  syncLayoutOptions();
+  const found = list.find(r => r.val === st.route);
+  if (found) setGuide("guide2", found.desc);
+  syncUI();
+});
+document.getElementById("selRoute").addEventListener("focus", () => {
+  const found = ROUTES[st.zone].find(r => r.val === st.route);
+  if (found) setGuide("guide2", found.desc);
+});
 
 function getActiveAlerts() {
   const alerts = [];
+  const enableParallel2 = () => {
+    if (st.cable === "HFIX" || st.cable === "KIV") st.cable = "F_CV";
+    document.getElementById("chkParallel").checked = true;
+    st.parallel = "2";
+    syncUI();
+  };
+  const wireAutoOrParFix = () => {
+    if (st.manualSize) return { fixLabel: "전선 자동 복원", fix: () => { st.manualSize = ""; syncUI(); } };
+    if (!document.getElementById("chkParallel").checked) return { fixLabel: "2병렬 전환", fix: enableParallel2 };
+    return {};
+  };
   if (LAST_RES && LAST_RES.valid) {
     const manualInTooLow = Boolean(st.manualIn && Number(st.manualIn) < LAST_RES.IB);
     if (manualInTooLow) {
-      alerts.push({ type: "err", msg: `수동 지정 차단기(${st.manualIn}A)가 설계전류(${LAST_RES.IB.toFixed(1)}A)보다 작아 정상 운전 중 차단됩니다.` });
+      alerts.push({
+        type: "err",
+        msg: `수동 지정 차단기(${st.manualIn}A)가 설계전류(${LAST_RES.IB.toFixed(1)}A)보다 작아 정상 운전 중 차단됩니다.`,
+        fixLabel: "차단기 자동 복원",
+        fix: () => { st.manualIn = ""; syncUI(); }
+      });
     }
     if (!LAST_RES.calcPass && !manualInTooLow) {
       let reason = "";
+      let calcFix = wireAutoOrParFix();
       if (LAST_RES.selected && LAST_RES.selected.dropReason) {
         reason = `계산 부적합: ${LAST_RES.selected.dropReason}`;
       } else if (LAST_RES.failCause === "vdrop_only") {
         reason = "최대 규격(300㎟)에서도 전압강하가 허용 한도를 초과합니다. 배선 거리 단축·전단 전압강하 확인 또는 병렬 포설을 검토하세요.";
       } else if (LAST_RES.failCause === "breaker_low") {
         reason = "차단기 정격이 설계전류보다 작아 정상 운전 중 차단됩니다. 차단기 정격 상향 또는 MCCB 전환을 검토하세요.";
+        calcFix = { fixLabel: "MCCB(KS) 변경", fix: () => { st.breaker = "mccb_ks"; st.manualIn = ""; syncUI(); } };
       } else if (LAST_RES.failCause === "sc_only") {
         reason = "최대 규격(300㎟)에서도 단락 열적 내량에 미달합니다. 차단시간·단락전류 확인 또는 병렬 포설을 검토하세요.";
       } else {
         reason = "단일 전선 최대 규격(300㎟)을 초과합니다. 병렬 포설·트레이 전환 또는 회로 분할을 검토하세요.";
       }
-      alerts.push({ type: "err", msg: reason });
+      alerts.push({ type: "err", msg: reason, ...calcFix });
     }
     if (document.getElementById("chkPeUnprot").checked && (st.route === "surface_clip" || st.route === "ladder_tray") && LAST_RES.pe && Number(LAST_RES.pe.rawMin || LAST_RES.pe.std) < 4) {
-      alerts.push({ type: "err", msg: `단독노출(비보호) 보호도체(PE)는 최소 4㎟ 이상이어야 합니다. (현재 산출 ${LAST_RES.pe.rawMin || LAST_RES.pe.std}㎟)` });
+      alerts.push({
+        type: "err",
+        msg: `단독노출(비보호) 보호도체(PE)는 최소 4㎟ 이상이어야 합니다. (현재 산출 ${LAST_RES.pe.rawMin || LAST_RES.pe.std}㎟)`,
+        fixLabel: "PE노출 해제",
+        fix: () => { document.getElementById("chkPeUnprot").checked = false; syncUI(); }
+      });
     }
     if (LAST_RES.conduitRec && ((LAST_RES.conduitRec.spec && (LAST_RES.conduitRec.spec.includes("초과") || LAST_RES.conduitRec.spec.includes("트레이 검토"))) || (st.route === "metal_duct" && LAST_RES.selected && LAST_RES.conduitRec.fillPct === null))) {
-      alerts.push({ type: "err", msg: st.route === "ground_duct" ? "전선 총단면적이 ELP 최대 관경(200mm)을 초과합니다. 관로를 분리(관당 1회로)하세요." : "전선 총단면적이 선택한 관·덕트의 최대 표준 규격을 초과합니다. 관을 분리하거나 트레이로 전환하세요." });
+      const pipeFixes = st.route === "ground_duct"
+        ? [{ label: "관로 분리", fix: () => { st.cg = "separate"; syncUI(); } }]
+        : [
+            ...(st.route !== "metal_duct" && Number(st.circuits) > 1 && st.cg === "shared" ? [{ label: "관 분리", fix: () => { st.cg = "separate"; syncUI(); } }] : []),
+            { label: "트레이 전환", fix: () => { st.route = "ladder_tray"; syncLayoutOptions(); renderRoutes(); syncUI(); } }
+          ];
+      alerts.push({
+        type: "err",
+        msg: st.route === "ground_duct" ? "전선 총단면적이 ELP 최대 관경(200mm)을 초과합니다. 관로를 분리(관당 1회로)하세요." : "전선 총단면적이 선택한 관·덕트의 최대 표준 규격을 초과합니다. 관을 분리하거나 트레이로 전환하세요.",
+        fixes: pipeFixes
+      });
     }
     if (st.route === "wall_conduit" && LAST_RES.conduitRec && LAST_RES.conduitRec.embedCheck && LAST_RES.conduitRec.embedCheck.is36Plus) {
       const emb = LAST_RES.conduitRec.embedCheck;
       alerts.push({ type: "check", msg: `산출된 ${LAST_RES.conduitRec.spec}(외경 ${emb.od}mm)는 콘크리트 매입 시 최소 두께 ${emb.minThick}mm 이상이 필요합니다. 얇은 슬래브·벽체라면 관 분리나 트레이를 검토하세요.` });
     }
     if (LAST_RES.sc && LAST_RES.sc.enable && !LAST_RES.sc.thermalPass) {
-      alerts.push({ type: "err", msg: `단락 시 전선 열적 내량(√I²t÷k) 최소 굵기(${LAST_RES.sc.minSize || "-"}㎟)에 미달합니다.` });
+      alerts.push({
+        type: "err",
+        msg: `단락 시 전선 열적 내량(√I²t÷k) 최소 굵기(${LAST_RES.sc.minSize || "-"}㎟)에 미달합니다.`,
+        ...wireAutoOrParFix()
+      });
     }
     if (LAST_RES.selected && LAST_RES.selected.condVd === false) {
-      alerts.push({ type: "err", msg: `전압강하(${Number(LAST_RES.selected.totalVdPct || LAST_RES.selected.ePct).toFixed(2)}%)가 허용 한도(${LAST_RES.maxVdrop}%)를 초과합니다.` });
+      alerts.push({
+        type: "err",
+        msg: `전압강하(${Number(LAST_RES.selected.totalVdPct || LAST_RES.selected.ePct).toFixed(2)}%)가 허용 한도(${LAST_RES.maxVdrop}%)를 초과합니다.`,
+        ...wireAutoOrParFix()
+      });
     }
   }
   if (st.route === "ground_direct") {
@@ -3238,7 +3304,11 @@ function getActiveAlerts() {
   if (st.phase === "single2w" && estKw > 15) {
     alerts.push({
       type: "tip",
-      msg: `단상 2선(220V)에 대용량(${estKw.toFixed(1)}kW) 부하는 전류가 매우 큽니다. 가능하면 3상 4선 배전 검토를 권장합니다.`
+      msg: `단상 2선(220V)에 대용량(${estKw.toFixed(1)}kW) 부하는 전류가 매우 큽니다. 가능하면 3상 4선 배전 검토를 권장합니다.`,
+      fixes: [
+        { label: "3상 4선 변경", fix: () => { st.phase = "three4w"; syncUI(); } },
+        { label: "15kW로 조정", fix: () => { st.capMode = "kw"; st.cap = "15"; document.getElementById("inpCap").value = "15"; syncUI(); } }
+      ]
     });
   }
   if (st.supply === "LV" && estKw >= 75) {
@@ -3690,8 +3760,8 @@ function getActiveAlerts() {
   if (st.capMode === "hp" && !motorOn) {
     alerts.push({
       type: "tip",
-      msg: "HP(마력)는 모터 전용 단위입니다. 시동 전류 검토를 위해 1단계 '전동기 기동'을 켜는 것을 권장합니다.",
-      fixLabel: "전동기 기동 켜기",
+      msg: "HP(마력)는 모터 전용 단위입니다. 시동 전류 검토를 위해 1단계 '전동기'를 켜는 것을 권장합니다.",
+      fixLabel: "전동기 켜기",
       fix: () => { document.getElementById("chkMotor").checked = true; syncUI(); }
     });
   }
@@ -3720,7 +3790,9 @@ function getActiveAlerts() {
   if (!parChecked && estLoadA > 600) {
     alerts.push({
       type: "check",
-      msg: `단독 1회로 부하 전류(약 ${Math.round(estLoadA)}A)가 600A를 초과해 단일 케이블 시공이 어렵습니다. 병렬 포설 또는 버스덕트를 검토하세요.`
+      msg: `단독 1회로 부하 전류(약 ${Math.round(estLoadA)}A)가 600A를 초과해 단일 케이블 시공이 어렵습니다. 병렬 포설 또는 버스덕트를 검토하세요.`,
+      fixLabel: "2병렬 전환",
+      fix: enableParallel2
     });
   }
   // D-03: If invalid and no UI err alert already explains it, add engine reason once
@@ -3743,12 +3815,31 @@ function getActiveAlerts() {
       ["이동식 기기 접속용 케이블이므로", "캡타이어"],
       ["바깥지름이", "최소 두께"],
       ["분전반·제어반 내부 결선용이므로", "KIV는"],
-      ["1종 후렉시블(가요전선관)을", "1종 후렉시블(FLEX1)"]
+      ["1종 후렉시블(가요전선관)을", "1종 후렉시블(FLEX1)"],
+      ["일반 CD관은", "비난연 CD관"]
     ];
     const mapEngineFix = (fixKey) => {
       if (fixKey === "impedance") return { fixLabel: "일반식 전환", fix: () => { st.vdMode = "impedance"; syncUI(); } };
       if (fixKey === "mccb") return { fixLabel: "MCCB(KS) 변경", fix: () => { st.breaker = "mccb_ks"; syncUI(); } };
       if (fixKey === "ladder_tray") return { fixLabel: "트레이 전환", fix: () => { st.route = "ladder_tray"; syncLayoutOptions(); renderRoutes(); syncUI(); } };
+      if (fixKey === "separate_conduit") return { fixLabel: "관당 1회로 분리", fix: () => { st.cg = "separate"; syncUI(); } };
+      if (fixKey === "hi_ve") return { fixLabel: "HI관 변경", fix: () => { st.conduit = "HI_VE"; syncUI(); } };
+      if (fixKey === "parallel2" && !document.getElementById("chkParallel").checked) return { fixLabel: "2병렬 전환", fix: enableParallel2 };
+      if (fixKey === "rcd100" && st.sys === "TN" && st.rcd === "0") return { fixLabel: "누전 100mA 적용", fix: () => { st.rcd = "100"; syncUI(); } };
+      if (fixKey === "raise_in_neutral") return {
+        fixLabel: "차단기 정격 상향",
+        fix: () => {
+          const effIb = (LAST_RES && LAST_RES.effectiveIB) ? LAST_RES.effectiveIB : ((LAST_RES && LAST_RES.IB) ? LAST_RES.IB * 1.45 : 0);
+          const brkObj = KEC_DATA.breakers[st.breaker] || KEC_DATA.breakers.mccb_ks;
+          let nxt = brkObj.ratings.find(r => r >= effIb);
+          if (!nxt && st.breaker === "mcb") {
+            st.breaker = "mccb_ks";
+            nxt = KEC_DATA.breakers.mccb_ks.ratings.find(r => r >= effIb);
+          }
+          if (nxt) st.manualIn = String(nxt);
+          syncUI();
+        }
+      };
       return {};
     };
     for (const w of LAST_RES.warnings) {
@@ -3780,6 +3871,8 @@ function renderTopAlerts() {
 
   const stEl = document.getElementById("sideStatus");
   const stTxt = document.getElementById("sideStatusTxt");
+  const mobStEl = document.getElementById("mobStatus");
+  const mobStTxt = document.getElementById("mobStatusTxt");
   const sideAl = document.getElementById("sideAlerts");
 
   if (!alerts.length) {
@@ -3787,6 +3880,8 @@ function renderTopAlerts() {
     drop.classList.remove("open"); drop.innerHTML = "";
     stEl.className = "side-status";
     stTxt.textContent = "입력 정상";
+    if (mobStEl) mobStEl.className = "side-status";
+    if (mobStTxt) mobStTxt.textContent = "입력 정상";
     sideAl.innerHTML = "";
     return;
   }
@@ -3797,9 +3892,11 @@ function renderTopAlerts() {
   pill.textContent = `${topMeta.lbl} ${alerts.length}`;
   pill.setAttribute("aria-expanded", String(!alertCollapsed));
 
-  // Always update desktop side panel even when mobile dropdown is collapsed
+  // Always update both desktop side panel and mobile top status
   stEl.className = `side-status ${topMeta.cls}`;
   stTxt.textContent = `${topMeta.lbl} · ${alerts.length}건`;
+  if (mobStEl) mobStEl.className = `side-status ${topMeta.cls}`;
+  if (mobStTxt) mobStTxt.textContent = `${topMeta.lbl} · ${alerts.length}건`;
   const renderFixBtns = (a, i, attr) => {
     if (Array.isArray(a.fixes) && a.fixes.length) {
       return `<div style="display:flex;flex-wrap:wrap;gap:6px;">${a.fixes.map((f, j) => `<button class="alert-fix" ${attr}="${i}:${j}" type="button">${f.label}</button>`).join("")}</div>`;
@@ -3926,7 +4023,6 @@ function syncUI() {
   document.getElementById("selTiers").classList.toggle("show", showTier);
   const layLbl = document.getElementById("layoutLbl");
   if (layLbl) layLbl.textContent = st.route === "ground_direct" ? "케이블 간격" : (st.route === "ground_duct" ? "관로 간격" : "배치 형태");
-  document.getElementById("multiDetailBox").classList.toggle("show", showCg || showLayout);
 
   document.getElementById("soilRow").classList.toggle("show", st.zone === "ug");
   document.getElementById("ug20Row").classList.toggle("show", st.zone === "ug");
@@ -3941,13 +4037,13 @@ function syncUI() {
 
   const allowHp = st.load === "power";
   if (!allowHp && st.capMode === "hp") st.capMode = "kw";
-  const hpBtn = document.querySelector('#grpCapMode .opt[data-val="hp"]');
-  if (hpBtn) {
-    hpBtn.style.opacity = allowHp ? "" : ".4";
-    hpBtn.title = allowHp ? "" : "HP(마력)는 전력(모터) 부하에서만 사용할 수 있습니다";
+  const capModeSel = document.getElementById("selCapMode");
+  if (capModeSel) {
+    const hpOpt = capModeSel.querySelector('option[value="hp"]');
+    if (hpOpt) hpOpt.disabled = !allowHp;
+    capModeSel.value = st.capMode;
   }
   const unitLbl = st.capMode === "kw" ? "kW" : (st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : "A"));
-  document.querySelectorAll("#grpCapMode .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.capMode));
   const showPf = (st.capMode === "kw" || st.capMode === "hp") || st.vdMode === "impedance";
   const showEff = st.load === "power" && (st.capMode === "kw" || st.capMode === "hp");
   const isLinearMotorOrHeater = (motorOn && (st.motorMode === "dol" || st.motorMode === "yd")) || (st.load === "power" && document.getElementById("selPf").value === "1.00");
@@ -3957,7 +4053,6 @@ function syncUI() {
   document.getElementById("harmWrap").classList.toggle("show", showHarm);
   document.getElementById("loadSubBox").style.display = (showPf || showEff || showHarm) ? "block" : "none";
   document.getElementById("capLbl").textContent = st.capMode === "amp" ? "부하 전류" : "부하 용량";
-  document.getElementById("capUnit").textContent = unitLbl;
 
   // Full non-truncated right-hand summaries showing ALL selected values
   const phMap = { single2w: "단상2선", single3w: "단상3선", three4w: "3상4선", three3w: "3상3선" };
@@ -3969,7 +4064,7 @@ function syncUI() {
     const mLbl = st.motorMode === "yd" ? (st.ydSec === "branch" ? "Y-Δ(6선)" : "Y-Δ(주회로)") : (st.motorMode === "vfd" ? "인버터" : (st.dolDuty === "heavy" ? "직입(중부하)" : "직입기동"));
     s1.push(mLbl);
   }
-  if (peOn) s1.push("PE단독노출");
+  if (peOn) s1.push("PE노출");
   document.getElementById("sum1").textContent = s1.join(" · ");
 
   const condShort = (ALL_CONDUITS.find(x => x[0] === st.conduit) || [])[2] || st.conduit;
@@ -4028,18 +4123,16 @@ function syncUI() {
     : st.route === "ladder_tray" ? `트레이 ${st.tiers === "6" ? "4~6" : st.tiers}단`
     : st.route === "ground_direct" ? "직접 매설"
     : `${calcRes.conduitRec && calcRes.conduitRec.spec ? calcRes.conduitRec.spec : "-"}`;
-  const ydBranchTag = (document.getElementById("chkMotor").checked && st.motorMode === "yd" && st.ydSec === "branch") ? ` <span class="pe" style="color:var(--accent);font-weight:700;">6선 전용</span>` : "";
-  const wireOut = !isCalcValid
+  const ydBranchPlain = (document.getElementById("chkMotor").checked && st.motorMode === "yd" && st.ydSec === "branch") ? " (6선 전용)" : "";
+  const wirePlain = !isCalcValid
     ? "-"
     : (hasSel
-      ? `${cabShortLive} ${selSz}㎟${parNote} <span class="pe">PE ${peSz}</span>${ydBranchTag}`
+      ? `${cabShortLive} ${selSz}㎟${parNote} PE ${peSz}${ydBranchPlain}`
       : `${cabShortLive} 선정 불가`);
+  window._LAST_SUMMARY = { brk: dispBrk, wire: wirePlain, cond: condLbl };
 
   const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const setH = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
-  setT("lvBrk", dispBrk);
-  setH("lvWire", wireOut);
-  setT("lvCond", condLbl);
   setT("basisSub", (st.zone === "ug" && document.getElementById("chkUg20").checked)
     ? "구리 도체 · 지중 20℃ 검사기준"
     : "구리 도체 · 기중 40℃ · 지중 30℃");
@@ -4049,7 +4142,7 @@ function syncUI() {
   if (st.manualIn) manNotes.push(`차단기 ${st.manualIn}A`);
   if (st.manualSize) manNotes.push(`전선 ${st.manualSize}㎟`);
   const manBanner = manNotes.length
-    ? `<div class="obs-row check" style="margin-bottom:7px;"><span class="obs-hd">수동 고정 중 (${manNotes.join(" · ")})</span>위 결과 카드를 눌러 '자동'으로 복원할 수 있습니다.</div>`
+    ? `<div class="obs-row check" style="margin-bottom:7px;"><span class="obs-hd">수동 고정 중 (${manNotes.join(" · ")})</span>아래 차단기·전선 항목을 눌러 '자동'으로 복원할 수 있습니다.</div>`
     : "";
   const whyHtml = manBanner + buildObservationHtmlV275(calcRes, liveAlerts);
   setH("sideWhyDrop", whyHtml);
@@ -4083,6 +4176,7 @@ document.getElementById("btnFinish").addEventListener("click", () => {
 document.getElementById("btnAlertPill").addEventListener("click", () => {
   alertCollapsed = !alertCollapsed;
   if (!alertCollapsed && whyOpen) toggleWhy();
+  if (!alertCollapsed && mobGuideOpen) toggleMobGuide();
   renderTopAlerts();
 });
 let _toastT = null;
@@ -4091,11 +4185,11 @@ function showToast(msg) {
   el.textContent = msg; el.classList.add("show");
   clearTimeout(_toastT); _toastT = setTimeout(() => el.classList.remove("show"), 2200);
 }
-document.getElementById("btnCopyMsg").addEventListener("click", async () => {
-  const b = (document.getElementById("lvBrk")?.textContent || "").trim();
-  const c = (document.getElementById("lvWire")?.textContent || "").trim();
-  const p = (document.getElementById("lvCond")?.textContent || "").trim();
-  const der = LAST_RES && LAST_RES.totalFactor ? ` / 감소계수: ${LAST_RES.totalFactor.toFixed(2)}` : ""; const txt = `[KEC 배선설계] 차단기: ${b} / 전선: ${c} / 배관: ${p}${der}`;
+async function copyOrderMsg() {
+  const s = window._LAST_SUMMARY || { brk: "-", wire: "-", cond: "-" };
+  const b = s.brk, c = s.wire, p = s.cond;
+  const der = LAST_RES && LAST_RES.totalFactor ? ` / 감소계수: ${LAST_RES.totalFactor.toFixed(2)}` : "";
+  const txt = `[KEC 배선설계] 차단기: ${b} / 전선: ${c} / 배관: ${p}${der}`;
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(txt);
@@ -4104,28 +4198,39 @@ document.getElementById("btnCopyMsg").addEventListener("click", async () => {
   } catch (e) {
     showToast("복사를 지원하지 않는 환경입니다");
   }
-});
+}
 const sheetBg = document.getElementById("reportSheetBg");
-document.getElementById("btnReport").addEventListener("click", () => sheetBg.classList.add("open"));
-document.getElementById("btnSideCopy").addEventListener("click", () => document.getElementById("btnCopyMsg").click());
+document.getElementById("btnSideCopy").addEventListener("click", copyOrderMsg);
 document.getElementById("btnSideReport").addEventListener("click", () => sheetBg.classList.add("open"));
 document.getElementById("btnSideSimpleReport")?.addEventListener("click", () => { showToast("간편 보고서 (1부 인과 요약본) 준비 중 — 곧 연결됩니다"); });
 let whyOpen = false;
+let mobGuideOpen = false;
 function toggleWhy() {
   whyOpen = !whyOpen;
   if (whyOpen && !alertCollapsed) { alertCollapsed = true; renderTopAlerts(); }
+  if (whyOpen && mobGuideOpen) toggleMobGuide();
   const el = document.getElementById("btnMobileWhy");
   el.classList.toggle("on", whyOpen);
   el.setAttribute("aria-expanded", String(whyOpen));
   document.getElementById("mobileWhyDrop").classList.toggle("open", whyOpen);
 }
+function toggleMobGuide() {
+  mobGuideOpen = !mobGuideOpen;
+  if (mobGuideOpen && !alertCollapsed) { alertCollapsed = true; renderTopAlerts(); }
+  if (mobGuideOpen && whyOpen) toggleWhy();
+  const el = document.getElementById("btnMobileGuide");
+  el.classList.toggle("on", mobGuideOpen);
+  el.setAttribute("aria-expanded", String(mobGuideOpen));
+  document.getElementById("mobileGuideDrop").classList.toggle("open", mobGuideOpen);
+}
 document.getElementById("btnMobileWhy").addEventListener("click", toggleWhy);
+document.getElementById("btnMobileGuide").addEventListener("click", toggleMobGuide);
 document.getElementById("btnCloseSheet").addEventListener("click", () => sheetBg.classList.remove("open"));
 sheetBg.addEventListener("click", e => { if (e.target === sheetBg) sheetBg.classList.remove("open"); });
 document.getElementById("btnRunReport").addEventListener("click", () => { sheetBg.classList.remove("open"); showToast("PDF 보고서 미리보기 (엔진 연동 시 7/8쪽 출력)"); });
 
 document.getElementById("btnBig").addEventListener("click", function() {
-  const on = document.body.classList.toggle("big");
+  const on = document.documentElement.classList.toggle("big");
   this.textContent = on ? "🔍 보통" : "🔍 크게";
 });
 document.getElementById("btnReset").addEventListener("click", () => {
@@ -4143,7 +4248,7 @@ document.getElementById("btnReset").addEventListener("click", () => {
   const rstTemp = document.getElementById("selTemp");
   rstTemp.innerHTML = `<option value="30">30℃ (시원한 실내)</option><option value="35">35℃ (일반 실내)</option><option value="40" selected>40℃ (기본 기준)</option><option value="45">45℃ (기계실·옥외)</option><option value="50">50℃ (고온 구역)</option><option value="55">55℃ (열원 인접)</option><option value="60">60℃ (고열 구역)</option><option value="65">65℃ (XLPE 전용)</option>`;
   rstTemp.value = "40";
-  document.getElementById("selCircuits").value = "3";
+  document.getElementById("selCircuits").value = "1";
   document.getElementById("selTiers").value = "1";
   document.getElementById("selMixedSize").value = "4";
   document.getElementById("inpMixedCount").value = "2";
@@ -4152,9 +4257,9 @@ document.getElementById("btnReset").addEventListener("click", () => {
   document.getElementById("selHarm").value = "0";
   setGuide("guide1", GUIDE.bldg.biz);
   renderRoutes();
-  const tEl = document.getElementById("toast"); if (tEl) tEl.classList.remove("show");
-  if (typeof toastTimer !== "undefined" && toastTimer) clearTimeout(toastTimer);
-  goStep(1);
+  const tEl = document.getElementById("toastEl"); if (tEl) { tEl.classList.remove("show"); tEl.textContent = ""; }
+  if (typeof _toastT !== "undefined" && _toastT) clearTimeout(_toastT);
+  document.querySelectorAll(".card").forEach(c => c.classList.remove("open"));
   syncUI();
 });
 
@@ -4199,7 +4304,7 @@ bindSeg("grpBldg", v => {
   } else {
     st.supply = "HV"; st.phase = "three4w"; st.breaker = "mccb_ks";
     st.route = "ladder_tray"; st.conduit = "HI_VE"; st.cable = "FCV_MULTI";
-    st.bundle = "multi"; st.circuits = "3"; st.cg = "shared";
+    st.bundle = "single"; st.circuits = "1"; st.cg = "shared";
     st.temp = "40"; st.len = "30"; st.load = "power"; st.cap = "22";
     icuEl.value = "25"; capEl.value = "22"; lenEl.value = "30";
     document.getElementById("selPf").value = "0.85";
@@ -4209,7 +4314,7 @@ bindSeg("grpBldg", v => {
   }
   renderRoutes();
   syncLayoutOptions();
-  document.querySelectorAll("#grpCapMode .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.capMode));
+  document.getElementById("selCapMode").value = st.capMode;
   setGuide("guide1", GUIDE.bldg[v]);
 });
 bindSeg("grpSupply", v => { st.supply = v; st.bldg = ""; setGuide("guide1", GUIDE.supply[v]); });
@@ -4400,14 +4505,17 @@ bindSeg("grpLoad", v => {
   }
   setGuide("guide3", GUIDE.load[v]);
 });
-bindSeg("grpCapMode", v => {
+document.getElementById("selCapMode").addEventListener("change", e => {
+  const v = e.target.value;
   if (v === "hp" && st.load !== "power") {
+    e.target.value = st.capMode;
     showToast("HP(마력)는 전력(모터) 부하에서만 사용할 수 있습니다");
     setGuide("guide3", "HP(마력)는 모터 등 전력 부하 전용 단위입니다. 조명·제어 회로는 kW·kVA·A를 선택하세요.");
     return;
   }
   st.capMode = v;
   setGuide("guide3", GUIDE.capMode[v]);
+  syncUI();
 });
 
 function bindExplain(id, guideId, fn, events = ["focus", "input"]) {
@@ -4678,7 +4786,9 @@ bindExplain("selHarm", "guide3", el => HARM_GUIDE[el.value] || `고조파 ${el.s
 
 setGuide("guide1", GUIDE.bldg.biz);
 document.getElementById("btnDark").addEventListener("click", function() {
-  const on = document.body.classList.toggle("th-dark");
+  const on = !document.documentElement.classList.contains("th-dark");
+  document.documentElement.classList.toggle("th-dark", on);
+  document.body.classList.toggle("th-dark", on);
   this.textContent = on ? "☀️ 라이트" : "🌙 다크";
 });
 
@@ -4711,8 +4821,14 @@ function openSpecSheet(mode) {
   });
   specBg.classList.add("open");
 }
-["tapLvBrk"].forEach(id => document.getElementById(id)?.addEventListener("click", () => openSpecSheet("brk")));
-["tapLvWire"].forEach(id => document.getElementById(id)?.addEventListener("click", () => openSpecSheet("wire")));
+["sideWhyDrop", "mobileWhyDrop"].forEach(id => {
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.addEventListener("click", e => {
+    const row = e.target.closest("[data-spec]");
+    if (row) openSpecSheet(row.dataset.spec);
+  });
+});
 document.getElementById("btnCloseSpec").addEventListener("click", () => specBg.classList.remove("open"));
 specBg.addEventListener("click", e => { if (e.target === specBg) specBg.classList.remove("open"); });
 renderRoutes();
