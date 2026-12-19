@@ -2314,7 +2314,7 @@ function calculateKEC(cfg) {
   }
   if (sSec >= 5 || (beta >= 8 && IB > 0)) {
     warnings.push({ type: "warn", msg: "기동이 길거나(5초 이상) 기동전류가 큰(8배 이상) 전동기입니다. 차단기 제조사 동작배율(δ)을 꼭 확인하세요." });
-  } else if (beta >= 6) {
+  } else if (beta >= 7) {
     warnings.push({ type: "warn", msg: `기동전류가 정격의 ${beta}배입니다. 기동 중 차단기가 떨어지지 않는지 차단기 제조사 특성곡선을 확인하세요.` });
   }
   if (isUnderground && sFactor < 1) {
@@ -2762,7 +2762,7 @@ function buildCfgFromUI() {
   const effectiveCircuits = parOn ? (rawCirc === 1 ? parN : rawCirc + parN - 1) : rawCirc;
 
   const startSec = motorOn
-    ? (st.motorMode === "dol" ? (st.dolDuty === "heavy" ? 10 : 5) : (st.motorMode === "yd" ? 5 : 0))
+    ? (st.motorMode === "dol" ? (st.dolDuty === "heavy" ? 10 : 3) : (st.motorMode === "yd" ? 3 : 0))
     : 0;
   const motorBeta = !motorOn ? 0
     : (st.motorMode === "dol" ? (st.dolDuty === "heavy" ? 7.0 : 6.0) : (st.motorMode === "yd" ? 2.5 : 0));
@@ -3150,17 +3150,24 @@ function renderRoutes() {
 
 function getActiveAlerts() {
   const alerts = [];
-  if (LAST_RES && !LAST_RES.valid) {
-    alerts.push({ type: "err", msg: LAST_RES.reason || "입력한 조건 조합에서는 계산할 수 없습니다. 온도·전선·경로 조건을 확인하세요." });
-  } else if (LAST_RES && LAST_RES.valid) {
+  if (LAST_RES && LAST_RES.valid) {
     const manualInTooLow = Boolean(st.manualIn && Number(st.manualIn) < LAST_RES.IB);
     if (manualInTooLow) {
       alerts.push({ type: "err", msg: `수동 지정 차단기(${st.manualIn}A)가 설계전류(${LAST_RES.IB.toFixed(1)}A)보다 작아 정상 운전 중 차단됩니다.` });
     }
     if (!LAST_RES.calcPass && !manualInTooLow) {
-      const reason = (LAST_RES.selected && LAST_RES.selected.dropReason)
-        ? `계산 부적합: ${LAST_RES.selected.dropReason}`
-        : "선택한 조건에서 적합한 전선 규격을 산출할 수 없습니다. 병렬 포설·트레이 또는 조건 변경을 검토하세요.";
+      let reason = "";
+      if (LAST_RES.selected && LAST_RES.selected.dropReason) {
+        reason = `계산 부적합: ${LAST_RES.selected.dropReason}`;
+      } else if (LAST_RES.failCause === "vdrop_only") {
+        reason = "최대 규격(300㎟)에서도 전압강하가 허용 한도를 초과합니다. 배선 거리 단축·전단 전압강하 확인 또는 병렬 포설을 검토하세요.";
+      } else if (LAST_RES.failCause === "breaker_low") {
+        reason = "차단기 정격이 설계전류보다 작아 정상 운전 중 차단됩니다. 차단기 정격 상향 또는 MCCB 전환을 검토하세요.";
+      } else if (LAST_RES.failCause === "sc_only") {
+        reason = "최대 규격(300㎟)에서도 단락 열적 내량에 미달합니다. 차단시간·단락전류 확인 또는 병렬 포설을 검토하세요.";
+      } else {
+        reason = "단일 전선 최대 규격(300㎟)을 초과합니다. 병렬 포설·트레이 전환 또는 회로 분할을 검토하세요.";
+      }
       alerts.push({ type: "err", msg: reason });
     }
     if (document.getElementById("chkPeUnprot").checked && (st.route === "surface_clip" || st.route === "ladder_tray") && LAST_RES.pe && Number(LAST_RES.pe.rawMin || LAST_RES.pe.std) < 4) {
@@ -3716,20 +3723,40 @@ function getActiveAlerts() {
       msg: `단독 1회로 부하 전류(약 ${Math.round(estLoadA)}A)가 600A를 초과해 단일 케이블 시공이 어렵습니다. 병렬 포설 또는 버스덕트를 검토하세요.`
     });
   }
-  // Merge engine warnings (err/warn) without duplicating UI alerts
+  // D-03: If invalid and no UI err alert already explains it, add engine reason once
+  if (LAST_RES && !LAST_RES.valid && !alerts.some(a => a.type === "err")) {
+    alerts.unshift({ type: "err", msg: LAST_RES.reason || "입력한 조건 조합에서는 계산할 수 없습니다. 온도·전선·경로 조건을 확인하세요." });
+  }
+  // D-02 & D-04: Merge engine warnings (err/warn) with 6-pair dedup & fix button mapping
   if (LAST_RES && LAST_RES.valid && Array.isArray(LAST_RES.warnings)) {
-    const dupKeywords = [
-      "지중 직접 매설", "땅속 직접 매설", "TT 계통의 32A", "전단(간선) 기발생",
-      "차단기 용량(", "최대 규격으로도 전선 총단면적", "최대 규격(600×100mm)을 초과",
-      "수동 지정 차단기"
+    const dupPairs = [
+      ["지중 직접 매설", "직접 매설"],
+      ["땅속 직접 매설", "직접 매설"],
+      ["TT 계통의 32A", "30mA"],
+      ["전단(간선) 기발생", "전단"],
+      ["차단기 용량(", "차단용량"],
+      ["최대 규격으로도 전선 총단면적", "초과"],
+      ["최대 규격(600×100mm)을 초과", "초과"],
+      ["수동 지정 차단기", "수동 지정 차단기"],
+      ["제어 회로로 선택되어 있지만", "제어 회로"],
+      ["주택용 MCB는 보통 6~10 kA까지", "차단용량"],
+      ["이동식 기기 접속용 케이블이므로", "캡타이어"],
+      ["바깥지름이", "최소 두께"],
+      ["분전반·제어반 내부 결선용이므로", "KIV는"],
+      ["1종 후렉시블(가요전선관)을", "1종 후렉시블(FLEX1)"]
     ];
+    const mapEngineFix = (fixKey) => {
+      if (fixKey === "impedance") return { fixLabel: "일반식 전환", fix: () => { st.vdMode = "impedance"; syncUI(); } };
+      if (fixKey === "mccb") return { fixLabel: "MCCB(KS) 변경", fix: () => { st.breaker = "mccb_ks"; syncUI(); } };
+      if (fixKey === "ladder_tray") return { fixLabel: "트레이 전환", fix: () => { st.route = "ladder_tray"; syncLayoutOptions(); renderRoutes(); syncUI(); } };
+      return {};
+    };
     for (const w of LAST_RES.warnings) {
       if (w.type !== "err" && w.type !== "warn") continue;
       const msg = String(w.msg || "");
-      const alreadySimilar = dupKeywords.some(k => msg.includes(k) && alerts.some(a => a.msg.includes(k.slice(0, 6)) || a.msg.includes("차단용량") || a.msg.includes("초과") || a.msg.includes("30mA") || a.msg.includes("전단") || a.msg.includes("직접 매설")));
-      if (alreadySimilar) continue;
-      if (alerts.some(a => a.msg === msg)) continue;
-      alerts.push({ type: w.type === "err" ? "err" : "check", msg });
+      const isDup = dupPairs.some(([ek, uk]) => msg.includes(ek) && alerts.some(a => a.msg.includes(uk)));
+      if (isDup || alerts.some(a => a.msg === msg)) continue;
+      alerts.push({ type: w.type === "err" ? "err" : "check", msg, ...mapEngineFix(w.fix) });
     }
   }
   return alerts;
@@ -4125,6 +4152,8 @@ document.getElementById("btnReset").addEventListener("click", () => {
   document.getElementById("selHarm").value = "0";
   setGuide("guide1", GUIDE.bldg.biz);
   renderRoutes();
+  const tEl = document.getElementById("toast"); if (tEl) tEl.classList.remove("show");
+  if (typeof toastTimer !== "undefined" && toastTimer) clearTimeout(toastTimer);
   goStep(1);
   syncUI();
 });
