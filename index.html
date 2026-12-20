@@ -7424,7 +7424,28 @@ async function saveReportAsPdf() {
       pages[pi].forEach(el => inner.appendChild(el));
       pageEl.appendChild(inner);
       const cv = await window.html2pdf().set(H2O).from(pageEl).toCanvas().get("canvas");
-      imgs.push({ data: cv.toDataURL("image/jpeg", 0.95), w: cv.width || PAGE_W_PX * 2, h: cv.height || 100 });
+      const cw = cv.width || PAGE_W_PX * 2;
+      const ch = cv.height || 100;
+      let contentCenterX = cw / 2;
+      try {
+        const ctx = cv.getContext("2d", { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, cw, ch).data;
+        let minX = cw, maxX = 0;
+        for (let y = 0; y < ch; y += 6) {
+          const rowOff = y * cw * 4;
+          for (let x = 0; x < cw; x += 2) {
+            const idx = rowOff + x * 4;
+            if (imgData[idx] < 248 || imgData[idx + 1] < 248 || imgData[idx + 2] < 248) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+            }
+          }
+        }
+        if (maxX > minX && (maxX - minX) > cw * 0.72) {
+          contentCenterX = (minX + maxX) / 2;
+        }
+      } catch (_) {}
+      imgs.push({ data: cv.toDataURL("image/jpeg", 0.95), w: cw, h: ch, cx: contentCenterX });
     }
 
     // 4) jsPDF에 상단 28mm 철 여백 + 좌우 15mm 여백으로 1쪽씩 정확히 배치
@@ -7446,7 +7467,7 @@ async function saveReportAsPdf() {
       const ratio = Math.min(MAX_W_MM / item.w, MAX_H_MM / item.h);
       const drawW = item.w * ratio;
       const drawH = item.h * ratio;
-      const offX = (210 - drawW) / 2;
+      const offX = Math.max(5, Math.min(30, 105 - (item.cx != null ? item.cx : item.w / 2) * ratio));
       pdf.addImage(item.data, "JPEG", offX, TOP_MM, drawW, drawH);
       pdf.setFontSize(8.5);
       pdf.setTextColor(100, 116, 139);
