@@ -600,6 +600,11 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
     transition:background .14s ease, color .14s ease;
   }
   .reset-btn:hover, .reset-btn.on{ background:#ffffff; color:#0f2342; border-color:#ffffff; }
+  @media (max-width:400px){
+    .hero{ padding:15px 12px; }
+    .hero-actions{ width:100%; margin-left:0; gap:4px; flex-wrap:wrap; }
+    .reset-btn{ flex:1 1 0; min-width:max-content; padding:7px 4px; font-size:.74rem; }
+  }
   .gloss-sheet{ max-width:780px; width:100%; max-height:86vh; overflow-y:auto; }
   .gloss-tbl-wrap{ overflow-x:auto; border-radius:12px; border:1px solid #d5e0ef; }
   .gloss-tbl{ width:100%; border-collapse:collapse; font-size:.86rem; line-height:1.48; }
