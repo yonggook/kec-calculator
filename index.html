@@ -235,7 +235,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .rep-official .rep-sum-cell:last-child{ border-right:none; }
 .rep-official .rep-sum-cell .rk{ background:#f8fafc; margin:-7px -8px 6px; padding:5px 6px; border-bottom:1px solid #cbd5e1; color:#0f172a; font-size:.78rem; }
 .rep-official .rep-sum-cell .rv{ font-size:.88rem; color:#0f172a; }
-.rep-official .rep-sec{ margin-top:28px; }
+.rep-official .rep-sec{ margin-top:38px; }
 .rep-official .rep-sec-h{ background:transparent; border-left:none; border-bottom:1px solid #334155; border-radius:0; padding:0 0 4px; margin-bottom:6px; font-size:.96rem; color:#0f172a; }
 .rep-official .rep-sec-h .rnum{ display:none; }
 .rep-official .rep-sec-h .rsub{ font-size:.82rem; font-weight:500; color:#64748b; margin-left:4px; }
@@ -347,6 +347,47 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .rep-tbl.ref th, .rep-tbl.ref td,
   .rep-tbl.cand th, .rep-tbl.cand td{ padding:4px 3px !important; white-space:normal !important; word-break:keep-all; overflow-wrap:anywhere; }
 }
+.rep-pdf-export{
+  box-shadow:none !important; border-radius:0 !important; max-width:none !important;
+  background:#ffffff !important; color:#0f172a !important;
+  padding:0 !important; font-size:12.5px !important; line-height:1.52 !important;
+}
+.rep-pdf-export .rep-foot{ display:block !important; margin-top:12px; padding-top:8px; border-top:1px solid #cbd5e1; font-size:10.5px; color:#475569; line-height:1.45; }
+.rep-pdf-export .rep-doc-head, .rep-pdf-export .rep-pdf-head{ padding-bottom:8px !important; margin-bottom:2px !important; }
+.rep-pdf-export .rep-doc-line2{ margin-bottom:10px !important; }
+.rep-pdf-export .rep-doc-h1{ font-size:19px !important; letter-spacing:.1em !important; }
+.rep-pdf-export .rep-meta-tbl{ margin:0 0 8px !important; font-size:11.2px !important; }
+.rep-pdf-export .rep-meta-tbl th, .rep-pdf-export .rep-meta-tbl td{ padding:4px 6px !important; }
+.rep-pdf-export .rep-sum-card{ margin:4px 0 10px !important; }
+.rep-pdf-export .rep-sum-top{ padding:0 0 4px !important; font-size:13.5px !important; }
+.rep-pdf-export .rep-sum-cell{ padding:6px 6px !important; }
+.rep-pdf-export .rep-sum-cell .rk{ margin:-6px -6px 4px !important; padding:4px 5px !important; font-size:11px !important; }
+.rep-pdf-export .rep-sum-cell .rv{ font-size:12.5px !important; }
+.rep-pdf-export .rep-toc-box{ margin-top:10px !important; padding:10px 13px !important; }
+.rep-pdf-export .rep-toc-h{ font-size:13px !important; margin:0 0 6px !important; padding-bottom:4px !important; }
+.rep-pdf-export .rep-toc-box .rep-list{ display:block !important; }
+.rep-pdf-export .rep-toc-box .rep-list li{ display:block !important; margin-bottom:5px !important; line-height:1.38 !important; }
+.rep-pdf-export .rep-toc-box .rep-item-t{ font-size:12px !important; margin-bottom:1.5px !important; }
+.rep-pdf-export .rep-toc-box .rep-item-b{ font-size:11.2px !important; padding-left:11px !important; line-height:1.36 !important; }
+.rep-pdf-export .rep-toc-refs{ margin:2px 0 1px 20px !important; padding-left:7px !important; }
+.rep-pdf-export .rep-toc-ref{ font-size:10.3px !important; line-height:1.34 !important; }
+.rep-pdf-export .rep-sec{ margin-top:38px !important; }
+.rep-pdf-export .rep-sec.rep-sec-cont{ margin-top:6px !important; }
+.rep-pdf-export .rep-sec.rep-page-break, .rep-pdf-export .rep-sec.is-page-top{ margin-top:0 !important; }
+.rep-pdf-export .rep-sec-h{ font-size:14px !important; margin-bottom:6px !important; padding-bottom:4px !important; }
+.rep-pdf-export .rep-lead{ font-size:12px !important; line-height:1.52 !important; margin-bottom:7px !important; }
+.rep-pdf-export .rep-final-box{ margin-top:14px !important; padding:11px 14px !important; }
+.rep-pdf-export .rep-final-h{ font-size:13px !important; }
+.rep-pdf-export .rep-final-box p{ font-size:12px !important; line-height:1.55 !important; }
+.rep-pdf-export .rep-tbl th:last-child, .rep-pdf-export .rep-tbl td:last-child{ white-space:nowrap; }
+.rep-pdf-export .rep-tbl.cand td:last-child{ white-space:normal !important; word-break:keep-all; }
+.rep-pdf-export .rep-list, .rep-pdf-export .rep-chk-list{ display:block !important; }
+.rep-pdf-export .rep-list li{ margin-bottom:4px !important; font-size:12px !important; line-height:1.5 !important; }
+.rep-pdf-export .rep-chk-list li{ display:flex !important; margin-bottom:4px !important; font-size:12px !important; line-height:1.48 !important; }
+.rep-pdf-export .rep-al-item{ font-size:11.8px !important; }
+.rep-pdf-export .rep-eq-box{ margin:7px 0 9px !important; padding:9px 12px !important; font-size:11.8px !important; line-height:1.54 !important; }
+.rep-pdf-export .rep-tbl.ref th, .rep-pdf-export .rep-tbl.ref td{ padding:3.5px 4.5px !important; font-size:10.5px !important; line-height:1.32 !important; }
+.rep-pdf-export .rep-ref-cap{ font-size:11.6px !important; }
 @media print{
   @page{
     size:A4 portrait;
@@ -375,15 +416,16 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .rep-official .rep-meta-tbl{ margin:0 0 7px !important; font-size:8.5pt !important; }
   .rep-official .rep-meta-tbl th, .rep-official .rep-meta-tbl td{ padding:3px 6px !important; }
   .rep-official .rep-sum-card{ margin:6px 0 8px !important; }
-  .rep-official .rep-toc-box{ margin-top:7px !important; padding:7px 10px !important; break-inside:auto !important; page-break-inside:auto !important; }
-  .rep-official .rep-toc-h{ font-size:9.2pt !important; margin:0 0 4px !important; padding-bottom:3px !important; break-after:avoid; page-break-after:avoid; }
+  .rep-official .rep-toc-box{ margin-top:6px !important; padding:6px 9px !important; break-inside:auto !important; page-break-inside:auto !important; }
+  .rep-official .rep-toc-h{ font-size:8.8pt !important; margin:0 0 3px !important; padding-bottom:2.5px !important; break-after:avoid; page-break-after:avoid; }
   .rep-official .rep-toc-box .rep-list{ display:block !important; break-inside:auto !important; page-break-inside:auto !important; }
-  .rep-official .rep-toc-box .rep-list li{ display:block !important; margin-bottom:3.5px !important; line-height:1.3 !important; break-inside:avoid; page-break-inside:avoid; }
-  .rep-official .rep-toc-box .rep-item-t{ font-size:8.6pt !important; margin-bottom:1px !important; }
-  .rep-official .rep-toc-box .rep-item-b{ font-size:8pt !important; padding-left:10px !important; line-height:1.28 !important; }
-  .rep-official .rep-toc-refs{ margin:1.5px 0 1px 20px !important; padding-left:7px !important; }
-  .rep-official .rep-toc-ref{ font-size:7.3pt !important; line-height:1.26 !important; }
-  .rep-official .rep-sec{ margin-top:15px !important; break-inside:auto !important; page-break-inside:auto !important; }
+  .rep-official .rep-toc-box .rep-list li{ display:block !important; margin-bottom:2.5px !important; line-height:1.24 !important; break-inside:avoid; page-break-inside:avoid; }
+  .rep-official .rep-toc-box .rep-item-t{ font-size:8.2pt !important; margin-bottom:0.5px !important; }
+  .rep-official .rep-toc-box .rep-item-b{ font-size:7.6pt !important; padding-left:9px !important; line-height:1.22 !important; }
+  .rep-official .rep-toc-refs{ margin:1px 0 0.5px 18px !important; padding-left:6px !important; }
+  .rep-official .rep-toc-ref{ font-size:7pt !important; line-height:1.2 !important; }
+  .rep-official .rep-sec{ margin-top:34px !important; break-inside:auto !important; page-break-inside:auto !important; }
+  .rep-official .rep-sec.rep-page-break{ margin-top:0 !important; }
   .rep-official .rep-final-box{ margin-top:15px !important; }
   .rep-official .rep-tbl th:last-child, .rep-official .rep-tbl td:last-child{ white-space:nowrap; }
   .rep-official .rep-list, .rep-official .rep-chk-list{ display:block !important; break-inside:auto !important; page-break-inside:auto !important; }
@@ -1133,6 +1175,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
         <p id="basisSub">구리 도체 · 기중 40℃ · 지중 30℃</p>
       </a>
       <div class="hero-actions">
+        <a class="reset-btn" id="btnQuickCheck" href="https://yonggook.github.io/kec-calculator/color.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;" title="KEC 현장 확인사항 열기" aria-label="KEC 현장 확인사항 열기">✅ 확인</a>
         <button class="reset-btn" id="btnBig" type="button">🔍 크게</button>
         <button class="reset-btn" id="btnDark" type="button">☀️ 대비</button>
         <button class="reset-btn" id="btnGlossary" type="button">📖 용어</button>
@@ -7045,13 +7088,39 @@ document.getElementById("btnSideSimpleReport")?.addEventListener("click", () => 
 document.getElementById("btnRepClose")?.addEventListener("click", () => document.getElementById("reportPreviewBg").classList.remove("open"));
 document.getElementById("reportPreviewBg")?.addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("open"); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("reportPreviewBg")?.classList.remove("open"); });
-function runCleanPrint(isPdfBtn) {
+const HTML2PDF_CDN = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js";
+function loadExternalScript(src) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing) {
+      if (window.html2pdf) { resolve(); return; }
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("CDN load failed")), { once: true });
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("CDN load failed"));
+    document.head.appendChild(s);
+  });
+}
+function getReportSaveName() {
+  const base = _curReportMode === "pdf" ? "배선_정식_보고서" : "배선_간단_보고서";
+  try {
+    const meta = typeof loadReportMeta === "function" ? loadReportMeta() : null;
+    const tagRaw = meta && meta.showMeta ? (meta.panelCkt || meta.loadName || meta.projName || "") : "";
+    const tag = String(tagRaw).trim().replace(/[\\/:*?"<>|\s]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 32);
+    return tag ? `${base}_${tag}` : base;
+  } catch (_) {
+    return base;
+  }
+}
+function runCleanPrint() {
   const origTitle = document.title;
   const saveName = _curReportMode === "pdf" ? "배선 정식 보고서" : "배선 간단 보고서";
   document.title = saveName;
-  if (isPdfBtn) {
-    showToast(`인쇄 창 [대상]에서 'PDF로 저장' 선택 (파일명: ${saveName}.pdf)`);
-  }
   const restore = () => {
     document.title = origTitle;
     window.removeEventListener("afterprint", restore);
@@ -7061,11 +7130,343 @@ function runCleanPrint(isPdfBtn) {
     window.print();
   } catch (e) {
     restore();
-    showToast("인쇄/PDF 저장을 지원하지 않는 환경입니다");
+    showToast("인쇄를 지원하지 않는 환경입니다");
   }
 }
-document.getElementById("btnRepPrint")?.addEventListener("click", () => runCleanPrint(false));
-document.getElementById("btnRepPdf")?.addEventListener("click", () => runCleanPrint(true));
+async function saveReportAsPdf() {
+  const btn = document.getElementById("btnRepPdf");
+  const area = document.getElementById("reportPrintArea");
+  if (!area || !area.innerHTML.trim()) {
+    showToast("저장할 보고서 내용이 없습니다");
+    return;
+  }
+  const origText = btn ? btn.textContent : "PDF 저장";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "⏳ PDF 만드는 중...";
+  }
+  let measureHost = null;
+  try {
+    if (!window.html2pdf) {
+      showToast("PDF 저장 도구를 불러오는 중입니다...");
+      await loadExternalScript(HTML2PDF_CDN);
+    }
+    if (!window.html2pdf) throw new Error("html2pdf unavailable");
+
+    const fileName = `${getReportSaveName()}.pdf`;
+    const MAX_W_MM = 180;   // 좌우 각 15mm 여백 (A4 210mm - 30mm)
+    const TOP_MM = 28;      // 상단 28mm 철(제본) 여백
+    const MAX_H_MM = 253;   // A4 297mm - 28mm(상) - 16mm(하)
+    const PAGE_W_PX = Math.round(MAX_W_MM * 96 / 25.4);  // 680px (1:1 정확 매칭, 축소 없음)
+    const MAX_PAGE_PX = Math.floor(248 * 96 / 25.4);     // 937px (5mm 안전 여유)
+
+    // 1) 실제 폭(794px)에서 각 블록의 높이를 측정해 글자·표가 절대 반으로 잘리지 않도록 페이지 단위로 분배
+    measureHost = document.createElement("div");
+    measureHost.className = "rep-body rep-pdf-export";
+    measureHost.style.cssText = `position:fixed;left:0;top:0;width:${PAGE_W_PX}px;visibility:hidden;pointer-events:none;z-index:-1;box-sizing:border-box;`;
+    measureHost.innerHTML = area.innerHTML;
+    document.body.appendChild(measureHost);
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    const rootWrap = measureHost.firstElementChild;
+    const wrapClass = rootWrap ? rootWrap.className : "rep-official";
+    const topNodes = rootWrap ? Array.from(rootWrap.children) : Array.from(measureHost.children);
+
+    const measureH = el => {
+      const cs = window.getComputedStyle(el);
+      const mt = parseFloat(cs.marginTop) || 0;
+      const mb = parseFloat(cs.marginBottom) || 0;
+      return Math.ceil(el.getBoundingClientRect().height + mt + mb);
+    };
+
+    // 페이지에 넣을 원자 블록 리스트 생성 (큰 여백 방지: 섹션·수식박스·목록을 파트 단위로 쪼개고, 같은 쪽에 놓인 형제 파트는 다시 하나로 병합)
+    const units = [];
+    let groupSeq = 0;
+
+    const pushEqBoxParts = (eqBox, opts = {}) => {
+      const parts = Array.from(eqBox.children);
+      if (parts.length <= 1) {
+        const sw = document.createElement("div");
+        sw.className = opts.headGroup ? "rep-sec" : "rep-sec rep-sec-cont";
+        if (opts.headGroup) opts.headGroup.forEach(k => sw.appendChild(k.cloneNode(true)));
+        sw.appendChild(eqBox.cloneNode(true));
+        units.push({
+          el: sw,
+          h: (opts.headH || 0) + measureH(eqBox) + (opts.headGroup ? 0 : 6),
+          breakBefore: Boolean(opts.breakBefore),
+          mergeGroup: null
+        });
+        return;
+      }
+      const gid = `eq_${++groupSeq}`;
+      const boxCls = eqBox.className;
+      parts.forEach((part, pi) => {
+        const ph = measureH(part);
+        if (ph <= 0) return;
+        const isFirst = pi === 0;
+        if (isFirst && opts.headGroup && opts.headGroup.length) {
+          const sw = document.createElement("div");
+          sw.className = "rep-sec";
+          opts.headGroup.forEach(k => sw.appendChild(k.cloneNode(true)));
+          const bx = document.createElement("div");
+          bx.className = boxCls;
+          bx.dataset.mergeGroup = gid;
+          bx.appendChild(part.cloneNode(true));
+          sw.appendChild(bx);
+          units.push({
+            el: sw,
+            h: (opts.headH || 0) + ph + 20,
+            breakBefore: Boolean(opts.breakBefore),
+            mergeGroup: gid,
+            mergeKind: "eq",
+            mergeClass: boxCls,
+            partNode: part.cloneNode(true)
+          });
+        } else {
+          const sw = document.createElement("div");
+          sw.className = "rep-sec rep-sec-cont";
+          const bx = document.createElement("div");
+          bx.className = boxCls;
+          bx.dataset.mergeGroup = gid;
+          bx.appendChild(part.cloneNode(true));
+          sw.appendChild(bx);
+          units.push({
+            el: sw,
+            h: ph + 20,
+            breakBefore: isFirst ? Boolean(opts.breakBefore) : false,
+            mergeGroup: gid,
+            mergeKind: "eq",
+            mergeClass: boxCls,
+            partNode: part.cloneNode(true)
+          });
+        }
+      });
+    };
+
+    const pushListItems = (listEl, opts = {}) => {
+      const lis = Array.from(listEl.children);
+      if (lis.length <= 1) {
+        const sw = document.createElement("div");
+        sw.className = opts.headGroup ? "rep-sec" : "rep-sec rep-sec-cont";
+        if (opts.headGroup) opts.headGroup.forEach(k => sw.appendChild(k.cloneNode(true)));
+        sw.appendChild(listEl.cloneNode(true));
+        units.push({
+          el: sw,
+          h: (opts.headH || 0) + measureH(listEl) + (opts.headGroup ? 0 : 4),
+          breakBefore: Boolean(opts.breakBefore),
+          mergeGroup: null
+        });
+        return;
+      }
+      const gid = `li_${++groupSeq}`;
+      const tag = listEl.tagName;
+      const cls = listEl.className;
+      lis.forEach((li, idxLi) => {
+        const lh = measureH(li);
+        if (lh <= 0) return;
+        const isFirst = idxLi === 0;
+        const sw = document.createElement("div");
+        const hasHead = Boolean(isFirst && opts.headGroup && opts.headGroup.length);
+        sw.className = hasHead ? "rep-sec" : "rep-sec rep-sec-cont";
+        if (hasHead) {
+          opts.headGroup.forEach(k => sw.appendChild(k.cloneNode(true)));
+        }
+        const ul = document.createElement(tag);
+        ul.className = cls;
+        ul.dataset.mergeGroup = gid;
+        ul.appendChild(li.cloneNode(true));
+        sw.appendChild(ul);
+        units.push({
+          el: sw,
+          h: (isFirst && opts.headH ? opts.headH : 0) + lh + 6,
+          breakBefore: isFirst ? Boolean(opts.breakBefore) : false,
+          mergeGroup: gid,
+          mergeKind: "list",
+          partNode: li.cloneNode(true)
+        });
+      });
+    };
+
+    for (const node of topNodes) {
+      const h = measureH(node);
+      if (h <= 0) continue;
+      const isBreak = node.classList.contains("rep-page-break");
+      if (node.classList.contains("rep-sec")) {
+        const kids = Array.from(node.children);
+        let idx = 0;
+        const headGroup = [];
+        let headH = 0;
+        while (idx < kids.length && (kids[idx].classList.contains("rep-sec-h") || kids[idx].classList.contains("rep-lead"))) {
+          headGroup.push(kids[idx]);
+          headH += measureH(kids[idx]);
+          idx++;
+        }
+        if (idx < kids.length) {
+          const firstBody = kids[idx];
+          if (firstBody.classList.contains("rep-eq-box")) {
+            pushEqBoxParts(firstBody, { headGroup, headH, breakBefore: isBreak });
+          } else if (firstBody.classList.contains("rep-list") || firstBody.classList.contains("rep-chk-list")) {
+            pushListItems(firstBody, { headGroup, headH, breakBefore: isBreak });
+          } else {
+            const sw = document.createElement("div");
+            sw.className = "rep-sec";
+            headGroup.forEach(k => sw.appendChild(k.cloneNode(true)));
+            sw.appendChild(firstBody.cloneNode(true));
+            units.push({ el: sw, h: headH + measureH(firstBody), breakBefore: isBreak, mergeGroup: null });
+          }
+          idx++;
+        } else if (headGroup.length) {
+          const sw = document.createElement("div");
+          sw.className = "rep-sec";
+          headGroup.forEach(k => sw.appendChild(k.cloneNode(true)));
+          units.push({ el: sw, h: headH, breakBefore: isBreak, mergeGroup: null });
+        }
+        for (; idx < kids.length; idx++) {
+          const child = kids[idx];
+          const ch = measureH(child);
+          if (ch <= 0) continue;
+          if (child.classList.contains("rep-eq-box")) {
+            pushEqBoxParts(child, { breakBefore: false });
+          } else if (child.classList.contains("rep-list") || child.classList.contains("rep-chk-list")) {
+            pushListItems(child, { breakBefore: false });
+          } else {
+            const sw = document.createElement("div");
+            sw.className = "rep-sec rep-sec-cont";
+            sw.appendChild(child.cloneNode(true));
+            units.push({ el: sw, h: ch + 6, breakBefore: false, mergeGroup: null });
+          }
+        }
+      } else {
+        const clone = node.cloneNode(true);
+        clone.classList.remove("rep-page-break");
+        units.push({
+          el: clone,
+          h,
+          breakBefore: isBreak,
+          isFoot: node.classList.contains("rep-foot"),
+          isToc: node.classList.contains("rep-toc-box"),
+          mergeGroup: null
+        });
+      }
+    }
+
+    document.body.removeChild(measureHost);
+    measureHost = null;
+
+    // 2) 측정된 높이 기준으로 페이지 묶음 생성 + 같은 쪽에 연속 배치된 동일 박스/목록 파트는 하나로 자연스럽게 병합
+    const pages = [];
+    let curPage = [];
+    let curH = 0;
+    let lastMergeGroup = null;
+    let lastMergeContainer = null;
+
+    for (const u of units) {
+      if (u.breakBefore && curPage.length > 0) {
+        pages.push(curPage);
+        curPage = [];
+        curH = 0;
+        lastMergeGroup = null;
+        lastMergeContainer = null;
+      }
+      // 같은 그룹으로 병합될 때는 중복 테두리·여백(약 18px)이 빠지므로 실제 추가 높이를 반영
+      const canMerge = Boolean(u.mergeGroup && u.mergeGroup === lastMergeGroup && lastMergeContainer);
+      const isSecHead = Boolean(u.el.classList && u.el.classList.contains("rep-sec") && !u.el.classList.contains("rep-sec-cont"));
+      const extraTop = (!canMerge && curPage.length > 0 && isSecHead) ? 38 : 0;
+      const addH = (canMerge ? Math.max(10, u.h - 18) : u.h) + extraTop;
+      const limit = u.isToc ? (MAX_PAGE_PX + 80) : (u.isFoot ? (MAX_PAGE_PX + 36) : MAX_PAGE_PX);
+      if (curPage.length > 0 && curH + addH > limit) {
+        pages.push(curPage);
+        curPage = [];
+        curH = 0;
+        lastMergeGroup = null;
+        lastMergeContainer = null;
+      }
+      if (u.mergeGroup && u.mergeGroup === lastMergeGroup && lastMergeContainer && u.partNode) {
+        lastMergeContainer.appendChild(u.partNode);
+        curH += Math.max(10, u.h - 18);
+      } else {
+        if (curPage.length === 0) { u.el.classList.add("is-page-top"); u.el.style.marginTop = "0"; }
+        curPage.push(u.el);
+        curH += u.h + (curPage.length > 1 && isSecHead ? 38 : 0);
+        if (u.mergeGroup) {
+          lastMergeGroup = u.mergeGroup;
+          lastMergeContainer = u.el.querySelector(`[data-merge-group="${u.mergeGroup}"]`);
+        } else {
+          lastMergeGroup = null;
+          lastMergeContainer = null;
+        }
+      }
+    }
+    if (curPage.length > 0) pages.push(curPage);
+    if (!pages.length) throw new Error("no pages");
+
+    // 3) 각 페이지를 개별 캔버스로 렌더링 (kec_v2_74 방식)
+    const H2O = {
+      margin: 0,
+      image: { type: "jpeg", quality: 0.95 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        scrollX: 0,
+        scrollY: 0,
+        logging: false
+      },
+      jsPDF: { unit: "mm", format: [MAX_W_MM, 297], orientation: "portrait", compress: true }
+    };
+    const imgs = [];
+    for (let pi = 0; pi < pages.length; pi++) {
+      const pageEl = document.createElement("div");
+      pageEl.className = "rep-body rep-pdf-export";
+      pageEl.style.cssText = "width:100%;padding:0;margin:0;background:#ffffff;color:#0f172a;color-scheme:light;box-sizing:border-box;overflow:visible;";
+      const inner = document.createElement("div");
+      inner.className = wrapClass;
+      pages[pi].forEach(el => inner.appendChild(el));
+      pageEl.appendChild(inner);
+      const cv = await window.html2pdf().set(H2O).from(pageEl).toCanvas().get("canvas");
+      imgs.push({ data: cv.toDataURL("image/jpeg", 0.95), w: cv.width || PAGE_W_PX * 2, h: cv.height || 100 });
+    }
+
+    // 4) jsPDF에 상단 28mm 철 여백 + 좌우 15mm 여백으로 1쪽씩 정확히 배치
+    const seed = document.createElement("div");
+    seed.style.cssText = "width:8px;height:8px;background:#fff;";
+    const pdf = await window.html2pdf().set({
+      margin: 0,
+      html2canvas: { scale: 1 },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait", compress: true }
+    }).from(seed).toPdf().get("pdf");
+    if (pdf.getNumberOfPages) {
+      let cn = pdf.getNumberOfPages();
+      while (cn > 1) { pdf.deletePage(cn); cn--; }
+    }
+    const totalPages = imgs.length;
+    for (let i = 0; i < totalPages; i++) {
+      if (i > 0) pdf.addPage("a4", "portrait");
+      const item = imgs[i];
+      const ratio = Math.min(MAX_W_MM / item.w, MAX_H_MM / item.h);
+      const drawW = item.w * ratio;
+      const drawH = item.h * ratio;
+      const offX = (210 - drawW) / 2;
+      pdf.addImage(item.data, "JPEG", offX, TOP_MM, drawW, drawH);
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(100, 116, 139);
+      pdf.text(`- ${i + 1} / ${totalPages} -`, 105, 289, { align: "center" });
+    }
+    pdf.save(fileName);
+    showToast(`PDF 파일을 저장했습니다 (${fileName})`);
+  } catch (err) {
+    console.error("PDF save error:", err);
+    showToast("PDF 자동 저장에 실패했습니다. [인쇄] 버튼에서 'PDF로 저장'을 선택해 주세요.");
+  } finally {
+    if (measureHost && measureHost.parentNode) measureHost.parentNode.removeChild(measureHost);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+}
+document.getElementById("btnRepPrint")?.addEventListener("click", () => runCleanPrint());
+document.getElementById("btnRepPdf")?.addEventListener("click", () => saveReportAsPdf());
 let whyOpen = false;
 let mobGuideOpen = false;
 function toggleWhy() {
