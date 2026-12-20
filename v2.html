@@ -45,7 +45,7 @@
   }
   body.th-dark .top-glass{ background:rgba(11,17,32,.86); }
   body.th-dark .opt.on{ background:var(--accent); color:#0b1120; }
-  body.th-dark .side-btn.pri, body.th-dark .next-btn, body.th-dark .sheet-submit{ color:#0b1120; }
+  body.th-dark .side-btn.pri, body.th-dark .sheet-submit{ color:#0b1120; }
   body.th-dark .card.open .snum{ color:#0b1120; }
   body.th-dark .fld select, body.th-dark .fld input, body.th-dark .sel-inline, body.th-dark .num-wrap{ background:#0f172a; color:#f8fafc; }
   body.th-dark .num-wrap input{ color:#f8fafc; }
@@ -168,6 +168,43 @@
     font:inherit; font-size:.77rem; font-weight:600; cursor:pointer; padding:4px 2px; white-space:nowrap;
   }
 
+  /* Quick Sample Preset Strip */
+  .preset-bar{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;
+  }
+  .preset-bar .opt{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:10px 8px; border-radius:16px; min-height:44px;
+    background:rgba(255,255,255,.78); color:var(--secondary);
+    box-shadow:inset 0 0 0 1px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.03);
+    font-size:.88rem; font-weight:700; letter-spacing:-.015em;
+  }
+  .preset-bar .opt:hover{
+    background:var(--surface); color:var(--ink);
+    box-shadow:inset 0 0 0 1px rgba(49,130,246,.26), 0 2px 8px rgba(15,23,42,.05);
+  }
+  .preset-bar .opt.on{
+    background:var(--accent); color:#ffffff;
+    box-shadow:0 4px 12px rgba(49,130,246,.28);
+  }
+  .preset-bar .opt svg{ width:17px; height:17px; flex-shrink:0; display:block; }
+  body.th-dark .preset-bar .opt{
+    background:rgba(17,24,39,.62); color:#cbd5e1;
+    box-shadow:inset 0 0 0 1px rgba(148,163,184,.14);
+  }
+  body.th-dark .preset-bar .opt:hover{
+    background:rgba(30,41,59,.85); color:#f8fafc;
+  }
+  body.th-dark .preset-bar .opt.on{
+    background:var(--accent); color:#0b1120;
+    box-shadow:0 4px 14px rgba(56,189,248,.28);
+  }
+  @media (max-width:380px){
+    .preset-bar{ gap:6px; }
+    .preset-bar .opt{ font-size:.82rem; padding:9px 5px; gap:4px; }
+    .preset-bar .opt svg{ width:15px; height:15px; }
+  }
+
   /* Step Cards */
   .card{ background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:12px; overflow:hidden; transition:background .18s ease, box-shadow .18s ease; }
   .card:not(.open){ background:rgba(255,255,255,.68); box-shadow:inset 0 0 0 1px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.03); }
@@ -193,8 +230,11 @@
   .card.open .snum{ background:var(--accent); color:#fff; }
   .stitle{ font-size:1.08rem; font-weight:800; color:var(--ink); letter-spacing:-.02em; }
   .ssum{
-    font-size:.85rem; color:var(--secondary); font-weight:600;
-    text-align:right; line-height:1.3; max-width:72%; word-break:keep-all;
+    font-size:.84rem; color:var(--secondary); font-weight:600;
+    text-align:right; line-height:1.35; max-width:78%; word-break:keep-all;
+  }
+  @media (max-width:440px){
+    .ssum{ font-size:.77rem; max-width:80%; }
   }
   .card-body{ display:none; padding:0 17px 17px; }
   .card.open .card-body{ display:block; }
@@ -323,11 +363,15 @@
 
   .next-row{ display:flex; justify-content:flex-end; margin-top:12px; }
   .next-btn{
-    border:0; border-radius:999px; padding:9px 19px;
-    background:var(--accent); color:#fff; font:inherit;
-    font-size:.84rem; font-weight:700; cursor:pointer; min-height:38px;
+    border:0; border-radius:999px; padding:8px 18px;
+    background:var(--track); color:var(--secondary); font:inherit;
+    font-size:.84rem; font-weight:700; cursor:pointer; min-height:36px;
+    transition:background .14s ease, color .14s ease;
   }
-  .next-btn:active{ opacity:.75; }
+  .next-btn:hover{ background:#e2e7ef; color:var(--ink); }
+  .next-btn:active{ opacity:.72; }
+  body.th-dark .next-btn{ background:#1e293b; color:#cbd5e1; }
+  body.th-dark .next-btn:hover{ background:#334155; color:#f8fafc; }
 
   .cond{ display:none; }
   .cond.show{ display:flex; }
@@ -508,29 +552,33 @@
       <div class="hero-actions">
         <button class="reset-btn" id="btnBig" type="button">🔍 크게</button>
         <button class="reset-btn" id="btnDark" type="button">🌙 다크</button>
-        <button class="reset-btn" id="btnReset" type="button">↺ 초기화</button>
       </div>
     </div>
 
     <div class="split-grid">
       <div class="steps-col">
         <div class="global-guide" id="globalGuide" role="status" aria-live="polite"><div class="global-guide-inner" id="globalGuideTxt"></div></div>
+        <div class="preset-bar" id="grpBldg" role="group" aria-label="기본 샘플">
+          <button class="opt on" data-val="biz" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg>
+            <span>빌딩·공장</span>
+          </button>
+          <button class="opt" data-val="motor" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>전동기</span>
+          </button>
+          <button class="opt" data-val="home" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
+            <span>주택</span>
+          </button>
+        </div>
     <!-- 1. 전원 -->
     <section class="card open" data-step="1">
       <button class="card-head" type="button">
-        <span class="card-left"><span class="snum">1</span><span class="stitle">전원</span></span>
+        <span class="card-left"><span class="stitle">전원</span></span>
         <span class="ssum" id="sum1"></span>
       </button>
       <div class="card-body">
-        <div class="q-row">
-          <span class="q-k">기본 샘플</span>
-          <div class="seg" id="grpBldg">
-            <button class="opt on" data-val="biz" type="button">빌딩·공장</button>
-            <button class="opt" data-val="motor" type="button">전동기</button>
-            <button class="opt" data-val="home" type="button">주택</button>
-          </div>
-        </div>
-
         <div class="q-row">
           <span class="q-k">수전 형태</span>
           <div class="seg" id="grpSupply">
@@ -643,14 +691,14 @@
           </div>
         </div>
 
-        <div class="next-row"><button class="next-btn" data-go="2" type="button">다음</button></div>
+        <div class="next-row"><button class="next-btn" data-close-card type="button">닫기</button></div>
       </div>
     </section>
 
     <!-- 2. 경로 -->
     <section class="card" data-step="2">
       <button class="card-head" type="button">
-        <span class="card-left"><span class="snum">2</span><span class="stitle">경로</span></span>
+        <span class="card-left"><span class="stitle">경로</span></span>
         <span class="ssum" id="sum2"></span>
       </button>
       <div class="card-body">
@@ -790,14 +838,14 @@
           </div>
         </div>
 
-        <div class="next-row"><button class="next-btn" data-go="3" type="button">다음</button></div>
+        <div class="next-row"><button class="next-btn" data-close-card type="button">닫기</button></div>
       </div>
     </section>
 
     <!-- 3. 부하 -->
     <section class="card" data-step="3">
       <button class="card-head" type="button">
-        <span class="card-left"><span class="snum">3</span><span class="stitle">부하</span></span>
+        <span class="card-left"><span class="stitle">부하</span></span>
         <span class="ssum" id="sum3"></span>
       </button>
       <div class="card-body">
@@ -859,7 +907,7 @@
           </div>
         </div>
 
-        <div class="next-row"><button class="next-btn" id="btnFinish" type="button">완료</button></div>
+        <div class="next-row"><button class="next-btn" id="btnFinish" data-close-card type="button">닫기</button></div>
       </div>
     </section>
       </div>
@@ -2876,9 +2924,9 @@ function buildObservationHtmlV275(res, alerts) {
     : "단상2선 · 220V";
 
   const isElb = (st.sys !== "IT" && Number(st.rcd) > 0);
-  const brkName = isElb
-    ? (st.breaker === "mcb" ? `ELB(${st.curve}형)` : "ELB")
-    : (st.breaker === "mcb" ? `MCB(${st.curve}형)` : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)"));
+  const brkName = st.breaker === "mcb"
+    ? `MCB(${st.curve}형)`
+    : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
   const brkErr = (res.sc && res.sc.enable && !res.sc.icuPass) || (st.manualIn && Number(st.manualIn) < res.IB);
   const ydI2Scale = (res.cfg && res.cfg.ydBranch) ? (1 / Math.sqrt(3)) : 1;
   const i2ValNum = Number(((res.I2 || 0) * ydI2Scale).toFixed(2));
@@ -3175,15 +3223,33 @@ document.getElementById("selRoute").addEventListener("focus", () => {
 
 function getActiveAlerts() {
   const alerts = [];
+  const nCktCur = Number(st.circuits);
+  const canParallelNow =
+    st.route === "metal_duct" || st.route === "ladder_tray" ||
+    st.route === "ground_duct" || st.route === "ground_direct" ||
+    (st.route === "wall_conduit" && (nCktCur <= 1 || st.cg === "separate"));
   const enableParallel2 = () => {
-    if (st.cable === "HFIX" || st.cable === "KIV") st.cable = "F_CV";
+    if (st.route === "insulated_wall" || st.route === "surface_clip") {
+      st.route = "ladder_tray";
+      syncLayoutOptions();
+      renderRoutes();
+    } else if (st.route === "wall_conduit" && Number(st.circuits) > 1 && st.cg !== "separate") {
+      st.cg = "separate";
+    }
+    if (st.cable === "HFIX" || st.cable === "KIV" || st.cable === "PVC_WIRE" || st.cable === "CV_MULTI" || st.cable === "CV_SINGLE" || st.cable === "VV_MULTI" || st.cable === "VVF_MULTI" || st.cable === "VCT" || st.cable === "2PNCT") {
+      st.cable = "FCV_MULTI";
+    }
     document.getElementById("chkParallel").checked = true;
     st.parallel = "2";
     syncUI();
   };
   const wireAutoOrParFix = () => {
     if (st.manualSize) return { fixLabel: "전선 자동 복원", fix: () => { st.manualSize = ""; syncUI(); } };
-    if (!document.getElementById("chkParallel").checked) return { fixLabel: "2병렬 전환", fix: enableParallel2 };
+    if (!document.getElementById("chkParallel").checked) {
+      return canParallelNow
+        ? { fixLabel: "2병렬 전환", fix: enableParallel2 }
+        : { fixLabel: st.route === "wall_conduit" ? "관 분리 + 2병렬" : "트레이 + 2병렬", fix: enableParallel2 };
+    }
     return {};
   };
   if (LAST_RES && LAST_RES.valid) {
@@ -3826,20 +3892,22 @@ function getActiveAlerts() {
       if (fixKey === "hi_ve") return { fixLabel: "HI관 변경", fix: () => { st.conduit = "HI_VE"; syncUI(); } };
       if (fixKey === "parallel2" && !document.getElementById("chkParallel").checked) return { fixLabel: "2병렬 전환", fix: enableParallel2 };
       if (fixKey === "rcd100" && st.sys === "TN" && st.rcd === "0") return { fixLabel: "누전 100mA 적용", fix: () => { st.rcd = "100"; syncUI(); } };
-      if (fixKey === "raise_in_neutral") return {
-        fixLabel: "차단기 정격 상향",
-        fix: () => {
-          const effIb = (LAST_RES && LAST_RES.effectiveIB) ? LAST_RES.effectiveIB : ((LAST_RES && LAST_RES.IB) ? LAST_RES.IB * 1.45 : 0);
-          const brkObj = KEC_DATA.breakers[st.breaker] || KEC_DATA.breakers.mccb_ks;
-          let nxt = brkObj.ratings.find(r => r >= effIb);
-          if (!nxt && st.breaker === "mcb") {
-            st.breaker = "mccb_ks";
-            nxt = KEC_DATA.breakers.mccb_ks.ratings.find(r => r >= effIb);
+      if (fixKey === "raise_in_neutral") {
+        const effIb = (LAST_RES && LAST_RES.effectiveIB) ? LAST_RES.effectiveIB : ((LAST_RES && LAST_RES.IB) ? LAST_RES.IB * 1.45 : 0);
+        const brkObj = KEC_DATA.breakers[st.breaker] || KEC_DATA.breakers.mccb_ks;
+        const nxtCur = brkObj.ratings.find(r => r >= effIb);
+        const nxtMccb = KEC_DATA.breakers.mccb_ks.ratings.find(r => r >= effIb);
+        const targetIn = nxtCur || (st.breaker === "mcb" ? nxtMccb : null);
+        if (!targetIn || Number(st.manualIn) === targetIn) return {};
+        return {
+          fixLabel: "차단기 정격 상향",
+          fix: () => {
+            if (!nxtCur && st.breaker === "mcb") st.breaker = "mccb_ks";
+            st.manualIn = String(targetIn);
+            syncUI();
           }
-          if (nxt) st.manualIn = String(nxt);
-          syncUI();
-        }
-      };
+        };
+      }
       return {};
     };
     for (const w of LAST_RES.warnings) {
@@ -4058,20 +4126,20 @@ function syncUI() {
   const phMap = { single2w: "단상2선", single3w: "단상3선", three4w: "3상4선", three3w: "3상3선" };
   const brkLbl = st.breaker === "mcb" ? `MCB(${st.curve})` : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
   const sysLbl = st.sys === "TT" ? `TT(${st.rcd}mA)` : (st.sys === "TN" && st.rcd !== "0" ? `TN(ELB ${st.rcd}mA)` : st.sys);
-  const s1 = [st.supply === "HV" ? "고압수전건물" : "저압수전건물", phMap[st.phase], brkLbl, sysLbl];
+  const s1 = [st.supply === "HV" ? "고압수전" : "저압수전", phMap[st.phase], brkLbl, sysLbl];
   if (scOn) s1.push(`단락 ${document.getElementById("inpScIcu").value}kA`);
   if (motorOn) {
     const mLbl = st.motorMode === "yd" ? (st.ydSec === "branch" ? "Y-Δ(6선)" : "Y-Δ(주회로)") : (st.motorMode === "vfd" ? "인버터" : (st.dolDuty === "heavy" ? "직입(중부하)" : "직입기동"));
     s1.push(mLbl);
   }
   if (peOn) s1.push("PE노출");
-  document.getElementById("sum1").textContent = s1.join(" · ");
+  document.getElementById("sum1").textContent = s1.join("\u00A0· ");
 
   const condShort = (ALL_CONDUITS.find(x => x[0] === st.conduit) || [])[2] || st.conduit;
   const cabShort = (ALL_CABLES.find(x => x[0] === st.cable) || [])[2] || st.cable;
   const soilMap = { wet: "습윤(1.5)", normal: "보통(2.5)", dry: "건조(3.0)" };
   const routeShort = r.val === "ground_duct" ? "지중 관로" : r.label;
-  const s2 = [nCkt <= 1 ? (parOn ? `1회로(${myPar}병렬)` : "1회로(단독)") : `${nCkt}회로`, routeShort];
+  const s2 = [nCkt <= 1 ? (parOn ? `단독(${myPar}병렬)` : "단독") : `${nCkt}회로`, routeShort];
   if (r.conduit) s2.push(condShort);
   s2.push(parOn ? `${cabShort}×${myPar}병렬` : cabShort);
   if (nCkt >= 2) {
@@ -4085,7 +4153,7 @@ function syncUI() {
   s2.push(`${st.temp}℃`, `${st.len}m`);
   if (st.vdMode === "impedance") s2.push("일반식");
   if (Number(document.getElementById("inpUpVd").value) > 0) s2.push(`전단${document.getElementById("inpUpVd").value}%`);
-  document.getElementById("sum2").textContent = s2.join(" · ");
+  document.getElementById("sum2").textContent = s2.join("\u00A0· ");
 
   const loadMap = { power: "전력", light: "조명", ctrl: "제어" };
   const s3 = [loadMap[st.load], `${st.cap}${unitLbl}`];
@@ -4095,7 +4163,7 @@ function syncUI() {
     const hShort = document.getElementById("selHarm").value === "20" ? "15~33%" : "33%↑";
     s3.push(`고조파${hShort}`);
   }
-  document.getElementById("sum3").textContent = s3.join(" · ");
+  document.getElementById("sum3").textContent = s3.join("\u00A0· ");
 
   // Live result card sync (v2.75 LIVE ENGINE)
   let calcRes = null;
@@ -4106,15 +4174,15 @@ function syncUI() {
     console.error("calculateKEC error:", e);
     LAST_RES = null;
   }
-  const brkPrefix = (st.sys !== "IT" && Number(st.rcd) > 0) ? "ELB" : (st.breaker === "mcb" ? "MCB" : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)"));
+  const brkPrefix = st.breaker === "mcb" ? "MCB" : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
   const isCalcValid = Boolean(calcRes && calcRes.valid);
-  const hasSel = Boolean(isCalcValid && calcRes.selected);
+  const hasSel = Boolean(isCalcValid && calcRes.selected && calcRes.selected.size != null);
   const brkA = isCalcValid && calcRes.In ? calcRes.In : "";
-  const rcdSuffix = (st.sys !== "IT" && Number(st.rcd) > 0) ? ` (${st.rcd}mA)` : "";
+  const rcdSuffix = (st.sys !== "IT" && Number(st.rcd) > 0) ? ` (누전 ${st.rcd}mA)` : "";
   const dispBrk = brkA ? `${brkPrefix}${st.breaker === "mcb" ? `(${st.curve}형)` : ""} ${brkA}A${rcdSuffix}` : "계산 불가";
   const cabShortLive = (ALL_CABLES.find(c => c[0] === st.cable) || ["", "", st.cable])[2];
   const selSz = hasSel ? calcRes.selected.size : null;
-  const peSz = hasSel && calcRes.pe ? calcRes.pe.std : null;
+  const peSz = hasSel && calcRes.pe && calcRes.pe.std != null ? calcRes.pe.std : null;
   const parOnLive = document.getElementById("chkParallel").checked;
   const parNote = parOnLive ? `×${st.parallel}병렬` : "";
   const condLbl = !isCalcValid ? "-"
@@ -4124,10 +4192,11 @@ function syncUI() {
     : st.route === "ground_direct" ? "직접 매설"
     : `${calcRes.conduitRec && calcRes.conduitRec.spec ? calcRes.conduitRec.spec : "-"}`;
   const ydBranchPlain = (document.getElementById("chkMotor").checked && st.motorMode === "yd" && st.ydSec === "branch") ? " (6선 전용)" : "";
+  const pePart = peSz != null ? ` PE ${peSz}㎟` : "";
   const wirePlain = !isCalcValid
     ? "-"
     : (hasSel
-      ? `${cabShortLive} ${selSz}㎟${parNote} PE ${peSz}${ydBranchPlain}`
+      ? `${cabShortLive} ${selSz}㎟${parNote}${pePart}${ydBranchPlain}`
       : `${cabShortLive} 선정 불가`);
   window._LAST_SUMMARY = { brk: dispBrk, wire: wirePlain, cond: condLbl };
 
@@ -4168,11 +4237,10 @@ document.querySelectorAll(".card-head").forEach(h => h.addEventListener("click",
   if (card.classList.contains("open")) card.classList.remove("open");
   else goStep(Number(card.dataset.step));
 }));
-document.querySelectorAll(".next-btn[data-go]").forEach(b => b.addEventListener("click", () => goStep(Number(b.dataset.go))));
-document.getElementById("btnFinish").addEventListener("click", () => {
-  document.querySelectorAll(".card").forEach(c => c.classList.remove("open"));
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
+document.querySelectorAll(".next-btn[data-close-card]").forEach(b => b.addEventListener("click", () => {
+  const card = b.closest(".card");
+  if (card) card.classList.remove("open");
+}));
 document.getElementById("btnAlertPill").addEventListener("click", () => {
   alertCollapsed = !alertCollapsed;
   if (!alertCollapsed && whyOpen) toggleWhy();
@@ -4232,35 +4300,6 @@ document.getElementById("btnRunReport").addEventListener("click", () => { sheetB
 document.getElementById("btnBig").addEventListener("click", function() {
   const on = document.documentElement.classList.toggle("big");
   this.textContent = on ? "🔍 보통" : "🔍 크게";
-});
-document.getElementById("btnReset").addEventListener("click", () => {
-  st = { ...DEFAULT_ST };
-  ["chkPeUnprot", "chkSc", "chkMotor", "chkParallel", "chkCeil", "chkMixed", "chkUg20"].forEach(id => { document.getElementById(id).checked = false; });
-  trZManual = false;
-  document.getElementById("inpTrKva").value = "500";
-  document.getElementById("inpTrZ").value = "4.0";
-  document.getElementById("inpIsc").value = "10";
-  document.getElementById("inpScIcu").value = "25";
-  document.getElementById("inpScTime").value = "0.1";
-  document.getElementById("inpLen").value = "30";
-  document.getElementById("inpUpVd").value = "0";
-  document.getElementById("inpCap").value = "22";
-  const rstTemp = document.getElementById("selTemp");
-  rstTemp.innerHTML = `<option value="30">30℃ (시원한 실내)</option><option value="35">35℃ (일반 실내)</option><option value="40" selected>40℃ (기본 기준)</option><option value="45">45℃ (기계실·옥외)</option><option value="50">50℃ (고온 구역)</option><option value="55">55℃ (열원 인접)</option><option value="60">60℃ (고열 구역)</option><option value="65">65℃ (XLPE 전용)</option>`;
-  rstTemp.value = "40";
-  document.getElementById("selCircuits").value = "1";
-  document.getElementById("selTiers").value = "1";
-  document.getElementById("selMixedSize").value = "4";
-  document.getElementById("inpMixedCount").value = "2";
-  document.getElementById("selPf").value = "0.85";
-  document.getElementById("selEff").value = "0.90";
-  document.getElementById("selHarm").value = "0";
-  setGuide("guide1", GUIDE.bldg.biz);
-  renderRoutes();
-  const tEl = document.getElementById("toastEl"); if (tEl) { tEl.classList.remove("show"); tEl.textContent = ""; }
-  if (typeof _toastT !== "undefined" && _toastT) clearTimeout(_toastT);
-  document.querySelectorAll(".card").forEach(c => c.classList.remove("open"));
-  syncUI();
 });
 
 bindSeg("grpBldg", v => {
