@@ -185,6 +185,18 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   }
   .live-why-btn:active{ transform:scale(.95); background:var(--track); }
   .live-why-btn.on{ background:var(--accent-soft); color:var(--accent); }
+  .mob-sq-btn{
+    width:40px; height:40px; flex:0 0 40px; padding:0;
+    border-radius:11px; border:1.5px solid #93c5fd; background:#ffffff;
+    display:inline-flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:transform .14s ease, background .14s ease, border-color .14s ease, box-shadow .14s ease;
+    box-shadow:0 1px 3px rgba(15,35,66,.06);
+  }
+  .mob-sq-btn svg{ width:24px; height:24px; display:block; }
+  .mob-sq-btn:active{ transform:scale(.94); }
+  .mob-sq-btn.on{ background:#e0f2fe; border-color:#0284c7; box-shadow:0 0 0 2px rgba(2,132,199,.18); }
+  body.th-dark .mob-sq-btn{ background:#17253d; border-color:rgba(96,165,250,.48); }
+  body.th-dark .mob-sq-btn.on{ background:#1e3a5f; border-color:#60a5fa; box-shadow:0 0 0 2px rgba(96,165,250,.24); }
   .alert-pill{
     display:none; align-items:center; height:36px; padding:0 11px;
     border-radius:999px; border:0; font:inherit; font-size:.76rem; font-weight:700;
@@ -561,7 +573,9 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
     .q-row.stack-sm > .seg{ width:100%; }
     .q-row.stack-sm .opt{ flex:1 1 auto; text-align:center; padding:6px 4px; font-size:.82rem; }
     .q-row.stack-sm .gnd-controls{ width:100%; justify-content:flex-start !important; }
+    .sub-card .seg .opt{ padding:6px 4px; font-size:.8rem; }
     #selRcd{ width:108px !important; font-size:.82rem; padding:0 6px; }
+    #selCable{ max-width:none !important; font-size:.78rem; padding:0 22px 0 8px; }
   }
 
 
@@ -693,7 +707,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .mob-drop-close{
     border:1px solid #cbd5e1; background:#f1f5f9; color:#334155;
     border-radius:999px; font:inherit; font-size:.8rem; font-weight:700;
-    min-height:36px; padding:6px 16px; cursor:pointer;
+    min-height:42px; padding:8px 18px; cursor:pointer;
   }
   .mob-drop-close:active{ transform:scale(.96); }
   body.th-dark .mob-drop-close{ background:#1e293b; color:#e2e8f0; border-color:#475569; }
@@ -786,12 +800,11 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
           </div>
           <div class="live-actions">
             <button class="alert-pill" id="btnAlertPill" type="button" aria-expanded="false"></button>
-            <button class="live-why-btn" id="btnMobileWhy" type="button" aria-label="상태창 상세 보기" title="상태창 상세 보기" aria-expanded="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;flex-shrink:0;"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/><line x1="7.5" y1="9" x2="16.5" y2="9" stroke="#0369a1" stroke-width="1.8"/><line x1="7.5" y1="13" x2="16.5" y2="13" stroke="#0369a1" stroke-width="1.8"/><line x1="7.5" y1="17" x2="12.5" y2="17" stroke="#0369a1" stroke-width="1.8"/></svg>
-              <span>상세</span>
+            <button class="mob-sq-btn" id="btnMobileWhy" type="button" aria-label="상태창 상세 보기" title="상태창 상세 보기" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.9"/><line x1="7.5" y1="9" x2="16.5" y2="9" stroke="#1d4ed8" stroke-width="2"/><line x1="7.5" y1="13" x2="16.5" y2="13" stroke="#1d4ed8" stroke-width="2"/><line x1="7.5" y1="17" x2="13" y2="17" stroke="#1d4ed8" stroke-width="2"/></svg>
             </button>
-            <button class="live-icon-btn" id="btnMobileGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false" style="width:32px;height:32px;flex:0 0 32px;background:#ffffff;border:1.5px solid #93c5fd;">
-              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><circle cx="12" cy="12" r="9.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.5-2.7 2.5" stroke="#1d4ed8" stroke-width="2"/><circle cx="12" cy="16.5" r="1.1" fill="#1d4ed8"/></svg>
+            <button class="mob-sq-btn" id="btnMobileGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.5-2.7 2.5" stroke="#1d4ed8" stroke-width="2"/><circle cx="12" cy="16.5" r="1.1" fill="#1d4ed8"/></svg>
             </button>
           </div>
         </div>
@@ -923,8 +936,8 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
         <div class="cond-blk sub-card" id="scWrap">
           <div class="sub-card-title">단락 검토</div>
           <div class="seg" id="grpScMode" style="width:100%;margin-bottom:8px;">
-            <button class="opt on" data-val="tr" type="button" style="flex:1;">변압기 자동계산</button>
-            <button class="opt" data-val="direct" type="button" style="flex:1;">단락전류 직접입력</button>
+            <button class="opt on" data-val="tr" type="button" style="flex:1;">변압기 계산</button>
+            <button class="opt" data-val="direct" type="button" style="flex:1;">직접 입력</button>
           </div>
           <div class="sel-row" id="scTrRow">
             <div class="fld"><label for="inpTrKva">변압기 [kVA]</label><input id="inpTrKva" type="number" inputmode="numeric" min="10" max="10000" value="500"></div>
@@ -1008,7 +1021,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 
         <div class="q-row" style="gap:8px;">
           <span class="q-k">전선 · 케이블</span>
-          <select id="selCable" class="sel-inline" style="min-width:168px;max-width:66%;text-align:center;" aria-label="전선 · 케이블"></select>
+          <select id="selCable" class="sel-inline" style="flex:1 1 0;min-width:0;max-width:250px;text-align:center;" aria-label="전선 · 케이블"></select>
         </div>
 
         <div class="q-row" style="gap:8px;">
@@ -1113,9 +1126,9 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
         </div>
 
         <!-- Voltage drop mode & upstream % flat on 1 clean line -->
-        <div class="q-row" style="gap:8px;">
+        <div class="q-row stack-sm" style="gap:8px;">
           <span class="q-k">전압강하</span>
-          <div style="display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;width:100%;flex:1;justify-content:flex-end;min-width:0;">
             <div class="seg" id="grpVdMode">
               <button class="opt on" data-val="simple" type="button" style="padding:6px 9px;">간략식</button>
               <button class="opt" data-val="impedance" type="button" style="padding:6px 9px;">일반식</button>
@@ -3755,9 +3768,27 @@ function getActiveAlerts() {
     syncUI();
   };
   const dryCapKwPatch = (kw) => ({ ibMode: "kw", kw: Math.max(0.1, Number(Number(kw).toFixed(1))), ib: 0 });
+  const getHalfCapVal = () => Math.max(0.1, Number(((Number(st.cap) || 0) * 0.5).toFixed(1)));
+  const halveCapSafe = () => {
+    clearManualLocks();
+    const v = String(getHalfCapVal());
+    st.cap = v;
+    document.getElementById("inpCap").value = v;
+    syncUI();
+  };
+  const dryHalveCapPatch = () => {
+    const hv = getHalfCapVal();
+    if (st.capMode === "amp") return { ibMode: "amp", ib: hv, kw: 0 };
+    if (st.capMode === "hp") return { ibMode: "kw", kw: hv * 0.746, ib: 0 };
+    if (st.capMode === "kva") return { ibMode: "kw", kw: hv * (Number(document.getElementById("selPf").value) || 0.85), ib: 0 };
+    return { ibMode: "kw", kw: hv, ib: 0 };
+  };
 
   const findSafeNon36Kw = () => {
-    const curKw = Math.max(0.5, Number((LAST_RES && LAST_RES.kwInput) || st.cap || 10));
+    const curKwEst = (st.capMode === "amp" && LAST_RES && LAST_RES.IB)
+      ? ((LAST_RES.IB * ((st.phase === "three4w" || st.phase === "three3w") ? Math.sqrt(3) * 380 : 220) * (Number(document.getElementById("selPf").value) || 0.85)) / 1000)
+      : Number((LAST_RES && LAST_RES.kwInput) || st.cap || 10);
+    const curKw = Math.max(0.5, curKwEst);
     let lo = 0.5, hi = curKw, best = null;
     for (let iter = 0; iter < 12; iter++) {
       const mid = Number(((lo + hi) / 2).toFixed(1));
@@ -3821,10 +3852,8 @@ function getActiveAlerts() {
       const nxtN = curParN + 1;
       cands.push({ label: `${nxtN}병렬 전환`, fix: () => enableParallelN(nxtN), dry: dryParallelPatch(nxtN) });
     }
-    const curKwNow = Number((LAST_RES && LAST_RES.kwInput) || st.cap || 0);
-    if (curKwNow >= 2) {
-      const halfKw = curKwNow * 0.5;
-      cands.push({ label: "용량 ½ 분할", fix: () => switchCapKwSafe(halfKw), dry: dryCapKwPatch(halfKw) });
+    if (Number(st.cap) >= 0.4) {
+      cands.push({ label: "용량 ½ 분할", fix: halveCapSafe, dry: dryHalveCapPatch() });
     }
     const safe = filterSafeFixes(cands);
     return safe.length ? { fixes: safe } : {};
@@ -3868,17 +3897,16 @@ function getActiveAlerts() {
       });
     }
     if (LAST_RES.conduitRec && ((LAST_RES.conduitRec.spec && (LAST_RES.conduitRec.spec.includes("초과") || LAST_RES.conduitRec.spec.includes("트레이 검토"))) || (st.route === "metal_duct" && LAST_RES.selected && LAST_RES.conduitRec.fillPct === null))) {
-      const halfKw = ((LAST_RES && LAST_RES.kwInput) || Number(st.cap) || 20) * 0.5;
       const pipeCands = st.route === "ground_duct"
         ? [
             ...(nCktCur > 1 && st.cg === "shared" ? [{ label: "관로 분리", fix: () => { clearManualLocks(); st.cg = "separate"; syncUI(); }, dry: { conduitGrouping: "separate" } }] : []),
             ...(!document.getElementById("chkParallel").checked ? [{ label: "2병렬 전환", fix: enableParallel2, dry: dryParallel2Patch() }] : []),
-            { label: "용량 ½ 분할", fix: () => switchCapKwSafe(halfKw), dry: dryCapKwPatch(halfKw) }
+            ...(Number(st.cap) >= 0.4 ? [{ label: "용량 ½ 분할", fix: halveCapSafe, dry: dryHalveCapPatch() }] : [])
           ]
         : [
             { label: "트레이 전환", fix: switchToTraySafe, dry: dryTrayPatch() },
             ...(st.route !== "metal_duct" && nCktCur > 1 && st.cg === "shared" ? [{ label: "관 분리", fix: () => { clearManualLocks(); st.cg = "separate"; syncUI(); }, dry: { conduitGrouping: "separate" } }] : []),
-            { label: "용량 ½ 분할", fix: () => switchCapKwSafe(halfKw), dry: dryCapKwPatch(halfKw) }
+            ...(Number(st.cap) >= 0.4 ? [{ label: "용량 ½ 분할", fix: halveCapSafe, dry: dryHalveCapPatch() }] : [])
           ];
       alerts.push({
         type: "err",
@@ -4039,13 +4067,21 @@ function getActiveAlerts() {
   }
   if (st.breaker === "mcb" && effBrkA > 63) {
     const nxtIcu = Number(document.getElementById("inpScIcu").value) <= 10 ? 25 : Number(document.getElementById("inpScIcu").value);
+    const mccbDry = { breakerType: "mccb_ks", scIcu: nxtIcu };
+    const mccbFixes = isFixCfgSafe(mccbDry)
+      ? [{
+          label: "MCCB(KS) 변경",
+          fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; if (Number(document.getElementById("inpScIcu").value) <= 10) document.getElementById("inpScIcu").value = "25"; syncUI(); }
+        }]
+      : filterSafeFixes([{
+          label: "MCCB(KS) + 2병렬",
+          fix: () => { st.breaker = "mccb_ks"; if (Number(document.getElementById("inpScIcu").value) <= 10) document.getElementById("inpScIcu").value = "25"; enableParallelN(2); },
+          dry: { ...mccbDry, ...dryParallelPatch(2) }
+        }]);
     alerts.push({
       type: "check",
       msg: "63A를 넘는 대용량 회로는 소형 MCB 대신 배선용차단기(MCCB)를 사용합니다.",
-      fixes: [{
-        label: "MCCB(KS) 변경",
-        fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; if (Number(document.getElementById("inpScIcu").value) <= 10) document.getElementById("inpScIcu").value = "25"; syncUI(); }
-      }]
+      fixes: mccbFixes
     });
   }
   if (st.breaker === "mcb" && elbOn && Number(st.rcd) >= 300) {
@@ -4569,6 +4605,7 @@ function getActiveAlerts() {
         fix: () => { clearManualLocks(); st.load = "power"; syncUI(); },
         dry: {
           load: mapLoadToEngine("power"),
+          eff: (st.capMode === "kw" || st.capMode === "hp") ? (Number(document.getElementById("selEff").value) || 0.90) : 1.00,
           harmonics: (st.phase === "three4w" && !(pfVal === 1) && !(motorOn && (st.motorMode === "dol" || st.motorMode === "yd")))
             ? (Number(document.getElementById("selHarm").value) || 0) : 0
         }
@@ -4906,34 +4943,37 @@ function syncUI() {
   const phMap = { single2w: "단상2선", single3w: "단상3선", three4w: "3상4선", three3w: "3상3선" };
   const brkLbl = st.breaker === "mcb" ? `MCB(${st.curve})` : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
   const sysLbl = st.sys === "TT" ? `TT(${st.rcd}mA)` : (st.sys === "TN" && st.rcd !== "0" ? `TN(ELB ${st.rcd}mA)` : st.sys);
-  const s1 = [st.supply === "HV" ? "고압수전" : "저압수전", phMap[st.phase], brkLbl, sysLbl];
+  const s1 = [st.supply === "HV" ? "고압수전" : "저압수전", phMap[st.phase], sysLbl];
+  if (peOn) s1.push("PE노출");
+  s1.push(brkLbl);
   if (scOn) s1.push(`단락 ${document.getElementById("inpScIcu").value}kA`);
   if (motorOn) {
     const mLbl = st.motorMode === "yd" ? (st.ydSec === "branch" ? "Y-Δ(6선)" : "Y-Δ(주회로)") : (st.motorMode === "vfd" ? "인버터" : (st.dolDuty === "heavy" ? "직입(중부하)" : "직입기동"));
     s1.push(mLbl);
   }
-  if (peOn) s1.push("PE노출");
-  document.getElementById("sum1").textContent = s1.join("\u00A0· ");
+  document.getElementById("sum1").textContent = s1.join("\u00A0 ");
 
   const condShort = (ALL_CONDUITS.find(x => x[0] === st.conduit) || [])[2] || st.conduit;
   const cabShort = (ALL_CABLES.find(x => x[0] === st.cable) || [])[2] || st.cable;
   const soilMap = { wet: "습윤(1.5)", normal: "보통(2.5)", dry: "건조(3.0)" };
   const routeShort = r.val === "ground_duct" ? "지중 관로" : r.label;
-  const s2 = [nCkt <= 1 ? (parOn ? `단독(${myPar}병렬)` : "단독") : `${nCkt}회로`, routeShort];
+  const s2 = [routeShort];
   if (r.conduit) s2.push(condShort);
-  s2.push(parOn ? `${cabShort}×${myPar}병렬` : cabShort);
+  s2.push(cabShort);
+  s2.push(nCkt <= 1 ? "단독" : `${nCkt}회로`);
   if (nCkt >= 2) {
     const sepPipes = parOn ? (nCkt - 1 + myPar) : nCkt;
     const cgTxt = showCg ? (st.cg === "shared" ? "1관" : `${sepPipes}관`) : (showTier ? (st.tiers === "6" ? "4~6단" : `${st.tiers}단`) : "");
     if (cgTxt) s2.push(cgTxt);
   }
   if (st.zone === "ug" && st.soil !== "normal") s2.push(soilMap[st.soil]);
+  if (parOn) s2.push(`${myPar}병렬`);
   if (document.getElementById("chkCeil").checked && r.ceil) s2.push("이중천장");
   if (mixOn) s2.push("혼합");
   s2.push(`${st.temp}℃`, `${st.len}m`);
   if (st.vdMode === "impedance") s2.push("일반식");
   if (Number(document.getElementById("inpUpVd").value) > 0) s2.push(`전단${document.getElementById("inpUpVd").value}%`);
-  document.getElementById("sum2").textContent = s2.join("\u00A0· ");
+  document.getElementById("sum2").textContent = s2.join("\u00A0 ");
 
   const loadMap = { power: "전력", light: "조명", ctrl: "제어" };
   const s3 = [loadMap[st.load], `${st.cap}${unitLbl}`];
@@ -4943,7 +4983,7 @@ function syncUI() {
     const hShort = document.getElementById("selHarm").value === "20" ? "15~33%" : "33%↑";
     s3.push(`고조파${hShort}`);
   }
-  document.getElementById("sum3").textContent = s3.join("\u00A0· ");
+  document.getElementById("sum3").textContent = s3.join("\u00A0 ");
 
   // Live result card sync (v2.75 LIVE ENGINE)
   let calcRes = null;
@@ -4997,7 +5037,9 @@ function syncUI() {
       const izV = hasSel && calcRes.selected.IZ != null ? `${Number(calcRes.selected.IZ).toFixed(1)}A` : "불가";
       const coErr = !calcRes.calcPass || (st.manualIn && Number(st.manualIn) < calcRes.IB);
       mobR1.className = `mob-hud-r1${coErr ? " err" : ""}`;
-      mobR1.innerHTML = `<span><span class="hl">부하</span>${ibV}A<span class="op">≤</span><span class="hl">차단</span>${inV}A${scTag}<span class="op">≤</span><span class="hl">전선</span>${izV}</span>`;
+      const kwNum = Number(calcRes.kwInput || 0);
+      const kwV = Number.isInteger(kwNum) ? String(kwNum) : kwNum.toFixed(1).replace(/\.0$/, "");
+      mobR1.innerHTML = `<span><span class="hl">부하</span>${kwV}kW<span style="display:inline-block;width:12px;"></span>${ibV}A<span class="op">≤</span>${inV}A${scTag}<span class="op">≤</span>${izV}</span>`;
     }
   }
   if (mobWireEl) mobWireEl.textContent = (isCalcValid && !calcRes.calcPass) ? `선정 불가 · ${getCalcFailHint(calcRes)}` : wirePlain;
