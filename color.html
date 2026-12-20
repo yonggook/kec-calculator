@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+KEC 현장 확인사항 (전선 색깔 변환 · 소방 배선 · 절연저항)
+Copyright (c) 2026 Spring 블로그 (https://unicyberdog.blogspot.com/). All Rights Reserved.
+- 허용: 개인·현장 실무자의 무료 사용, 결과 공유, 원 블로그 링크 공유
+- 금지: 본 HTML/CSS/JS 소스 코드의 무단 복제, 상업적 재배포, 타 블로그·웹사이트 무단 iframe 삽입
+- 비고: 본 도구에 인용된 KEC 규정 및 표준 수치는 관련 규정 원문을 따릅니다.
+==============================================================================
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KEC 현장 확인사항</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f5fa; --card:#ffffff; --navy:#0f2342; --navy2:#1b3b6f; --blue:#1b3b6f;
+  --blue-soft:#eaf0f8; --ink:#111827; --muted:#4b5563; --line:#d1d9e6;
+  --ok:#0f766e; --ok-bg:#e6f7f4; --ok-bd:#5eead4;
+  --warn:#b45309; --warn-bg:#fef3c7; --warn-bd:#f59e0b;
+  --err:#b91c1c; --err-bg:#fee2e2; --err-bd:#ef4444;
+  --fs:18px; --rad:16px; --shadow:0 8px 24px rgba(15,35,66,.08);
+}
+body.large{ --fs:22px; }
+body.hc{
+  color-scheme:dark;
+  --bg:#0b1220; --card:#111b2e; --navy:#000000; --navy2:#0f172a; --blue:#60a5fa;
+  --blue-soft:#1e293b; --ink:#ffffff; --muted:#e2e8f0; --line:#475569;
+  --ok:#34d399; --ok-bg:#064e3b; --ok-bd:#10b981;
+  --warn:#fbbf24; --warn-bg:#451a03; --warn-bd:#f59e0b;
+  --err:#fca5a5; --err-bg:#450a0a; --err-bd:#f87171;
+  --shadow:none;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:var(--fs); line-height:1.55; -webkit-font-smoothing:antialiased; }
+button{ font-family:inherit; font-size:inherit; color:inherit; }
+a{ color:var(--blue); text-decoration:none; }
+a:hover{ text-decoration:underline; }
+.wrap{ max-width:960px; margin:0 auto; padding:14px 14px 48px; }
+
+/* Header */
+.hero{ background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff;
+  border-radius:20px; padding:18px 20px 16px; box-shadow:var(--shadow); margin-bottom:14px; }
+.hero-top{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+.hero-title-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.hero h1{ margin:0; font-size:1.35em; letter-spacing:-.02em; line-height:1.25; }
+.badge-basis{ display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  padding:4px 11px; border-radius:999px; font-size:.72em; font-weight:700; color:#e0f2fe; }
+.tool-bar{ display:flex; flex-wrap:wrap; gap:8px; }
+.tbtn{ min-height:44px; padding:8px 13px; border-radius:12px; border:1.5px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.1); color:#fff; font-weight:700; font-size:.8em; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; transition:.15s; }
+.tbtn:hover,.tbtn.on{ background:#fff; color:#0f2342; border-color:#fff; text-decoration:none; }
+
+/* Cards & Buttons */
+.qcard{ background:var(--card); border:2px solid var(--line); border-radius:var(--rad);
+  padding:18px; margin-bottom:14px; box-shadow:var(--shadow); }
+.qcard h2{ margin:0 0 10px; font-size:1.08em; }
+.qcard-desc{ margin:0 0 10px; font-size:.84em; color:var(--muted); }
+.btn-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:8px; }
+.btn-grid .opt{ font-size:.79em; letter-spacing:-.04em; padding:10px 8px; white-space:nowrap; }
+.btn-grid .opt small{ white-space:normal; letter-spacing:-.02em; }
+.opt{ min-height:52px; padding:10px 12px; border-radius:12px; border:2px solid var(--line);
+  background:var(--card); color:#8a94a6; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  cursor:pointer; font-weight:600; font-size:.86em; transition:.15s; }
+.opt:focus{ outline:none; }
+.opt:hover,.opt:focus-visible{ border-color:var(--blue); color:var(--navy); }
+.opt.on{ border-color:var(--blue); background:var(--blue-soft); color:var(--navy); font-weight:800; }
+body.hc .opt{ color:#64748b; }
+body.hc .opt:hover,body.hc .opt:focus-visible,body.hc .opt.on{ color:#fff; }
+.opt small{ display:block; font-weight:500; font-size:.8em; color:#a0aab8; margin-top:3px; line-height:1.35; transition:.15s; }
+.opt:hover small,.opt:focus-visible small,.opt.on small{ color:#475569; }
+body.hc .opt small{ color:#64748b; }
+body.hc .opt:hover small,body.hc .opt:focus-visible small,body.hc .opt.on small{ color:#e2e8f0; }
+.opt .swatch{ opacity:.65; transition:.15s; }
+.opt:hover .swatch,.opt:focus-visible .swatch,.opt.on .swatch{ opacity:1; }
+
+.swatch{ display:inline-block; width:22px; height:22px; border-radius:6px; border:1.5px solid #334155; vertical-align:middle; margin-right:6px; }
+.sw-pe{ background:repeating-linear-gradient(45deg,#16a34a,#16a34a 6px,#facc15 6px,#facc15 12px); }
+
+/* Result Story Box */
+.story{ background:var(--bg); border:2px solid var(--blue); border-radius:var(--rad);
+  padding:14px 16px; margin:12px 0 0; font-size:.86em; }
+.story h3{ margin:0 0 8px; font-size:1em; color:var(--navy); }
+body.hc .story h3{ color:#fff; }
+.story p{ margin:0; }
+.story ul{ margin:0; padding-left:20px; }
+.story li{ margin-bottom:5px; }
+.story li:last-child{ margin-bottom:0; }
+
+/* Glossary Modal & Table */
+.nbtn{ min-height:44px; padding:8px 14px; border-radius:12px; border:2px solid #3b5d8f;
+  background:#3b5d8f; color:#fff; font-weight:800; font-size:.86em; cursor:pointer; transition:.15s; }
+.nbtn.ghost{ background:transparent; border-color:var(--blue); color:var(--blue); }
+.nbtn.ghost:hover{ background:var(--blue-soft); }
+.tbl-wrap{ overflow-x:auto; margin-top:10px; }
+table.dt{ width:100%; border-collapse:collapse; font-size:.78em; background:var(--card); }
+table.dt th,table.dt td{ border:1px solid var(--line); padding:7px 8px; text-align:center; white-space:nowrap; }
+table.dt th{ background:var(--navy); color:#fff; }
+body.hc table.dt td{ color:#f8fafc; border-color:#334155; }
+.modal-bg{ display:none; position:fixed; inset:0; background:rgba(15,23,42,.68); z-index:100;
+  padding:72px 16px 24px; overflow-y:auto; align-items:flex-start; justify-content:center; }
+.modal-bg.open{ display:flex; }
+.modal{ max-width:760px; width:100%; background:var(--card); border-radius:18px; padding:20px;
+  border:2px solid var(--line); max-height:min(82vh, 720px); overflow-y:auto; -webkit-overflow-scrolling:touch; }
+body.hc .modal{ background:#111b2e; color:#ffffff; border:1.5px solid #475569; }
+body.hc .qcard h2{ color:#ffffff; }
+
+/* Footer */
+.disclaimer{ margin-top:18px; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line);
+  background:var(--card); font-size:.76em; color:var(--muted); text-align:center; }
+.copy-notice{ margin-top:6px; font-size:.92em; font-weight:700; color:var(--ink); }
+
+@media (max-width:560px){
+  .wrap{ padding:10px 10px 44px; }
+  .hero{ padding:14px 14px 12px; }
+  .qcard{ padding:14px; }
+  .btn-grid .opt{ white-space:normal; font-size:.78em; padding:9px 6px; line-height:1.25; }
+  .modal-bg{ padding:64px 10px 16px; }
+  .modal{ padding:16px; max-height:min(82vh, 600px); }
+  .modal > div:first-child{ flex-wrap:wrap; gap:6px; }
+  .modal > div:first-child > button{ margin-left:auto; }
+  .modal h2{ font-size:1.02em !important; line-height:1.3; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="appRoot">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-title-row">
+        <h1><a href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">KEC 현장 확인사항</a></h1>
+        <span class="badge-basis">전선 색깔 변환 · 소방 배선 · 절연저항</span>
+      </div>
+      <div class="tool-bar">
+        <a class="tbtn" id="btnCalcLink" href="https://yonggook.github.io/kec-calculator/" target="_blank" rel="noopener noreferrer" title="KEC 전선·차단기 계산기 열기" aria-label="KEC 전선·차단기 계산기 열기">🧮 계산기</a>
+        <button class="tbtn" id="btnLarge" type="button">🔍 크게</button>
+        <button class="tbtn" id="btnHC" type="button">☀️ 대비</button>
+        <button class="tbtn" id="btnDict" type="button">📖 용어</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="qcard">
+      <h2>🎨 KEC 전선 색깔 변환</h2>
+      <p class="qcard-desc">예전 내선규정 색을 누르면 현재 KEC 공식 색상과 증설 표기법을 바로 알려 줍니다. (2021년 1월 1일 시행)</p>
+      <div class="btn-grid" id="qt-color-btns">
+        <button class="opt on" data-old="R" type="button"><span class="swatch" style="background:#111;"></span>예전 R상 (흑색)</button>
+        <button class="opt" data-old="S" type="button"><span class="swatch" style="background:#dc2626;"></span>예전 S상 (적색)</button>
+        <button class="opt" data-old="T" type="button"><span class="swatch" style="background:#2563eb;"></span>예전 T상 (청색)</button>
+        <button class="opt" data-old="N" type="button"><span class="swatch" style="background:#e5e7eb;"></span>예전 N선 (백/회색)</button>
+        <button class="opt" data-old="E" type="button"><span class="swatch" style="background:#16a34a;"></span>예전 접지선 (단색 녹색)</button>
+      </div>
+      <div class="story" id="qt-color-out"></div>
+    </section>
+
+    <section class="qcard">
+      <h2>🔥 소방 배선(내열 · 내화) 구분</h2>
+      <div class="btn-grid" id="qt-fire-btns">
+        <button class="opt on" data-fire="power" type="button">비상전원 · 중계기 간선 · 비상콘센트<small>전원 공급 배선</small></button>
+        <button class="opt" data-fire="ctrl" type="button">표시 · 경보 · 제어용 배선<small>신호 전달 배선</small></button>
+        <button class="opt" data-fire="detect" type="button">자동화재탐지 감지기 회로<small>감지기 연결</small></button>
+      </div>
+      <div class="story" id="qt-fire-out"></div>
+    </section>
+
+    <section class="qcard">
+      <h2>🧪 절연저항 · 사용전검사 퀵 체크</h2>
+      <div class="btn-grid" id="qt-ins-btns">
+        <button class="opt on" data-ins="lv500" type="button">일반 저압 (500V 이하 · FELV)<small>220V · 380V 일반 현장</small></button>
+        <button class="opt" data-ins="lv1000" type="button">500V 초과 저압<small>500V 초과 ~ 1,000V 이하</small></button>
+        <button class="opt" data-ins="selv" type="button">특별저압 (SELV · PELV)<small>AC 50V · DC 120V 이하 안전절연</small></button>
+        <button class="opt" data-ins="spd" type="button">SPD · 전자기기 분리 불가 시<small>시험전압 손상 우려</small></button>
+        <button class="opt" data-ins="live" type="button">정전 불가 전로 (병원·전산실)<small>활선 누설전류 점검</small></button>
+      </div>
+      <div class="story" id="qt-ins-out"></div>
+    </section>
+  </main>
+
+  <footer class="disclaimer" id="disclaimerFooter">
+    <div>본 자료는 KEC 실무 참고용 요약이며, 최종 설계·시공 및 검사는 KEC 원문·설계도서·제조사 기준을 우선합니다.</div>
+    <div class="copy-notice">© 2026 Spring 블로그 (unicyberdog.blogspot.com). All Rights Reserved.</div>
+    <div style="margin-top:2px;">현장 실무·개인 학습용 무료 사용 가능 | 소스 코드 무단 복제·수정 및 타 사이트 재배포 금지 (KEC 규정 및 표 수치는 원 출처 기준)</div>
+  </footer>
+</div>
+
+<!-- GLOSSARY MODAL -->
+<div class="modal-bg" id="dictModal" role="dialog" aria-modal="true" aria-label="용어 사전">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:1.1em;">📖 현장 어르신 말 ↔ KEC 공식 기호 사전</h2>
+      <button class="nbtn ghost" id="btnCloseDict" type="button" style="min-height:40px;padding:6px 12px;">닫기 ✕</button>
+    </div>
+    <div class="tbl-wrap"><table class="dt" id="dictTable" style="text-align:left;"></table></div>
+  </div>
+</div>
+
+<script>
+const QT_COLOR = {
+  R: `<h3>예전 R상(흑색) → 현재 KEC: <span class="swatch" style="background:#78350f;"></span>L1 갈색</h3><p><b>함정 주의!</b> 지금 흑색은 L1이 아니라 <b>L2(두 번째 상)</b>입니다. 기존 설비 증설 시 기존 흑색 선 끝과 연결점에 <b>갈색(L1) 컬러 슬리브·밴드</b>를 영구 표기하세요.</p>`,
+  S: `<h3>예전 S상(적색) → 현재 KEC: <span class="swatch" style="background:#111;"></span>L2 흑색</h3><p>적색은 KEC 상별 색상에 없습니다. 신설 선은 <b>흑색(L2)</b>으로 시공하고, 기존 적색 선 연결부·종단부에 <b>흑색(L2) 슬리브</b>를 표기합니다.</p>`,
+  T: `<h3>예전 T상(청색) → 현재 KEC: <span class="swatch" style="background:#6b7280;"></span>L3 회색</h3><p><b>가장 위험한 함정!</b> 지금 청색은 상선이 아니라 <b>중성선(N)</b>입니다. 청색을 T상으로 오접속하지 않도록 반드시 검전기로 확인하고 기존 선 끝에 <b>회색(L3) 슬리브</b>를 남기세요.</p>`,
+  N: `<h3>예전 N선(백·회색) → 현재 KEC: <span class="swatch" style="background:#2563eb;"></span>N 청색</h3><p>예전 회색 중성선은 현재 L3 상선 색과 겹칩니다. 신설 중성선은 <b>청색(N)</b>, 기존 중성선 끝에는 <b>청색 마킹</b>을 하세요. (한전 PEN은 녹황+청색 마킹)</p>`,
+  E: `<h3>예전 접지선(단색 녹색) → 현재 KEC: <span class="swatch sw-pe"></span>PE 녹황교차</h3><p>보호도체(PE)는 <b>녹색 바탕에 노란 줄(녹황교차)</b> 전용이며 다른 상선 대용으로 절대 사용할 수 없습니다.</p>`
+};
+
+const QT_FIRE = {
+  power: `<h3>내화배선 적용 (840℃ · 30분 견딤)</h3><ul><li><b>전선:</b> FR-8(TFR-8·NFR-8) 내화케이블, 내화 버스덕트, MI 케이블</li><li><b>대체 시공:</b> 일반 난연·절연전선(HFIX 등)을 금속관·2종 가요관·합성수지관에 넣어 내화구조 벽·바닥 표면에서 <b>25mm 이상 매설</b></li><li><b>주의:</b> F-CV / FR-CV는 '난연' 케이블이지 '내화' 케이블이 아니므로 노출 소방 전원배선에 쓰면 검사 부적합!</li></ul>`,
+  ctrl: `<h3>내열배선 적용 (380℃ · 15분 견딤)</h3><ul><li><b>원칙 전선:</b> FR-3(TFR-3·NFR-3) 내열케이블 (표시·경보·제어용 · 트레이 직접 포설 가능)</li><li><b>대체 시공:</b> HFIX·F-CV 등 일반 난연전선은 단독 내열전선이 아니므로 <b>금속관·2종 가요관·금속덕트 수납</b> 등 화재안전기준(NFTC)의 내열배선 시공 조건을 충족해야 함</li></ul>`,
+  detect: `<h3>자동화재탐지설비 감지기 회로</h3><ul><li><b>전선:</b> HFIX (450/750V 저독성 난연폴리올레핀절연전선) 등 기준 적합 전선</li><li><b>필수 확인:</b> 감지기 사이는 <b>송배전식</b> 접속, 회로 맨 끝부분에 <b>종단저항</b> 설치 여부를 도통시험 전 눈으로 확인</li></ul>`
+};
+
+const QT_INS = {
+  lv500: `<h3>일반 저압 (500V 이하 · FELV)</h3><ul><li><b>DC 시험전압:</b> 500 V</li><li><b>적합 기준:</b> <b>1.0 MΩ 이상</b> (예전 0.1~0.4MΩ 적합 기준 폐지!)</li><li>선간 분리가 어려운 전자기기가 있으면 기기 접속 전에 측정 가능</li></ul>`,
+  lv1000: `<h3>500V 초과 저압 (500V 초과 ~ 1,000V 이하)</h3><ul><li><b>DC 시험전압:</b> 1,000 V</li><li><b>적합 기준:</b> <b>1.0 MΩ 이상</b></li></ul>`,
+  selv: `<h3>특별저압 (SELV · PELV, AC 50V / DC 120V 이하)</h3><ul><li><b>DC 시험전압:</b> 250 V</li><li><b>적합 기준:</b> <b>0.5 MΩ 이상</b> (단, 기본절연만 있는 FELV는 500V 측정 · 1.0MΩ 기준!)</li></ul>`,
+  spd: `<h3>SPD · 전자기기 분리 불가 시</h3><ul><li><b>DC 시험전압:</b> <b>250 V</b>로 낮춰 측정 가능</li><li><b>적합 기준:</b> 전압을 낮춰도 기준은 <b>1.0 MΩ 이상 유지!</b> (0.5MΩ 아님)</li><li>측정 기록에 "SPD 미분리로 250V 측정" 사유를 명시하세요.</li></ul>`,
+  live: `<h3>정전 불가 전로 (활선 점검)</h3><ul><li><b>판정 기준:</b> <b>저항성 누설전류(Ior) 1 mA 이하</b>이면 적합</li><li>LED·인버터 때문에 용량성 누설전류(Ioc)로 RCD가 자주 떨어지면 <b>IGR 누전차단기</b>로 교체 검토</li></ul>`
+};
+
+const GLOSSARY = [
+  ['"기계가 몇 암페어(A)나 먹어?"','설계전류 (IB)','모터나 조명이 정상 운전할 때 평상시 끌어 쓰는 실제 전류'],
+  ['"차단기 몇짜리 달 거야?"','정격전류 (In)','차단기 앞면에 적힌 숫자 (20A, 32A, 50A, 63A...)'],
+  ['"선 몇 스퀘어 깔아? 불 안 나?"','허용전류 (IZ)','전선 피복이 녹거나 타지 않고 연속 버틸 수 있는 체력 한계선'],
+  ['"사고 나면 차단기가 몇 A에 떨어져?"','규약동작전류 (I2)','규약시간(63A 이하 1시간 · 63A 초과 2시간) 안에 반드시 떨어지는 전류 (MCCB 1.3×In, MCB 1.45×In)'],
+  ['"파이프야, 트레이야, 단열벽이야?"','공사방법 (A1~F)','열이 얼마나 잘 빠져나가는지 나누는 시공 조건'],
+  ['"뜨겁고 선을 묶어가면?"','보정계수','더위·다회로 뭉침 때문에 줄어드는 전선 체력을 깎아 주는 계수'],
+  ['"저 끝에 100m나 먼데 힘 딸리지?"','전압강하 (e)','전선 저항으로 말단 전압이 떨어지는 현상 (저압 3·5%, 고압 6·8%)'],
+  ['"선이 타기 전에 차단기가 떨어져야지!"','보호협조','IB ≤ In ≤ IZ 및 I2 ≤ 1.45×IZ (기계 < 차단기 < 전선 체력)'],
+  ['"땅에 박으면 몇 옴 나와야 해?"','접지저항 (Ra)','TT 계통에서 Ra × IΔn ≤ 50V를 만족해야 감전을 막음 (100Ω 권장)']
+];
+
+function notifyParentHeight() {
+  if (!(window.parent && window.parent !== window)) return;
+  const root = document.getElementById("appRoot");
+  const h = Math.ceil(root ? root.getBoundingClientRect().height : document.body.scrollHeight);
+  window.parent.postMessage({ type: "kec-resize", height: h + 16 }, "*");
+}
+
+function bindQT(id, dict, outId, attr) {
+  document.getElementById(outId).innerHTML = Object.values(dict)[0];
+  document.getElementById(id).addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (!b) return;
+    document.querySelectorAll(`#${id} .opt`).forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    document.getElementById(outId).innerHTML = dict[b.dataset[attr]];
+    notifyParentHeight();
+  });
+}
+
+function initQuickPage() {
+  document.getElementById("dictTable").innerHTML =
+    `<thead><tr><th>현장 어르신 말씀</th><th>KEC 공식 기호</th><th>왜 따지나요?</th></tr></thead><tbody>` +
+    GLOSSARY.map(r => `<tr><td style="text-align:left;font-weight:700;">${r[0]}</td><td><b>${r[1]}</b></td><td style="text-align:left;white-space:normal;">${r[2]}</td></tr>`).join("") +
+    `</tbody>`;
+
+  bindQT("qt-color-btns", QT_COLOR, "qt-color-out", "old");
+  bindQT("qt-fire-btns", QT_FIRE, "qt-fire-out", "fire");
+  bindQT("qt-ins-btns", QT_INS, "qt-ins-out", "ins");
+
+  const btnLarge = document.getElementById("btnLarge");
+  const btnHC = document.getElementById("btnHC");
+  const dictModal = document.getElementById("dictModal");
+
+  const syncLargeBtn = on => {
+    btnLarge.classList.toggle("on", on);
+    btnLarge.textContent = on ? "🔎 작게" : "🔍 크게";
+  };
+  const syncColorScheme = () => {
+    document.documentElement.style.colorScheme = document.body.classList.contains("hc") ? "dark" : "light";
+  };
+
+  btnLarge.onclick = () => {
+    const on = document.body.classList.toggle("large");
+    syncLargeBtn(on);
+    try { localStorage.setItem("kec_large", on ? "1" : "0"); } catch (e) {}
+    notifyParentHeight();
+  };
+  btnHC.onclick = () => {
+    const on = document.body.classList.toggle("hc");
+    btnHC.classList.toggle("on", on);
+    syncColorScheme();
+    try { localStorage.setItem("kec_hc", on ? "1" : "0"); } catch (e) {}
+  };
+  document.getElementById("btnDict").onclick = () => dictModal.classList.add("open");
+  document.getElementById("btnCloseDict").onclick = () => dictModal.classList.remove("open");
+  dictModal.onclick = e => { if (e.target.id === "dictModal") dictModal.classList.remove("open"); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") dictModal.classList.remove("open"); });
+
+  try {
+    if (localStorage.getItem("kec_large") === "1") {
+      document.body.classList.add("large");
+      syncLargeBtn(true);
+    }
+    if (localStorage.getItem("kec_hc") === "1") {
+      document.body.classList.add("hc");
+      btnHC.classList.add("on");
+      syncColorScheme();
+    }
+  } catch (e) {}
+
+  if (window.ResizeObserver) new ResizeObserver(notifyParentHeight).observe(document.getElementById("appRoot"));
+  notifyParentHeight();
+}
+
+initQuickPage();
+</script>
+</body>
+</html>
