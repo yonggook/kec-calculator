@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>🌱 배선설계 v2.75</title>
+<title>🌱 배선 설계 v2.75</title>
 <style>
   :root{
     --bg:#eef2f8;
@@ -43,7 +43,7 @@
     --green:#34d399;
     --shadow:0 8px 26px rgba(0,0,0,.48);
   }
-  body.th-dark .top-glass{ background:rgba(7,12,23,.93); border-bottom-color:rgba(96,165,250,.24); box-shadow:0 14px 30px -4px rgba(0,0,0,.68), 0 4px 12px -2px rgba(0,0,0,.42); }
+  body.th-dark .top-glass{ background:rgba(7,12,23,.93); border-bottom-color:rgba(96,165,250,.15); box-shadow:0 14px 30px -4px rgba(0,0,0,.68), 0 4px 12px -2px rgba(0,0,0,.42); }
   body.th-dark .opt.on{ background:var(--accent); color:#0b1120; }
   body.th-dark .side-btn.pri, body.th-dark .sheet-submit{ color:#0b1120; }
   body.th-dark .card.open .snum{ color:#0b1120; }
@@ -564,7 +564,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .mob-sq-btn:active{ transform:scale(.94); }
   .mob-sq-btn.on{ background:#e0f2fe; border-color:#0284c7; box-shadow:0 0 0 2px rgba(2,132,199,.18); }
   body.th-dark .mob-sq-btn{ background:#17253d; border-color:rgba(96,165,250,.48); }
-  body.th-dark .mob-sq-btn.on{ background:#1e3a5f; border-color:#60a5fa; box-shadow:0 0 0 2px rgba(96,165,250,.24); }
+  body.th-dark .mob-sq-btn.on{ background:#1e3a5f; border-color:#60a5fa; box-shadow:0 0 0 2px rgba(96,165,250,.15); }
   .alert-pill{
     display:none; align-items:center; height:36px; padding:0 11px;
     border-radius:999px; border:0; font:inherit; font-size:.76rem; font-weight:700;
@@ -1041,11 +1041,11 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   }
   .side-status.check .side-dot{
     background:linear-gradient(145deg,#fbbf24,#d97706);
-    box-shadow:0 2px 5px rgba(217,119,6,.32), inset 0 1px 0 rgba(255,255,255,.35);
+    box-shadow:0 2px 5px rgba(217,119,6,.14), inset 0 1px 0 rgba(255,255,255,.35);
   }
   .side-status.err .side-dot{
     background:linear-gradient(145deg,#f87171,#dc2626);
-    box-shadow:0 2px 5px rgba(220,38,38,.34), inset 0 1px 0 rgba(255,255,255,.32);
+    box-shadow:0 2px 5px rgba(220,38,38,.18), inset 0 1px 0 rgba(255,255,255,.32);
   }
   @keyframes monPulse{
     0%{ transform:translateY(0); }
@@ -1245,6 +1245,132 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .coach-badge.show{ opacity:1; }
 body.th-dark .coach-ring{ border-color:#60a5fa; }
 body.th-dark .coach-ripple{ border-color:#60a5fa; background:rgba(96,165,250,.22); }
+
+/* === Compact 2-Row Mobile Sticky HUD + Conditional Wire Auto-Scroll === */
+.mob-sr-hide{ display:none !important; }
+.live-top .mob-status-wrap{ display:flex; align-items:center; gap:9px; min-width:0; flex:1 1 auto; }
+.live-top .side-status{ flex:0 0 auto; gap:0; }
+.live-top .mob-hud-r1{
+  display:flex; flex-direction:column; justify-content:center; gap:1px;
+  min-width:0; flex:1 1 auto; padding:0; border:0; background:transparent;
+  line-height:1.22; font-size:.78rem; color:var(--ink);
+}
+.live-top .mob-hud-r1 .m-top-l{ font-size:.76rem; color:var(--secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.live-top .mob-hud-r1 .m-top-l .hl{ font-weight:700; color:var(--secondary); margin-right:1px; }
+.live-top .mob-hud-r1 .m-top-l strong{ font-weight:800; color:var(--ink); }
+.live-top .mob-hud-r1 .m-top-eq{ font-size:.8rem; font-weight:800; color:var(--ink); white-space:nowrap; letter-spacing:-.02em; }
+.live-top .mob-hud-r1 .m-top-eq .op{ margin:0 3px; font-weight:700; color:var(--secondary); }
+.live-top .mob-hud-r1.err .m-top-eq{ color:#dc2626; }
+body.th-dark .live-top .mob-hud-r1.err .m-top-eq{ color:#f87171; }
+.mob-hud{ padding:0; }
+.mob-hud-r2{ border-top:0; padding:6px 10px 6px 12px; }
+.mob-hud-seg.wire{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:5px; overflow:hidden; }
+.mob-hud-seg .hv-vp{ flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; display:block; }
+.mob-hud-seg .hv-vp .hv{ display:inline-block; white-space:nowrap; text-overflow:clip; overflow:visible; max-width:none; }
+.mob-hud-seg .hv-vp .hv.is-marquee{ animation:mobWireMarquee var(--mq-dur, 7s) ease-in-out infinite alternate; }
+@keyframes mobWireMarquee{
+  0%, 16%{ transform:translateX(0); }
+  84%, 100%{ transform:translateX(var(--mq-dist, -40px)); }
+}
+.live-bar .live-top{ padding:6px 10px 6px 12px; }
+
+/* === Subtle Single Outward Border Wave (All Cards, Buttons, Toggles, Inputs) === */
+.card.is-wave{ animation:cardBorderWave .40s cubic-bezier(.22,1,.36,1) !important; }
+body.th-dark .card.is-wave{ animation:cardBorderWaveDark .40s cubic-bezier(.22,1,.36,1) !important; }
+button.is-wave:not(.reset-btn):not(.rep-tbtn),
+select.is-wave,
+input[type="number"].is-wave,
+input[type="text"].is-wave,
+input[type="date"].is-wave,
+input[type="checkbox"].is-wave,
+.sw-row.is-wave input[type="checkbox"],
+.meta-lbl-row.is-wave input[type="checkbox"],
+.opt.is-wave,
+.seg .opt.is-wave,
+.sel-inline.is-wave,
+.next-btn.is-wave,
+.gloss-close.is-wave,
+.mob-sq-btn.is-wave,
+.mob-drop-close.is-wave,
+.alert-pill.is-wave,
+.alert-fix.is-wave,
+.alert-x.is-wave,
+.meta-clr-btn.is-wave,
+.spec-chip.is-wave,
+.obs-tap.is-wave,
+.sheet-submit.is-wave,
+.sheet-close.is-wave,
+[role="button"].is-wave{ animation:ctrlBorderWave .40s cubic-bezier(.22,1,.36,1) !important; }
+body.th-dark button.is-wave:not(.reset-btn):not(.rep-tbtn),
+body.th-dark select.is-wave,
+body.th-dark input[type="number"].is-wave,
+body.th-dark input[type="text"].is-wave,
+body.th-dark input[type="date"].is-wave,
+body.th-dark input[type="checkbox"].is-wave,
+body.th-dark .sw-row.is-wave input[type="checkbox"],
+body.th-dark .meta-lbl-row.is-wave input[type="checkbox"],
+body.th-dark .opt.is-wave,
+body.th-dark .seg .opt.is-wave,
+body.th-dark .sel-inline.is-wave,
+body.th-dark .next-btn.is-wave,
+body.th-dark .gloss-close.is-wave,
+body.th-dark .mob-sq-btn.is-wave,
+body.th-dark .mob-drop-close.is-wave,
+body.th-dark .alert-pill.is-wave,
+body.th-dark .alert-fix.is-wave,
+body.th-dark .alert-x.is-wave,
+body.th-dark .meta-clr-btn.is-wave,
+body.th-dark .spec-chip.is-wave,
+body.th-dark .obs-tap.is-wave,
+body.th-dark .sheet-submit.is-wave,
+body.th-dark .sheet-close.is-wave,
+body.th-dark [role="button"].is-wave{ animation:ctrlBorderWaveDark .40s cubic-bezier(.22,1,.36,1) !important; }
+.seg .opt.is-wave{ position:relative; z-index:2; }
+@media (min-width: 361px){ .seg{ overflow:visible; } }
+.reset-btn.is-wave,
+.rep-tbtn.is-wave{ animation:heroTapWave .40s cubic-bezier(.22,1,.36,1) !important; }
+@keyframes heroTapWave{
+  0%{ box-shadow:0 0 0 0 rgba(191,219,254,.24), 0 2px 6px rgba(0,0,0,.24); }
+  100%{ box-shadow:0 0 0 4px rgba(191,219,254,0), 0 2px 6px rgba(0,0,0,.24); }
+}
+@keyframes ctrlBorderWave{
+  0%{ box-shadow:0 0 0 0 rgba(37,99,235,.12); }
+  100%{ box-shadow:0 0 0 4px rgba(37,99,235,0); }
+}
+@keyframes ctrlBorderWaveDark{
+  0%{ box-shadow:0 0 0 0 rgba(96,165,250,.15); }
+  100%{ box-shadow:0 0 0 4px rgba(96,165,250,0); }
+}
+@keyframes cardBorderWave{
+  0%{ box-shadow:0 0 0 0 rgba(37,99,235,.12), 0 10px 24px rgba(15,35,66,.15); }
+  100%{ box-shadow:0 0 0 4px rgba(37,99,235,0), 0 12px 28px rgba(15,35,66,.16); }
+}
+@keyframes cardBorderWaveDark{
+  0%{ box-shadow:0 0 0 0 rgba(96,165,250,.15), 0 12px 28px rgba(0,0,0,.52); }
+  100%{ box-shadow:0 0 0 4px rgba(96,165,250,0), 0 14px 32px rgba(0,0,0,.58); }
+}
+
+/* === Subtle Color-Matched Status Border Wave (적합 / 권고 / 주의 / 부적합) === */
+.side-panel.is-st-wave, .live-bar.is-st-wave{ animation:stWaveOk .40s cubic-bezier(.22,1,.36,1) !important; }
+.side-panel.is-tip.is-st-wave, .live-bar.is-tip.is-st-wave{ animation:stWaveTip .40s cubic-bezier(.22,1,.36,1) !important; }
+.side-panel.is-check.is-st-wave, .live-bar.is-check.is-st-wave, .live-bar.is-warn.is-st-wave{ animation:stWaveCheck .40s cubic-bezier(.22,1,.36,1) !important; }
+.side-panel.is-err.is-st-wave, .live-bar.is-err.is-st-wave{ animation:stWaveErr .42s cubic-bezier(.22,1,.36,1) !important; }
+@keyframes stWaveOk{
+  0%{ box-shadow:0 0 0 0 rgba(15,118,110,.13), 0 12px 26px -4px rgba(15,35,66,.17); }
+  100%{ box-shadow:0 0 0 4px rgba(15,118,110,0), 0 14px 32px -4px rgba(15,35,66,.19); }
+}
+@keyframes stWaveTip{
+  0%{ box-shadow:0 0 0 0 rgba(2,132,199,.14), 0 12px 26px -4px rgba(15,35,66,.17); }
+  100%{ box-shadow:0 0 0 4px rgba(2,132,199,0), 0 14px 32px -4px rgba(15,35,66,.19); }
+}
+@keyframes stWaveCheck{
+  0%{ box-shadow:0 0 0 0 rgba(217,119,6,.14), 0 12px 26px -4px rgba(15,35,66,.17); }
+  100%{ box-shadow:0 0 0 4px rgba(217,119,6,0), 0 14px 32px -4px rgba(15,35,66,.19); }
+}
+@keyframes stWaveErr{
+  0%{ box-shadow:0 0 0 0 rgba(220,38,38,.18), 0 12px 26px -4px rgba(15,35,66,.17); }
+  100%{ box-shadow:0 0 0 5px rgba(220,38,38,0), 0 14px 32px -4px rgba(15,35,66,.19); }
+}
 </style>
 </head>
 <body>
@@ -1254,7 +1380,8 @@ body.th-dark .coach-ripple{ border-color:#60a5fa; background:rgba(96,165,250,.22
       <div class="live-bar" id="liveBar">
         <div class="live-top">
           <div class="mob-status-wrap">
-            <span class="side-status" id="mobStatus"><span class="side-dot" id="mobStatusIco"></span><span id="mobStatusTxt">적합</span></span>
+            <span class="side-status" id="mobStatus"><span class="side-dot" id="mobStatusIco"></span><span id="mobStatusTxt" class="mob-sr-hide">적합</span></span>
+            <div class="mob-hud-r1" id="mobHudRow1"></div>
           </div>
           <div class="live-actions">
             <button class="alert-pill" id="btnAlertPill" type="button" aria-expanded="false"></button>
@@ -1267,9 +1394,8 @@ body.th-dark .coach-ripple{ border-color:#60a5fa; background:rgba(96,165,250,.22
           </div>
         </div>
         <div class="mob-hud" id="mobHud">
-          <div class="mob-hud-r1" id="mobHudRow1"></div>
           <div class="mob-hud-r2">
-            <div class="mob-hud-seg wire"><span class="hk">전선</span><span class="hv" id="mobHudWire">-</span></div>
+            <div class="mob-hud-seg wire"><span class="hk">전선</span><span class="hv-vp" id="mobHudWireVp"><span class="hv" id="mobHudWire">-</span></span></div>
             <div class="mob-hud-seg pipe"><span class="hk">배관</span><span class="hv" id="mobHudPipe">-</span></div>
           </div>
         </div>
@@ -1283,8 +1409,8 @@ body.th-dark .coach-ripple{ border-color:#60a5fa; background:rgba(96,165,250,.22
   <main class="wrap">
     <div class="hero">
       <a class="hero-title" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
-        <h1>🌱 배선설계</h1>
-        <p id="basisSub">구리 도체</p>
+        <h1>🌱 배선 설계</h1>
+        <p id="basisSub">구리</p>
       </a>
       <div class="hero-actions">
         <a class="reset-btn" id="btnQuickCheck" href="https://yonggook.github.io/kec-calculator/color.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;" title="KEC 현장 확인사항 열기" aria-label="KEC 현장 확인사항 열기">✅ 확인</a>
@@ -5622,23 +5748,41 @@ function syncUI() {
       const ibV = Number(calcRes.IB || 0).toFixed(1);
       const inV = Number(calcRes.In || 0);
       const scTag = (calcRes.sc && calcRes.sc.enable) ? ` <strong style="font-weight:800;color:${calcRes.sc.icuPass ? "inherit" : "#dc2626"};">(단락 ${calcRes.sc.icu}kA)</strong>` : "";
-      const izV = hasSel && calcRes.selected.IZ != null ? `${Number(calcRes.selected.IZ).toFixed(1)}A` : "불가";
+      const izNum = hasSel && calcRes.selected.IZ != null ? `${Number(calcRes.selected.IZ).toFixed(1)}` : null;
       const coErr = !calcRes.calcPass || (st.manualIn && Number(st.manualIn) < calcRes.IB);
       mobR1.className = `mob-hud-r1${coErr ? " err" : ""}`;
       const capNum = Number(st.cap || calcRes.kwInput || 0);
       const capV = Number.isInteger(capNum) ? String(capNum) : capNum.toFixed(1).replace(/\.0$/, "");
       const capUnit = st.capMode === "amp" ? "A" : (st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : "kW"));
-      mobR1.innerHTML = `<span><span class="hl">부하</span>${capV}${capUnit}<span style="display:inline-block;width:12px;"></span>${ibV}A<span class="op">≤</span>${inV}A${scTag}<span class="op">≤</span>${izV}</span>`;
+      const ineqLine = izNum !== null ? `${ibV}<span class="op">≤</span>${inV}<span class="op">≤</span>${izNum} A` : `${ibV}<span class="op">≤</span>${inV} A · 불가`;
+      mobR1.innerHTML = `<span class="m-top-l"><span class="hl">부하</span> <strong>${capV}${capUnit}</strong>${scTag}</span><span class="m-top-eq">${ineqLine}</span>`;
     }
   }
-  if (mobWireEl) mobWireEl.textContent = (isCalcValid && !calcRes.calcPass) ? `선정 불가 · ${getCalcFailHint(calcRes)}` : wirePlain;
+  if (mobWireEl) {
+    mobWireEl.textContent = (isCalcValid && !calcRes.calcPass) ? `선정 불가 · ${getCalcFailHint(calcRes)}` : wirePlain;
+    const vp = document.getElementById("mobHudWireVp");
+    if (vp && typeof requestAnimationFrame === "function" && mobWireEl.style && typeof mobWireEl.style.setProperty === "function") {
+      mobWireEl.classList.remove("is-marquee");
+      mobWireEl.style.removeProperty("--mq-dist");
+      mobWireEl.style.removeProperty("--mq-dur");
+      requestAnimationFrame(() => {
+        const dist = Math.ceil(mobWireEl.scrollWidth - vp.clientWidth);
+        if (dist > 4) {
+          const dur = Math.max(4.5, Math.min(12, dist / 24 + 3)).toFixed(1);
+          mobWireEl.style.setProperty("--mq-dist", `-${dist}px`);
+          mobWireEl.style.setProperty("--mq-dur", `${dur}s`);
+          mobWireEl.classList.add("is-marquee");
+        }
+      });
+    }
+  }
   if (mobPipeEl) mobPipeEl.textContent = condLbl;
 
   const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const setH = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
   setT("basisSub", (st.zone === "ug" && Boolean(document.getElementById("chkUg20")?.checked))
     ? "구리 도체 · 지중 20℃ 검사기준"
-    : "구리 도체");
+    : "구리");
 
   const liveAlerts = getActiveAlerts();
   const manNotes = [];
@@ -8073,7 +8217,7 @@ document.getElementById("btnRunReport").addEventListener("click", () => { sheetB
 document.getElementById("btnBig").addEventListener("click", function() {
   const on = document.documentElement.classList.toggle("big");
   this.classList.toggle("on", on);
-  this.textContent = on ? "🔍 보통" : "🔍 크게";
+  this.textContent = on ? "🔎 작게" : "🔍 크게";
   try { localStorage.setItem("kec_large", on ? "1" : "0"); } catch (e) {}
 });
 
@@ -8645,7 +8789,7 @@ function applySharedDisplayPrefs() {
     document.documentElement.classList.toggle("big", bigOn);
     if (bigBtn) {
       bigBtn.classList.toggle("on", bigOn);
-      bigBtn.textContent = bigOn ? "🔍 보통" : "🔍 크게";
+      bigBtn.textContent = bigOn ? "🔎 작게" : "🔍 크게";
     }
     const hcOn = localStorage.getItem("kec_hc") === "1";
     const darkBtn = document.getElementById("btnDark");
@@ -8654,7 +8798,7 @@ function applySharedDisplayPrefs() {
     if (darkBtn) {
       darkBtn.classList.toggle("on", hcOn);
       darkBtn.setAttribute("aria-pressed", String(hcOn));
-      darkBtn.textContent = hcOn ? "🌙 대비 중" : "☀️ 대비";
+      darkBtn.textContent = hcOn ? "🌙 대비" : "☀️ 대비";
     }
   } catch (e) {}
 }
@@ -8664,7 +8808,7 @@ document.getElementById("btnDark").addEventListener("click", function() {
   document.body.classList.toggle("th-dark", on);
   this.classList.toggle("on", on);
   this.setAttribute("aria-pressed", String(on));
-  this.textContent = on ? "🌙 대비 중" : "☀️ 대비";
+  this.textContent = on ? "🌙 대비" : "☀️ 대비";
   try { localStorage.setItem("kec_hc", on ? "1" : "0"); } catch (e) {}
 });
 applySharedDisplayPrefs();
@@ -8872,6 +9016,81 @@ _appBooted = true;
   } else {
     start();
   }
+})();
+</script>
+
+<script>
+(function initCardBorderWave(){
+  const SEL = "button, select, input[type=number], input[type=text], input[type=date], input[type=checkbox], [role=button], label.sw-row, label.meta-lbl-row, label, .opt, .spec-chip, .obs-tap, .reset-btn";
+  document.addEventListener("pointerdown", e => {
+    const raw = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!raw) return;
+    let target = raw;
+    if (raw.tagName === "LABEL") {
+      const cb = raw.querySelector && raw.querySelector("input[type=checkbox]");
+      if (cb) target = cb;
+      else if (raw.htmlFor) {
+        const linked = document.getElementById(raw.htmlFor);
+        if (linked && linked.matches && linked.matches("input, select, button")) target = linked;
+        else return;
+      } else return;
+    } else if (raw.classList && raw.classList.contains("card-head")) {
+      target = raw.closest(".card");
+    }
+    if (!target || !target.classList || target.disabled || target.classList.contains("is-blocked")) return;
+    target.classList.remove("is-wave");
+    void target.offsetWidth;
+    target.classList.add("is-wave");
+    clearTimeout(target._waveT);
+    target._waveT = setTimeout(() => target.classList.remove("is-wave"), 460);
+  }, { passive: true });
+})();
+</script>
+
+<script>
+(function initStatusColorWave(){
+  if (typeof MutationObserver !== "function") return;
+  let lastSig = "";
+  let initDone = false;
+  function fireWave(el) {
+    if (!el || !el.classList) return;
+    el.classList.remove("is-st-wave");
+    void el.offsetWidth;
+    el.classList.add("is-st-wave");
+    clearTimeout(el._stWaveT);
+    el._stWaveT = setTimeout(() => el.classList.remove("is-st-wave"), 460);
+  }
+  function getSig() {
+    const sp = document.querySelector(".side-panel");
+    const lb = document.getElementById("liveBar");
+    const cls = sp ? (sp.classList.contains("is-err") ? "err" : (sp.classList.contains("is-check") ? "chk" : (sp.classList.contains("is-tip") ? "tip" : "ok"))) : "";
+    const txt = (lb ? (lb.innerText || lb.textContent || "") : "") + "|" + (sp ? (sp.innerText || sp.textContent || "") : "");
+    return cls + "::" + txt.slice(0, 180);
+  }
+  let _t = null;
+  function onMutate() {
+    clearTimeout(_t);
+    _t = setTimeout(() => {
+      const sig = getSig();
+      if (!initDone) { lastSig = sig; initDone = true; return; }
+      if (sig === lastSig) return;
+      lastSig = sig;
+      fireWave(document.querySelector(".side-panel"));
+      fireWave(document.getElementById("liveBar"));
+    }, 60);
+  }
+  const obs = new MutationObserver(onMutate);
+  const attach = () => {
+    const sp = document.querySelector(".side-panel");
+    const lb = document.getElementById("liveBar");
+    lastSig = getSig();
+    initDone = true;
+    const opts = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] };
+    if (sp) obs.observe(sp, opts);
+    if (lb) obs.observe(lb, opts);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach);
+  else attach();
 })();
 </script>
 </body>
