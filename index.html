@@ -7840,7 +7840,7 @@ function buildCausalReportHtml(mode) {
   const tocRef1 = [
     `주위온도계수 기준표 (${st.zone === "ug" ? "KEC핸드북 표 230-1-3-2" : "KEC핸드북 표 230-1-3-1"})`,
     ...(valid && res.isUnderground ? ["토양열저항계수 기준표 (KEC핸드북 표 230-1-3-3)"] : []),
-    `집합감소계수 기준표 (KEC핸드북 표 230-1-3-b${st.route === "ladder_tray" && (Number(st.tiers) > 1 || st.layout === "solid_tray") ? " · KESC 표 240-9·240-10" : ""})`,
+    `집합감소계수 기준표 (KEC핸드북 표 230-1-3-b${st.route === "ladder_tray" && (Number(st.tiers) > 1 || st.layout === "solidTray") ? " · KESC 표 240-9·240-10" : ""})`,
     ...(harmApplied ? ["고조파저감계수 기준표 (KEC 231.3.2 · KEC핸드북 표 H252-5-1)"] : [])
   ];
   const tocRef2 = ["공사방법 분류 기준표 (KEC 232.2 표 232.2-3 · KEC핸드북 표 230-1-1)"];
