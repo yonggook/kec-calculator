@@ -319,6 +319,7 @@ body.hc .disclaimer{ background:#111b2e; border-color:#334155; }
 .is-wave{ animation:tapBorderWave .40s cubic-bezier(.22,1,.36,1) !important; }
 body.hc .is-wave, html.hc .is-wave{ animation:tapBorderWaveDark .40s cubic-bezier(.22,1,.36,1) !important; }
 .reset-btn.is-wave{ animation:tapBorderWaveHero .40s cubic-bezier(.22,1,.36,1) !important; }
+body.hc .reset-btn.is-wave, html.hc .reset-btn.is-wave{ animation:tapBorderWaveHero .40s cubic-bezier(.22,1,.36,1) !important; }
 @keyframes tapBorderWave{
   0%{ box-shadow:0 0 0 0 rgba(37,99,235,.12), 0 4px 12px rgba(15,35,66,.12); }
   100%{ box-shadow:0 0 0 4px rgba(37,99,235,0), 0 6px 14px rgba(15,35,66,.12); }
@@ -341,8 +342,8 @@ body.hc .is-wave, html.hc .is-wave{ animation:tapBorderWaveDark .40s cubic-bezie
     </div>
     <div class="hero-actions">
       <a class="reset-btn" id="btnCalcLink" href="https://yonggook.github.io/kec-calculator/" target="_blank" rel="noopener noreferrer" title="KEC 전선·차단기 계산기 열기" aria-label="KEC 전선·차단기 계산기 열기">🧮 계산</a>
-      <button class="reset-btn" id="btnLarge" type="button">🔍 크게</button>
-      <button class="reset-btn" id="btnHC" type="button">☀️ 대비</button>
+      <button class="reset-btn" id="btnLarge" type="button" aria-pressed="false">🔍 크게</button>
+      <button class="reset-btn" id="btnHC" type="button" aria-pressed="false">☀️ 대비</button>
       <button class="reset-btn" id="btnGlossary" type="button">📖 용어</button>
     </div>
   </header>
@@ -622,9 +623,29 @@ function initQuickPage() {
   const syncLargeBtn = on => {
     btnLarge.classList.toggle("on", on);
     btnLarge.textContent = on ? "🔎 작게" : "🔍 크게";
+    btnLarge.setAttribute("aria-pressed", String(on));
+  };
+  const syncHCBtn = on => {
+    btnHC.classList.toggle("on", on);
+    btnHC.textContent = on ? "🌙 대비" : "☀️ 대비";
+    btnHC.setAttribute("aria-pressed", String(on));
   };
   const syncColorScheme = () => {
     document.documentElement.style.colorScheme = document.body.classList.contains("hc") ? "dark" : "light";
+  };
+  const applyDisplayPrefs = () => {
+    let largeOn = false, hcOn = false;
+    try {
+      largeOn = localStorage.getItem("kec_large") === "1";
+      hcOn = localStorage.getItem("kec_hc") === "1";
+    } catch (e) {}
+    document.body.classList.toggle("large", largeOn);
+    document.documentElement.classList.toggle("big", largeOn);
+    syncLargeBtn(largeOn);
+    document.body.classList.toggle("hc", hcOn);
+    document.documentElement.classList.toggle("hc", hcOn);
+    syncHCBtn(hcOn);
+    syncColorScheme();
   };
 
   btnLarge.onclick = () => {
@@ -638,7 +659,7 @@ function initQuickPage() {
   btnHC.onclick = () => {
     const on = document.body.classList.toggle("hc");
     document.documentElement.classList.toggle("hc", on);
-    btnHC.classList.toggle("on", on);
+    syncHCBtn(on);
     syncColorScheme();
     try { localStorage.setItem("kec_hc", on ? "1" : "0"); } catch (e) {}
   };
@@ -647,19 +668,14 @@ function initQuickPage() {
   glossBg.addEventListener("click", e => { if (e.target === glossBg) glossBg.classList.remove("open"); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") glossBg.classList.remove("open"); });
 
-  try {
-    if (localStorage.getItem("kec_large") === "1") {
-      document.body.classList.add("large");
-      document.documentElement.classList.add("big");
-      syncLargeBtn(true);
+  applyDisplayPrefs();
+  window.addEventListener("storage", e => {
+    if (e.key === "kec_hc" || e.key === "kec_large" || e.key === null) {
+      applyDisplayPrefs();
+      lockStoryHeights();
+      notifyParentHeight();
     }
-    if (localStorage.getItem("kec_hc") === "1") {
-      document.body.classList.add("hc");
-      document.documentElement.classList.add("hc");
-      btnHC.classList.add("on");
-      syncColorScheme();
-    }
-  } catch (e) {}
+  });
 
   lockStoryHeights();
   let _rzTimer;
@@ -673,16 +689,36 @@ initQuickPage();
 
 <script>
 (function initAllButtonWaves(){
-  document.addEventListener("pointerdown", e => {
-    const el = e.target && e.target.closest ? e.target.closest(".card-head, .reset-btn, .opt, .next-btn, .gloss-close") : null;
-    if (!el) return;
-    const target = el.classList.contains("card-head") ? el.closest(".card") : el;
-    if (!target || !target.classList) return;
+  const WAVE_SEL = ".card-head, .reset-btn, .opt, .next-btn, .gloss-close";
+  const MOVE_LIMIT = 8;
+  let pending = null;
+  const fireWave = target => {
     target.classList.remove("is-wave");
     void target.offsetWidth;
     target.classList.add("is-wave");
     clearTimeout(target._waveT);
     target._waveT = setTimeout(() => target.classList.remove("is-wave"), 460);
+  };
+  document.addEventListener("pointerdown", e => {
+    if (e.isPrimary === false) return;
+    const el = e.target && e.target.closest ? e.target.closest(WAVE_SEL) : null;
+    if (!el) return;
+    const target = el.classList.contains("card-head") ? el.closest(".card") : el;
+    if (!target || !target.classList) return;
+    pending = { id: e.pointerId, x: e.clientX, y: e.clientY, target };
+  }, { passive: true });
+  document.addEventListener("pointermove", e => {
+    if (!pending || e.pointerId !== pending.id) return;
+    if (Math.hypot(e.clientX - pending.x, e.clientY - pending.y) >= MOVE_LIMIT) pending = null;
+  }, { passive: true });
+  document.addEventListener("pointerup", e => {
+    if (!pending || e.pointerId !== pending.id) return;
+    const p = pending;
+    pending = null;
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < MOVE_LIMIT) fireWave(p.target);
+  }, { passive: true });
+  document.addEventListener("pointercancel", e => {
+    if (pending && e.pointerId === pending.id) pending = null;
   }, { passive: true });
 })();
 </script>
