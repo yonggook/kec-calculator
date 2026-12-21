@@ -1234,17 +1234,24 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   100%{ opacity:0; transform:scale(3.6); }
 }
 .coach-badge{
-  position:fixed; padding:5px 11px; border-radius:999px;
-  background:linear-gradient(180deg,#1e3f76 0%,#0f2342 100%);
-  color:#ffffff; font-size:.76rem; font-weight:800; letter-spacing:-.01em; white-space:nowrap;
-  border:1px solid rgba(255,255,255,.22);
-  box-shadow:0 8px 20px rgba(15,35,66,.30), inset 0 1px 0 rgba(255,255,255,.28);
+  position:fixed; padding:8px 15px; border-radius:999px;
+  background:rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  color:#0f2342; font-size:.94rem; font-weight:800; letter-spacing:-.015em; white-space:nowrap;
+  border:1.5px solid #2563eb;
+  box-shadow:0 8px 22px rgba(37,99,235,.16), inset 0 1px 0 rgba(255,255,255,.85);
   transition:top .55s cubic-bezier(.22,1,.36,1), left .55s cubic-bezier(.22,1,.36,1), opacity .22s ease;
   opacity:0;
 }
 .coach-badge.show{ opacity:1; }
 body.th-dark .coach-ring{ border-color:#60a5fa; }
 body.th-dark .coach-ripple{ border-color:#60a5fa; background:rgba(96,165,250,.22); }
+body.th-dark .coach-badge{
+  background:rgba(15,23,42,.90);
+  color:#f8fafc;
+  border-color:#60a5fa;
+  box-shadow:0 10px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+}
 
 /* === Compact 2-Row Mobile Sticky HUD + Conditional Wire Auto-Scroll === */
 .mob-sr-hide{ display:none !important; }
