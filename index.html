@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>KEC 배선설계 v2.75</title>
+<title>🌱 배선설계 v2.75</title>
 <style>
   :root{
     --bg:#eef2f8;
@@ -122,7 +122,12 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   padding:11px 16px; background:#0f2342; color:#ffffff;
 }
 .rep-toolbar-title{ font-size:.94rem; font-weight:800; letter-spacing:-.01em; }
-.rep-toolbar-btns{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.rep-toolbar-btns{ display:flex; align-items:center; gap:6px; flex-wrap:nowrap; }
+@media (max-width:480px){
+  .rep-toolbar{ padding:10px 12px; gap:6px; }
+  .rep-toolbar-btns{ width:100%; gap:5px; }
+  .rep-toolbar-btns .rep-tbtn{ flex:1 1 0; min-width:0; padding:7px 4px; font-size:.8rem; text-align:center; white-space:nowrap; }
+}
 .rep-tbtn{
   border:1px solid rgba(255,255,255,.32); background:rgba(255,255,255,.14); color:#ffffff;
   border-radius:9px; padding:7px 12px; min-height:38px; font:inherit; font-size:.8rem; font-weight:700;
@@ -263,7 +268,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .rep-official .rep-tbl.gate th, .rep-official .rep-tbl.gate td{ border:1px solid #cbd5e1; padding:5px 7px; }
 .rep-official .rep-tbl.gate th:first-child, .rep-official .rep-tbl.gate td:first-child{ border-left:none; }
 .rep-official .rep-tbl.gate th:last-child, .rep-official .rep-tbl.gate td:last-child{ border-right:none; }
-.rep-official .rep-tbl.gate th{ background:#f8fafc; color:#0f172a; }
+.rep-official .rep-tbl.gate th{ background:#eef2f7; color:#0f172a; }
 .rep-official .rep-chk-list{ gap:3px; padding-left:4px; }
 .rep-official .rep-chk-list li{ padding:1px 0; background:transparent; border:none; border-radius:0; font-size:.84rem; line-height:1.58; }
 .rep-official .rep-chk-box{ color:#0f172a; }
@@ -334,7 +339,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .rep-official .rep-item-t{ display:block; font-weight:700; color:#0f172a; margin-bottom:1px; }
 .rep-official .rep-item-b{ display:block; padding-left:10px; color:#1e293b; }
 .rep-official .rep-meta-tbl th{ background:#ffffff !important; font-weight:700; }
-.rep-official .rep-sum-cell .rk{ background:#ffffff !important; }
+.rep-official .rep-sum-cell .rk{ background:#eef2f7 !important; }
 .rep-official .rep-tbl.ref{ border:1px solid #94a3b8; border-top:1.5px solid #0f172a; border-bottom:1.5px solid #0f172a; }
 .rep-official .rep-tbl.ref th{ background:#ffffff !important; color:#0f172a; font-weight:700; }
 .rep-official .rep-tbl.ref th.hi-col{ background:#fefce8 !important; }
@@ -426,10 +431,12 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .rep-toolbar{ display:none !important; }
   .rep-foot{ display:block !important; margin-top:14px; padding-top:8px; border-top:1px solid #cbd5e1; font-size:7.8pt; color:#475569; line-height:1.45; break-inside:avoid; page-break-inside:avoid; }
   .rep-body{ padding:0 !important; font-size:11.5px !important; }
-  .rep-simple .rep-sec{ margin-bottom:8px !important; }
-  .rep-simple .rep-sec-h{ margin-bottom:4px !important; }
-  .rep-simple .rep-list li{ margin-bottom:2px !important; line-height:1.42 !important; }
-  .rep-simple .rep-final-box{ margin-top:8px !important; padding:8px 11px !important; }
+  .rep-simple .rep-sec{ margin-bottom:6px !important; }
+  .rep-simple .rep-sec-h{ margin-bottom:3px !important; padding-bottom:2px !important; }
+  .rep-simple .rep-lead{ margin:2px 0 4px !important; }
+  .rep-simple .rep-list li{ margin-bottom:1.5px !important; line-height:1.36 !important; }
+  .rep-simple .rep-final-box{ margin-top:6px !important; padding:7px 10px !important; }
+  .rep-simple .rep-foot{ margin-top:8px !important; padding-top:5px !important; }
   .rep-official .rep-meta-tbl{ margin:0 0 7px !important; font-size:8.5pt !important; }
   .rep-official .rep-meta-tbl th, .rep-official .rep-meta-tbl td{ padding:3px 6px !important; }
   .rep-official .rep-sum-card{ margin:6px 0 8px !important; }
@@ -599,24 +606,32 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .hero{
     display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 14px;
     padding:15px 18px; margin-bottom:14px; border-radius:var(--radius);
-    background:linear-gradient(135deg,#0f2342,#1b3b6f); color:#ffffff;
-    box-shadow:0 6px 20px rgba(15,35,66,.20);
+    background:linear-gradient(180deg, #1e3f76 0%, #142d57 58%, #0c1d3b 100%); color:#ffffff;
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:0 10px 26px rgba(15,35,66,.26), 0 3px 8px rgba(15,35,66,.16), inset 0 1.5px 0 rgba(255,255,255,.20), inset 0 -2px 0 rgba(0,0,0,.24);
   }
   body.th-dark .hero{
-    background:linear-gradient(135deg,#091428,#152a4d);
-    box-shadow:0 6px 22px rgba(0,0,0,.45), inset 0 0 0 1px rgba(56,189,248,.22);
+    background:linear-gradient(180deg, #172f57 0%, #0e1f3d 60%, #081226 100%);
+    border:1px solid rgba(56,189,248,.22);
+    box-shadow:0 10px 28px rgba(0,0,0,.55), inset 0 1.5px 0 rgba(147,197,253,.18), inset 0 -2px 0 rgba(0,0,0,.35);
   }
   .hero-title{ display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; }
   .hero h1{ margin:0; font-size:1.45rem; font-weight:800; letter-spacing:-.03em; line-height:1.18; white-space:nowrap; color:#ffffff; }
   .hero p{ margin:0; font-size:.82rem; font-weight:600; color:#bfdbfe; white-space:nowrap; }
   .hero-actions{ display:flex; align-items:center; gap:8px; flex-shrink:0; margin-left:auto; }
   .reset-btn{
-    border:1px solid rgba(255,255,255,.32); background:rgba(255,255,255,.12); color:#ffffff;
-    border-radius:10px; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer;
-    min-height:40px; padding:8px 12px; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
-    transition:background .14s ease, color .14s ease;
+    border:1px solid rgba(255,255,255,.28);
+    background:linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.08) 100%); color:#ffffff;
+    border-radius:11px; font:inherit; font-size:13px; font-weight:700; cursor:pointer;
+    width:74px; height:40px; min-height:40px; padding:0; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
+    box-shadow:0 2px 6px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.18);
+    transition:background .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease, border-color .15s ease;
   }
-  .reset-btn:hover, .reset-btn.on{ background:#ffffff; color:#0f2342; border-color:#ffffff; }
+  .reset-btn:hover, .reset-btn.on{
+    background:linear-gradient(180deg, #ffffff 0%, #edf3fb 100%); color:#0f2342; border-color:#ffffff;
+    box-shadow:0 4px 12px rgba(0,0,0,.26), inset 0 1px 0 #ffffff; transform:translateY(-1px);
+  }
+  .reset-btn:active{ transform:translateY(0) scale(.97); }
 @media (max-width:400px){
   .hero{ padding:15px 12px; }
   .hero-actions{ width:100%; margin-left:0; gap:4px; flex-wrap:wrap; }
@@ -669,53 +684,62 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 
   /* Quick Sample Preset Strip */
   .preset-bar{
-    display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:12px;
+    padding:4px; border-radius:16px; background:#e7edf6;
+    border:1px solid rgba(15,35,66,.07); box-shadow:inset 0 1px 2px rgba(15,35,66,.07);
   }
   .preset-bar .opt{
     display:inline-flex; align-items:center; justify-content:center; gap:6px;
-    padding:10px 8px; border-radius:14px; min-height:44px;
-    background:#ffffff; color:#475569;
-    border:1.5px solid #cbd5e1; box-shadow:0 1px 3px rgba(15,35,66,.04);
+    padding:9px 8px; border-radius:12px; min-height:40px;
+    background:transparent; color:#475569;
+    border:1px solid transparent; box-shadow:none;
     font-size:.88rem; font-weight:700; letter-spacing:-.015em;
+    transition:background .16s ease, color .16s ease, box-shadow .16s ease, border-color .16s ease;
   }
   .preset-bar .opt:hover{
-    background:#f8fafd; color:#0f2342; border-color:#7c96bd;
+    background:rgba(255,255,255,.55); color:#0f2342; border-color:transparent;
   }
   .preset-bar .opt svg{ width:20px; height:20px; flex-shrink:0; display:block; }
   .preset-bar .opt.on{
-    background:#eaf0f8; color:#0f2342;
-    border:2px solid #1b3b6f; box-shadow:0 3px 10px rgba(27,59,111,.15); font-weight:800;
+    background:#ffffff; color:#0f2342;
+    border:1px solid rgba(15,35,66,.08);
+    box-shadow:0 2px 6px rgba(15,35,66,.12), 0 1px 2px rgba(15,35,66,.06); font-weight:800;
   }
   .preset-bar .opt svg{ width:17px; height:17px; flex-shrink:0; display:block; }
+  body.th-dark .preset-bar{
+    background:#0f192b; border:1px solid #2b3c57; box-shadow:inset 0 1px 3px rgba(0,0,0,.4);
+  }
   body.th-dark .preset-bar .opt{
-    background:#17253d; color:#e2e8f0;
-    border:1.5px solid #475569; box-shadow:none;
+    background:transparent; color:#cbd5e1;
+    border:1px solid transparent; box-shadow:none;
   }
   body.th-dark .preset-bar .opt:hover{
-    background:#1e3150; color:#ffffff; border-color:#60a5fa;
+    background:rgba(255,255,255,.07); color:#ffffff; border-color:transparent;
   }
   body.th-dark .preset-bar .opt.on{
     background:#1e3a5f; color:#ffffff;
-    border:2px solid #60a5fa; box-shadow:0 4px 14px rgba(96,165,250,.26);
+    border:1px solid #60a5fa; box-shadow:0 2px 8px rgba(0,0,0,.35);
   }
-  .action-bar{
-    display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:2px; margin-bottom:12px;
+    .action-bar{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:4px; margin-bottom:14px;
+    padding:4px; border-radius:16px; background:#e7edf6;
+    border:1px solid rgba(15,35,66,.07); box-shadow:inset 0 1px 2px rgba(15,35,66,.07);
   }
   .action-bar .act-btn{
     display:inline-flex; align-items:center; justify-content:center; gap:6px;
-    padding:10px 8px; border-radius:14px; min-height:44px; cursor:pointer; font:inherit; outline:none; white-space:nowrap;
-    background:#ffffff; color:#334155;
-    border:1.5px solid #cbd5e1; box-shadow:0 1px 3px rgba(15,35,66,.04);
+    padding:9px 8px; border-radius:12px; min-height:40px; cursor:pointer; font:inherit; outline:none; white-space:nowrap;
+    background:rgba(255,255,255,.45); color:#334155;
+    border:1px solid transparent; box-shadow:none;
     font-size:.88rem; font-weight:700; letter-spacing:-.015em;
-    transition:background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+    transition:background .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
   }
   .action-bar .act-btn.is-blocked{ opacity:.42 !important; cursor:not-allowed !important; filter:grayscale(.5); }
-  .action-bar .act-btn.is-blocked:hover{ transform:none !important; box-shadow:none !important; }
+  .action-bar .act-btn.is-blocked:hover{ transform:none !important; box-shadow:none !important; background:rgba(255,255,255,.45) !important; }
   .action-bar .act-btn:hover{
-    background:#f4f7fc; color:#0f2342; border-color:#7c96bd;
-    box-shadow:0 2px 8px rgba(15,35,66,.07);
+    background:#ffffff; color:#0f2342; border-color:rgba(15,35,66,.08);
+    box-shadow:0 2px 6px rgba(15,35,66,.12), 0 1px 2px rgba(15,35,66,.06);
   }
-  .action-bar .act-btn:active{ transform:scale(.98); }
+  .action-bar .act-btn:active{ transform:scale(.98); background:#ffffff; box-shadow:0 1px 2px rgba(15,35,66,.08); }
   .action-bar .act-btn.pri{
     background:#eaf0f8; color:#0f2342;
     border:2px solid #1b3b6f; box-shadow:0 3px 10px rgba(27,59,111,.13); font-weight:800;
@@ -724,12 +748,16 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
     background:#1b3b6f; color:#ffffff;
   }
   .action-bar .act-btn svg{ width:20px; height:20px; flex-shrink:0; display:block; }
+  body.th-dark .action-bar{
+    background:#0f192b; border:1px solid #2b3c57; box-shadow:inset 0 1px 3px rgba(0,0,0,.4);
+  }
   body.th-dark .action-bar .act-btn{
-    background:#17253d; color:#e2e8f0;
-    border:1.5px solid #475569; box-shadow:none;
+    background:rgba(255,255,255,.04); color:#cbd5e1;
+    border:1px solid transparent; box-shadow:none;
   }
   body.th-dark .action-bar .act-btn:hover{
-    background:#1e3150; color:#ffffff; border-color:#60a5fa;
+    background:#1e3a5f; color:#ffffff; border-color:#60a5fa;
+    box-shadow:0 2px 8px rgba(0,0,0,.35);
   }
   body.th-dark .action-bar .act-btn.pri{
     background:#1e3a5f; color:#ffffff; border:2px solid #60a5fa;
@@ -741,19 +769,20 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   }
 
   /* Step Cards */
-  .card{ background:var(--surface); border-radius:var(--radius); border:2px solid #1b3b6f; box-shadow:var(--shadow); margin-bottom:12px; overflow:hidden; transition:background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
-  .card:not(.open){ background:linear-gradient(180deg, #ffffff 0%, #eef3fa 100%); border:1.5px solid #c5d2e4; box-shadow:0 3px 8px rgba(15,35,66,.08), 0 1px 2px rgba(15,35,66,.06), inset 0 1px 0 rgba(255,255,255,.95); }
-  .card:not(.open):hover{ background:linear-gradient(180deg, #ffffff 0%, #e7eef8 100%); border-color:#8fa6c7; box-shadow:0 6px 14px rgba(15,35,66,.12), 0 2px 4px rgba(15,35,66,.06), inset 0 1px 0 #ffffff; transform:translateY(-1px); }
+  .card{ background:var(--surface); border-radius:var(--radius); border:2px solid #1b3b6f; box-shadow:0 12px 28px rgba(15,35,66,.16), 0 4px 10px rgba(27,59,111,.10), 0 0 0 1px rgba(27,59,111,.06); margin-bottom:14px; overflow:hidden; transition:background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+  .card:not(.open){ background:linear-gradient(180deg, #ffffff 0%, #f5f8fd 62%, #e7eef8 100%); border:1.5px solid #b6c6de; box-shadow:0 6px 14px rgba(15,35,66,.12), 0 2px 4px rgba(15,35,66,.08), inset 0 1.5px 0 #ffffff, inset 0 -2px 0 rgba(15,35,66,.07); }
+  .card:not(.open):hover{ background:linear-gradient(180deg, #ffffff 0%, #eff4fc 60%, #e0eaf7 100%); border-color:#7c96bd; box-shadow:0 10px 22px rgba(15,35,66,.16), 0 3px 6px rgba(15,35,66,.09), inset 0 1.5px 0 #ffffff, inset 0 -2px 0 rgba(27,59,111,.11); transform:translateY(-2px); }
+  .card:not(.open):active{ transform:translateY(0) scale(.992); box-shadow:0 2px 5px rgba(15,35,66,.10), inset 0 1px 3px rgba(15,35,66,.08); }
   .card:not(.open) .stitle{ color:#334155; }
-  .card.open .card-head{ background:#f4f7fc; border-bottom:1px solid #d7e2f1; }
+  .card.open .card-head{ background:linear-gradient(180deg, #ffffff 0%, #eef3fb 100%); border-bottom:1px solid #cfdced; box-shadow:inset 0 1.5px 0 #ffffff, 0 1px 3px rgba(15,35,66,.05); }
   .card.open .stitle{ color:#0f2342; }
   .card.open .ssum{ color:#1b3b6f; font-weight:700; }
-  body.th-dark .card{ background:#132036; border:2px solid #60a5fa; box-shadow:0 8px 28px rgba(0,0,0,.45); }
-  body.th-dark .card.open .card-head{ background:#1d3050; border-bottom:1px solid #3b5278; }
+  body.th-dark .card{ background:#132036; border:2px solid #60a5fa; box-shadow:0 14px 32px rgba(0,0,0,.58), 0 4px 12px rgba(96,165,250,.18); }
+  body.th-dark .card.open .card-head{ background:linear-gradient(180deg, #253b60 0%, #1a2c4a 100%); border-bottom:1px solid #3b5278; box-shadow:inset 0 1.5px 0 rgba(255,255,255,.12), 0 1px 4px rgba(0,0,0,.28); }
   body.th-dark .card.open .stitle{ color:#ffffff; }
   body.th-dark .card.open .ssum{ color:#93c5fd; }
-  body.th-dark .card:not(.open){ background:linear-gradient(180deg, #1d2e4a 0%, #152238 100%); border:1.5px solid #475569; box-shadow:0 4px 12px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.08); }
-  body.th-dark .card:not(.open):hover{ background:linear-gradient(180deg, #233758 0%, #1a2a44 100%); border-color:#60a5fa; box-shadow:0 6px 16px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.12); transform:translateY(-1px); }
+  body.th-dark .card:not(.open){ background:linear-gradient(180deg, #213454 0%, #172640 65%, #111d33 100%); border:1.5px solid #4b6182; box-shadow:0 6px 16px rgba(0,0,0,.44), 0 2px 4px rgba(0,0,0,.32), inset 0 1.5px 0 rgba(255,255,255,.11), inset 0 -2px 0 rgba(0,0,0,.28); }
+  body.th-dark .card:not(.open):hover{ background:linear-gradient(180deg, #283f64 0%, #1c2e4d 65%, #15233c 100%); border-color:#60a5fa; box-shadow:0 10px 22px rgba(0,0,0,.52), 0 3px 6px rgba(0,0,0,.36), inset 0 1.5px 0 rgba(255,255,255,.15), inset 0 -2px 0 rgba(0,0,0,.32); transform:translateY(-2px); }
   body.th-dark .card:not(.open) .stitle{ color:#f1f5f9; }
   body.th-dark .card:not(.open) .ssum{ color:#cbd5e1; }
   .card-head{
@@ -801,18 +830,22 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
       display:flex;
       position:sticky; top:12px; left:auto; right:auto; bottom:auto; z-index:30;
       margin:0 0 12px; padding:11px 15px; border-radius:16px;
-      background:rgba(248,251,255,.97);
-      border:1.5px solid rgba(0,113,227,.28);
-      box-shadow:0 8px 24px rgba(15,23,42,.08);
+      background:linear-gradient(180deg, rgba(245,249,255,.88) 0%, rgba(232,242,255,.84) 100%);
+      backdrop-filter:saturate(180%) blur(14px);
+      -webkit-backdrop-filter:saturate(180%) blur(14px);
+      border:1.5px solid rgba(147,184,235,.68);
+      box-shadow:0 12px 28px rgba(15,35,66,.18), 0 4px 10px rgba(27,59,111,.10), inset 0 1.5px 0 rgba(255,255,255,.95);
       font-size:.82rem; font-weight:400; color:var(--ink); line-height:1.42;
       align-items:flex-start;
       height:112px; min-height:112px; max-height:112px; overflow-y:auto;
     }
     .global-guide-inner{ max-width:none; margin:0; }
     body.th-dark .global-guide{
-      background:rgba(15,23,42,.97);
-      border:1.5px solid rgba(56,189,248,.36);
-      box-shadow:0 10px 28px rgba(0,0,0,.5);
+      background:linear-gradient(180deg, rgba(22,41,71,.88) 0%, rgba(16,32,58,.86) 100%);
+      backdrop-filter:saturate(180%) blur(14px);
+      -webkit-backdrop-filter:saturate(180%) blur(14px);
+      border:1.5px solid rgba(96,165,250,.38);
+      box-shadow:0 14px 32px rgba(0,0,0,.60), inset 0 1px 0 rgba(147,197,253,.16);
     }
   }
 
@@ -964,7 +997,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
       background:var(--surface);
       border:2px solid #0f766e;
       border-radius:var(--radius);
-      box-shadow:0 12px 28px -6px rgba(15,35,66,.18), 0 4px 10px -2px rgba(15,35,66,.09);
+      box-shadow:0 14px 32px -4px rgba(15,35,66,.19), 0 5px 12px -2px rgba(15,35,66,.10), inset 0 1.5px 0 rgba(255,255,255,.95);
       padding:0; overflow:hidden;
       transition:border-color .18s ease, box-shadow .22s ease, transform .22s ease;
     }
@@ -979,12 +1012,13 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .side-head{
     display:flex; align-items:center; justify-content:space-between;
     margin:0; padding:13px 16px;
-    background:#eefaf7; border-bottom:1px solid #cceee5;
+    background:linear-gradient(180deg, #f4fdf9 0%, #dbf6eb 100%); border-bottom:1px solid #bfead9;
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95), 0 1px 3px rgba(15,35,66,.05);
     transition:background .18s ease, border-color .18s ease;
   }
-  .side-panel.is-tip .side-head{ background:#f0f9ff; border-bottom-color:#bae6fd; }
-  .side-panel.is-check .side-head{ background:#fffbeb; border-bottom-color:#fde68a; }
-  .side-panel.is-err .side-head{ background:#fef2f2; border-bottom-color:#fecaca; }
+  .side-panel.is-tip .side-head{ background:linear-gradient(180deg, #f4fbff 0%, #ddf1fe 100%); border-bottom-color:#bae6fd; }
+  .side-panel.is-check .side-head{ background:linear-gradient(180deg, #fffdf3 0%, #fef0c3 100%); border-bottom-color:#fde68a; }
+  .side-panel.is-err .side-head{ background:linear-gradient(180deg, #fff6f6 0%, #fde0e0 100%); border-bottom-color:#fecaca; }
   body.th-dark .side-head{ background:rgba(16,185,129,.12); border-bottom-color:rgba(52,211,153,.24); }
   body.th-dark .side-panel.is-tip .side-head{ background:rgba(56,189,248,.12); border-bottom-color:rgba(56,189,248,.24); }
   body.th-dark .side-panel.is-check .side-head{ background:rgba(245,158,11,.13); border-bottom-color:rgba(251,191,36,.26); }
@@ -1155,6 +1189,62 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .obs-tag-warn{ color:#b45309; font-weight:700; }
 .obs-tag-err{ color:#b91c1c; font-weight:700; }
 
+
+/* === 2-Step Non-Blocking Onboarding Hand/Ripple Coach === */
+#coachLayer{
+  position:fixed; inset:0; pointer-events:none; z-index:60;
+  opacity:.72; transition:opacity .28s ease;
+}
+#coachLayer.is-done{ opacity:0; }
+.coach-ring{
+  position:fixed; border-radius:16px;
+  border:2.5px solid #2563eb;
+  box-shadow:0 0 0 4px rgba(37,99,235,.16), 0 8px 24px rgba(37,99,235,.18);
+  transition:top .55s cubic-bezier(.22,1,.36,1), left .55s cubic-bezier(.22,1,.36,1), width .55s cubic-bezier(.22,1,.36,1), height .55s cubic-bezier(.22,1,.36,1), opacity .25s ease;
+  opacity:0;
+}
+.coach-ring.show{ opacity:1; animation:coachGlow 1.5s ease-in-out infinite; }
+@keyframes coachGlow{
+  0%,100%{ box-shadow:0 0 0 3px rgba(37,99,235,.16), 0 6px 18px rgba(37,99,235,.16); }
+  50%{ box-shadow:0 0 0 7px rgba(37,99,235,.22), 0 10px 26px rgba(37,99,235,.24); }
+}
+.coach-ptr{
+  position:fixed; width:44px; height:44px; margin:-6px 0 0 -12px;
+  transition:top .62s cubic-bezier(.22,1,.36,1), left .62s cubic-bezier(.22,1,.36,1), opacity .25s ease;
+  opacity:0;
+  filter:drop-shadow(0 6px 12px rgba(15,35,66,.32));
+}
+.coach-ptr.show{ opacity:1; }
+.coach-ptr svg{ width:100%; height:100%; display:block; transform-origin:35% 15%; }
+.coach-ptr.is-tap svg{ animation:coachTap .65s cubic-bezier(.22,1,.36,1); }
+@keyframes coachTap{
+  0%{ transform:scale(1) rotate(0deg); }
+  35%{ transform:scale(.82) rotate(-6deg) translateY(3px); }
+  70%{ transform:scale(1.04) rotate(0deg); }
+  100%{ transform:scale(1) rotate(0deg); }
+}
+.coach-ripple{
+  position:fixed; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%;
+  border:2.5px solid #2563eb; background:rgba(37,99,235,.18);
+  opacity:0; pointer-events:none;
+}
+.coach-ripple.go{ animation:coachRip .85s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes coachRip{
+  0%{ opacity:.92; transform:scale(.5); }
+  100%{ opacity:0; transform:scale(3.6); }
+}
+.coach-badge{
+  position:fixed; padding:5px 11px; border-radius:999px;
+  background:linear-gradient(180deg,#1e3f76 0%,#0f2342 100%);
+  color:#ffffff; font-size:.76rem; font-weight:800; letter-spacing:-.01em; white-space:nowrap;
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 8px 20px rgba(15,35,66,.30), inset 0 1px 0 rgba(255,255,255,.28);
+  transition:top .55s cubic-bezier(.22,1,.36,1), left .55s cubic-bezier(.22,1,.36,1), opacity .22s ease;
+  opacity:0;
+}
+.coach-badge.show{ opacity:1; }
+body.th-dark .coach-ring{ border-color:#60a5fa; }
+body.th-dark .coach-ripple{ border-color:#60a5fa; background:rgba(96,165,250,.22); }
 </style>
 </head>
 <body>
@@ -1193,8 +1283,8 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   <main class="wrap">
     <div class="hero">
       <a class="hero-title" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
-        <h1>KEC 배선설계</h1>
-        <p id="basisSub">구리 도체 · 기중 40℃ · 지중 30℃</p>
+        <h1>🌱 배선설계</h1>
+        <p id="basisSub">구리 도체</p>
       </a>
       <div class="hero-actions">
         <a class="reset-btn" id="btnQuickCheck" href="https://yonggook.github.io/kec-calculator/color.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;" title="KEC 현장 확인사항 열기" aria-label="KEC 현장 확인사항 열기">✅ 확인</a>
@@ -1705,7 +1795,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
         <div class="rep-toolbar-btns">
           <button class="rep-tbtn" id="btnRepEditMeta" type="button" style="display:none;">결재</button>
           <button class="rep-tbtn" id="btnRepPrint" type="button">인쇄</button>
-          <button class="rep-tbtn pri" id="btnRepPdf" type="button">PDF 저장</button>
+          <button class="rep-tbtn pri" id="btnRepPdf" type="button">PDF</button>
           <button class="rep-tbtn" id="btnRepClose" type="button">닫기</button>
         </div>
       </div>
@@ -3249,8 +3339,8 @@ function calculateKEC(cfg) {
       const cnt = isSharedEnclosure ? circN : 1;
       const oneCableA = Number((Math.PI * (cOD / 2) ** 2).toFixed(1));
       areaBreakdown.push({ name: `${cable.name} (${selected.size}㎟ 다심)`, od: cOD, oneArea: oneCableA, count: cnt, unit: "본", subArea: Number((cnt * Math.PI * (cOD / 2) ** 2).toFixed(1)) });
-      if (peInConduit) areaBreakdown.push({ name: `보호도체 PE (${pe.std}㎟)`, od: Number(peOD.toFixed(1)), oneArea: Number(peArea.toFixed(1)), count: 1, unit: "가닥", subArea: Number(peArea.toFixed(1)) });
-      else areaBreakdown.push({ name: `보호도체 PE (${pe.std}㎟ · 관 밖 단독노출)`, od: Number(peOD.toFixed(1)), oneArea: Number((Math.PI * (peOD / 2) ** 2).toFixed(1)), count: 0, unit: "가닥", subArea: 0 });
+      if (peInConduit) areaBreakdown.push({ name: `보호도체 PE (${pe.over300 ? "300㎟ 초과 · 별도 병렬 검토" : `${pe.std}㎟`})`, od: Number(peOD.toFixed(1)), oneArea: Number(peArea.toFixed(1)), count: 1, unit: "가닥", subArea: Number(peArea.toFixed(1)) });
+      else areaBreakdown.push({ name: `보호도체 PE (${pe.over300 ? "300㎟ 초과 · 별도 병렬 검토" : `${pe.std}㎟`} · 관 밖 단독노출)`, od: Number(peOD.toFixed(1)), oneArea: Number((Math.PI * (peOD / 2) ** 2).toFixed(1)), count: 0, unit: "가닥", subArea: 0 });
       wireArea = cnt * Math.PI * (cOD / 2) ** 2 + peArea;
       if (!peInConduit) {
         wireDesc = `${cable.name} ${cnt}본(외경 약 ${cOD}mm) · 접지선 ${pe.std}㎟ 1가닥은 관 밖 단독 포설`;
@@ -3271,8 +3361,8 @@ function calculateKEC(cfg) {
       wiresCount = totalPowerCnt + (peInConduit ? 1 : 0);
       const oneSingleA = Number((Math.PI * (sOD / 2) ** 2).toFixed(1));
       areaBreakdown.push({ name: `${cable.name} (${selected.size}㎟ ${cable.coreType === "single_cable" ? "단심 케이블" : "단심"})`, od: sOD, oneArea: oneSingleA, count: totalPowerCnt, unit: "가닥", subArea: Number((totalPowerCnt * Math.PI * (sOD / 2) ** 2).toFixed(1)) });
-      if (peInConduit) areaBreakdown.push({ name: `보호도체 PE (${pe.std}㎟)`, od: Number(peOD.toFixed(1)), oneArea: Number(peArea.toFixed(1)), count: 1, unit: "가닥", subArea: Number(peArea.toFixed(1)) });
-      else areaBreakdown.push({ name: `보호도체 PE (${pe.std}㎟ · 관 밖 단독노출)`, od: Number(peOD.toFixed(1)), oneArea: Number((Math.PI * (peOD / 2) ** 2).toFixed(1)), count: 0, unit: "가닥", subArea: 0 });
+      if (peInConduit) areaBreakdown.push({ name: `보호도체 PE (${pe.over300 ? "300㎟ 초과 · 별도 병렬 검토" : `${pe.std}㎟`})`, od: Number(peOD.toFixed(1)), oneArea: Number(peArea.toFixed(1)), count: 1, unit: "가닥", subArea: Number(peArea.toFixed(1)) });
+      else areaBreakdown.push({ name: `보호도체 PE (${pe.over300 ? "300㎟ 초과 · 별도 병렬 검토" : `${pe.std}㎟`} · 관 밖 단독노출)`, od: Number(peOD.toFixed(1)), oneArea: Number((Math.PI * (peOD / 2) ** 2).toFixed(1)), count: 0, unit: "가닥", subArea: 0 });
       wireArea = totalPowerCnt * Math.PI * (sOD / 2) ** 2 + peArea;
       const corePrefix = cable.coreType === "single_cable" ? "단심 케이블" : "단심";
       if (!peInConduit) {
@@ -5548,7 +5638,7 @@ function syncUI() {
   const setH = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
   setT("basisSub", (st.zone === "ug" && Boolean(document.getElementById("chkUg20")?.checked))
     ? "구리 도체 · 지중 20℃ 검사기준"
-    : "구리 도체 · 기중 40℃ · 지중 30℃");
+    : "구리 도체");
 
   const liveAlerts = getActiveAlerts();
   const manNotes = [];
@@ -6358,13 +6448,13 @@ function buildCausalReportHtml(mode) {
     const ugObj = res.grpInfo.tableObj;
     const ugKeys = Object.keys(ugObj);
     const ugCols = Object.keys(ugObj[ugKeys[0]] || {}).map(Number).sort((a, b) => a - b);
-    const ugMatchCol = ugCols.reduce((prev, c) => (effCircPdf >= c ? c : prev), ugCols[0] || 1);
+    const ugMatchCol = ugCols.find(c => c >= effCircPdf) ?? ugCols[ugCols.length - 1] ?? 1;
     const ugActiveKey = res.grpInfo.key;
     const ugCapRef = res.grpInfo.mode === "d2"
-      ? "KESC 표 240-6 · KS C IEC 60364-5-52 표 B.52.18 (지중 직접 매설)"
+      ? "KESC 표 240-7 · KS C IEC 60364-5-52 표 B.52.18 (지중 직접 매설)"
       : (res.grpInfo.mode === "d1_single"
-        ? "KESC 표 240-7 · KS C IEC 60364-5-52 표 B.52.19 B (지중 관로·단심)"
-        : "KESC 표 240-7 · KS C IEC 60364-5-52 표 B.52.19 A (지중 관로·다심)");
+        ? "KESC 표 240-8 B · KS C IEC 60364-5-52 표 B.52.19 B (지중 관로·단심)"
+        : "KESC 표 240-8 A · KS C IEC 60364-5-52 표 B.52.19 A (지중 관로·다심)");
     grpTableHtml = `
     <div class="rep-ref-cap" style="margin-top:0;">지중 다회로 집합감소계수 기준표 <span>(${ugCapRef})</span></div>
     <table class="rep-tbl ref">
@@ -6771,7 +6861,7 @@ function buildCausalReportHtml(mode) {
       if (ampMinCand.condCo2 === false) upReasons.push("과부하 보호협조(I₂ ≤ 1.45×I_Z)");
       if (ampMinCand.condVd === false) upReasons.push(`전압강하 허용 한도(${res.maxVdrop}%)`);
       if (ampMinCand.condScThermal === false) upReasons.push(`단락 열적내량(최소 ${res.sc ? res.sc.minSize : "-"}㎟ · 아래 5-2 (3) 단락 열적내량 검증 참조)`);
-      if (ampMinCand.condAmpIB === false && res.effectiveIB > res.IB + 0.05) upReasons.push(`고조파 중성선 전류(I_N ${res.effectiveIB.toFixed(1)}A) 충족`);
+      if (ampMinCand.condAmpIB === false && res.effectiveIB > res.IB + 0.05) upReasons.push(`고조파 중성선 전류(I_N ${res.effectiveIB.toFixed(1)}A)`);
       if (!upReasons.length) upReasons.push("후행 검증 조건");
     }
     ampPickWhyHtml = `아래 기준표의 <strong>${methodLbl}</strong> 열에서 ${reqI0Val} A 이상을 충족하는 허용전류 최소 규격은 <strong>${ampMinCand.size} ㎟ (${ampMinCand.baseA} A)</strong>이나, <strong>${upReasons.join(" · ")}</strong> 충족을 위해 <strong>${sel.size} ㎟ (기준 허용전류 ${sel.baseA} A)</strong>으로 상향 선정하였습니다.`;
@@ -6798,7 +6888,7 @@ function buildCausalReportHtml(mode) {
        <div class="rep-eq-line">적용 계수 ${fDetailList} → <strong>종합 ${fTotStr}</strong>${parNVal > 1 ? ` · <strong>${parNVal}병렬</strong>` : ""}</div>
        <div class="rep-eq-line">${isYdBrPdf ? "분기 차단기 정격(I<sub>n</sub>/√3)" : "차단기 정격전류(I<sub>n</sub>)"} ≤ 감소 전 허용전류(I<sub>0</sub>) × (${fSymDen})</div>
        <div class="rep-eq-why" style="margin-top:3px;">그러므로 ${parNVal > 1 ? "전선 1가닥당 " : ""}감소 전 필요한 허용전류(I<sub>0</sub>)는 다음과 같습니다.</div>
-       <div class="rep-eq-line">⇒ ${frac(inSymTop, fSymDen)} = ${frac(inNumTop, fNumDen)} = ${frac(inNumTop, fTotDen)} = <strong>${reqI0Val} A ≤ I<sub>0</sub></strong></div>`
+       <div class="rep-eq-line">⇒ ${frac(inSymTop, fSymDen)} = ${frac(inNumTop, fNumDen)} = ${frac(inNumTop, fTotDen)} = <strong>${reqI0Val} A ≤ I<sub>0</sub></strong></div>${valid && res.effectiveIB > res.IB + 0.05 && res.totalFactor > 0 ? `<div class="rep-eq-line">⇒ 고조파 중성선 기준 필요 허용전류(I<sub>0,N</sub>) ≥ ${frac("I<sub>N</sub>", fSymDen)} = ${frac(`${res.effectiveIB.toFixed(1)} A`, fNumDen)} = <strong>${(res.effectiveIB / (res.totalFactor * parNVal)).toFixed(1)} A</strong></div>` : ""}`
     ) +
     boxPart("5-1. 허용전류 역산 — (2) 전선 굵기 선정 (기준 허용전류표 대조)",
       `<div class="rep-eq-why">${ampPickWhyHtml}</div>`
@@ -7984,6 +8074,7 @@ document.getElementById("btnBig").addEventListener("click", function() {
   const on = document.documentElement.classList.toggle("big");
   this.classList.toggle("on", on);
   this.textContent = on ? "🔍 보통" : "🔍 크게";
+  try { localStorage.setItem("kec_large", on ? "1" : "0"); } catch (e) {}
 });
 
 let _activePresetSnap = null;
@@ -8171,6 +8262,11 @@ function getGroupingSentence() {
     return "주변에 다른 회로 없이 1회로만 단독으로 지나갑니다.";
   }
   if (st.route === "wall_conduit" || st.route === "insulated_wall") {
+    if (st.cg === "shared") {
+      return p > 1
+        ? `큰 관 1개 안에 내 회로 ${p}병렬${others > 0 ? `과 타 ${others}회로(총 ${tot}회로)를` : "을"} 함께 넣습니다. (1관 합입)`
+        : `큰 관 1개 안에 ${n}회로를 전부 넣습니다. (1관 합입)`;
+    }
     if (p > 1) {
       return others === 0
         ? `내 회로를 ${p}병렬로 나눠 배관 ${p}개에 나눠 매입합니다.`
@@ -8203,6 +8299,11 @@ function getGroupingSentence() {
       d1_500: "50cm 간격으로 띄워",
       d1_1000: "1m 간격으로 띄워"
     }[st.layout] || "나란히";
+    if (st.cg === "shared") {
+      return p > 1
+        ? `ELP관 1개 안에 내 회로 ${p}병렬${others > 0 ? `과 타 ${others}회로(총 ${tot}회로)를` : "을"} 함께 넣습니다. (1관 합입)`
+        : `ELP관 1개 안에 ${n}회로를 전부 넣습니다. (1관 합입)`;
+    }
     if (p > 1) {
       return others === 0
         ? `내 회로를 ${p}병렬로 나눠 ELP관 ${p}개를 ${gap} 나란히 묻습니다.`
@@ -8537,6 +8638,26 @@ const HARM_GUIDE = {
 bindExplain("selHarm", "guide3", el => HARM_GUIDE[el.value] || `고조파 ${el.selectedOptions[0]?.textContent || el.value} 기준입니다.`, ["focus", "change"]);
 
 setGuide("guide1", GUIDE.bldg.biz);
+function applySharedDisplayPrefs() {
+  try {
+    const bigOn = localStorage.getItem("kec_large") === "1";
+    const bigBtn = document.getElementById("btnBig");
+    document.documentElement.classList.toggle("big", bigOn);
+    if (bigBtn) {
+      bigBtn.classList.toggle("on", bigOn);
+      bigBtn.textContent = bigOn ? "🔍 보통" : "🔍 크게";
+    }
+    const hcOn = localStorage.getItem("kec_hc") === "1";
+    const darkBtn = document.getElementById("btnDark");
+    document.documentElement.classList.toggle("th-dark", hcOn);
+    document.body.classList.toggle("th-dark", hcOn);
+    if (darkBtn) {
+      darkBtn.classList.toggle("on", hcOn);
+      darkBtn.setAttribute("aria-pressed", String(hcOn));
+      darkBtn.textContent = hcOn ? "🌙 대비 중" : "☀️ 대비";
+    }
+  } catch (e) {}
+}
 document.getElementById("btnDark").addEventListener("click", function() {
   const on = !document.documentElement.classList.contains("th-dark");
   document.documentElement.classList.toggle("th-dark", on);
@@ -8544,6 +8665,11 @@ document.getElementById("btnDark").addEventListener("click", function() {
   this.classList.toggle("on", on);
   this.setAttribute("aria-pressed", String(on));
   this.textContent = on ? "🌙 대비 중" : "☀️ 대비";
+  try { localStorage.setItem("kec_hc", on ? "1" : "0"); } catch (e) {}
+});
+applySharedDisplayPrefs();
+window.addEventListener("storage", e => {
+  if (e.key === "kec_hc" || e.key === "kec_large") applySharedDisplayPrefs();
 });
 
 const glossBg = document.getElementById("glossarySheetBg");
@@ -8621,6 +8747,132 @@ if (discEl && KEC_DATA && KEC_DATA.meta) {
 renderRoutes();
 syncUI();
 _appBooted = true;
+</script>
+
+<script>
+(function initTwoStepCoach(){
+  const layer = document.createElement("div");
+  layer.id = "coachLayer";
+  layer.setAttribute("aria-hidden", "true");
+  layer.innerHTML =
+    '<div class="coach-ring" id="coachRing"></div>' +
+    '<div class="coach-ripple" id="coachRip"></div>' +
+    '<div class="coach-badge" id="coachBadge"></div>' +
+    '<div class="coach-ptr" id="coachPtr">' +
+      '<svg viewBox="0 0 32 32" fill="none">' +
+        '<path d="M12.5 4.5a2.2 2.2 0 0 1 4.4 0V13h1.6a2 2 0 0 1 2 2v.4h1.3a2 2 0 0 1 2 2v.7h1.1a2 2 0 0 1 2 2v2.4c0 4.2-2.9 7.2-7.1 7.2h-4.1c-2.6 0-4.8-1.1-6.2-3.2l-3.4-5.1a2.1 2.1 0 0 1 .7-2.9c1-.6 2.3-.4 3.1.5l2.5 2.7V4.5Z" fill="#ffffff" stroke="#0f2342" stroke-width="2" stroke-linejoin="round"/>' +
+      '</svg>' +
+    '</div>';
+
+  let active = true;
+  let timer = null;
+  let stepIdx = 0;
+
+  function onInteract(e) {
+    if (!active) return;
+    if (e.type === "pointerdown") {
+      const target = e.target;
+      if (!target || !target.closest || !target.closest("button, a, input, select, label")) return;
+    }
+    stopCoach();
+  }
+
+  function stopCoach() {
+    if (!active) return;
+    active = false;
+    clearTimeout(timer);
+    layer.classList.add("is-done");
+    setTimeout(() => { if (layer.parentNode) layer.remove(); }, 300);
+    window.removeEventListener("pointerdown", onInteract, true);
+    window.removeEventListener("keydown", onInteract, true);
+    window.removeEventListener("resize", placeStep);
+    window.removeEventListener("scroll", placeStep);
+  }
+
+  function getTargets() {
+    const bldg = document.querySelector('#grpBldg .opt[data-val="motor"]') || document.getElementById("grpBldg");
+    const loadHead = document.querySelector('.card[data-step="3"] .card-head');
+    return [
+      { el: bldg, label: "① 샘플 선택" },
+      { el: loadHead, label: "② 부하 변경" }
+    ];
+  }
+
+  function placeStep() {
+    if (!active) return;
+    const targets = getTargets();
+    const t = targets[stepIdx % targets.length];
+    if (!t || !t.el) return;
+    const r = t.el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || r.bottom < 0 || r.top > window.innerHeight) return;
+
+    const ring = document.getElementById("coachRing");
+    const ptr = document.getElementById("coachPtr");
+    const rip = document.getElementById("coachRip");
+    const badge = document.getElementById("coachBadge");
+    if (!ring || !ptr || !rip || !badge) return;
+
+    ring.style.top = (r.top - 3) + "px";
+    ring.style.left = (r.left - 3) + "px";
+    ring.style.width = (r.width + 6) + "px";
+    ring.style.height = (r.height + 6) + "px";
+    ring.classList.add("show");
+
+    const px = r.left + r.width * (stepIdx === 0 ? 0.52 : 0.24);
+    const py = r.top + r.height * 0.58;
+    ptr.style.left = px + "px";
+    ptr.style.top = py + "px";
+    ptr.classList.add("show");
+
+    const bx = Math.min(window.innerWidth - 118, Math.max(12, px + 26));
+    const by = Math.max(10, r.top - 30);
+    badge.textContent = t.label;
+    badge.style.left = bx + "px";
+    badge.style.top = by + "px";
+    badge.classList.add("show");
+
+    // Fire tap + ripple slightly after pointer lands
+    setTimeout(() => {
+      if (!active) return;
+      ptr.classList.remove("is-tap");
+      void ptr.offsetWidth;
+      ptr.classList.add("is-tap");
+
+      rip.style.left = px + "px";
+      rip.style.top = py + "px";
+      rip.classList.remove("go");
+      void rip.offsetWidth;
+      rip.classList.add("go");
+    }, 380);
+  }
+
+  function loop() {
+    if (!active) return;
+    placeStep();
+    if (stepIdx === 0) {
+      stepIdx = 1;
+      timer = setTimeout(loop, 1950);
+    } else {
+      timer = setTimeout(stopCoach, 1900);
+    }
+  }
+
+  function start() {
+    if (!active) return;
+    document.body.appendChild(layer);
+    window.addEventListener("pointerdown", onInteract, true);
+    window.addEventListener("keydown", onInteract, true);
+    window.addEventListener("resize", placeStep);
+    window.addEventListener("scroll", placeStep, { passive: true });
+    setTimeout(loop, 150);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
 </script>
 </body>
 </html>
