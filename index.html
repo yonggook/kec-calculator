@@ -1357,6 +1357,39 @@ body.th-dark [role="button"].is-wave{ animation:ctrlBorderWaveDark .40s cubic-be
   100%{ box-shadow:0 0 0 4px rgba(96,165,250,0), 0 14px 32px rgba(0,0,0,.58); }
 }
 
+/* === 2. Subtle Value-Change Flash on Result Rows === */
+@keyframes valFlash{
+  0%{ background:rgba(37,99,235,.13); }
+  100%{ background:transparent; }
+}
+@keyframes valFlashDark{
+  0%{ background:rgba(96,165,250,.20); }
+  100%{ background:transparent; }
+}
+.obs-tr.is-chg{ animation:valFlash .34s ease-out !important; border-radius:5px; }
+body.th-dark .obs-tr.is-chg{ animation:valFlashDark .34s ease-out !important; }
+
+/* === 4. Subtle Modified Summary Tokens (Default vs Changed) === */
+.sum-tok{ display:inline-block; color:var(--secondary); font-weight:500; opacity:.72; margin-left:5px; transition:color .18s ease, background-color .18s ease, opacity .18s ease; }
+.sum-tok:first-child{ margin-left:0; }
+.sum-tok.is-mod{ color:#0f2342; font-weight:700; opacity:1; background:rgba(15,35,66,.024); border-radius:4px; padding:0 3px; }
+body.th-dark .sum-tok{ color:#94a3b8; opacity:.75; }
+body.th-dark .sum-tok.is-mod{ color:#f8fafc; background:rgba(148,163,184,.07); opacity:1; }
+
+/* === 5. In-Button Copy Success Feedback === */
+.action-bar .act-btn.is-copied{
+  background:rgba(15,118,110,.10) !important;
+  color:#0f766e !important;
+  border-color:rgba(15,118,110,.30) !important;
+}
+.action-bar .act-btn.is-copied svg path{ fill:#ccfbf1; stroke:#0f766e; }
+.action-bar .act-btn.is-copied svg line{ stroke:#0f766e; }
+body.th-dark .action-bar .act-btn.is-copied{
+  background:rgba(52,211,153,.14) !important;
+  color:#6ee7b7 !important;
+  border-color:rgba(52,211,153,.32) !important;
+}
+
 /* === Subtle Color-Matched Status Border Wave (적합 / 권고 / 주의 / 부적합) === */
 .side-panel.is-st-wave, .live-bar.is-st-wave{ animation:stWaveOk .40s cubic-bezier(.22,1,.36,1) !important; }
 .side-panel.is-tip.is-st-wave, .live-bar.is-tip.is-st-wave{ animation:stWaveTip .40s cubic-bezier(.22,1,.36,1) !important; }
@@ -4121,20 +4154,20 @@ function buildObservationHtmlV275(res, alerts) {
   return `
     ${failHintRow}
     <div class="obs-sheet">
-      <div class="obs-tr"><span class="obs-k">전압</span><span class="obs-m">${phaseLbl}</span><span class="obs-a"></span></div>
-      <div class="obs-tr"><span class="obs-k">부하</span><span class="obs-m">${loadTxt}</span><span class="obs-a">${ibNum}</span></div>
+      <div class="obs-tr" data-ok="phase"><span class="obs-k">전압</span><span class="obs-m">${phaseLbl}</span><span class="obs-a"></span></div>
+      <div class="obs-tr" data-ok="load"><span class="obs-k">부하</span><span class="obs-m">${loadTxt}</span><span class="obs-a">${ibNum}</span></div>
       <div class="obs-tr sub"><span class="obs-k">&nbsp;</span><span class="obs-m">${loadMeta}</span><span class="obs-a"></span></div>
-      <div class="obs-tr obs-tap ${brkErr ? "err" : ""}" data-spec="brk" role="button" tabindex="0" title="눌러서 차단기 정격 수동 변경"><span class="obs-k">차단기</span><span class="obs-m">${brkName}</span><span class="obs-a">${Number(res.In || 0).toFixed(1)} A</span></div>
+      <div class="obs-tr obs-tap ${brkErr ? "err" : ""}" data-ok="brk" data-spec="brk" role="button" tabindex="0" title="눌러서 차단기 정격 수동 변경"><span class="obs-k">차단기</span><span class="obs-m">${brkName}</span><span class="obs-a">${Number(res.In || 0).toFixed(1)} A</span></div>
       <div class="obs-tr sub ${i2Fail ? "err" : ""}"><span class="obs-k">&nbsp;</span><span class="obs-m">${i2Txt}</span><span class="obs-a"></span></div>
       ${protParts.length ? `<div class="obs-tr sub"><span class="obs-k">보호</span><span class="obs-m">${protTxt}</span><span class="obs-a"></span></div>` : ""}
       <div class="obs-sep"></div>
-      <div class="obs-tr obs-tap ${wireErr ? "err" : ""}" data-spec="wire" role="button" tabindex="0" title="눌러서 전선 굵기 수동 변경"><span class="obs-k">전선</span><span class="obs-m">${formatWireSpec(st.cable, cabShort, sel.size, st.phase, parOn, st.parallel, Boolean(res.cfg && res.cfg.ydBranch))}${res.cfg && res.cfg.ydBranch ? " · 6선(58%)" : ""}${baseTxt}</span><span class="obs-a">${izNum}</span></div>
+      <div class="obs-tr obs-tap ${wireErr ? "err" : ""}" data-ok="wire" data-spec="wire" role="button" tabindex="0" title="눌러서 전선 굵기 수동 변경"><span class="obs-k">전선</span><span class="obs-m">${formatWireSpec(st.cable, cabShort, sel.size, st.phase, parOn, st.parallel, Boolean(res.cfg && res.cfg.ydBranch))}${res.cfg && res.cfg.ydBranch ? " · 6선(58%)" : ""}${baseTxt}</span><span class="obs-a">${izNum}</span></div>
       <div class="obs-tr sub"><span class="obs-k">감소</span><span class="obs-m">${derateTxt}</span><span class="obs-a"></span></div>
-      <div class="obs-tr ${peErr ? "err" : ""}"><span class="obs-k">접지</span><span class="obs-m">${peTxt}</span><span class="obs-a"></span></div>
+      <div class="obs-tr ${peErr ? "err" : ""}" data-ok="pe"><span class="obs-k">접지</span><span class="obs-m">${peTxt}</span><span class="obs-a"></span></div>
       <div class="obs-sep"></div>
-      <div class="obs-tr ${pipeCls}"><span class="obs-k">배관</span><span class="obs-m">${pipeTxt}</span><span class="obs-a"></span></div>
+      <div class="obs-tr ${pipeCls}" data-ok="pipe"><span class="obs-k">배관</span><span class="obs-m">${pipeTxt}</span><span class="obs-a"></span></div>
       <div class="obs-sep"></div>
-      <div class="obs-tr ${vdOk ? "" : "err"}"><span class="obs-k">전압강하</span><span class="obs-m">${vdTxt}</span><span class="obs-a"></span></div>
+      <div class="obs-tr ${vdOk ? "" : "err"}" data-ok="vd"><span class="obs-k">전압강하</span><span class="obs-m">${vdTxt}</span><span class="obs-a"></span></div>
       <div class="obs-tr sub"><span class="obs-k">거리</span><span class="obs-m">${st.len} m</span><span class="obs-a"></span></div>
     </div>`;
 }
@@ -5672,7 +5705,18 @@ function syncUI() {
     const mLbl = st.motorMode === "yd" ? (st.ydSec === "branch" ? "Y-Δ(6선)" : "Y-Δ(주회로)") : (st.motorMode === "vfd" ? "인버터" : (st.dolDuty === "heavy" ? "직입(중부하)" : "직입기동"));
     s1.push(mLbl);
   }
-  document.getElementById("sum1").textContent = s1.join("\u00A0\u00A0 ");
+  if (!window._defSumSets) {
+    window._defSumSets = { sum1: new Set(s1), sum2: null, sum3: null };
+  }
+  const _escSum = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const _setSum = (id, arr) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!window._defSumSets[id]) window._defSumSets[id] = new Set(arr);
+    const defs = window._defSumSets[id];
+    el.innerHTML = arr.map(t => `<span class="sum-tok${defs.has(t) ? "" : " is-mod"}">${_escSum(t)}</span>`).join("");
+  };
+  _setSum("sum1", s1);
 
   const condShort = (ALL_CONDUITS.find(x => x[0] === st.conduit) || [])[2] || st.conduit;
   const cabShort = (ALL_CABLES.find(x => x[0] === st.cable) || [])[2] || st.cable;
@@ -5694,7 +5738,7 @@ function syncUI() {
   s2.push(`${st.temp}℃`, `${st.len}m`);
   if (st.vdMode === "impedance") s2.push("일반식");
   if (Number(document.getElementById("inpUpVd").value) > 0) s2.push(`전단${document.getElementById("inpUpVd").value}%`);
-  document.getElementById("sum2").textContent = s2.join("\u00A0\u00A0 ");
+  _setSum("sum2", s2);
 
   const loadMap = { power: "전력", light: "조명", ctrl: "제어" };
   const s3 = [loadMap[st.load], `${st.cap}${unitLbl}`];
@@ -5704,7 +5748,7 @@ function syncUI() {
     const _hv = document.getElementById("selHarm").value; const hShort = _hv === "20" ? "15~33%" : (_hv === "50" ? "45%↑" : "33~45%");
     s3.push(`고조파${hShort}`);
   }
-  document.getElementById("sum3").textContent = s3.join("\u00A0\u00A0 ");
+  _setSum("sum3", s3);
 
   // Live result card sync (v2.75 LIVE ENGINE)
   let calcRes = null;
@@ -5801,6 +5845,27 @@ function syncUI() {
   const whyHtml = manBanner + buildObservationHtmlV275(calcRes, liveAlerts);
   setH("sideWhyDrop", whyHtml);
   setH("mobileWhyDrop", whyHtml);
+  try {
+    const _prev = window._prevObsVals;
+    const _next = {};
+    const _sd = document.getElementById("sideWhyDrop");
+    if (_sd && _sd.querySelectorAll) {
+      _sd.querySelectorAll(".obs-tr[data-ok]").forEach(row => {
+        const k = row.getAttribute("data-ok");
+        const val = (row.textContent || "").trim();
+        _next[k] = val;
+        if (_prev && _prev[k] !== undefined && _prev[k] !== val) {
+          row.classList.remove("is-chg");
+          void row.offsetWidth;
+          row.classList.add("is-chg");
+          const _md = document.getElementById("mobileWhyDrop");
+          const _mrow = _md && _md.querySelector ? _md.querySelector(`.obs-tr[data-ok="${k}"]`) : null;
+          if (_mrow) { _mrow.classList.remove("is-chg"); void _mrow.offsetWidth; _mrow.classList.add("is-chg"); }
+        }
+      });
+    }
+    window._prevObsVals = _next;
+  } catch (e) {}
   renderTopAlerts();
   if (typeof syncActionButtonsState === "function") syncActionButtonsState();
 }
@@ -6015,16 +6080,49 @@ function buildSmsReportText() {
 }
 async function copyOrderMsg() {
   const txt = buildSmsReportText();
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+  let copied = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
       await navigator.clipboard.writeText(txt);
-    } else {
+      copied = true;
+    } catch (_) {}
+  }
+  if (!copied) {
+    try {
       const ta = document.createElement("textarea");
-      ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      ta.value = txt;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, txt.length);
+      copied = Boolean(document.execCommand && document.execCommand("copy"));
+      ta.remove();
+    } catch (_) {}
+  }
+  if (copied) {
+    const _cb = document.getElementById("btnSideCopy");
+    if (_cb) {
+      const _sp = _cb.querySelector("span");
+      if (_sp) {
+        if (!_cb._origLbl) _cb._origLbl = _sp.textContent;
+        _sp.textContent = "✓ 복사됨";
+      }
+      _cb.classList.add("is-copied");
+      clearTimeout(_cb._copyT);
+      _cb._copyT = setTimeout(() => {
+        _cb.classList.remove("is-copied");
+        if (_sp && _cb._origLbl) _sp.textContent = _cb._origLbl;
+      }, 1200);
+    } else {
+      showToast("검토 요청 문자가 복사되었습니다");
     }
-    showToast("검토 요청 문자가 복사되었습니다");
-  } catch (e) {
-    showToast("복사를 지원하지 않는 환경입니다");
+  } else {
+    showToast("미리보기 창에서는 복사가 제한됩니다 (브라우저에서 직접 열어 사용하세요)");
   }
 }
 const sheetBg = document.getElementById("reportSheetBg");
@@ -8314,6 +8412,7 @@ bindSeg("grpBldg", v => {
   }
   document.getElementById("selCircuits").value = st.circuits;
   document.getElementById("selCapMode").value = st.capMode;
+  window._defSumSets = null;
   setGuide("guide1", GUIDE.bldg[v]);
 });
 bindSeg("grpSupply", v => { st.supply = v; st.bldg = ""; setGuide("guide1", GUIDE.supply[v]); });
