@@ -513,6 +513,9 @@ function lockStoryHeights() {
     const body = card ? card.querySelector(".card-body") : null;
     const prevDisplay = body ? body.style.display : "";
     const prevVis = body ? body.style.visibility : "";
+    // Measure at the exact width of an OPEN card (open border is 2px vs 1.5px closed),
+    // otherwise long lines can wrap an extra line when the card is opened.
+    if (!wasOpen && card) card.classList.add("open");
     if (!wasOpen && body) {
       body.style.visibility = "hidden";
       body.style.display = "block";
@@ -527,9 +530,12 @@ function lockStoryHeights() {
     });
     el.innerHTML = savedHtml;
     if (maxH > 0) el.style.height = `${maxH}px`;
-    if (!wasOpen && body) {
-      body.style.display = prevDisplay;
-      body.style.visibility = prevVis;
+    if (!wasOpen) {
+      if (card) card.classList.remove("open");
+      if (body) {
+        body.style.display = prevDisplay;
+        body.style.visibility = prevVis;
+      }
     }
   });
 }
