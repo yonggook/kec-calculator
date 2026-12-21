@@ -20,8 +20,8 @@
   --radius:18px;
   --shadow:0 12px 28px rgba(15,35,66,.16), 0 4px 10px rgba(27,59,111,.10);
 }
-html.big, body.large{ --fs:19px; }
-body.hc{
+html.big, html.large{ --fs:19px; }
+html.hc, body.hc{
   color-scheme:dark;
   --bg:#0b1220;
   --surface:#132036;
@@ -34,7 +34,7 @@ body.hc{
   --line:#3b5278;
 }
 *{ box-sizing:border-box; }
-html{ scrollbar-gutter:stable; }
+html{ font-size:var(--fs); scrollbar-gutter:stable; }
 html,body{
   margin:0; padding:0;
   background:var(--bg); color:var(--ink);
@@ -42,6 +42,7 @@ html,body{
   font-size:var(--fs); line-height:1.55;
   -webkit-font-smoothing:antialiased;
 }
+body{ min-height:100vh; min-height:100dvh; }
 button{ font-family:inherit; font-size:inherit; color:inherit; }
 a{ color:var(--blue); text-decoration:none; }
 a:hover{ text-decoration:underline; }
@@ -237,22 +238,65 @@ body.hc .opt.on small{ color:#e2e8f0; }
 body.hc .next-btn{ background:#1e293b; color:#cbd5e1; }
 body.hc .next-btn:hover{ background:#334155; color:#f8fafc; }
 
-/* Glossary Modal */
-.nbtn{ min-height:38px; padding:6px 14px; border-radius:10px; border:1.5px solid var(--blue);
-  background:transparent; color:var(--blue); font-weight:800; font-size:.84rem; cursor:pointer; transition:.15s; }
-.nbtn:hover{ background:var(--blue-soft); }
-.tbl-wrap{ overflow-x:auto; margin-top:10px; border-radius:10px; border:1px solid var(--line); }
-table.dt{ width:100%; border-collapse:collapse; font-size:.84rem; background:var(--surface); }
-table.dt th, table.dt td{ border:1px solid var(--line); padding:8px 10px; text-align:center; white-space:nowrap; }
-table.dt th{ background:#0f2342; color:#fff; }
-body.hc table.dt td{ color:#f8fafc; border-color:#334155; }
-.modal-bg{ display:none; position:fixed; inset:0; background:rgba(15,23,42,.62); backdrop-filter:blur(4px); z-index:100;
-  padding:64px 14px 24px; overflow-y:auto; align-items:flex-start; justify-content:center; }
-.modal-bg.open{ display:flex; }
-.modal{ max-width:780px; width:100%; background:var(--surface); border-radius:18px; padding:18px 20px;
-  border:1.5px solid var(--line); box-shadow:0 20px 50px rgba(15,23,42,.28);
-  max-height:min(82vh, 720px); overflow-y:auto; -webkit-overflow-scrolling:touch; }
-body.hc .modal{ background:#111b2e; color:#ffffff; border-color:#475569; }
+/* Glossary Modal — ported from index.html v2.75 (glossarySheetBg) */
+.sheet-bg{
+  position:fixed; inset:0; z-index:80;
+  background:rgba(0,0,0,.32); backdrop-filter:blur(6px);
+  display:none; align-items:flex-end; justify-content:center; padding:16px;
+}
+@media (min-width:600px){ .sheet-bg{ align-items:center; } }
+.sheet-bg.open{ display:flex; }
+.sheet{
+  width:100%; max-width:440px; background:var(--surface);
+  border-radius:22px; padding:18px; box-shadow:0 20px 60px rgba(0,0,0,.22);
+}
+.sheet-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:8px; }
+.sheet-head h2{ margin:0; font-size:1.02rem; font-weight:700; }
+.gloss-sheet{ max-width:780px; width:100%; max-height:86vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.gloss-tbl-wrap{ overflow-x:auto; border-radius:12px; border:1px solid #d5e0ef; }
+.gloss-tbl{ width:100%; border-collapse:collapse; font-size:.86rem; line-height:1.48; }
+.gloss-tbl th{
+  background:#0f2342; color:#ffffff; font-weight:800; padding:10px 12px; text-align:center; white-space:nowrap;
+}
+.gloss-tbl td{
+  padding:10px 12px; border-top:1px solid #e2e8f0; vertical-align:middle; color:var(--ink); word-break:keep-all;
+}
+.gloss-tbl td:nth-child(1){ font-weight:800; color:#0f2342; }
+.gloss-tbl td:nth-child(2){ font-weight:800; color:#1b3b6f; text-align:center; white-space:nowrap; border-left:1px solid #e2e8f0; border-right:1px solid #e2e8f0; }
+.gloss-tbl tbody tr:nth-child(even){ background:#f8fafd; }
+body.hc .gloss-tbl-wrap{ border-color:rgba(148,163,184,.25); }
+body.hc .gloss-tbl th{ background:#1e293b; color:#f8fafc; }
+body.hc .gloss-tbl td{ border-color:rgba(148,163,184,.18); color:#e2e8f0; }
+body.hc .gloss-tbl td:nth-child(1){ color:#f8fafc; }
+body.hc .gloss-tbl td:nth-child(2){ color:#7dd3fc; }
+body.hc .gloss-tbl tbody tr:nth-child(even){ background:rgba(30,41,59,.45); }
+@media (max-width:640px){
+  .gloss-tbl-wrap{ border:none; overflow-x:visible; border-radius:0; }
+  .gloss-tbl, .gloss-tbl tbody{ display:block; width:100%; }
+  .gloss-tbl thead{ display:none; }
+  .gloss-tbl tbody tr{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 8px;
+    padding:11px 12px; margin-bottom:8px; border:1.5px solid #d5e0ef; border-radius:11px; background:#ffffff;
+  }
+  .gloss-tbl tbody tr:last-child{ margin-bottom:0; }
+  .gloss-tbl tbody tr:nth-child(even){ background:#f8fafd; }
+  .gloss-tbl td{ display:block; padding:0; border:none !important; text-align:left !important; }
+  .gloss-tbl td:nth-child(1){ flex:1 1 auto; min-width:0; font-size:.88rem; font-weight:800; color:#0f2342; line-height:1.35; }
+  .gloss-tbl td:nth-child(2){ flex:0 0 auto; font-size:.78rem; font-weight:800; color:#1b3b6f; background:#e8f0fc; border-radius:999px; padding:3px 9px; white-space:nowrap; }
+  .gloss-tbl td:nth-child(3){ flex:1 1 100%; font-size:.82rem; color:var(--muted); line-height:1.48; padding-top:6px; border-top:1px dashed #e2e8f0 !important; }
+  body.hc .gloss-tbl tbody tr{ background:#132036; border-color:#334155; }
+  body.hc .gloss-tbl tbody tr:nth-child(even){ background:#17253d; }
+  body.hc .gloss-tbl td:nth-child(1){ color:#f1f5f9; }
+  body.hc .gloss-tbl td:nth-child(2){ color:#93c5fd; background:rgba(59,130,246,.18); }
+  body.hc .gloss-tbl td:nth-child(3){ color:#cbd5e1; border-top-color:rgba(148,163,184,.22) !important; }
+}
+.gloss-close{
+  padding:6px 13px; border-radius:10px; border:1.5px solid #1b3b6f;
+  background:#ffffff; color:#0f2342; font:inherit; font-size:.82rem; font-weight:800; cursor:pointer;
+  white-space:nowrap; flex-shrink:0;
+}
+.gloss-close:hover{ background:#eaf0f8; }
+body.hc .gloss-close{ background:#1e293b; color:#f8fafc; border-color:rgba(56,189,248,.45); }
 
 /* Footer */
 .disclaimer{
@@ -282,7 +326,7 @@ body.hc .disclaimer{ background:#111b2e; border-color:#334155; }
       <a class="reset-btn" id="btnCalcLink" href="https://yonggook.github.io/kec-calculator/" target="_blank" rel="noopener noreferrer" title="KEC 전선·차단기 계산기 열기" aria-label="KEC 전선·차단기 계산기 열기">🧮 계산</a>
       <button class="reset-btn" id="btnLarge" type="button">🔍 크게</button>
       <button class="reset-btn" id="btnHC" type="button">☀️ 대비</button>
-      <button class="reset-btn" id="btnDict" type="button">📖 용어</button>
+      <button class="reset-btn" id="btnGlossary" type="button">📖 용어</button>
     </div>
   </header>
 
@@ -351,14 +395,25 @@ body.hc .disclaimer{ background:#111b2e; border-color:#334155; }
   </footer>
 </div>
 
-<!-- GLOSSARY MODAL -->
-<div class="modal-bg" id="dictModal" role="dialog" aria-modal="true" aria-label="용어 사전">
-  <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
-      <h2 style="margin:0;font-size:1.06rem;">📖 현장 어르신 말 ↔ KEC 공식 기호 사전</h2>
-      <button class="nbtn" id="btnCloseDict" type="button">닫기 ✕</button>
+<!-- GLOSSARY MODAL (ported from index.html v2.75) -->
+<div class="sheet-bg" id="glossarySheetBg" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+  <div class="sheet gloss-sheet">
+    <div class="sheet-head" style="margin-bottom:14px;">
+      <h2 id="glossaryTitle" style="font-size:1.1rem;font-weight:800;">📖 현장 어르신 말 ↔ KEC 공식 기호 사전</h2>
+      <button class="gloss-close" id="btnCloseGlossary" type="button">닫기 ✕</button>
     </div>
-    <div class="tbl-wrap"><table class="dt" id="dictTable" style="text-align:left;"></table></div>
+    <div class="gloss-tbl-wrap">
+      <table class="gloss-tbl">
+        <thead>
+          <tr>
+            <th>현장 어르신 말씀</th>
+            <th>KEC 공식 기호</th>
+            <th>왜 따지나요?</th>
+          </tr>
+        </thead>
+        <tbody id="glossaryBody"></tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -526,10 +581,13 @@ function initQuickPage() {
     }
   });
 
-  document.getElementById("dictTable").innerHTML =
-    `<thead><tr><th>현장 어르신 말씀</th><th>KEC 공식 기호</th><th>왜 따지나요?</th></tr></thead><tbody>` +
-    GLOSSARY.map(r => `<tr><td style="text-align:left;font-weight:700;">${r[0]}</td><td><b>${r[1]}</b></td><td style="text-align:left;white-space:normal;">${r[2]}</td></tr>`).join("") +
-    `</tbody>`;
+  const glossBg = document.getElementById("glossarySheetBg");
+  const glossBody = document.getElementById("glossaryBody");
+  if (glossBody && Array.isArray(GLOSSARY)) {
+    glossBody.innerHTML = GLOSSARY.map(([say, sym, why]) =>
+      `<tr><td>${say}</td><td>${sym}</td><td>${why}</td></tr>`
+    ).join("");
+  }
 
   bindQT("qt-color-btns", QT_COLOR, "qt-color-out", "sumColor", "old");
   bindQT("qt-fire-btns", QT_FIRE, "qt-fire-out", "sumFire", "fire");
@@ -537,7 +595,6 @@ function initQuickPage() {
 
   const btnLarge = document.getElementById("btnLarge");
   const btnHC = document.getElementById("btnHC");
-  const dictModal = document.getElementById("dictModal");
 
   const syncLargeBtn = on => {
     btnLarge.classList.toggle("on", on);
@@ -549,6 +606,7 @@ function initQuickPage() {
 
   btnLarge.onclick = () => {
     const on = document.body.classList.toggle("large");
+    document.documentElement.classList.toggle("big", on);
     syncLargeBtn(on);
     try { localStorage.setItem("kec_large", on ? "1" : "0"); } catch (e) {}
     lockStoryHeights();
@@ -556,22 +614,25 @@ function initQuickPage() {
   };
   btnHC.onclick = () => {
     const on = document.body.classList.toggle("hc");
+    document.documentElement.classList.toggle("hc", on);
     btnHC.classList.toggle("on", on);
     syncColorScheme();
     try { localStorage.setItem("kec_hc", on ? "1" : "0"); } catch (e) {}
   };
-  document.getElementById("btnDict").onclick = () => dictModal.classList.add("open");
-  document.getElementById("btnCloseDict").onclick = () => dictModal.classList.remove("open");
-  dictModal.onclick = e => { if (e.target.id === "dictModal") dictModal.classList.remove("open"); };
-  document.addEventListener("keydown", e => { if (e.key === "Escape") dictModal.classList.remove("open"); });
+  document.getElementById("btnGlossary").addEventListener("click", () => glossBg.classList.add("open"));
+  document.getElementById("btnCloseGlossary").addEventListener("click", () => glossBg.classList.remove("open"));
+  glossBg.addEventListener("click", e => { if (e.target === glossBg) glossBg.classList.remove("open"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") glossBg.classList.remove("open"); });
 
   try {
     if (localStorage.getItem("kec_large") === "1") {
       document.body.classList.add("large");
+      document.documentElement.classList.add("big");
       syncLargeBtn(true);
     }
     if (localStorage.getItem("kec_hc") === "1") {
       document.body.classList.add("hc");
+      document.documentElement.classList.add("hc");
       btnHC.classList.add("on");
       syncColorScheme();
     }
