@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🌱 현장확인</title>
+<title>🌱 현장 확인</title>
 <style>
 :root{
   color-scheme:light;
@@ -314,13 +314,30 @@ body.hc .disclaimer{ background:#111b2e; border-color:#334155; }
   .btn-grid{ grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); }
   .ssum{ font-size:.8rem; max-width:54%; }
 }
+
+/* === Subtle Sweet-Spot Outward Border Wave on ALL Buttons & Cards (4px · 0.12 · 0.40s) === */
+.is-wave{ animation:tapBorderWave .40s cubic-bezier(.22,1,.36,1) !important; }
+body.hc .is-wave, html.hc .is-wave{ animation:tapBorderWaveDark .40s cubic-bezier(.22,1,.36,1) !important; }
+.reset-btn.is-wave{ animation:tapBorderWaveHero .40s cubic-bezier(.22,1,.36,1) !important; }
+@keyframes tapBorderWave{
+  0%{ box-shadow:0 0 0 0 rgba(37,99,235,.12), 0 4px 12px rgba(15,35,66,.12); }
+  100%{ box-shadow:0 0 0 4px rgba(37,99,235,0), 0 6px 14px rgba(15,35,66,.12); }
+}
+@keyframes tapBorderWaveDark{
+  0%{ box-shadow:0 0 0 0 rgba(96,165,250,.15), 0 6px 16px rgba(0,0,0,.42); }
+  100%{ box-shadow:0 0 0 4px rgba(96,165,250,0), 0 8px 18px rgba(0,0,0,.45); }
+}
+@keyframes tapBorderWaveHero{
+  0%{ box-shadow:0 0 0 0 rgba(191,219,254,.24), 0 2px 6px rgba(0,0,0,.24); }
+  100%{ box-shadow:0 0 0 4px rgba(191,219,254,0), 0 2px 6px rgba(0,0,0,.24); }
+}
 </style>
 </head>
 <body>
 <div class="wrap" id="appRoot">
   <header class="hero">
     <div class="hero-title">
-      <h1><a href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer">🌱 현장확인</a></h1>
+      <h1><a href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer">🌱 현장 확인</a></h1>
     </div>
     <div class="hero-actions">
       <a class="reset-btn" id="btnCalcLink" href="https://yonggook.github.io/kec-calculator/" target="_blank" rel="noopener noreferrer" title="KEC 전선·차단기 계산기 열기" aria-label="KEC 전선·차단기 계산기 열기">🧮 계산</a>
@@ -652,6 +669,22 @@ function initQuickPage() {
 }
 
 initQuickPage();
+</script>
+
+<script>
+(function initAllButtonWaves(){
+  document.addEventListener("pointerdown", e => {
+    const el = e.target && e.target.closest ? e.target.closest(".card-head, .reset-btn, .opt, .next-btn, .gloss-close") : null;
+    if (!el) return;
+    const target = el.classList.contains("card-head") ? el.closest(".card") : el;
+    if (!target || !target.classList) return;
+    target.classList.remove("is-wave");
+    void target.offsetWidth;
+    target.classList.add("is-wave");
+    clearTimeout(target._waveT);
+    target._waveT = setTimeout(() => target.classList.remove("is-wave"), 460);
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
