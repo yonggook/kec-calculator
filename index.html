@@ -2279,14 +2279,14 @@ const KEC_DATA = {
     trImpedance: "KS C IEC 60076-5 (변압기 용량별 표준 최소 %Z)",
     minSize: "KEC 231.3.1",
     neutralHarmonic: "KEC 231.3.2 · KEC핸드북 표 H252-5-1",
-    wiringMethod: "KEC 232.2 · 표 232.2-2 · 표 232.2-3 · KEC핸드북 표 A230-1-1",
+    wiringMethod: "KEC 232.2 · 표 232.2-2 · 표 232.2-3 · KEC핸드북 표 230-1-1",
     voltageDrop: "KEC 232.3.9 · 표 232.3-1",
-    ampacity2cPVC:  "KEC핸드북 표 230-1-2-1(PVC 2도체) · KEC 핸드북(2024) 부록 230-2 (표 A230-2-1)",
-    ampacity2cXLPE: "KEC핸드북 표 230-1-2-2(XLPE 2도체) · KEC 핸드북(2024) 부록 230-2 (표 A230-2-2)",
-    ampacity3cPVC:  "KEC핸드북 표 230-1-2-3(PVC 3도체) · KEC 핸드북(2024) 부록 230-2 (표 A230-2-3)",
-    ampacity3cXLPE: "KEC핸드북 표 230-1-2-4(XLPE 3도체) · KEC 핸드북(2024) 부록 230-2 (표 A230-2-4)",
+    ampacity2cPVC:  "KEC핸드북 표 230-1-2-1(PVC 2도체) · KEC핸드북(2024) 부록 230-2 (표 A230-2-1)",
+    ampacity2cXLPE: "KEC핸드북 표 230-1-2-2(XLPE 2도체) · KEC핸드북(2024) 부록 230-2 (표 A230-2-2)",
+    ampacity3cPVC:  "KEC핸드북 표 230-1-2-3(PVC 3도체) · KEC핸드북(2024) 부록 230-2 (표 A230-2-3)",
+    ampacity3cXLPE: "KEC핸드북 표 230-1-2-4(XLPE 3도체) · KEC핸드북(2024) 부록 230-2 (표 A230-2-4)",
     ampacityTray:   "KEC핸드북 표 230-1-2-10(PVC E·F) · 표 230-1-2-11(XLPE E·F) · 부록 230-2 (표 A230-2-10·11)",
-    handbook2024: "KEC 핸드북(2024) 부록 230-2 (기중 40℃·지중 30℃ 국내 기준 적용)",
+    handbook2024: "KEC핸드북(2024) 부록 230-2 (기중 40℃·지중 30℃ 국내 기준 적용)",
     tempGroup: "KEC핸드북 표 230-1-3-1(주위온도) · 표 230-1-3-b(집합감소)",
     groundTemp: "KESC Ⅰ 표 240-3 · KS C IEC 60364-5-52 표 B.52.15 (지중 토양온도 30℃ 환산)",
     soilRes: "KESC Ⅰ 표 240-5 · KS C IEC 60364-5-52 표 B.52.16 (토양 열저항률)",
@@ -2515,7 +2515,7 @@ const KEC_DATA = {
       tblNo,
       trayNo,
       display: `구리 · ${cable.insulNote} · ${structLabel} (${cond}도체)`,
-      citation: `KEC핸드북 ${tblNo}(${cable.insulation} ${cond}도체)${traySub} · KEC 핸드북(2024) 부록 230-2`
+      citation: `KEC핸드북 ${tblNo}(${cable.insulation} ${cond}도체)${traySub} · KEC핸드북(2024) 부록 230-2`
     };
   },
   installPlaces: {
@@ -6580,17 +6580,20 @@ function buildCausalReportHtml(mode) {
       ground_direct: "지중 직접 매설 구간이므로 토양 열저항과 외압 방호 조건을 반영하였습니다."
     }[st.route] || "해당 포설 경로의 방열 및 보호 조건을 반영하였습니다.";
 
-    const baseTemp = st.zone === "ug" ? 30 : 40;
+    const baseTemp = st.zone === "ug" ? (ug20On ? 20 : 30) : 40;
     const tempNoDrop = valid && Math.abs((res.tFactor || 1) - 1) < 0.001 && (!res.isUnderground || Math.abs((res.sFactor || 1) - 1) < 0.001);
     const tempRelTxt = Number(st.temp) === baseTemp ? `기준온도(${baseTemp}℃)와 동일하여` : `기준온도(${baseTemp}℃) 이하이므로`;
     const tempLine = tempNoDrop
       ? `주위온도는 <strong>${st.temp}℃</strong>로 ${st.zone === "ug" ? "지중" : "기중"} ${tempRelTxt}, 온도에 따른 허용전류 감소는 없습니다.`
-      : `주위온도는 <strong>${st.temp}℃</strong>${st.zone === "ug" ? ` · 토양 열저항 <strong>${soilMap[st.soil]}</strong>` : ""} 조건이며, 기준온도(${baseTemp}℃) 대비 발열 여건을 반영해 온도계수 ${valid ? fmtFactor(res.tFactor) : "-"}${valid && res.isUnderground ? ` · 토양계수 ${fmtFactor(res.sFactor)}` : ""}을 적용하였습니다. <span class="rk-ref">(KEC 232.2)</span>`;
+      : `주위온도는 <strong>${st.temp}℃</strong>${st.zone === "ug" ? ` · 토양 열저항 <strong>${soilMap[st.soil]}</strong>` : ""} 조건이며, 기준온도(${baseTemp}℃) 대비 방열 여건을 반영해 온도계수 ${valid ? fmtFactor(res.tFactor) : "-"}${valid && res.isUnderground ? ` · 토양계수 ${fmtFactor(res.sFactor)}` : ""}을 적용하였습니다.`;
 
     const effCircS = (valid && res.cfg && res.cfg.circuits) ? Number(res.cfg.circuits) : Number(st.circuits);
+    const tierTagS = st.route === "ladder_tray" && Number(st.tiers) > 1 ? ` · ${Number(st.tiers) === 6 ? "4~6단" : `${st.tiers}단`}` : "";
     const cktLine = effCircS <= 1
-      ? "<strong>단독 1회로</strong> 포설이므로 인접 회로의 상호 발열에 따른 전류 감소는 없습니다."
-      : `동일 경로에 <strong>${effCircS}회로</strong>(${parOn && effCircS > Number(st.circuits) ? `${st.circuits}회로 · ${st.parallel}병렬 합산 · ` : ""}${st.cg === "separate" ? "관 분리" : "동일 관·경로 합입"}${repLayoutLbl ? ` · 배열 ${repLayoutLbl}` : ""})가 지나가므로, 상호 발열을 고려해 집합계수 ${valid ? fmtFactor(res.gFactor) : "-"}을 반영하였습니다. <span class="rk-ref">(KEC 232.2)</span>`;
+      ? (valid && res.gFactor < 0.999
+        ? `<strong>단독 1회로</strong> 포설이나 ${repLayoutLbl || rObj.label}${tierTagS} 배치 여건을 반영해 집합계수 ${fmtFactor(res.gFactor)}을 적용하였습니다.`
+        : "<strong>단독 1회로</strong> 포설이므로 인접 회로의 상호 발열에 따른 전류 감소는 없습니다.")
+      : `동일 경로에 <strong>${effCircS}회로</strong>(${parOn && effCircS > Number(st.circuits) ? `${st.circuits}회로 · ${st.parallel}병렬 합산 · ` : ""}${st.cg === "separate" ? "관 분리" : "동일 관·경로 합입"}${repLayoutLbl ? ` · 배열 ${repLayoutLbl}` : ""}${tierTagS})가 지나가므로, 상호 발열을 고려해 집합계수 ${valid ? fmtFactor(res.gFactor) : "-"}을 반영하였습니다.`;
 
     const sysDesc = st.sys === "TN"
       ? "지락 시 고장 전류가 전원 측 중성점으로 귀환하므로 과전류차단기의 신속한 차단이 가능합니다."
@@ -6679,15 +6682,16 @@ function buildCausalReportHtml(mode) {
       D2: "지중 직접 매설", E: "트레이·다심", F: "트레이·단심"
     };
     const methodLblS = `${methodBaseMapS[curMethodS] || curMethodS}(공사방법 ${curMethodS})`;
-    const tempRefS = st.zone === "ug" ? (ug20On ? "KESC Ⅰ 표 240-3 (지중 20℃ 기준) · 표 230-1-3-3" : "KEC핸드북 표 230-1-3-2 · 표 230-1-3-3") : "KEC핸드북 표 230-1-3-1";
+    const tempRefS = st.zone === "ug" ? (ug20On ? "KESC Ⅰ 표 240-3 (지중 20℃ 기준) · KESC Ⅰ 표 240-5" : "KEC핸드북 표 230-1-3-2 · KESC Ⅰ 표 240-5") : "KEC핸드북 표 230-1-3-1";
     const grpRefS = (() => {
       const gi = valid && res.grpInfo ? res.grpInfo : null;
       if (gi && gi.mode === "d2") return "KESC Ⅰ 표 240-7 (지중 직접매설)";
       if (gi && gi.mode === "d1_single") return "KESC Ⅰ 표 240-8 B (지중 관로·단심)";
       if (gi && gi.mode === "d1_multi") return "KESC Ⅰ 표 240-8 A (지중 관로·다심)";
-      if (gi && gi.tableShort === "표 240-10") return "KESC 표 240-10 (단심 다단 트레이)";
-      if (gi && (gi.tableShort === "표 240-9" || gi.tableShort === "표 240-9 (보수)")) return "KESC 표 240-9 (다심 다단 트레이)";
-      if (st.layout === "solidTray" && (st.route === "ladder_tray" || st.route === "surface_clip")) return "KEC핸드북 표 230-1-3-b · KESC 표 240-9(비천공 1단)";
+      if (gi && gi.tableShort === "표 240-10") return "KESC Ⅰ 표 240-10 (단심 다단 트레이)";
+      if (gi && gi.singleTrayOutOfRange) return gi.trayTiers > 1 ? "KESC Ⅰ 표 240-9 · 표 240-10 (단심 트레이 범위 초과 보수)" : "KEC핸드북 표 230-1-3-b · KESC Ⅰ 표 240-10 (보수)";
+      if (gi && gi.tableShort === "표 240-9") return "KESC Ⅰ 표 240-9 (다심 다단 트레이)";
+      if (st.layout === "solidTray" && (st.route === "ladder_tray" || st.route === "surface_clip")) return "KEC핸드북 표 230-1-3-b · KESC Ⅰ 표 240-9(비천공 1단)";
       return "KEC핸드북 표 230-1-3-b";
     })();
     const harmAppliedS = Boolean(harmActive && harmVal !== "0");
@@ -6734,8 +6738,8 @@ function buildCausalReportHtml(mode) {
         <p class="rep-lead">전선의 발열·방열 여건과 외부 충격·습기 조건에 따라 적용 자재와 굵기가 달라지므로, 배선 경로의 환경부터 먼저 확인하였습니다.</p>
         <ul class="rep-list">
           <li><span class="rep-item-t">설치 공간과 경로</span><span class="rep-item-b">${st.zone === "ug" ? (rObj.label.startsWith("지중") ? `<strong>${rObj.label}</strong>` : `지중 <strong>${rObj.label}</strong>`) : `기중(옥내) <strong>${rObj.label}</strong>`}${ceilOn ? " · 이중천장 은폐" : ""} 구간입니다. ${routeEnvDesc}</span></li>
-          <li><span class="rep-item-t">주위온도와 발열 여건</span><span class="rep-item-b">${tempLine}${st.zone === "ug" && ug20On ? " (안전공사 지중 20℃ 대조 적용)" : ""} <span class="rk-ref">(${tempRefS})</span></span></li>
-          <li><span class="rep-item-t">동일 경로 회로 수</span><span class="rep-item-b">${cktLine} <span class="rk-ref">(${grpRefS})</span></span></li>
+          <li><span class="rep-item-t">주위온도와 발열 여건</span><span class="rep-item-b">${tempLine}${st.zone === "ug" && ug20On ? " (안전공사 지중 20℃ 대조 적용)" : ""} <span class="rk-ref">(KEC 232.2 · ${tempRefS})</span></span></li>
+          <li><span class="rep-item-t">동일 경로 회로 수</span><span class="rep-item-b">${cktLine} <span class="rk-ref">(KEC 232.2 · ${grpRefS})</span></span></li>
           <li><span class="rep-item-t">편도 거리</span><span class="rep-item-b">분전반에서 부하까지 <strong>${st.len}m</strong>이며, 전선 저항에 따른 끝단 전압강하 검토 기준으로 적용하였습니다.${Number(st.len) > 100 ? " (100m 초과분 +0.005%/m, 최대 +0.5% 가산 적용)" : ""}</span></li>
         </ul>
       </div>
@@ -6834,7 +6838,7 @@ function buildCausalReportHtml(mode) {
     D2: "지중 직접 매설", E: "트레이·다심", F: "트레이·단심"
   };
   const methodLbl = `${methodDescMap[curMethod] || rObj.label}(공사방법 ${curMethod})`;
-  const curInsul = (valid && res.cable && res.cable.insulation) ? res.cable.insulation : "XLPE";
+  const curInsul = (valid && res.cable && res.cable.insulation) ? res.cable.insulation : ((KEC_DATA.cables[st.cable] && KEC_DATA.cables[st.cable].insulation) || "XLPE");
   const curCond = (valid && res.cond) ? res.cond : 3;
   const curCoreType = (valid && res.cable && res.cable.coreType) ? res.cable.coreType : "multi";
   const curTemp = Number(st.temp);
@@ -6849,25 +6853,31 @@ function buildCausalReportHtml(mode) {
   const airTemps = [40, 45, 50, 55, 60, 65];
   const airXlpe = { 40: "1.00", 45: "0.95", 50: "0.90", 55: "0.83", 60: "0.78", 65: "0.71" };
   const airPvc  = { 40: "1.00", 45: "0.90", 50: "0.81", 55: "0.70", 60: "0.57", 65: "—" };
-  const ugTemps  = [20, 25, 30, 35, 40, 45, 50];
-  const ugXlpe   = { 20: "1.00", 25: "1.00", 30: "1.00", 35: "0.95", 40: "0.91", 45: "0.86", 50: "0.81" };
-  const ugPvc    = { 20: "1.00", 25: "1.00", 30: "1.00", 35: "0.94", 40: "0.86", 45: "0.79", 50: "0.70" };
-  const ug20Xlpe = { 20: "1.00", 25: "0.96", 30: "0.93", 35: "0.89", 40: "0.85", 45: "0.80", 50: "0.76" };
-  const ug20Pvc  = { 20: "1.00", 25: "0.95", 30: "0.89", 35: "0.84", 40: "0.77", 45: "0.71", 50: "0.63" };
+  const ugTemps  = [15, 20, 25, 30, 35, 40, 45, 50];
+  const ugXlpe   = { 15: "1.00", 20: "1.00", 25: "1.00", 30: "1.00", 35: "0.95", 40: "0.91", 45: "0.86", 50: "0.81" };
+  const ugPvc    = { 15: "1.00", 20: "1.00", 25: "1.00", 30: "1.00", 35: "0.94", 40: "0.86", 45: "0.79", 50: "0.70" };
+  const ug20Xlpe = { 15: "1.04", 20: "1.00", 25: "0.96", 30: "0.93", 35: "0.89", 40: "0.85", 45: "0.80", 50: "0.76" };
+  const ug20Pvc  = { 15: "1.05", 20: "1.00", 25: "0.95", 30: "0.89", 35: "0.84", 40: "0.77", 45: "0.71", 50: "0.63" };
 
   const tempTblCols = st.zone === "ug" ? ugTemps : airTemps;
   const tempTblXlpe = st.zone === "ug" ? (ug20On ? ug20Xlpe : ugXlpe) : airXlpe;
   const tempTblPvc  = st.zone === "ug" ? (ug20On ? ug20Pvc : ugPvc) : airPvc;
-  const matchTempCol = st.zone === "ug" ? Math.min(50, Math.max(20, Math.round(curTemp / 5) * 5)) : (curTemp <= 40 ? 40 : Math.min(65, Math.round(curTemp / 5) * 5));
+  const matchTempCol = st.zone === "ug" ? Math.min(50, Math.max(15, Math.round(curTemp / 5) * 5)) : (curTemp <= 40 ? 40 : Math.min(65, Math.round(curTemp / 5) * 5));
   const tempRefTitle = st.zone === "ug" ? (ug20On ? "KESC Ⅰ 표 240-3 · 지중 20℃ 기준" : "KEC핸드북 표 230-1-3-2 · 지중 30℃ 기준") : "KEC핸드북 표 230-1-3-1 · 기중 40℃ 기준";
 
   const tempPairHtml = pairBox(
     boxPart("1) 설치 공간과 편도 거리",
       `<div class="rep-eq-why">${st.zone === "ug" ? (rObj.label.startsWith("지중") ? `<strong>${rObj.label}</strong>` : `지중 <strong>${rObj.label}</strong>`) : `기중(옥내) <strong>${rObj.label}</strong>`}${ceilOn ? " · 이중천장 은폐" : ""} 구간이며, 분전반에서 부하까지 편도 거리는 <strong>${st.len}m</strong>입니다.</div>`
     ) +
-    boxPart("2) 주위온도에 따른 허용전류 잔존율 확인",
-      `<div class="rep-eq-why">주위 온도가 기준온도(${baseTempPdf}℃)보다 높을수록 피복의 온도 여유가 줄어 전류를 덜 흘릴 수 있습니다.</div>
-       <div class="rep-eq-line">⇒ 현재 <strong>${curTemp}℃ · ${curInsul}</strong> 조건에서는 표준 허용전류의 <strong>${valid ? fmtFactor(res.tFactor) : "1.00"} (${tFacPct}%)</strong>이 남습니다.</div>${st.zone === "ug" && ug20On ? `<div class="rep-eq-next">※ 지중 20℃ 대조 적용: KEC 표준 기준온도(지중 30℃)와 한국전기안전공사 사용전검사 기준(지중 20℃)의 온도 보정 차이를 함께 대조하여 검토하였습니다.</div>` : ""}`
+    boxPart("2) 주위온도에 따른 허용전류 보정 확인",
+      `<div class="rep-eq-why">${valid && res.tFactor > 1.0001
+        ? `주위 온도가 기준온도(${baseTempPdf}℃)보다 낮으면 방열 여유가 커져 표준 허용전류를 상향 보정할 수 있습니다.`
+        : `주위 온도가 기준온도(${baseTempPdf}℃)보다 높을수록 피복의 온도 여유가 줄어 전류를 덜 흘릴 수 있습니다.`}</div>
+       <div class="rep-eq-line">⇒ 현재 <strong>${curTemp}℃ · ${curInsul}</strong> 조건에서는 ${valid && res.tFactor > 1.0001
+        ? `표준 허용전류의 <strong>${fmtFactor(res.tFactor)} (${tFacPct}%)</strong>로 상향 적용합니다.`
+        : (!valid || Math.abs((res.tFactor || 1) - 1) < 0.001
+          ? `감소 없이 표준 허용전류의 <strong>1.00 (100%)</strong>를 그대로 적용합니다.`
+          : `표준 허용전류의 <strong>${fmtFactor(res.tFactor)} (${tFacPct}%)</strong>가 남습니다.`)}</div>${st.zone === "ug" && ug20On ? `<div class="rep-eq-next">※ 지중 20℃ 대조 적용: KEC 표준 기준온도(지중 30℃)와 한국전기안전공사 사용전검사 기준(지중 20℃)의 온도 보정 차이를 함께 대조하여 검토하였습니다.</div>` : ""}`
     ), `
     <div class="rep-ref-cap" style="margin-top:0;">주위온도계수 기준표 <span>(${tempRefTitle})</span></div>
     <table class="rep-tbl ref">
@@ -6882,16 +6892,16 @@ function buildCausalReportHtml(mode) {
   const soilPairHtml = st.zone === "ug" ? pairBox(
     boxPart("토양 열저항에 따른 방열 조건 확인",
       `<div class="rep-eq-why">지중 배선은 흙이 열을 빼주는 정도(토양 열저항)에 따라 허용전류가 달라집니다.</div>
-       <div class="rep-eq-line">⇒ 현재 <strong>${soilMap[st.soil]}</strong> 조건에서는 <strong>${valid ? fmtFactor(res.sFactor) : "1.00"} (${sFacPct}%)</strong>을 적용합니다.</div>`
+       <div class="rep-eq-line">⇒ 현재 <strong>${soilMap[st.soil]}</strong> 조건에서는 <strong>${valid ? fmtFactor(res.sFactor) : "1.00"} (${sFacPct}%)</strong>를 적용합니다.</div>`
     ), `
-    <div class="rep-ref-cap" style="margin-top:0;">토양열저항계수 기준표 <span>(KEC핸드북 표 230-1-3-3 · 기준 2.5 K·m/W)</span></div>
+    <div class="rep-ref-cap" style="margin-top:0;">토양열저항계수 기준표 <span>(KESC Ⅰ 표 240-5 · KS C IEC 60364-5-52 표 B.52.16 · 기준 2.5 K·m/W)</span></div>
     <table class="rep-tbl ref">
       <thead><tr><th>토양 상태</th><th class="${st.soil === "wet" ? "hi-col" : ""}">습윤 (1.5 K·m/W)</th><th class="${st.soil === "normal" ? "hi-col" : ""}">보통 (2.5 K·m/W)</th><th class="${st.soil === "dry" ? "hi-col" : ""}">건조 (3.0 K·m/W)</th></tr></thead>
       <tbody>
         <tr class="hi-row"><td><strong>적용 계수</strong></td>
-          <td class="${st.soil === "wet" ? "hi-cell" : ""}">${st.route === "ground_direct" ? "1.18" : "1.10"}</td>
+          <td class="${st.soil === "wet" ? "hi-cell" : ""}">${st.route === "ground_direct" ? "1.28" : "1.10"}</td>
           <td class="${st.soil === "normal" ? "hi-cell" : ""}">1.00</td>
-          <td class="${st.soil === "dry" ? "hi-cell" : ""}">${st.route === "ground_direct" ? "0.91" : "0.96"}</td>
+          <td class="${st.soil === "dry" ? "hi-cell" : ""}">${st.route === "ground_direct" ? "0.90" : "0.96"}</td>
         </tr>
       </tbody>
     </table>`
@@ -6902,13 +6912,14 @@ function buildCausalReportHtml(mode) {
   const grpTierNum = Number(st.tiers) || 1;
   const grpTierLbl = grpTierNum === 6 ? "4~6단" : `${grpTierNum}단`;
   const grpCircDisp = effCircPdf <= 1
-    ? "단독 1회로"
+    ? `단독 1회로${st.route === "ladder_tray" && grpTierNum > 1 ? ` · ${grpTierLbl}` : ""}${valid && res.gFactor < 0.999 && repLayoutLbl ? ` (${repLayoutLbl})` : ""}`
     : `${effCircPdf}회로${parOn && effCircPdf > curCirc ? ` (${curCirc}회로 · ${st.parallel}병렬 합산)` : ""}${st.route === "ladder_tray" ? ` · ${grpTierNum > 1 ? grpTierLbl : "단일층(1단)"}` : ""}${repLayoutLbl ? ` (${repLayoutLbl})` : ""}`;
   const grpKeyEff = (valid && res.grpInfo && res.grpInfo.key) ? res.grpInfo.key : (st.route === "ladder_tray" ? "ladder" : (st.route === "surface_clip" ? "woodCeiling" : "bundled"));
-  const isSingleTrayTbl = Boolean(st.route === "ladder_tray" && curCoreType === "single_cable" && KEC_DATA.traySingleTables[grpKeyEff] && !(valid && res.grpInfo && res.grpInfo.singleTrayOutOfRange));
+  const isSingleOut = Boolean(valid && res.grpInfo && res.grpInfo.singleTrayOutOfRange);
+  const isSingleTrayTbl = Boolean(st.route === "ladder_tray" && curCoreType === "single_cable" && KEC_DATA.traySingleTables[grpKeyEff] && !isSingleOut);
   const isMultiTrayTbl = Boolean(st.route === "ladder_tray" && grpTierNum > 1 && KEC_DATA.trayMultiTables[grpKeyEff] && !isSingleTrayTbl);
-  const singleOutNote = (valid && res.grpInfo && res.grpInfo.singleTrayOutOfRange)
-    ? `<div class="rep-eq-next">※ KESC 표 240-10(단심 트레이)은 3회로·3단까지만 규정되어 있어, 범위 초과 구간은 안전측으로 ${grpTierNum > 1 ? "KESC 표 240-9(다심 다단)" : "KEC 표 230-1-3-b"} 보수 계수를 적용하였습니다.</div>`
+  const singleOutNote = isSingleOut
+    ? `<div class="rep-eq-next">※ KESC Ⅰ 표 240-10(단심 트레이)은 3회로·3단까지만 규정되어 있어, 범위 초과 구간은 안전측으로 KESC Ⅰ 표 240-10(3단 보수값)과 ${grpTierNum > 1 ? "KESC Ⅰ 표 240-9(다심 다단)" : "KEC핸드북 표 230-1-3-b"} 중 더 작은 계수(${fmtFactor(res.gFactor)})를 적용하였습니다.</div>`
     : "";
   let grpTableHtml = "";
   let grpTocLabel = "집합감소계수 기준표 (KEC핸드북 표 230-1-3-b)";
@@ -6920,10 +6931,10 @@ function buildCausalReportHtml(mode) {
     const ugMatchCol = ugCols.find(c => c >= effCircPdf) ?? ugCols[ugCols.length - 1] ?? 1;
     const ugActiveKey = res.grpInfo.key;
     const ugCapRef = res.grpInfo.mode === "d2"
-      ? "KESC 표 240-7 · KS C IEC 60364-5-52 표 B.52.18 (지중 직접 매설)"
+      ? "KESC Ⅰ 표 240-7 · KS C IEC 60364-5-52 표 B.52.18 (지중 직접 매설)"
       : (res.grpInfo.mode === "d1_single"
-        ? "KESC 표 240-8 B · KS C IEC 60364-5-52 표 B.52.19 B (지중 관로·단심)"
-        : "KESC 표 240-8 A · KS C IEC 60364-5-52 표 B.52.19 A (지중 관로·다심)");
+        ? "KESC Ⅰ 표 240-8 B · KS C IEC 60364-5-52 표 B.52.19 B (지중 관로·단심)"
+        : "KESC Ⅰ 표 240-8 A · KS C IEC 60364-5-52 표 B.52.19 A (지중 관로·다심)");
     grpTocLabel = `지중 다회로 집합감소계수 기준표 (${ugCapRef})`;
     grpTableHtml = `
     <div class="rep-ref-cap" style="margin-top:0;">지중 다회로 집합감소계수 기준표 <span>(${ugCapRef})</span></div>
@@ -6941,9 +6952,9 @@ function buildCausalReportHtml(mode) {
     const sMatchC = Math.min(3, Math.max(1, effCircPdf));
     const sMatchT = Math.min(3, grpTierNum);
     const tObj = KEC_DATA.traySingleTables[grpKeyEff];
-    grpTocLabel = `단심 케이블 다단 트레이 집합감소계수표 (KESC 표 240-10)`;
+    grpTocLabel = `단심 케이블 다단 트레이 집합감소계수표 (KESC Ⅰ 표 240-10)`;
     grpTableHtml = `
-    <div class="rep-ref-cap" style="margin-top:0;">단심 케이블 다단 트레이 집합감소계수표 <span>(KESC 표 240-10 · ${KEC_DATA.layoutShortLabels[grpKeyEff] || rObj.label})</span></div>
+    <div class="rep-ref-cap" style="margin-top:0;">단심 케이블 다단 트레이 집합감소계수표 <span>(KESC Ⅰ 표 240-10 · ${KEC_DATA.layoutShortLabels[grpKeyEff] || rObj.label})</span></div>
     <table class="rep-tbl ref">
       <thead><tr><th>트레이 단수 (회로 수 →)</th>${sCols.map(c => `<th class="${c === sMatchC ? "hi-col" : ""}">${c}회로</th>`).join("")}</tr></thead>
       <tbody>${[1, 2, 3].map(t => `
@@ -6958,22 +6969,37 @@ function buildCausalReportHtml(mode) {
     const mMatchC = effCircPdf >= 9 ? 9 : Math.max(1, effCircPdf);
     const mMatchT = KEC_DATA.trayMultiTables[grpKeyEff][grpTierNum] ? grpTierNum : (grpTierNum >= 6 ? 6 : (grpTierNum >= 3 ? 3 : 2));
     const tObj = KEC_DATA.trayMultiTables[grpKeyEff];
-    grpTocLabel = `다심 케이블 다단 트레이 집합감소계수표 (KESC 표 240-9)`;
+    const rawMultiVal = tObj[mMatchT] && tObj[mMatchT][mMatchC] != null ? tObj[mMatchT][mMatchC] : null;
+    const needSingleMinRow = Boolean(isSingleOut && valid && rawMultiVal != null && res.gFactor < rawMultiVal - 1e-6);
+    const s3Tbl = (isSingleOut && KEC_DATA.traySingleTables[grpKeyEff]) ? KEC_DATA.traySingleTables[grpKeyEff][3] : null;
+    grpTocLabel = isSingleOut
+      ? `단심 트레이 범위 초과 보수 집합감소계수표 (KESC Ⅰ 표 240-9 · 표 240-10)`
+      : `다심 케이블 다단 트레이 집합감소계수표 (KESC Ⅰ 표 240-9)`;
     grpTableHtml = `
-    <div class="rep-ref-cap" style="margin-top:0;">다심 케이블 다단 트레이 집합감소계수표 <span>(KESC 표 240-9 · ${KEC_DATA.layoutShortLabels[grpKeyEff] || rObj.label})</span></div>
+    <div class="rep-ref-cap" style="margin-top:0;">${isSingleOut ? "단심 트레이 범위 초과 보수 집합감소계수표" : "다심 케이블 다단 트레이 집합감소계수표"} <span>(${isSingleOut ? "KESC Ⅰ 표 240-9 · 표 240-10 병행 보수" : "KESC Ⅰ 표 240-9"} · ${KEC_DATA.layoutShortLabels[grpKeyEff] || rObj.label})</span></div>
     <table class="rep-tbl ref">
       <thead><tr><th>트레이 단수 (회로 수 →)</th>${mCols.map(c => `<th class="${c === mMatchC ? "hi-col" : ""}">${c === 9 ? "9+" : c}</th>`).join("")}</tr></thead>
       <tbody>${[2, 3, 6].map(t => `
-        <tr class="${t === mMatchT ? "hi-row" : ""}">
+        <tr class="${!needSingleMinRow && t === mMatchT ? "hi-row" : ""}">
           <td class="tl"><strong>${t === 6 ? "4~6단" : `${t}단`} (${KEC_DATA.layoutShortLabels[grpKeyEff] || "트레이"})</strong></td>
-          ${mCols.map(c => `<td class="${c === mMatchC ? (t === mMatchT ? "hi-cell" : "hi-col") : ""}">${tObj[t] && tObj[t][c] != null ? tObj[t][c].toFixed(2) : "—"}</td>`).join("")}
-        </tr>`).join("")}
+          ${mCols.map(c => `<td class="${c === mMatchC ? (!needSingleMinRow && t === mMatchT ? "hi-cell" : "hi-col") : ""}">${tObj[t] && tObj[t][c] != null ? tObj[t][c].toFixed(2) : "—"}</td>`).join("")}
+        </tr>`).join("")}${needSingleMinRow ? `
+        <tr class="hi-row">
+          <td class="tl"><strong>단심 3단 보수 적용 (표 240-10 ∩ 표 240-9)</strong></td>
+          ${mCols.map(c => {
+            const sv = s3Tbl ? KEC_DATA.lookupTableCount(s3Tbl, c) : null;
+            const mv = tObj[mMatchT] && tObj[mMatchT][c] != null ? tObj[mMatchT][c] : null;
+            const cv = (sv != null && mv != null) ? Math.min(sv, mv) : (c === mMatchC ? res.gFactor : null);
+            return `<td class="${c === mMatchC ? "hi-cell" : ""}">${cv != null ? cv.toFixed(2) : "—"}</td>`;
+          }).join("")}
+        </tr>` : ""}
       </tbody>
     </table>`;
   } else {
-    const grpCols = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-    const grpMatchCol = effCircPdf >= 9 ? 9 : Math.max(1, effCircPdf);
     const activeGrpKey = KEC_DATA.groupFactor[grpKeyEff] ? grpKeyEff : (st.route === "ladder_tray" ? "ladder" : (st.route === "surface_clip" ? "woodCeiling" : "bundled"));
+    const grpCols = activeGrpKey === "bundled" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 20] : [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const activeKeys = Object.keys(KEC_DATA.groupFactor[activeGrpKey] || KEC_DATA.groupFactor.bundled).map(Number).sort((a, b) => a - b);
+    const grpMatchCol = activeKeys.find(c => c >= Math.max(1, effCircPdf)) ?? activeKeys[activeKeys.length - 1];
     const grpRowsDef = [
       { key: "bundled", label: "기중·벽면 묶음·매설·전선관 수납", data: KEC_DATA.groupFactor.bundled },
       { key: "solidTray", label: "벽·막힘형 트레이 단일층", data: KEC_DATA.groupFactor.solidTray },
@@ -6982,13 +7008,13 @@ function buildCausalReportHtml(mode) {
       { key: "ladder", label: "사다리형 트레이 단일층", data: KEC_DATA.groupFactor.ladder }
     ];
     const isSolid1Tier = activeGrpKey === "solidTray";
-    const grpCapSrc = isSolid1Tier ? "KEC핸드북 표 230-1-3-b · KESC 표 240-9(비천공 1단)" : "KEC핸드북 표 230-1-3-b";
-    const solidNoteHtml = isSolid1Tier ? `<div class="rep-note" style="margin-top:4px;font-size:10.5px;color:#475569;">※ 막힘형(비천공) 트레이 단일층은 KESC 표 240-9(1·2·3·4·6·9회로) 기준이며, 5·7·8회로는 인접 원문 열 간 보간값(보수측)입니다.</div>` : "";
+    const grpCapSrc = isSolid1Tier ? "KEC핸드북 표 230-1-3-b · KESC Ⅰ 표 240-9(비천공 1단)" : "KEC핸드북 표 230-1-3-b";
+    const solidNoteHtml = isSolid1Tier ? `<div class="rep-note" style="margin-top:4px;font-size:10.5px;color:#475569;">※ 막힘형(비천공) 트레이 단일층은 KESC Ⅰ 표 240-9(1·2·3·4·6·9회로) 기준이며, 5·7·8회로는 인접 원문 열 간 보간값(보수측)입니다.</div>` : "";
     grpTocLabel = `집합감소계수 기준표 (${grpCapSrc})`;
     grpTableHtml = `
     <div class="rep-ref-cap" style="margin-top:0;">집합감소계수 기준표 <span>(${grpCapSrc})</span></div>
     <table class="rep-tbl ref">
-      <thead><tr><th>배치 형태 (회로 수 →)</th>${grpCols.map(c => `<th class="${c === grpMatchCol ? "hi-col" : ""}">${c === 9 ? "9+" : c}</th>`).join("")}</tr></thead>
+      <thead><tr><th>배치 형태 (회로 수 →)</th>${grpCols.map((c, idx) => `<th class="${c === grpMatchCol ? "hi-col" : ""}">${idx === grpCols.length - 1 && c === 9 ? "9+" : c}</th>`).join("")}</tr></thead>
       <tbody>${grpRowsDef.map(gr => `
         <tr class="${gr.key === activeGrpKey ? "hi-row" : ""}">
           <td class="tl">${gr.key === activeGrpKey ? `<strong>${gr.label}</strong>` : gr.label}</td>
@@ -7000,7 +7026,7 @@ function buildCausalReportHtml(mode) {
   const grpPairHtml = pairBox(
     boxPart("동일 경로 회로 수에 따른 집합감소계수 확인",
       `<div class="rep-eq-why">같은 경로에 여러 회로가 나란히 지나가면 서로 열을 주고받아 허용전류가 줄어듭니다.</div>
-       <div class="rep-eq-line">⇒ 현재 <strong>${rObj.label} · ${grpCircDisp}</strong> 조건에서는 <strong>${valid ? fmtFactor(res.gFactor) : "1.00"} (${gFacPct}%)</strong>이 남습니다.</div>${singleOutNote}`
+       <div class="rep-eq-line">⇒ 현재 <strong>${rObj.label} · ${grpCircDisp}</strong> 조건에서는 ${!valid || Math.abs((res.gFactor || 1) - 1) < 0.001 ? `감소 없이 <strong>1.00 (100%)</strong>를 그대로 적용합니다.` : `<strong>${fmtFactor(res.gFactor)} (${gFacPct}%)</strong>가 남습니다.`}</div>${singleOutNote}`
     ),
     grpTableHtml
   );
@@ -7120,7 +7146,7 @@ function buildCausalReportHtml(mode) {
     const mPass = valid && res.In >= mMin - 1e-6;
     const mModeShort = st.motorMode === "yd" ? "Y-Δ 기동" : (st.dolDuty === "heavy" ? "직입 (중부하)" : "직입 (일반)");
     return `
-    <div class="rep-ref-cap" style="margin-top:8px;">전동기 기동 돌입전류 차단기 검토표 <span>(KEC 212.4 · 기동시간 t · 기동배율 β · 동작배율 δ)</span></div>
+    <div class="rep-ref-cap" style="margin-top:8px;">전동기 기동 돌입전류 차단기 검토표 <span>(KEC 212.4 · 212.6.3 · 기동시간 t · 기동배율 β · 동작배율 δ)</span></div>
     <table class="rep-tbl ref">
       <thead><tr><th>기동 방식</th><th>기동시간 (t)</th><th>기동배율 (β)</th><th>동작배율 (δ)</th><th>기동 최소 (I<sub>B</sub>×β÷δ)</th><th>선정 차단기 (I<sub>n</sub>)</th><th class="hi-col">판정</th></tr></thead>
       <tbody>
@@ -7347,24 +7373,27 @@ function buildCausalReportHtml(mode) {
     ampPickWhyHtml = `아래 기준표의 <strong>${methodLbl}</strong> 열에서 ${reqI0Val} A 이상을 충족하는 최소 규격은 <strong>${sel.size} ㎟ (기준 허용전류 ${sel.baseA} A)</strong>입니다.`;
   }
 
+  const fAdjWord = (valid && res.totalFactor > 1.0001) ? "보정" : "감소";
   const ampStep3Html = !sel ? "" : (sel.baseA == null
     ? boxPart("5-1. 허용전류 역산 — (3) 선정된 전선의 보정 허용전류(I<sub>Z</sub>) 산정",
         `<div class="rep-eq-why">선정된 ${sel.size} ㎟은 현재 공사방법(${methodLbl}) 기준표에 없는 규격이므로 보정 허용전류(I<sub>Z</sub>)를 산출할 수 없습니다.</div>`)
     : boxPart("5-1. 허용전류 역산 — (3) 선정된 전선의 보정 허용전류(I<sub>Z</sub>) 산정",
-        `<div class="rep-eq-why">선정된 ${sel.size} ㎟의 ${sel.baseA} A는 표준 환경 기준값이므로, 여기에 현장 감소계수${parNVal > 1 ? `와 ${parNVal}병렬` : ""}을 적용해 실제 <strong>감소 후</strong> 허용전류(I<sub>Z</sub>)를 구합니다.</div>
-         <div class="rep-eq-line">⇒ <strong>감소 후</strong> 허용전류(I<sub>Z</sub>) = ${sel.baseA} A × ${fNumExpr}${parNVal > 1 ? ` × ${parNVal}병렬` : ""} = <strong>${Number(sel.IZ).toFixed(1)} A</strong> (${isYdBrPdf ? `분기 기준 차단기 ${effInNum} A` : `차단기 정격 ${res.In} A`} ${effInNum <= Number(sel.IZ) + 1e-6 ? "≤" : ">"} I<sub>Z</sub>${effInNum <= Number(sel.IZ) + 1e-6 ? "" : " · 미달"})</div>`));
+        `<div class="rep-eq-why">선정된 ${sel.size} ㎟의 ${sel.baseA} A는 표준 환경 기준값이므로, 여기에 현장 ${fAdjWord}계수${parNVal > 1 ? `와 ${parNVal}병렬` : ""}을 적용해 실제 <strong>${fAdjWord} 후</strong> 허용전류(I<sub>Z</sub>)를 구합니다.</div>
+         <div class="rep-eq-line">⇒ <strong>${fAdjWord} 후</strong> 허용전류(I<sub>Z</sub>) = ${sel.baseA} A × ${fNumExpr}${parNVal > 1 ? ` × ${parNVal}병렬` : ""} = <strong>${Number(sel.IZ).toFixed(1)} A</strong> (${isYdBrPdf ? `분기 기준 차단기 ${effInNum} A` : `차단기 정격 ${res.In} A`} ${effInNum <= Number(sel.IZ) + 1e-6 ? "≤" : ">"} I<sub>Z</sub>${effInNum <= Number(sel.IZ) + 1e-6 ? "" : " · 미달"})</div>`));
 
   const ampMethods = ["A1", "A2", "B1", "B2", "C", "D1", "D2", "E", "F"];
   const ampMatrix = (KEC_DATA.ampacity[curCond] && KEC_DATA.ampacity[curCond][curInsul]) ? KEC_DATA.ampacity[curCond][curInsul] : KEC_DATA.ampacity[3].XLPE;
-  const ampBaseTempLbl = st.zone === "ug" ? (ug20On ? "지중 20℃ 기준 (KESC 대조)" : "지중 30℃ 기준") : "기중 40℃ 기준";
+  const ampBaseTempLbl = st.zone === "ug" ? (ug20On ? "기중 40℃(A1~C·E·F) · 지중 20℃ 환산(D1·D2, KESC 대조)" : "기중 40℃(A1~C·E·F) · 지중 30℃(D1·D2)") : "기중 40℃ 기준";
   const ampRefTitle = (valid && res.ampTable && res.ampTable.citation) ? `${res.ampTable.citation} · ${ampBaseTempLbl}` : `KEC핸드북 표 230-1-2-4 · 부록 230-2 · 구리 · ${curInsul} · ${curCond}도체 · ${ampBaseTempLbl}`;
+  const ampUg20ConvDiv = curInsul === "PVC" ? 0.89 : 0.93;
+  const ampUg20NoteHtml = (st.zone === "ug" && ug20On) ? `<div class="rep-note" style="margin-top:4px;font-size:10.5px;color:#475569;">※ 안전공사 대조(지중 20℃) 적용으로 D1·D2 열은 지중 30℃ 원표값을 ÷${ampUg20ConvDiv}(${curInsul}) 환산하여 표시하였습니다.</div>` : "";
 
   const ampPairHtml = pairBox(
     boxPart("5-1. 허용전류 역산 — (1) 필요한 전선 기준 허용전류(I<sub>0</sub>) 계산",
-      `<div class="rep-eq-why">먼저 기호 뜻을 짚고 계산합니다. <strong>I<sub>0</sub></strong>는 표준 환경(${st.zone === "ug" ? (ug20On ? "지중 20℃ · 안전공사 대조" : "지중 30℃") : "기중 40℃"})에서 전선이 견디는 원래 허용전류, <strong>I<sub>Z</sub></strong>는 현장 조건을 반영해 줄어든 실제 허용전류입니다. 보정계수는 <strong>k<sub>t</sub></strong>(주위온도), <strong>k<sub>g</sub></strong>(다회로 집합)${st.zone === "ug" ? ", <strong>k<sub>s</sub></strong>(토양 열저항)" : ""}${harmActive ? ", <strong>k<sub>h</sub></strong>(제3고조파)" : ""}을 뜻합니다. 감소 전 허용전류(I<sub>0</sub>)에 이 계수들${parNVal > 1 ? `과 ${parNVal}병렬` : ""}을 곱한 값이 최소한 ${isYdBrPdf ? `Y-Δ 6선 분기(58%) 기준 차단기 정격(${effInNum} A)` : `차단기 정격전류(I<sub>n</sub> = ${valid && res.In ? res.In + " A" : "-"})`} 이상이어야 합니다.${valid && res.effectiveIB > res.IB + 0.05 ? `<br>• <strong>제3고조파 중성선 기준 병행</strong>: 중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>)에 표 H252-5-1 계수를 반영한 필요전류(${harmVal === "50" ? "THDi 75% → 2.25×I<sub>B</sub>" : "THDi 45% ÷ 0.86 → 1.57×I<sub>B</sub>"}) = <strong>${res.effectiveIB.toFixed(1)} A</strong>도 보정 허용전류(I<sub>Z</sub>)가 함께 충족해야 하므로, I<sub>n</sub>과 중성선 필요전류 중 더 큰 값을 기준으로 전선 굵기를 확정합니다.` : ""}</div>
+      `<div class="rep-eq-why">먼저 기호 뜻을 짚고 계산합니다. <strong>I<sub>0</sub></strong>는 표준 환경(${st.zone === "ug" ? (ug20On ? "지중 20℃ · 안전공사 대조" : "지중 30℃") : "기중 40℃"})에서 전선이 견디는 원래 허용전류, <strong>I<sub>Z</sub></strong>는 현장 조건을 반영해 ${valid && res.totalFactor > 1.0001 ? "보정된" : "줄어든"} 실제 허용전류입니다. 보정계수는 <strong>k<sub>t</sub></strong>(주위온도), <strong>k<sub>g</sub></strong>(다회로 집합)${st.zone === "ug" ? ", <strong>k<sub>s</sub></strong>(토양 열저항)" : ""}${harmActive ? ", <strong>k<sub>h</sub></strong>(제3고조파)" : ""}을 뜻합니다. ${fAdjWord} 전 허용전류(I<sub>0</sub>)에 이 계수들${parNVal > 1 ? `과 ${parNVal}병렬` : ""}을 곱한 값이 최소한 ${isYdBrPdf ? `Y-Δ 6선 분기(58%) 기준 차단기 정격(${effInNum} A)` : `차단기 정격전류(I<sub>n</sub> = ${valid && res.In ? res.In + " A" : "-"})`} 이상이어야 합니다.${valid && res.effectiveIB > res.IB + 0.05 ? `<br>• <strong>제3고조파 중성선 기준 병행</strong>: 중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>)에 표 H252-5-1 계수를 반영한 필요전류(${harmVal === "50" ? "THDi 75% → 2.25×I<sub>B</sub>" : "THDi 45% ÷ 0.86 → 1.57×I<sub>B</sub>"}) = <strong>${res.effectiveIB.toFixed(1)} A</strong>도 보정 허용전류(I<sub>Z</sub>)가 함께 충족해야 하므로, I<sub>n</sub>과 중성선 필요전류 중 더 큰 값을 기준으로 전선 굵기를 확정합니다.` : ""}</div>
        <div class="rep-eq-line">적용 계수 ${fDetailList} → <strong>종합 ${fTotStr}</strong>${parNVal > 1 ? ` · <strong>${parNVal}병렬</strong>` : ""}</div>
-       <div class="rep-eq-line">${isYdBrPdf ? "분기 차단기 정격(I<sub>n</sub>/√3)" : "차단기 정격전류(I<sub>n</sub>)"} ≤ 감소 전 허용전류(I<sub>0</sub>) × (${fSymDen})</div>
-       <div class="rep-eq-why" style="margin-top:3px;">그러므로 ${parNVal > 1 ? "전선 1가닥당 " : ""}감소 전 필요한 허용전류(I<sub>0</sub>)는 다음과 같습니다.</div>
+       <div class="rep-eq-line">${isYdBrPdf ? "분기 차단기 정격(I<sub>n</sub>/√3)" : "차단기 정격전류(I<sub>n</sub>)"} ≤ ${fAdjWord} 전 허용전류(I<sub>0</sub>) × (${fSymDen})</div>
+       <div class="rep-eq-why" style="margin-top:3px;">그러므로 ${parNVal > 1 ? "전선 1가닥당 " : ""}${fAdjWord} 전 필요한 허용전류(I<sub>0</sub>)는 다음과 같습니다.</div>
        <div class="rep-eq-line">⇒ ${frac(inSymTop, fSymDen)} = ${frac(inNumTop, fNumDen)} = ${frac(inNumTop, fTotDen)} = <strong>${reqI0Val} A ≤ I<sub>0</sub></strong></div>${valid && res.effectiveIB > res.IB + 0.05 && res.totalFactor > 0 ? `<div class="rep-eq-line">⇒ 고조파 중성선 기준 필요 허용전류(I<sub>0,N</sub>) ≥ ${frac("I<sub>N</sub>", fSymDen)} = ${frac(`${res.effectiveIB.toFixed(1)} A`, fNumDen)} = <strong>${(res.effectiveIB / (res.totalFactor * parNVal)).toFixed(1)} A</strong></div>` : ""}`
     ) +
     boxPart("5-1. 허용전류 역산 — (2) 전선 굵기 선정 (기준 허용전류표 대조)",
@@ -7379,11 +7408,15 @@ function buildCausalReportHtml(mode) {
         const isSelSz = Boolean(sel && sel.size === sz);
         return `<tr class="${isSelSz ? "hi-row" : ""}">
           <td><strong>${sz}</strong></td>
-          ${ampMethods.map(m => `<td class="${m === curMethod ? (isSelSz ? "hi-cell" : "hi-col") : ""}">${rowObj[m] != null ? rowObj[m] : "—"}</td>`).join("")}
+          ${ampMethods.map(m => {
+            const rawV = rowObj[m];
+            const dispV = (rawV != null && st.zone === "ug" && ug20On && (m === "D1" || m === "D2")) ? Math.round(rawV / ampUg20ConvDiv) : rawV;
+            return `<td class="${m === curMethod ? (isSelSz ? "hi-cell" : "hi-col") : ""}">${dispV != null ? dispV : "—"}</td>`;
+          }).join("")}
         </tr>`;
       }).join("")}
       </tbody>
-    </table>`);
+    </table>${ampUg20NoteHtml}`);
 
   // 5-2. 보호협조 박스 -> 다중 관문 판정표
   const convTimeShort = (valid && res.In && res.In <= 63) ? "1시간" : "2시간";
@@ -7693,7 +7726,7 @@ function buildCausalReportHtml(mode) {
           ? `<strong>1관 합입 구성</strong>: ${curCirc}회로 전선과 공통 보호도체(PE)${mixOn ? " 및 이종 혼합전선" : ""}을 전선관 1본에 함께 넣는 조건으로 총단면적을 합산하였습니다. 관경이 과대하거나 슬래브 매입이 어려우면 관 분리 시공을 검토할 수 있습니다.`
           : `<strong>단독 1관 구성</strong>: 1회로 전선과 보호도체(PE)를 전선관 1본에 수용하는 조건입니다.`));
     const areaBdTblHtml = areaBd.length ? `
-      <div class="rep-ref-cap" style="margin-top:8px;">전선 외경 및 관 1본당 단면적 산출 내역표 <span>(KEC 시공 가이드북 · 1가닥 면적 = π × (외경 d ÷ 2)²)</span></div>
+      <div class="rep-ref-cap" style="margin-top:8px;">전선 외경 및 관 1본당 단면적 산출 내역표 <span>(KS C 3341 · KECG 1702-2019 · KS C IEC 60502-1 외경 · KEC 시공 가이드북 · 1가닥 면적 = π × (외경 d ÷ 2)²)</span></div>
       <table class="rep-tbl ref">
         <thead><tr><th>전선 구분</th><th>피복 포함 외경 d (mm)</th><th>1가닥 면적 (㎟)</th><th>관 1본당 수량</th><th class="hi-col">소계 (㎟)</th></tr></thead>
         <tbody>
@@ -7763,7 +7796,7 @@ function buildCausalReportHtml(mode) {
     const ductBd = Array.isArray(res.conduitRec.areaBreakdown) ? res.conduitRec.areaBreakdown : [];
     const ductWiresCnt = ductBd.reduce((acc, x) => acc + (Number(x.count) || 0), 0);
     const ductBdTblHtml = ductBd.length ? `
-      <div class="rep-ref-cap" style="margin-top:8px;">전선 외경 및 덕트 내 단면적 산출 내역표 <span>(KEC 232.31.1 · 1가닥 면적 = π × (외경 d ÷ 2)²)</span></div>
+      <div class="rep-ref-cap" style="margin-top:8px;">전선 외경 및 덕트 내 단면적 산출 내역표 <span>(KS C 3341 · KECG 1702-2019 · KS C IEC 60502-1 외경 · KEC 232.31.1 · 1가닥 면적 = π × (외경 d ÷ 2)²)</span></div>
       <table class="rep-tbl ref">
         <thead><tr><th>전선 구분</th><th>피복 포함 외경 d (mm)</th><th>1가닥 면적 (㎟)</th><th>수용 수량</th><th class="hi-col">소계 (㎟)</th></tr></thead>
         <tbody>
@@ -7797,8 +7830,14 @@ function buildCausalReportHtml(mode) {
     );
   } else {
     const isTray = st.route === "ladder_tray";
-    const routeRefCap = isTray ? "케이블트레이 포설 규격 및 기준표 (KEC 232.41)" : (st.route === "ground_direct" ? "지중 직접 매설 포설 기준표 (KEC 334.1)" : "케이블 직접고정 포설 기준표 (KEC 232.51.1)");
-    const routeTblRows = isTray ? `
+    const isMetalDuctFallback = st.route === "metal_duct";
+    const routeRefCap = isMetalDuctFallback ? "금속덕트 표준 규격 및 점유율 기준표 (KEC 232.31)" : (isTray ? "케이블트레이 포설 규격 및 기준표 (KEC 232.41)" : (st.route === "ground_direct" ? "지중 직접 매설 포설 기준표 (KEC 334.1)" : "케이블 직접고정 포설 기준표 (KEC 232.51.1)"));
+    const routeTblRows = isMetalDuctFallback ? `
+      <tr class="hi-row"><td><strong>포설 공법</strong></td><td class="tl">${pipeDetailTxt} · ${methodLbl}</td></tr>
+      <tr><td><strong>수용 대상 · 외경</strong></td><td class="tl">${valid && res.conduitRec && res.conduitRec.wireDesc ? res.conduitRec.wireDesc : wireSpecOnly}</td></tr>
+      <tr><td><strong>점유율 기준</strong></td><td class="tl">전력 배선 20% 이하 · 제어 및 전광표시 전용 50% 이하 (KEC 232.31.1)</td></tr>
+      <tr><td><strong>접지 · 본딩</strong></td><td class="tl">금속제 덕트 등전위 본딩 및 접지 연속성 확보 (KEC 143)</td></tr>
+    ` : (isTray ? `
       <tr class="hi-row"><td><strong>포설 공법</strong></td><td class="tl">${pipeDetailTxt} · ${methodLbl} (전선관 미사용)</td></tr>
       <tr><td><strong>수용 대상 · 외경</strong></td><td class="tl">${valid && res.conduitRec && res.conduitRec.wireDesc ? res.conduitRec.wireDesc : wireSpecOnly}</td></tr>
       <tr><td><strong>난연 · 연소 방지</strong></td><td class="tl">난연성 케이블(F-CV 등) 전용 사용 또는 연소 방지 조치</td></tr>
@@ -7812,7 +7851,7 @@ function buildCausalReportHtml(mode) {
       <tr class="hi-row"><td><strong>포설 공법</strong></td><td class="tl">${pipeDetailTxt} · ${methodLbl}</td></tr>
       <tr><td><strong>수용 대상 · 외경</strong></td><td class="tl">${valid && res.conduitRec && res.conduitRec.wireDesc ? res.conduitRec.wireDesc : wireSpecOnly}</td></tr>
       <tr><td><strong>지지 간격</strong></td><td class="tl">조영재 따라 2m 이하 · 수직 구간 6m 이하 (KEC 232.51.1)</td></tr>
-    `);
+    `));
     pipeBoxHtml = pairBox(
       boxPart("포설 규격 확정",
         `<div class="rep-eq-why">확정된 상도체와 보호도체를 수용하는 포설 공법의 규격과 핵심 설치 기준입니다.</div>
@@ -7856,7 +7895,7 @@ function buildCausalReportHtml(mode) {
   };
   const tocRef1 = [
     `주위온도계수 기준표 (${st.zone === "ug" ? (ug20On ? "KESC Ⅰ 표 240-3 · 지중 20℃ 기준" : "KEC핸드북 표 230-1-3-2") : "KEC핸드북 표 230-1-3-1"})`,
-    ...(valid && res.isUnderground ? ["토양열저항계수 기준표 (KEC핸드북 표 230-1-3-3)"] : []),
+    ...(valid && res.isUnderground ? ["토양열저항계수 기준표 (KESC Ⅰ 표 240-5 · KS C IEC 60364-5-52 표 B.52.16)"] : []),
     grpTocLabel,
     ...(harmApplied ? ["고조파저감계수 기준표 (KEC 231.3.2 · KEC핸드북 표 H252-5-1)"] : [])
   ];
@@ -7865,7 +7904,7 @@ function buildCausalReportHtml(mode) {
   const tocRef4 = [
     "차단기 표준 정격 및 규약동작전류 기준표 (KEC 212.4)",
     ...(st.breaker === "mcb" ? ["주택용 MCB 순시트립 특성 기준표 (KS C IEC 60898-1 · B·C·D형)"] : []),
-    ...(motorStartActive ? ["전동기 기동 돌입전류 차단기 검토표 (KEC 212.4)"] : (motorVfdActive ? ["인버터(VFD) 기동 보호장치 검토표 (KEC 211.2.4 · IEC 60755)"] : [])),
+    ...(motorStartActive ? ["전동기 기동 돌입전류 차단기 검토표 (KEC 212.4 · 212.6.3)"] : (motorVfdActive ? ["인버터(VFD) 기동 보호장치 검토표 (KEC 211.2.4 · IEC 60755)"] : [])),
     "접지 계통 방식 및 감전 보호 기준표 (KEC 142 · KEC 211.2)",
     ...(scOn && valid && res.sc ? ["변압기 표준 최소 %Z 및 차단용량 기준표 (KS C IEC 60076-5 · KEC 212.5)"] : [])
   ];
@@ -7875,7 +7914,7 @@ function buildCausalReportHtml(mode) {
     `보호협조 판정표 (KEC 212.4.1${scOn && res.sc ? " · KEC 212.5" : ""})`,
     ...(scOn && valid && res.sc ? ["구리 도체·절연체별 단락 계수 k 기준표 (KEC 212.5 표 212.5-1)"] : []),
     "수전 방식·부하별 전압강하 허용 기준표 (KEC 232.3.9 표 232.3-1)",
-    `배전 방식별 전압강하 계산식표 (${st.vdMode === "impedance" ? "KEC 232.3.9 · KS C IEC 60364-5-52 부속서 G" : "KEC 232.3.9 · KEC핸드북"})`,
+    `배전 방식별 전압강하 계산식표 (${st.vdMode === "impedance" && valid && sel && sel.R != null ? "KEC 232.3.9 · KS C IEC 60364-5-52 부속서 G" : "KEC 232.3.9 · KEC핸드북"})`,
     ...(candPairHtml ? ["앞뒤 굵기 비교표 (KEC 212.4.1 · 232.3.9)"] : [])
   ];
   const sec6PipeTblLabel = (() => {
