@@ -6679,7 +6679,7 @@ function buildCausalReportHtml(mode) {
       D2: "지중 직접 매설", E: "트레이·다심", F: "트레이·단심"
     };
     const methodLblS = `${methodBaseMapS[curMethodS] || curMethodS}(공사방법 ${curMethodS})`;
-    const tempRefS = st.zone === "ug" ? "KEC핸드북 표 230-1-3-2 · 표 230-1-3-3" : "KEC핸드북 표 230-1-3-1";
+    const tempRefS = st.zone === "ug" ? (ug20On ? "KESC Ⅰ 표 240-3 (지중 20℃ 기준) · 표 230-1-3-3" : "KEC핸드북 표 230-1-3-2 · 표 230-1-3-3") : "KEC핸드북 표 230-1-3-1";
     const grpRefS = `KEC핸드북 표 230-1-3-b${st.route === "ladder_tray" && Number(st.tiers) > 1 ? " · KESC 표 240-9·240-10" : ""}`;
     const harmAppliedS = Boolean(harmActive && harmVal !== "0");
     const cObjS = KEC_DATA.conduits[st.conduit];
@@ -6830,7 +6830,7 @@ function buildCausalReportHtml(mode) {
   const curCoreType = (valid && res.cable && res.cable.coreType) ? res.cable.coreType : "multi";
   const curTemp = Number(st.temp);
   const curCirc = Number(st.circuits);
-  const baseTempPdf = st.zone === "ug" ? 30 : 40;
+  const baseTempPdf = st.zone === "ug" ? (ug20On ? 20 : 30) : 40;
   const tFacPct = valid ? Math.round((res.tFactor || 1) * 100) : 100;
   const gFacPct = valid ? Math.round((res.gFactor || 1) * 100) : 100;
   const sFacPct = valid ? Math.round((res.sFactor || 1) * 100) : 100;
@@ -6841,14 +6841,16 @@ function buildCausalReportHtml(mode) {
   const airXlpe = { 40: "1.00", 45: "0.95", 50: "0.90", 55: "0.83", 60: "0.78", 65: "0.71" };
   const airPvc  = { 40: "1.00", 45: "0.90", 50: "0.81", 55: "0.70", 60: "0.57", 65: "—" };
   const ugTemps  = [20, 25, 30, 35, 40, 45, 50];
-  const ugXlpe   = { 20: "1.07", 25: "1.04", 30: "1.00", 35: "0.96", 40: "0.91", 45: "0.87", 50: "0.82" };
-  const ugPvc    = { 20: "1.12", 25: "1.06", 30: "1.00", 35: "0.94", 40: "0.87", 45: "0.79", 50: "0.71" };
+  const ugXlpe   = { 20: "1.00", 25: "1.00", 30: "1.00", 35: "0.95", 40: "0.91", 45: "0.86", 50: "0.81" };
+  const ugPvc    = { 20: "1.00", 25: "1.00", 30: "1.00", 35: "0.94", 40: "0.86", 45: "0.79", 50: "0.70" };
+  const ug20Xlpe = { 20: "1.00", 25: "0.96", 30: "0.93", 35: "0.89", 40: "0.85", 45: "0.80", 50: "0.76" };
+  const ug20Pvc  = { 20: "1.00", 25: "0.95", 30: "0.89", 35: "0.84", 40: "0.77", 45: "0.71", 50: "0.63" };
 
   const tempTblCols = st.zone === "ug" ? ugTemps : airTemps;
-  const tempTblXlpe = st.zone === "ug" ? ugXlpe : airXlpe;
-  const tempTblPvc  = st.zone === "ug" ? ugPvc : airPvc;
+  const tempTblXlpe = st.zone === "ug" ? (ug20On ? ug20Xlpe : ugXlpe) : airXlpe;
+  const tempTblPvc  = st.zone === "ug" ? (ug20On ? ug20Pvc : ugPvc) : airPvc;
   const matchTempCol = st.zone === "ug" ? Math.min(50, Math.max(20, Math.round(curTemp / 5) * 5)) : (curTemp <= 40 ? 40 : Math.min(65, Math.round(curTemp / 5) * 5));
-  const tempRefTitle = st.zone === "ug" ? "KEC핸드북 표 230-1-3-2 · 지중 30℃ 기준" : "KEC핸드북 표 230-1-3-1 · 기중 40℃ 기준";
+  const tempRefTitle = st.zone === "ug" ? (ug20On ? "KESC Ⅰ 표 240-3 · 지중 20℃ 기준" : "KEC핸드북 표 230-1-3-2 · 지중 30℃ 기준") : "KEC핸드북 표 230-1-3-1 · 기중 40℃ 기준";
 
   const tempPairHtml = pairBox(
     boxPart("1) 설치 공간과 편도 거리",
@@ -7838,7 +7840,7 @@ function buildCausalReportHtml(mode) {
     return `<li><span class="rep-item-t">${t}</span><span class="rep-item-b">${b}</span>${list.length ? `<div class="rep-toc-refs">${list.map(r => `<span class="rep-toc-ref">${r}</span>`).join("")}</div>` : ""}</li>`;
   };
   const tocRef1 = [
-    `주위온도계수 기준표 (${st.zone === "ug" ? "KEC핸드북 표 230-1-3-2" : "KEC핸드북 표 230-1-3-1"})`,
+    `주위온도계수 기준표 (${st.zone === "ug" ? (ug20On ? "KESC Ⅰ 표 240-3 · 지중 20℃ 기준" : "KEC핸드북 표 230-1-3-2") : "KEC핸드북 표 230-1-3-1"})`,
     ...(valid && res.isUnderground ? ["토양열저항계수 기준표 (KEC핸드북 표 230-1-3-3)"] : []),
     `집합감소계수 기준표 (KEC핸드북 표 230-1-3-b${st.route === "ladder_tray" && (Number(st.tiers) > 1 || st.layout === "solidTray") ? " · KESC 표 240-9·240-10" : ""})`,
     ...(harmApplied ? ["고조파저감계수 기준표 (KEC 231.3.2 · KEC핸드북 표 H252-5-1)"] : [])
