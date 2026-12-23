@@ -3303,12 +3303,24 @@ const KEC_DATA = {
     return { U0, maxSec, mult, typeLabel, Ia, zsMax };
   },
   ttEarthLimit: { 15:3333, 30:1666, 50:1000, 100:500, 300:166, 500:100 },
-  // 대표 전선 완성 외경 [mm] (KS C 3341 HFIX 상한값 · KECG 1702-2019 표 5-23/5-26 · KS C IEC 60502-1 0.6/1kV CV 표준외경 — 전선관 1/3 산정용)
+  // 대표 전선 완성 외경 [mm] (KS C 3341 HFIX 상한값 · KECG 1702-2019 표 5-23/5-26 · KS C IEC 60502-1 0.6/1kV CV·VCT·PNCT 개산외경 — 전선관 1/3 산정용)
   wireOD: {
     single:      {1.5:3.4,2.5:4.1,4:4.7,6:5.4,10:7.0,16:8.0,25:10.1,35:11.3,50:13.2,70:15.1,95:17.6,120:19.4,150:21.6,185:24.1,240:27.5,300:30.6},
     singleCable: {1.5:6.3,2.5:6.7,4:7.2,6:7.8,10:9.4,16:10.0,25:12.0,35:13.0,50:14.5,70:16.0,95:18.5,120:20.0,150:22.0,185:24.0,240:27.0,300:30.0},
     multi3:      {1.5:11.5,2.5:12.5,4:13.5,6:14.5,10:18.0,16:19.5,25:23.0,35:25.0,50:29.0,70:33.0,95:37.0,120:41.0,150:46.0,185:50.0,240:57.0,300:62.0},
-    multi4:      {1.5:12.5,2.5:13.5,4:14.5,6:16.0,10:20.0,16:22.0,25:26.0,35:28.0,50:32.0,70:36.0,95:42.0,120:46.0,150:51.0,185:56.0,240:63.0,300:70.0}
+    multi4:      {1.5:12.5,2.5:13.5,4:14.5,6:16.0,10:20.0,16:22.0,25:26.0,35:28.0,50:32.0,70:36.0,95:42.0,120:46.0,150:51.0,185:56.0,240:63.0,300:70.0},
+    // 0.6/1kV VCT (KS C IEC 60502-1 · 제조사 카탈로그 개산외경, mm)
+    vct: {
+      multi2: {4:13.5,6:15.5,10:17.5,16:20.0,25:23.5,35:26.5,50:30.5,70:35.5,95:40.5},
+      multi3: {4:14.0,6:16.0,10:19.0,16:21.5,25:25.0,35:28.0,50:33.0,70:38.0,95:43.5},
+      multi4: {2.5:13.0,4:15.0,6:17.5,10:20.5,16:23.5,25:28.0,35:31.0,50:36.5,70:42.0,95:48.5}
+    },
+    // 0.6/1kV PNCT (KS C IEC 60502-1 · 대명전선·기성전선 카탈로그 개산외경, mm · PNCT-R은 이중시스 구조로 추가 여유 필요)
+    pnct: {
+      multi2: {1.5:12.3,2.5:13.3,4:14.5,6:17.0,10:19.8,16:22.4,25:26.4,35:29.2,50:33.8,70:38.2,95:43.6,120:47.4,150:52.6},
+      multi3: {1.5:12.9,2.5:14.2,4:15.2,6:18.2,10:21.2,16:23.7,25:28.2,35:31.2,50:36.3,70:40.8,95:46.8,120:50.9,150:56.6},
+      multi4: {1.5:14.1,2.5:15.3,4:16.7,6:19.9,10:23.2,16:26.3,25:31.2,35:34.5,50:40.2,70:45.4,95:52.0,120:56.7,150:62.8}
+    }
   },
   // 국내 KS 표준 전선관 전체 마스터 규격표 (KS C 8401 · 8431 · 8454 · 8422 · 8455) 및 현장 호칭 매칭
   conduitGroups: [
@@ -4023,9 +4035,21 @@ function calculateKEC(cfg) {
     let wireArea = 0, wireDesc = "", wiresCount = vrule.wiresWithPE, cableOD = 0;
     const areaBreakdown = [];
     const ydMult = cfg.ydBranch ? 2 : 1;
+    const resolveMultiCableOD = (cKey, mKey, sz, fallbackExtra) => {
+      const customGrp = cKey === "VCT_MULTI" ? KEC_DATA.wireOD.vct : (cKey === "PNCT_MULTI" ? KEC_DATA.wireOD.pnct : null);
+      if (customGrp && customGrp[mKey] && customGrp[mKey][sz] != null) return Number(customGrp[mKey][sz].toFixed(1));
+      if (customGrp) {
+        const baseVal = KEC_DATA.wireOD[mKey] && KEC_DATA.wireOD[mKey][sz];
+        if (baseVal != null) {
+          const extra = sz < 4 ? (cKey === "PNCT_MULTI" ? 1.7 : (mKey === "multi4" ? 0 : 0.5)) : (cKey === "PNCT_MULTI" ? (mKey === "multi4" ? 11.8 : 10.6) : 6.5);
+          return Number((baseVal + extra).toFixed(1));
+        }
+      }
+      return Number((((KEC_DATA.wireOD[mKey] && KEC_DATA.wireOD[mKey][sz]) || 30) + (fallbackExtra || 0)).toFixed(1));
+    };
     if (cable.coreType === "multi") {
       const mKey = cfg.ydBranch ? "multi3" : (cfg.phase === "three4w" ? "multi4" : "multi3");
-      const cOD = Number(((KEC_DATA.wireOD[mKey][selected.size] || 30) + (cable.odExtra || 0)).toFixed(1));
+      const cOD = resolveMultiCableOD(cfg.cable, mKey, selected.size, cable.odExtra);
       cableOD = cOD;
       const cnt = (isSharedEnclosure ? circN : 1) * ydMult;
       const oneCableA = Number((Math.PI * (cOD / 2) ** 2).toFixed(1));
@@ -4070,10 +4094,9 @@ function calculateKEC(cfg) {
     if (isMixedActive) {
       const mSz = Number(cfg.mixedSize) || 4;
       const mCnt = Math.max(1, Math.round(Number(cfg.mixedCount) || 1));
-      const mOdTbl = cable.coreType === "multi"
-        ? KEC_DATA.wireOD[cfg.phase === "three4w" ? "multi4" : "multi3"]
-        : (cable.coreType === "single_cable" ? KEC_DATA.wireOD.singleCable : KEC_DATA.wireOD.single);
-      const mOD = Number(((mOdTbl[mSz] || 10) + (cable.odExtra || 0)).toFixed(1));
+      const mOD = cable.coreType === "multi"
+        ? resolveMultiCableOD(cfg.cable, cfg.phase === "three4w" ? "multi4" : "multi3", mSz, cable.odExtra)
+        : Number((((cable.coreType === "single_cable" ? KEC_DATA.wireOD.singleCable : KEC_DATA.wireOD.single)[mSz] || 10) + (cable.odExtra || 0)).toFixed(1));
       const oneMixA = Number((Math.PI * (mOD / 2) ** 2).toFixed(1));
       areaBreakdown.push({ name: `혼합 이종전선 (${mSz}㎟)`, od: mOD, oneArea: oneMixA, count: mCnt, unit: cable.coreType === "multi" ? "본" : "가닥", subArea: Number((mCnt * Math.PI * (mOD / 2) ** 2).toFixed(1)) });
       wireArea += mCnt * Math.PI * (mOD / 2) ** 2;
