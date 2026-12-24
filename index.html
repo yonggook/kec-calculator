@@ -1158,7 +1158,6 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
     .q-row.stack-sm .opt{ flex:1 1 auto; text-align:center; padding:6px 4px; font-size:.82rem; }
     .q-row.stack-sm .gnd-controls{ width:100%; justify-content:flex-start !important; }
     .sub-card .seg .opt{ padding:6px 4px; font-size:.8rem; }
-    #selRcd{ width:108px !important; font-size:.82rem; padding:0 6px; }
     select.route-ctrl{ font-size:.8rem; padding:0 24px 0 8px; }
   }
 
@@ -1689,8 +1688,17 @@ body.th-dark #mobFloatGuide.pos-below .mfg-tail{ background:rgba(28,34,44,.90); 
     box-shadow:0 12px 28px -6px rgba(15,23,42,.16), 0 2px 6px rgba(15,23,42,.06);
   }
   #mobFloatGuide.is-desk-hover.show{ pointer-events:auto; }
-  #mobFloatGuide.is-desk-hover .mfg-tail{ display:none; }
+  #mobFloatGuide.is-desk-hover .mfg-tail{
+    border-right:1.5px solid #cbd7e6;
+    border-bottom:1.5px solid #cbd7e6;
+  }
+  #mobFloatGuide.is-desk-hover.pos-below .mfg-tail{
+    border-right:0; border-bottom:0;
+    border-left:1.5px solid #cbd7e6;
+    border-top:1.5px solid #cbd7e6;
+  }
   body.th-dark #mobFloatGuide.is-desk-hover{ border-color:rgba(148,163,184,.35); }
+  body.th-dark #mobFloatGuide.is-desk-hover .mfg-tail{ border-color:rgba(148,163,184,.35); }
 }
 #btnMobileGuide.on{
   background:#e0ecff !important;
@@ -1785,6 +1793,126 @@ body.th-dark .desk-guide-btn.on{ background:#1e3a5f; border-color:#60a5fa; }
 @keyframes stWaveErr{
   0%{ box-shadow:0 0 0 0 rgba(220,38,38,.18), 0 12px 26px -4px rgba(15,35,66,.17); }
   100%{ box-shadow:0 0 0 5px rgba(220,38,38,0), 0 14px 32px -4px rgba(15,35,66,.19); }
+}
+
+/* ===== [#26-UX4] 배관·전선 그림+설명+외부링크 시각 선택창 (PC·모바일 공통) ===== */
+#visPickerBg{
+  position:fixed; inset:0; z-index:420;
+  display:none; align-items:center; justify-content:center;
+  background:rgba(15,23,42,.44);
+  backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  padding:16px;
+}
+#visPickerBg.show{ display:flex; }
+#visPickerPanel{
+  width:100%; max-width:520px; max-height:78vh;
+  display:flex; flex-direction:column;
+  background:#ffffff; color:#0f172a;
+  border:1.5px solid #cbd7e6; border-radius:16px;
+  box-shadow:0 20px 50px rgba(15,23,42,.24);
+  overflow:hidden;
+  animation:vpPop .16s cubic-bezier(.22,1.1,.36,1) both;
+}
+@keyframes vpPop{
+  from{ opacity:0; transform:translateY(10px) scale(.97); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+.vp-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:13px 16px; border-bottom:1px solid #e2e8f0;
+  background:#f8fafd; flex-shrink:0;
+}
+.vp-title{ font-size:.98rem; font-weight:800; color:#14284b; }
+.vp-close{
+  border:0; background:#e8eef6; color:#334155;
+  width:30px; height:30px; border-radius:9px;
+  font-size:1rem; font-weight:800; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.vp-close:hover{ background:#d7e1ef; }
+.vp-list{
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:8px 10px 12px; display:flex; flex-direction:column; gap:5px;
+}
+.vp-grp{
+  font-size:.76rem; font-weight:800; color:#64748b;
+  padding:9px 8px 3px; letter-spacing:.01em;
+}
+.vp-grp:first-child{ padding-top:4px; }
+.vp-item{
+  width:100%; border:1px solid #e2e8f0; background:#ffffff;
+  border-radius:12px; padding:8px 10px;
+  display:flex; align-items:center; gap:11px;
+  text-align:left; cursor:pointer; color:inherit; font-family:inherit;
+  transition:background .12s, border-color .12s, transform .08s;
+  min-height:66px;
+}
+.vp-item:hover{ background:#f1f6fd; border-color:#93b4e2; }
+.vp-item.on{
+  background:#eef4ff; border-color:#2563eb;
+  box-shadow:0 0 0 1px rgba(37,99,235,.18);
+}
+.vp-item.is-dis{ opacity:.55; cursor:not-allowed; }
+.vp-left{
+  flex:0 0 68px; width:68px;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.vp-thumb{
+  width:68px; height:50px;
+  border-radius:8px; overflow:hidden;
+  background:#f1f5f9; border:1px solid rgba(15,23,42,.10);
+  display:flex; align-items:center; justify-content:center;
+}
+.vp-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.vp-thumb.no-img{ font-size:.72rem; color:#94a3b8; font-weight:700; }
+.vp-ext{
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:1px 7px; border-radius:6px;
+  background:rgba(37,99,235,.10); color:#2563eb;
+  text-decoration:none; font-size:.69rem; font-weight:800; line-height:1.35;
+  white-space:nowrap;
+}
+.vp-ext:hover{ background:rgba(37,99,235,.20); color:#1d4ed8; }
+.vp-info{ flex:1 1 auto; min-width:0; }
+.vp-name{
+  font-size:.88rem; font-weight:800; color:#0f172a;
+  line-height:1.28; margin-bottom:2px;
+}
+.vp-item.on .vp-name{ color:#1d4ed8; }
+.vp-desc{
+  font-size:.76rem; font-weight:500; color:#475569;
+  line-height:1.4; word-break:keep-all;
+}
+.vp-chk{
+  flex:0 0 20px; width:20px; text-align:center;
+  font-size:.95rem; font-weight:900; color:#2563eb;
+}
+body.th-dark #visPickerPanel{
+  background:#1e2530; color:#f1f5f9; border-color:rgba(148,163,184,.32);
+}
+body.th-dark .vp-head{ background:#252e3c; border-color:rgba(148,163,184,.2); }
+body.th-dark .vp-title{ color:#f8fafc; }
+body.th-dark .vp-close{ background:#334155; color:#e2e8f0; }
+body.th-dark .vp-item{ background:#1e2530; border-color:rgba(148,163,184,.22); }
+body.th-dark .vp-item:hover{ background:#283446; border-color:#60a5fa; }
+body.th-dark .vp-item.on{ background:#1e3a5f; border-color:#60a5fa; }
+body.th-dark .vp-name{ color:#f8fafc; }
+body.th-dark .vp-item.on .vp-name{ color:#93c5fd; }
+body.th-dark .vp-desc{ color:#cbd5e1; }
+body.th-dark .vp-thumb{ background:#0f172a; border-color:rgba(148,163,184,.25); }
+body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
+@media (max-width:639px){
+  #visPickerBg{ align-items:flex-end; padding:0; }
+  #visPickerPanel{
+    max-width:100%; max-height:82vh;
+    border-radius:18px 18px 0 0; border-bottom:0;
+    animation:vpSheet .18s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes vpSheet{
+    from{ opacity:0; transform:translateY(40px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .vp-list{ padding:8px 10px calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
 </head>
@@ -1891,13 +2019,16 @@ body.th-dark .desk-guide-btn.on{ background:#1e3a5f; border-color:#60a5fa; }
 
         <div class="q-row" style="gap:8px;">
           <span class="q-k">접지</span>
-          <div class="gnd-controls route-ctrl" style="display:flex;align-items:center;gap:5px;">
-            <div class="seg" id="grpSys" style="display:flex;flex:1 1 0;min-width:0;">
-              <button class="opt on" data-val="TN" type="button" style="flex:1;padding:6px 3px;font-size:.82rem;">TN</button>
-              <button class="opt" data-val="TT" type="button" style="flex:1;padding:6px 3px;font-size:.82rem;">TT</button>
-              <button class="opt" data-val="IT" type="button" style="flex:1;padding:6px 3px;font-size:.82rem;">IT</button>
-            </div>
-            <select id="selRcd" class="sel-inline cond-blk" style="flex:1.08 1 0;min-width:0;text-align:center;font-size:.8rem;padding:0 22px 0 6px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;">
+          <div class="seg route-ctrl" id="grpSys" style="display:flex;">
+            <button class="opt on" data-val="TN" type="button" style="flex:1;padding:6px 3px;font-size:.82rem;">TN</button>
+            <button class="opt" data-val="TT" type="button" style="flex:1;padding:6px 3px;font-size:.82rem;">TT</button>
+            <button class="opt" data-val="IT" type="button" style="flex:1;padding:6px 3px;font-size:.82rem;">IT</button>
+          </div>
+        </div>
+
+        <div class="q-row cond show" id="rcdRow" style="gap:8px;">
+          <span class="q-k">누전</span>
+          <select id="selRcd" class="sel-inline route-ctrl" style="text-align:center;font-size:.82rem;padding:0 26px 0 8px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;">
               <option value="0" selected>누전 없음</option>
               <option value="15">누전 15mA</option>
               <option value="30">누전 30mA</option>
@@ -1905,8 +2036,7 @@ body.th-dark .desk-guide-btn.on{ background:#1e3a5f; border-color:#60a5fa; }
               <option value="100">누전 100mA</option>
               <option value="300">누전 300mA</option>
               <option value="500">누전 500mA</option>
-            </select>
-          </div>
+          </select>
         </div>
 
         <div class="q-row">
@@ -6158,6 +6288,81 @@ function getActiveAlerts() {
     return true;
   };
   const filterSafeFixes = (list, opts) => list.filter(f => !f.dry || isFixCfgSafe(f.dry, opts)).slice(0, 3).map(({ label, fix, title, isPrimary }) => ({ label, fix, title: title || "", isPrimary: Boolean(isPrimary) }));
+  const _capUnitLbl = () => ({ kw: "kW", hp: "HP", kva: "kVA", amp: "A" }[st.capMode] || "kW");
+  const setCapExactSafe = (val, toastMsg) => {
+    clearManualLocks();
+    const cleanVal = Number(val) >= 10 ? Math.round(Number(val) * 10) / 10 : Math.round(Number(val) * 100) / 100;
+    st.cap = String(cleanVal);
+    const capEl = document.getElementById("inpCap");
+    if (capEl) capEl.value = st.cap;
+    syncUI();
+    if (toastMsg) showToast(toastMsg);
+  };
+  const makeCapDryPatch = (v) => {
+    if (st.capMode === "amp") return { ibMode: "amp", ib: v, kw: 0 };
+    if (st.capMode === "hp") return { ibMode: "kw", kw: v * 0.746, ib: 0 };
+    if (st.capMode === "kva") return { ibMode: "kw", kw: v * (Number(document.getElementById("selPf")?.value) || 0.85), ib: 0 };
+    return { ibMode: "kw", kw: v, ib: 0 };
+  };
+  let _maxSafeCapCache = undefined;
+  const findMaxSafeCap = () => {
+    if (_maxSafeCapCache !== undefined) return _maxSafeCapCache;
+    const cur = Number(st.cap) || 0;
+    if (cur <= 0.2) { _maxSafeCapCache = null; return null; }
+    const minTest = 0.1;
+    if (evalPatchErrCats(makeCapDryPatch(minTest)).size > 0) {
+      _maxSafeCapCache = null;
+      return null;
+    }
+    let lo = minTest, hi = cur;
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2;
+      if (evalPatchErrCats(makeCapDryPatch(mid)).size === 0) lo = mid;
+      else hi = mid;
+    }
+    let cand = lo >= 10 ? Math.floor(lo) : Math.floor(lo * 10) / 10;
+    if (cand < minTest || cand >= cur) { _maxSafeCapCache = null; return null; }
+    if (evalPatchErrCats(makeCapDryPatch(cand)).size > 0) {
+      cand = cand >= 10 ? cand - 1 : Math.floor((cand - 0.1) * 10) / 10;
+      if (cand < minTest || evalPatchErrCats(makeCapDryPatch(cand)).size > 0) {
+        _maxSafeCapCache = null;
+        return null;
+      }
+    }
+    _maxSafeCapCache = cand;
+    return cand;
+  };
+  const buildCapSolveCands = () => {
+    const cur = Number(st.cap) || 0;
+    if (cur < 0.4) return [];
+    const maxSafe = findMaxSafeCap();
+    const u = _capUnitLbl();
+    const out = [];
+    if (maxSafe != null) {
+      const splitN = Math.max(2, Math.ceil(cur / maxSafe));
+      let splitCap = cur / splitN;
+      splitCap = splitCap >= 10 ? Math.floor(splitCap * 10) / 10 : Math.floor(splitCap * 100) / 100;
+      if (splitCap >= 0.1 && evalPatchErrCats(makeCapDryPatch(splitCap)).size === 0) {
+        const splitStr = String(splitCap);
+        out.push({
+          label: `${splitN}회로 분할 (${splitStr}${u})`,
+          fix: () => setCapExactSafe(splitCap, `${splitN}회로 균등 분할 적용 (회로당 ${splitStr}${u})`),
+          dry: makeCapDryPatch(splitCap)
+        });
+      }
+      const sameAsSplit = out.length > 0 && Math.abs(maxSafe - splitCap) < (maxSafe >= 10 ? 1 : 0.2);
+      if (!sameAsSplit) {
+        out.push({
+          label: `최대 ${maxSafe}${u}로 조정`,
+          fix: () => setCapExactSafe(maxSafe, `현재 조건 최대 허용 용량(${maxSafe}${u})으로 조정했습니다`),
+          dry: makeCapDryPatch(maxSafe)
+        });
+      }
+    } else {
+      out.push({ label: "용량 ½ 분할", fix: halveCapSafe, dry: dryHalveCapPatch() });
+    }
+    return out;
+  };
 
   const switchToTraySafe = () => {
     clearManualLocks();
@@ -6322,7 +6527,7 @@ function getActiveAlerts() {
       cands.push({ label: `${nxtN}병렬 전환`, fix: () => enableParallelN(nxtN), dry: dryParallelPatch(nxtN) });
     }
     if (Number(st.cap) >= 0.4) {
-      cands.push({ label: "용량 ½ 분할", fix: halveCapSafe, dry: dryHalveCapPatch() });
+      cands.push(...buildCapSolveCands());
     }
     let safe = filterSafeFixes(cands);
     if (!safe.length) {
@@ -6464,7 +6669,7 @@ function getActiveAlerts() {
           } else {
             const w05Cands = [];
             if (!(st.phase === "three4w" || st.phase === "three3w")) w05Cands.push({ label: "3상 4선 변경", fix: () => switchPhaseSafe("three4w"), dry: { ...dryPhasePatch("three4w"), _allowProgress: true } });
-            if (Number(st.cap) >= 0.4) w05Cands.push({ label: "용량 ½ 분할", fix: halveCapSafe, dry: { ...dryHalveCapPatch(), _allowProgress: true } });
+            if (Number(st.cap) >= 0.4) { const _cs = buildCapSolveCands(); if (_cs.length) w05Cands.push(..._cs); else w05Cands.push({ label: "용량 ½ 분할", fix: halveCapSafe, dry: { ...dryHalveCapPatch(), _allowProgress: true } }); }
             const w05Safe = filterSafeFixes(w05Cands);
             const w05Final = w05Safe.length ? w05Safe : w05Cands.slice(0, 2).map(({ label, fix }) => ({ label, fix, title: "", isPrimary: false }));
             calcFix = w05Final.length ? { fixes: w05Final } : {};
@@ -7438,6 +7643,8 @@ function syncUI() {
 
   document.getElementById("curveRow").classList.toggle("show", st.breaker === "mcb");
   const showRcd = st.sys === "TN" || st.sys === "TT";
+  const rcdRowEl = document.getElementById("rcdRow");
+  if (rcdRowEl) rcdRowEl.classList.toggle("show", showRcd);
   const selRcdEl = document.getElementById("selRcd");
   selRcdEl.classList.toggle("show", showRcd);
   if (showRcd) {
@@ -7784,159 +7991,101 @@ function buildSmsReportText() {
   const sel = (valid && res.selected) ? res.selected : null;
   const rObj = (ROUTES[st.zone] || []).find(x => x.val === st.route) || { label: st.route };
   const cabInfo = ALL_CABLES.find(x => x[0] === st.cable) || [st.cable, st.cable, st.cable];
-  const phMap = { single2w: "단상 2선식(220V)", single3w: "단상 3선식(110/220V)", three4w: "3상 4선식(380/220V)", three3w: "3상 3선식(380V)" };
-  const soilMap = { wet: "습윤(1.5)", normal: "보통(2.5)", dry: "건조(3.0)" };
+  const phShort = { single2w: "단상2선", single3w: "단상3선", three4w: "3상4선", three3w: "3상3선" };
   const unitMap = { kw: "kW", hp: "HP", kva: "kVA", amp: "A" };
   const brkName = st.breaker === "mcb" ? `MCB(${st.curve || "C"}형)` : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
-  const _rawSmsLay = (Number(st.circuits) >= 2 && LAYOUT_OPTS[st.route]) ? ((LAYOUT_OPTS[st.route].find(x => x[0] === st.layout) || ["", ""])[1]) : "";
-  const smsLayoutLbl = (st.route === "ladder_tray" && Number(st.tiers) > 1) ? _rawSmsLay.replace(/\s*단일층/g, "") : _rawSmsLay;
   const motorOn = document.getElementById("chkMotor").checked;
   const scOn = document.getElementById("chkSc").checked;
   const parOn = document.getElementById("chkParallel").checked;
   const ceilOn = document.getElementById("chkCeil").checked;
   const mixOn = Boolean(document.getElementById("chkMixed")?.checked);
-  const ug20On = Boolean(document.getElementById("chkUg20")?.checked);
   const peUnprotOn = document.getElementById("chkPeUnprot").checked;
   const ydBranchOn = Boolean(motorOn && st.motorMode === "yd" && st.ydSec === "branch");
   const ydScale = (valid && res.cfg && res.cfg.ydBranch) ? (1 / Math.sqrt(3)) : 1;
-  const harmActive = Boolean(document.getElementById("harmWrap")?.classList.contains("show"));
-  const harmVal = harmActive ? document.getElementById("selHarm").value : "0";
 
   const proj = (document.getElementById("inpProjName")?.value || "").trim();
   const panel = (document.getElementById("inpPanelCkt")?.value || "").trim();
   const loadN = (document.getElementById("inpLoadName")?.value || "").trim();
-  const secTxt = (document.getElementById("inpSection")?.value || "").trim();
   const headTags = [proj, panel, loadN].filter(Boolean).join(" · ");
-  const introLine = headTags
-    ? `안녕하세요.\n[${headTags}] 배선 규격을 KEC 기준으로 검토해 보아 확인 부탁드립니다.`
-    : `안녕하세요.\n배선 규격을 KEC 기준으로 검토해 보아 확인 부탁드립니다.`;
+  const titleLine = headTags ? `[배선 검토 결과 · ${headTags}]` : "[배선 검토 결과]";
 
+  const routeShort = rObj.label.replace(/\s+/g, "");
+  const methodTag = (valid && res.method) ? `(${res.method})` : "";
+  const circBase = Number(st.circuits) <= 1 ? "단독" : `${st.circuits}회로`;
+  const deratePart = (valid && res.totalFactor < 0.999) ? `(×${res.totalFactor.toFixed(2)})` : "";
+  const condExtras = [];
+  if (ceilOn && st.zone === "air") condExtras.push("이중천장");
+  if (mixOn) condExtras.push("혼합배선");
+  if (motorOn) condExtras.push(st.motorMode === "vfd" ? "인버터" : (st.motorMode === "yd" ? (ydBranchOn ? "Y-Δ분기" : "Y-Δ") : "직입"));
+  const condExtraStr = condExtras.length ? ` · ${condExtras.join("·")}` : "";
+  const ibTxt = valid ? `(${res.IB.toFixed(1)}A)` : "";
+  const lineCond = `■ 조건: ${phShort[st.phase] || st.phase}(${st.sys}) ${st.cap}${unitMap[st.capMode] || "kW"}${ibTxt} · ${routeShort}${methodTag} · ${st.temp}℃ · ${circBase}${deratePart}${condExtraStr} · ${st.len}m`;
+
+  const elTxt = (st.sys === "TT" || (st.sys === "TN" && Number(st.rcd || 0) > 0)) ? `·ELB ${st.rcd || 30}mA` : "";
+  const brkTxt = `${brkName} ${valid && res.In ? res.In + "A" : "-"}${elTxt}`;
   const wireSpec = sel
-    ? formatWireSpec(st.cable, cabInfo[2], sel.size, st.phase, parOn, st.parallel, ydBranchOn)
-    : "선정 불가 (조건 조정 필요)";
-
-  // 별도 PE 선 여부 · 단독노출 · 접지계통 기준까지 모두 반영
-  const peSysExtra = st.sys === "TT"
-    ? ` · TT 접지저항 Ra ≤ ${valid ? res.ttLimit : 1666}Ω`
-    : (st.sys === "IT" ? " · IT 주접지 6㎟ 이상" : "");
-  const peStr = (valid && res.pe)
-    ? `별도 PE ${res.pe.over300 ? `300㎟ 초과 — PE 다조 병렬 등 별도 검토(계산 최소 ${Math.ceil(res.pe.calcMin)}㎟)` : `${res.pe.std}㎟`}${peUnprotOn ? " (관 외 단독노출 최소 4㎟ 기준)" : ""}${peSysExtra}`
-    : "-";
-
-  const pipeStr = !valid ? "-"
-    : (st.route === "ladder_tray" ? `케이블 트레이 ${st.tiers === "6" ? "4~6" : st.tiers}단 (난연 케이블 전용)`
-      : (st.route === "surface_clip" ? "직접고정 포설 (별도 전선관 없음)"
-        : (st.route === "ground_direct" ? "지중 직접 매설 (보호 트로프·덮개 병행)"
+    ? formatWireSpec(st.cable, cabInfo[2], sel.size, st.phase, parOn, st.parallel, ydBranchOn).replace(/\s+×/g, "×")
+    : "선정 불가";
+  const izTxt = (sel && sel.IZ != null) ? `(허용 ${Number(sel.IZ).toFixed(1)}A)` : "";
+  const peTxt = (valid && res.pe)
+    ? `PE ${res.pe.over300 ? `300㎟초과(최소 ${Math.ceil(res.pe.calcMin)}㎟)` : `${res.pe.std}㎟`}${peUnprotOn ? "(단독노출)" : ""}`
+    : "PE -";
+  const pipeShort = !valid ? "-"
+    : (st.route === "ladder_tray" ? `사다리형 트레이${Number(st.tiers) > 1 ? `(${st.tiers === "6" ? "4~6" : st.tiers}단)` : ""}`
+      : (st.route === "surface_clip" ? "직접고정"
+        : (st.route === "ground_direct" ? "지중직매"
           : (st.route === "metal_duct"
-            ? (res.conduitRec && res.conduitRec.spec
-              ? `금속덕트 ${res.conduitRec.spec}${res.conduitRec.fillPct != null ? ` (점유율 ${res.conduitRec.fillPct}%)` : ""}`
-              : "금속덕트 표준 규격 초과")
+            ? (res.conduitRec && res.conduitRec.spec ? `금속덕트 ${res.conduitRec.spec}${res.conduitRec.fillPct != null ? `(점유 ${res.conduitRec.fillPct}%)` : ""}` : "금속덕트 규격초과")
             : (res.conduitRec && res.conduitRec.spec
-              ? `${res.conduitRec.spec}${parOn && st.cg === "separate" ? ` ×${st.parallel}관` : ""}${res.conduitRec.fillPct != null ? ` (점유율 ${res.conduitRec.fillPct}%)` : ""}`
-              : "표준 규격 초과")))));
+              ? `${String(res.conduitRec.spec).replace(/\s*\([^)]*\)/g, "").trim()}${parOn && st.cg === "separate" ? `×${st.parallel}관` : ""}${res.conduitRec.fillPct != null ? `(점유 ${res.conduitRec.fillPct}%)` : ""}`
+              : "관경 규격초과")))));
+  const lineSpec = `■ 규격: ${brkTxt} / ${wireSpec}${izTxt} + ${peTxt} / ${pipeShort}`;
 
-  const circTxt = Number(st.circuits) <= 1 ? "단독 1회로" : `${st.circuits}회로`;
-  const motorNote = !motorOn ? ""
-    : (st.motorMode === "vfd" ? " · 인버터(VFD) 기동(소프트기동 · 고조파 주의)"
-      : (st.motorMode === "yd" ? ` · Y-Δ 기동${ydBranchOn ? "(6선 분기 58%)" : "(주회로 100%)"}`
-        : ` · 직입기동(${st.dolDuty === "heavy" ? "중부하 10초" : "일반 3초"})`));
-  const harmSmsNote = (valid && res.cfg && res.cfg.harmonics > 15)
-    ? (res.cfg.harmonics >= 50 ? " · 제3고조파 45% 초과(THDi 75% 중성선 2.25×IB)" : (res.cfg.harmonics > 33 ? " · 제3고조파 33~45%(THDi 45% 중성선÷0.86)" : " · 제3고조파 15~33%(×0.86)"))
-    : (harmVal === "20" ? " · 제3고조파 15~33%(×0.86)" : (harmVal === "50" ? " · 제3고조파 45% 초과(THDi 75% 중성선 2.25×IB)" : (harmVal === "40" ? " · 제3고조파 33~45%(THDi 45% 중성선÷0.86)" : "")));
-  const methodTag = (valid && res.method) ? `(공사방법 ${res.method})` : "";
-  const derateTag = (valid && res.totalFactor < 0.999) ? ` · 감소계수 ${res.totalFactor.toFixed(2)}` : "";
-  const envExtras = [];
-  if (smsLayoutLbl) envExtras.push(`배열 ${smsLayoutLbl}`);
-  if (ceilOn && st.zone === "air") envExtras.push("이중 천장 은폐");
-  if (st.zone === "ug") envExtras.push(`토양 ${soilMap[st.soil] || st.soil}${ug20On ? " · 안전공사 20℃ 대조" : ""}`);
-  if (mixOn) {
-    const mxSz = document.getElementById("selMixedSize")?.value || "4";
-    const mxCnt = document.getElementById("inpMixedCount")?.value || "2";
-    envExtras.push(`혼합배선(${mxSz}㎟×${mxCnt}가닥 합산)`);
-  }
-  const envExtraStr = envExtras.length ? ` · ${envExtras.join(" · ")}` : "";
-  const spanParts = [];
-  if (motorOn && st.motorMode === "yd") spanParts.push(ydBranchOn ? "기동반~모터 6선 분기" : "분전반~기동반 주회로");
-  if (secTxt) spanParts.push(secTxt);
-  const spanSuffix = spanParts.length ? ` (${spanParts.join(" · ")})` : "";
-
-  const sec1 = [
-    "① 검토 조건",
-    `부하 · 전원 : ${phMap[st.phase]} ${st.cap}${unitMap[st.capMode] || "kW"}${motorNote}${harmSmsNote} (설계전류 ${valid ? res.IB.toFixed(1) + "A" : "-"})`,
-    `포설 · 환경 : ${st.zone === "ug" ? (rObj.label.startsWith("지중") ? rObj.label : `지중 ${rObj.label}`) : `기중 ${rObj.label}`}${st.route === "ladder_tray" ? ` ${st.tiers === "6" ? "4~6" : st.tiers}단` : ""}${methodTag} · ${st.temp}℃ · ${circTxt}${derateTag}${envExtraStr} · 편도 ${st.len}m${spanSuffix}`
-  ].join("\n");
-
-  const scCapTxt = (scOn && valid && res.sc) ? ` · 차단용량 ${res.sc.icu}kA` : "";
-  const sysProtTxt = st.sys === "TT"
-    ? `TT 계통 · ELB ${st.rcd || 30}mA 필수`
-    : (st.sys === "IT"
-      ? "IT 계통 · 절연감시장치(IMD) 필수"
-      : (Number(st.rcd || 0) > 0 ? `TN 계통 · ELB ${st.rcd}mA 병행` : "TN 계통"));
-  const manInTag = st.manualIn ? " · 수동지정" : "";
-  const manSzTag = st.manualSize ? " · 수동지정" : "";
-  const parDesc = parOn ? ` (${st.parallel}병렬 · ${st.cg === "separate" ? "별도관 분리" : "1관 묶음"})` : "";
-  const izTxt = (sel && sel.IZ != null) ? ` (감소 후 허용전류 ${Number(sel.IZ).toFixed(1)}A)` : "";
-  const sec2 = [
-    "② 검토 규격 (안)",
-    `차단기 : ${brkName} ${valid && res.In ? res.In + "A" : "-"}${scCapTxt}${manInTag} (${sysProtTxt})`,
-    `전선 : ${wireSpec}${parDesc}${manSzTag}${izTxt}`,
-    `접지선(PE) : ${peStr}`,
-    `포설 : ${pipeStr}`
-  ].join("\n");
-
-  const sec3Lines = ["③ 핵심 확인 수치"];
+  let lineJudge = "";
   if (valid && sel) {
     const brIB = Number((res.IB * ydScale).toFixed(1));
     const brIn = Number((res.In * ydScale).toFixed(1));
     const i2Eff = Number(((res.I2 || 0) * ydScale).toFixed(1));
     const izLim = sel.IZ != null ? Number((1.45 * sel.IZ).toFixed(1)) : null;
+    const izNum = sel.IZ != null ? Number(sel.IZ).toFixed(1) : "-";
     const s1 = res.IB <= res.In + 1e-6 ? "≤" : ">";
     const s2 = (sel.IZ != null && brIn <= Number(sel.IZ) + 1e-6) ? "≤" : ">";
     const sCo2 = sel.condCo2 !== false ? "≤" : ">";
-    const ydTag = (res.cfg && res.cfg.ydBranch) ? " [Y-Δ 58%]" : "";
-    sec3Lines.push(`보호협조 : 부하 ${brIB}A ${s1} 차단기 ${brIn}A ${s2} 전선 ${sel.IZ != null ? Number(sel.IZ).toFixed(1) + "A" : "-"} (과부하 차단 ${i2Eff}A ${sCo2} 전선 한계 ${izLim != null ? izLim + "A" : "-"})${ydTag}`);
-    if (motorOn && res.startInMin && res.startInMin > res.IB + 0.5 && res.cfg) {
-      sec3Lines.push(`전동기 기동 : 기동 ${res.cfg.startSec}초(기동배율 ${res.cfg.beta}배 ÷ 동작배율 ${res.cfg.delta}배) → 최소 ${res.startInMin.toFixed(1)}A ${res.In >= res.startInMin - 1e-6 ? "≤" : ">"} 차단기 ${res.In}A`);
-    }
-    if (scOn && res.sc) {
-      const sIcu = res.sc.icuPass ? "≤" : ">";
-      const sTh = res.sc.thermalPass ? "≤" : ">";
-      const scOk = res.sc.icuPass && res.sc.thermalPass;
-      const trTag = st.scMode === "tr" ? ` [변압기 ${document.getElementById("inpTrKva")?.value || 500}kVA·%Z ${document.getElementById("inpTrZ")?.value || 4}%]` : "";
-      sec3Lines.push(`단락 검토 : 예상 ${Number(res.sc.isc || 0).toFixed(1)}kA ${sIcu} 차단용량 ${res.sc.icu}kA · 열적내량 최소 ${res.sc.minSize || "-"}㎟ ${sTh} 선정 ${sel.size}㎟${sel.parN > 1 ? ` ×${sel.parN} (합계 ${sel.size * sel.parN}㎟)` : ""} (${scOk ? "적합" : "조정 필요"})${trTag}`);
-    }
+    const coOk = (res.IB <= res.In + 1e-6) && (sel.IZ != null && brIn <= Number(sel.IZ) + 1e-6) && (sel.condCo2 !== false);
     const vdStr = sel.totalVdPct != null ? Number(sel.totalVdPct).toFixed(2) + "%" : "-";
-    const vdModeTag = st.vdMode === "impedance" ? ", 임피던스 일반식" : "";
-    sec3Lines.push(`전압 강하 : ${vdStr} (허용 한도 ${res.maxVdrop}% ${sel.condVd !== false ? "이내" : "초과"}${res.upVdrop > 0 ? `, 전단 ${res.upVdrop}% 포함` : ""}${Number(st.len) > 100 ? ", 100m 초과 가산" : ""}${vdModeTag})`);
+    const scPart = (scOn && res.sc)
+      ? ` · 단락 ${(res.sc.icuPass && res.sc.thermalPass) ? "적합" : "부적합"}(${Number(res.sc.isc || 0).toFixed(1)}kA/${res.sc.icu}kA)`
+      : "";
+    lineJudge = `■ 판정: 보호협조 ${coOk ? "적합" : "확인"}(${brIB}${s1}${brIn}${s2}${izNum}A, 과부하 ${i2Eff}${sCo2}${izLim != null ? izLim : "-"}A) · 전압강하 ${vdStr}(허용 ${res.maxVdrop}%)${scPart}`;
   } else {
-    if (scOn && valid && res.sc) {
-      const sIcu = res.sc.icuPass ? "≤" : ">";
-      const trTag = st.scMode === "tr" ? ` [변압기 ${document.getElementById("inpTrKva")?.value || 500}kVA·%Z ${document.getElementById("inpTrZ")?.value || 4}%]` : "";
-      sec3Lines.push(`단락 검토 : 예상 ${Number(res.sc.isc || 0).toFixed(1)}kA ${sIcu} 차단용량 ${res.sc.icu}kA (${res.sc.icuPass ? "적합" : "차단용량 부족"})${trTag}`);
-    }
-    sec3Lines.push(`현재 조건에서는 표준 규격 내 산출이 어렵습니다. (${getCalcFailHint(res)})`);
+    const scPart = (scOn && valid && res.sc) ? `단락 ${Number(res.sc.isc || 0).toFixed(1)}kA/${res.sc.icu}kA · ` : "";
+    lineJudge = `■ 판정: ${scPart}표준 규격 내 산출 불가 (${getCalcFailHint(res)})`;
   }
-  const sec3 = sec3Lines.join("\n");
 
+  // ※ 규격 중복 고정 문구(트레이 난연·덕트 점유율·TT ELB) 제거 — 미검토/현장 미입력 조건 및 실제 활성 경고만 1줄씩 표기
   const notes = [];
-  if (motorOn && st.motorMode === "vfd") notes.push("인버터(VFD) 구동 구간은 고조파·누설전류 특성이 있으므로 차폐 케이블 및 인버터 대응형 누전차단기 적용 여부를 확인해 주세요.");
-  if (st.route === "ladder_tray") notes.push("트레이 포설 구간이므로 난연 케이블(F-CV 등) 반입 여부 확인이 필요합니다.");
-  else if (st.route === "metal_duct") notes.push("금속덕트 구간이므로 점유율 기준(전력 20%·제어 50% 이하) 및 덕트 접지 연속성 확인이 필요합니다.");
-  else if (st.route === "ground_direct" || st.route === "ground_duct") notes.push("지중 매설 구간이므로 매설 깊이(차량 구역 1.0m, 기타 0.6m 이상) 확보 확인이 필요합니다.");
-  if (!scOn) notes.push("단락 검토는 미적용 상태입니다. 변압기 직근이면 단락전류 확인 후 재검토하겠습니다.");
+  if (!scOn) notes.push("※ 단락 검토 미적용");
+  if (st.route === "ground_direct" || st.route === "ground_duct") {
+    notes.push("※ 지중 매설 깊이 확인 필요(차량 구역 1.0m, 기타 0.6m 이상)");
+  }
+  if (motorOn && st.motorMode === "vfd") {
+    notes.push("※ 인버터(VFD) 구간: 차폐 케이블·인버터용 누전차단기 적용 확인");
+  }
   const activeAl = getActiveAlerts().filter(a => a.type === "err" || a.type === "check").slice(0, 2);
   for (const al of activeAl) {
-    const clean = String(al.msg || "").replace(/<[^>]+>/g, "").trim();
-    if (clean && !notes.some(n => n.includes(clean.slice(0, 10)) || (clean.includes("인버터(VFD)") && n.includes("인버터(VFD)")))) notes.push(clean);
+    const clean = String(al.msg || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    if (!clean) continue;
+    if (notes.some(n => n.includes(clean.slice(0, 10)) || (clean.includes("인버터(VFD)") && n.includes("인버터(VFD)")))) continue;
+    notes.push(`※ ${clean}`);
   }
-  const sec4 = notes.length ? (["④ 사전 확인 사항", ...notes].join("\n")) : "";
 
   const isAllOk = Boolean(valid && sel && res.calcPass && !getActiveAlerts().some(a => a.type === "err"));
   const closing = isAllOk
-    ? "검토해 보시고 현장 여건과 다른 부분이 있거나 수정이 필요하시면 말씀해 주세요.\n상세 계산식과 기준표가 필요하시면 정식 보고서(PDF)로도 바로 전달드리겠습니다.\n괜찮으시면 위 규격으로 진행해도 될지 확인 부탁드립니다. 감사합니다."
-    : "현재 조건으로는 일부 기준 충족이 어려워, 규격 또는 조건 조정 방안을 먼저 상의드리고자 합니다.\n상세 계산식과 기준표가 필요하시면 정식 보고서(PDF)로도 바로 전달드리겠습니다. 감사합니다.";
+    ? "참고 부탁드리며, 현장 여건과 다른 부분이 있으면 말씀해 주세요."
+    : "현재 조건으로는 일부 기준 충족이 어려워, 규격 또는 조건 조정이 필요합니다.";
 
-  return [introLine, sec1, sec2, sec3, ...(sec4 ? [sec4] : []), closing].join("\n\n\n");
+  const bodyLines = [lineCond, lineSpec, lineJudge, ...notes].join("\n");
+  return [titleLine, bodyLines, closing].join("\n\n");
 }
 async function copyOrderMsg() {
   const txt = buildSmsReportText();
@@ -11394,7 +11543,7 @@ if (typeof window !== "undefined") {
 (function initDeskHoverGuide() {
   const DESK_HOVER_OPEN_MS = 250;
   const DESK_HOVER_CLOSE_MS = 150;
-  const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val]";
+  const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val], label.sw-row";
 
   function resolveDeskHoverGuide(el) {
     if (!el) return null;
@@ -11524,6 +11673,20 @@ if (typeof window !== "undefined") {
         return { html: `이 회로 ${v}병렬: 전류를 ${v}개로 나눠 흘려 전선 굵기와 전압 강하(1/${v})를 줄입니다.`, media: null };
       }
     }
+    if (el.tagName === "LABEL" && el.classList && el.classList.contains("sw-row")) {
+      const chk = el.querySelector ? el.querySelector("input[type='checkbox']") : null;
+      const cid = chk ? chk.id : "";
+      const SW_HOVER = {
+        chkPeUnprot: "PE 단독노출: 배관 밖으로 접지선만 혼자 노출되어 밟히거나 다칠 위험이 있을 때만 켭니다. 일반 배관·케이블 공사는 끄는 게 정상입니다.",
+        chkSc: "단락 검토: 변압기 직하 배전반이나 대형 분전반처럼 합선 전류가 큰 위치에서 씁니다. 합선 순간 전선이 녹지 않는 최소 굵기와 차단기가 끊을 수 있는 차단용량(kA)·프레임 등급을 함께 검토합니다.",
+        chkMotor: "전동기 기동 검토: 모터는 켤 때 순간 전류가 크게 튀어 일반 차단기로는 떨어질 수 있습니다. 기동 방식(직입·Y-Δ·인버터)에 맞춰 차단기와 전선을 따로 검토합니다.",
+        chkUg20: "지중 온도를 보수적 현장 기준(30℃)에서 KEC 허용전류표·안전공사 대조 기준(20℃)으로 바꿔 비교할 때 켭니다.",
+        chkParallel: `100A 이상 대형 간선처럼 전선이 너무 굵어 구부리거나 시공하기 힘들 때, 지금 계산하는 이 회로를 같은 굵기·같은 길이의 전선 ${st.parallel}가닥으로 나눠 까는 방식입니다. 전류가 나뉘어 전선 굵기와 전압 강하가 줄어듭니다. 주의: 소형 회로(100A 미만)는 전류 불균형 우려로 단독 포설을 권장합니다.`,
+        chkCeil: "천장 마감재 위쪽의 닫힌 공간(반자 속)을 지나는 배선입니다. 공기가 정체돼 방열이 불리하며, 규정상 합성수지관 전체(HI-VE·CD·PF·FEP)는 쓸 수 없어 금속관·금속제 가요전선관이나 케이블을 사용해야 합니다.",
+        chkMixed: "전선관 1개 안에 지금 계산하는 전선과 다른 굵기의 전선(예: 제어선·소형 회로선)을 함께 넣어 시공할 때 켭니다. 관 내부가 꽉 차지 않도록 추가 전선의 굵기와 가닥 수를 반영해 관 내부 1/3(33.3%) 권고 기준(동일·혼합 공통)으로 선정합니다."
+      };
+      if (cid && SW_HOVER[cid]) return { html: SW_HOVER[cid], media: null };
+    }
     return null;
   }
 
@@ -11622,6 +11785,182 @@ if (typeof window !== "undefined") {
     };
   }
 })();
+
+// ===== [#26-UX4] 배관(selConduit)·전선(selCable) 그림+설명+외부링크 시각 선택창 (PC·모바일 공통, 기존 <select> 유지) =====
+(function initVisualSelectPicker() {
+  const TARGET_IDS = new Set(["selConduit", "selCable"]);
+  const TITLES = { selConduit: "배관 선택", selCable: "전선 케이블 선택" };
+  let _activeSel = null;
+  let _bg = null;
+
+  function ensureDom() {
+    if (_bg) return;
+    if (typeof document === "undefined" || !document.body) return;
+    _bg = document.createElement("div");
+    _bg.id = "visPickerBg";
+    _bg.setAttribute("role", "dialog");
+    _bg.setAttribute("aria-modal", "true");
+    _bg.innerHTML =
+      '<div id="visPickerPanel">' +
+        '<div class="vp-head">' +
+          '<div class="vp-title" id="vpTitle">선택</div>' +
+          '<button type="button" class="vp-close" id="vpClose" aria-label="닫기">×</button>' +
+        '</div>' +
+        '<div class="vp-list" id="vpList"></div>' +
+      '</div>';
+    document.body.appendChild(_bg);
+    _bg.addEventListener("click", e => { if (e.target === _bg) closePicker(); });
+    const closeBtn = _bg.querySelector("#vpClose");
+    if (closeBtn) closeBtn.addEventListener("click", closePicker);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && _bg && _bg.classList.contains("show")) closePicker();
+    });
+  }
+
+  function stripTags(s) {
+    return String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function escHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function getOptionMeta(selId, val, label) {
+    let rawDesc = "";
+    if (selId === "selConduit" && typeof CONDUIT_GUIDE !== "undefined") {
+      rawDesc = CONDUIT_GUIDE[val] || "";
+    } else if (selId === "selCable" && typeof CABLE_GUIDE !== "undefined") {
+      rawDesc = CABLE_GUIDE[val] || "";
+    }
+    const media = (typeof GUIDE_MEDIA !== "undefined" && GUIDE_MEDIA[val]) ? GUIDE_MEDIA[val] : null;
+    let desc = stripTags(rawDesc);
+    const colonIdx = desc.indexOf(":");
+    if (colonIdx > 0 && colonIdx < 24) desc = desc.slice(colonIdx + 1).trim();
+    const url = (media && media.url && /^https?:\/\//i.test(media.url)) ? media.url : "";
+    return {
+      desc: desc || `${label} 규격입니다.`,
+      img: (media && media.img && media.img[0]) ? media.img[0] : "",
+      fb: (media && media.img && media.img[1]) ? media.img[1] : "",
+      alt: (media && media.alt) ? media.alt : label,
+      url
+    };
+  }
+
+  function closePicker() {
+    if (_bg) _bg.classList.remove("show");
+    _activeSel = null;
+  }
+
+  function openPicker(sel) {
+    if (!sel || sel.disabled) return;
+    ensureDom();
+    if (!_bg) return;
+    if (typeof hideMobFloatGuide === "function") hideMobFloatGuide();
+    _activeSel = sel;
+    const titleEl = _bg.querySelector("#vpTitle");
+    const listEl = _bg.querySelector("#vpList");
+    if (titleEl) titleEl.textContent = TITLES[sel.id] || "선택";
+    const curVal = sel.value;
+    const parts = [];
+
+    function pushOption(opt) {
+      if (!opt || opt.tagName !== "OPTION") return;
+      const val = opt.value;
+      const lbl = (opt.textContent || val).trim();
+      const isOn = val === curVal;
+      const isDis = Boolean(opt.disabled);
+      const m = getOptionMeta(sel.id, val, lbl);
+      const thumbHtml = m.img
+        ? `<div class="vp-thumb"><img src="${escHtml(m.img)}" data-fb="${escHtml(m.fb)}" alt="${escHtml(m.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.parentNode.classList.add('no-img');this.parentNode.textContent='—';}"></div>`
+        : `<div class="vp-thumb no-img">—</div>`;
+      const extHtml = m.url
+        ? `<a class="vp-ext" href="${escHtml(m.url)}" target="_blank" rel="noopener" aria-label="${escHtml(m.alt)} 도감 보기">도감 ↗</a>`
+        : "";
+      parts.push(
+        `<div class="vp-item${isOn ? " on" : ""}${isDis ? " is-dis" : ""}" role="option" aria-selected="${isOn ? "true" : "false"}" tabindex="${isDis ? "-1" : "0"}" data-vp-val="${escHtml(val)}"${isDis ? ' data-vp-dis="1"' : ""}>` +
+          `<div class="vp-left">${thumbHtml}${extHtml}</div>` +
+          `<div class="vp-info">` +
+            `<div class="vp-name">${escHtml(lbl)}</div>` +
+            `<div class="vp-desc">${escHtml(m.desc)}</div>` +
+          `</div>` +
+          `<div class="vp-chk">${isOn ? "✓" : ""}</div>` +
+        `</div>`
+      );
+    }
+
+    const children = sel.children || [];
+    for (let i = 0; i < children.length; i++) {
+      const ch = children[i];
+      if (ch.tagName === "OPTGROUP") {
+        parts.push(`<div class="vp-grp">${escHtml(ch.label || "")}</div>`);
+        const opts = ch.children || [];
+        for (let j = 0; j < opts.length; j++) pushOption(opts[j]);
+      } else if (ch.tagName === "OPTION") {
+        pushOption(ch);
+      }
+    }
+
+    if (listEl) {
+      listEl.innerHTML = parts.join("");
+      listEl.querySelectorAll(".vp-item:not(.is-dis)").forEach(row => {
+        const pick = () => {
+          const nv = row.getAttribute("data-vp-val");
+          const target = _activeSel;
+          closePicker();
+          if (target && nv !== null && target.value !== nv) {
+            target.value = nv;
+            target.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        };
+        row.addEventListener("click", e => {
+          if (e.target && e.target.closest && e.target.closest(".vp-ext")) {
+            e.stopPropagation();
+            return;
+          }
+          pick();
+        });
+        row.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+        });
+      });
+    }
+    _bg.classList.add("show");
+    if (listEl) {
+      const onEl = listEl.querySelector(".vp-item.on");
+      if (onEl && onEl.scrollIntoView) {
+        setTimeout(() => { try { onEl.scrollIntoView({ block: "center" }); } catch (_) {} }, 30);
+      }
+    }
+  }
+
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("mousedown", e => {
+      const sel = e.target && e.target.closest ? e.target.closest("select") : null;
+      if (!sel || !TARGET_IDS.has(sel.id) || sel.disabled) return;
+      e.preventDefault();
+      openPicker(sel);
+    }, true);
+    document.addEventListener("click", e => {
+      const sel = e.target && e.target.closest ? e.target.closest("select") : null;
+      if (!sel || !TARGET_IDS.has(sel.id) || sel.disabled) return;
+      e.preventDefault();
+      if (!_bg || !_bg.classList.contains("show")) openPicker(sel);
+    }, true);
+    document.addEventListener("keydown", e => {
+      const sel = e.target;
+      if (!sel || sel.tagName !== "SELECT" || !TARGET_IDS.has(sel.id) || sel.disabled) return;
+      if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        openPicker(sel);
+      }
+    }, true);
+  }
+
+  if (typeof window !== "undefined") {
+    window._KEC_VIS_PICKER = { targets: Array.from(TARGET_IDS), openPicker, closePicker, getOptionMeta };
+  }
+})();
+
 
 </script>
 
