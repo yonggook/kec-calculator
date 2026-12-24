@@ -1914,6 +1914,29 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
   }
   .vp-list{ padding:8px 10px calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ===== 헤더 최종 수정일(26.12.25) → changelog.html 링크 ===== */
+.hero-left{ display:flex; align-items:baseline; gap:8px; min-width:0; }
+.hero-ver{
+  display:inline-flex; align-items:center;
+  padding:2px 7px; border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);
+  color:rgba(255,255,255,.78);
+  font-size:.72rem; font-weight:600; line-height:1.35;
+  text-decoration:none; white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  transition:background .14s ease, border-color .14s ease, color .14s ease;
+}
+.hero-ver:hover{
+  background:rgba(255,255,255,.18);
+  border-color:rgba(255,255,255,.36);
+  color:#ffffff;
+}
+@media (max-width:639px){
+  .hero-left{ gap:6px; }
+  .hero-ver{ font-size:.66rem; padding:1.5px 6px; }
+}
 </style>
 </head>
 <body>
@@ -1952,10 +1975,13 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
 
   <main class="wrap">
     <div class="hero">
-      <a class="hero-title" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
-        <h1>🌱 배선 설계</h1>
-        <p id="basisSub">구리</p>
-      </a>
+      <div class="hero-left">
+        <a class="hero-title" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
+          <h1>🌱 배선 설계</h1>
+          <p id="basisSub">구리</p>
+        </a>
+        <a class="hero-ver" id="btnChangelog" href="changelog.html" target="_blank" rel="noopener noreferrer" title="업데이트 이력 보기" aria-label="업데이트 이력 보기">26.12.25</a>
+      </div>
       <div class="hero-actions">
         <a class="reset-btn" id="btnQuickCheck" href="https://yonggook.github.io/kec-calculator/color.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;" title="KEC 현장 확인사항 열기" aria-label="KEC 현장 확인사항 열기">✅ 확인</a>
         <button class="reset-btn" id="btnBig" type="button">🔍 크게</button>
@@ -2268,7 +2294,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
         </div>
         <div class="q-row" style="gap:8px;padding-top:2px;">
           <span class="q-k">전단 강하</span>
-          <div class="num-wrap route-ctrl" title="앞 구간 전압 강하율">
+          <div class="num-wrap route-ctrl">
             <span class="unit" style="font-size:.72rem;">전단</span>
             <input id="inpUpVd" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0" max="10" value="0"><button class="num-clr has-val" type="button" data-clr-for="inpUpVd" aria-label="전단 강하 지우기">×</button>
             <span class="unit">%</span>
@@ -11543,7 +11569,7 @@ if (typeof window !== "undefined") {
 (function initDeskHoverGuide() {
   const DESK_HOVER_OPEN_MS = 250;
   const DESK_HOVER_CLOSE_MS = 150;
-  const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val], label.sw-row";
+  const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val], label.sw-row, .num-wrap";
 
   function resolveDeskHoverGuide(el) {
     if (!el) return null;
@@ -11686,6 +11712,29 @@ if (typeof window !== "undefined") {
         chkMixed: "전선관 1개 안에 지금 계산하는 전선과 다른 굵기의 전선(예: 제어선·소형 회로선)을 함께 넣어 시공할 때 켭니다. 관 내부가 꽉 차지 않도록 추가 전선의 굵기와 가닥 수를 반영해 관 내부 1/3(33.3%) 권고 기준(동일·혼합 공통)으로 선정합니다."
       };
       if (cid && SW_HOVER[cid]) return { html: SW_HOVER[cid], media: null };
+    }
+    if (el.classList && el.classList.contains("num-wrap")) {
+      const inp = el.querySelector ? el.querySelector("input[type='number']") : null;
+      const nid = inp ? inp.id : "";
+      const v = inp ? (inp.value || 0) : 0;
+      if (nid === "inpTrKva") return { html: `변압기 용량 (${v} kVA): 전원측 변압기의 정격 용량입니다. 용량을 입력하면 표준 %Z가 자동 반영되며, %Z를 직접 수정하면 수기 값이 유지됩니다.`, media: null };
+      if (nid === "inpTrZ") return { html: `변압기 %Z (${v}%): 변압기 명판에 적힌 임피던스 비율로, 값이 작을수록 합선 전류가 커집니다. 모르면 용량에 맞춰 자동 설정되는 표준값(4.0~7.0%)을 그대로 둡니다.`, media: null };
+      if (nid === "inpIsc") return { html: `예상 단락전류 (${v} kA): 해당 분전반 위치에서 합선 사고가 났을 때 흐르는 최대 고장전류입니다.`, media: null };
+      if (nid === "inpScIcu") return { html: `차단용량 (${v} kA): 합선 순간 차단기가 터지지 않고 안전하게 끊어낼 수 있는 최대 전류입니다.`, media: null };
+      if (nid === "inpScTime") return { html: `단락 차단시간 (${v}초): 합선 시 차단기가 회로를 완전히 끊는 데 걸리는 시간입니다. 일반 배선용차단기는 0.1초가 기본이며, 한류형 고속 차단기 성적서가 있을 때만 0.01~0.02초를 선택합니다.`, media: null };
+      if (nid === "inpMixedCount") return { html: `혼합 입선 추가 가닥 수 (${v}가닥): 지금 계산하는 내 회로 전선은 빼고, 같은 관에 추가로 더 넣는 다른 전선의 실제 가닥 수(회로 수가 아닌 선 가닥 수)만 입력합니다.`, media: null };
+      if (nid === "inpLen") return { html: `전선 길이 (${v} m): 분전반에서 부하까지 전선이 실제로 지나가는 편도 실길이입니다. 직선 수평 거리가 아니라 벽을 타고 오르내리고 꺾이는 굴곡 길이를 모두 포함하되, 왕복이 아닌 편도 길이로 입력합니다.`, media: null };
+      if (nid === "inpUpVd") return { html: `전단 전압 강하 (${v}%): 변압기에서 지금 분전반까지 앞단 간선을 지나오며 이미 떨어진 전압 강하(%)입니다. 예를 들어 앞단에서 2% 떨어졌다면 전체 허용 한도에서 2%를 뺀 나머지 범위 안에서 이 회로를 계산합니다. 변압기 바로 뒤 첫 간선이라면 0%를 그대로 둡니다.`, media: null };
+      if (nid === "inpCap") {
+        const capTxt = st.capMode === "kw"
+          ? `부하 용량 (${v} kW): 설비의 소비전력(kW)으로, 부하 전류 산정에 전압·역률·효율을 모두 반영합니다. (1,000W = 1kW)`
+          : (st.capMode === "hp"
+            ? `모터 마력 (${v} HP ≈ ${((parseFloat(v)||0)*0.746).toFixed(2)} kW): 1HP = 0.746kW로 자동 환산해 부하 전류 산정에 전압·역률·효율을 반영합니다.`
+            : (st.capMode === "kva"
+              ? `입력 피상전력 (${v} kVA): 부하 전류 산정에는 역률·효율을 적용하지 않으며, 아래 역률은 전선의 전압 강하(일반식) 계산에만 반영됩니다.`
+              : `부하 전류 (${v} A): 설비 명판의 정격전류를 그대로 사용하며, 아래 역률은 전선의 전압 강하(일반식) 계산에만 반영됩니다.`));
+        return { html: capTxt, media: null };
+      }
     }
     return null;
   }
@@ -11920,6 +11969,7 @@ if (typeof window !== "undefined") {
           pick();
         });
         row.addEventListener("keydown", e => {
+          if (e.target && e.target.closest && e.target.closest(".vp-ext")) return;
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
         });
       });
@@ -11960,6 +12010,25 @@ if (typeof window !== "undefined") {
     window._KEC_VIS_PICKER = { targets: Array.from(TARGET_IDS), openPicker, closePicker, getOptionMeta };
   }
 })();
+
+// ===== 헤더 수정일 Fail-safe 동기화 (db/changelog.json → #btnChangelog) =====
+(function initChangelogDateSync() {
+  if (typeof fetch !== "function" || typeof location === "undefined" || location.protocol === "file:") return;
+  const el = typeof document !== "undefined" ? document.getElementById("btnChangelog") : null;
+  if (!el) return;
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const t = ctrl ? setTimeout(() => ctrl.abort(), 1500) : 0;
+  fetch("db/changelog.json", ctrl ? { signal: ctrl.signal, cache: "no-cache" } : { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (d && typeof d.updated_short === "string" && /^\d{2}\.\d{2}\.\d{2}$/.test(d.updated_short)) {
+        el.textContent = d.updated_short;
+      }
+    })
+    .catch(() => {})
+    .finally(() => { if (t) clearTimeout(t); });
+})();
+
 
 
 </script>
