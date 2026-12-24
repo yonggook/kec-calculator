@@ -1625,7 +1625,8 @@ body.th-dark .action-bar .act-btn.is-copied{
 #mobFloatGuide .mfg-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
 #mobFloatGuide .mfg-txt{ text-wrap:balance; flex:1 1 auto; min-width:0; }
 #mobFloatGuide.has-media .mfg-txt{ text-wrap:pretty; }
-#mobFloatGuide .mfg-ext{ display:inline-flex; align-items:center; justify-content:center; margin-left:5px; padding:1px 6px; border-radius:6px; background:rgba(37,99,235,.10); color:#2563eb; text-decoration:none; font-size:.76rem; font-weight:800; line-height:1.25; vertical-align:baseline; pointer-events:auto; transition:background .14s ease, color .14s ease, transform .12s ease; }
+#mobFloatGuide .mfg-ext{ display:inline-flex; align-items:center; justify-content:center; margin-left:5px; padding:1px 6px; border-radius:6px; background:rgba(37,99,235,.10); color:#2563eb; text-decoration:none; font-size:.76rem; font-weight:800; line-height:1.25; vertical-align:baseline; pointer-events:none; transition:background .14s ease, color .14s ease, transform .12s ease; }
+#mobFloatGuide.show .mfg-ext{ pointer-events:auto; }
 #mobFloatGuide .mfg-ext:hover{ background:rgba(37,99,235,.18); color:#1d4ed8; }
 #mobFloatGuide .mfg-ext:active{ transform:scale(.94); }
 body.th-dark #mobFloatGuide .mfg-thumb{ border-color:rgba(148,163,184,.28); }
@@ -1681,6 +1682,16 @@ body.th-dark #mobFloatGuide .mfg-tail{
   box-shadow:2px 2px 5px rgba(0,0,0,.22);
 }
 body.th-dark #mobFloatGuide.pos-below .mfg-tail{ background:rgba(28,34,44,.90); }
+@media (hover: hover) and (pointer: fine){
+  #mobFloatGuide.is-desk-hover{
+    border:1.5px solid #cbd7e6;
+    border-radius:12px;
+    box-shadow:0 12px 28px -6px rgba(15,23,42,.16), 0 2px 6px rgba(15,23,42,.06);
+  }
+  #mobFloatGuide.is-desk-hover.show{ pointer-events:auto; }
+  #mobFloatGuide.is-desk-hover .mfg-tail{ display:none; }
+  body.th-dark #mobFloatGuide.is-desk-hover{ border-color:rgba(148,163,184,.35); }
+}
 #btnMobileGuide.on{
   background:#e0ecff !important;
   border-color:#2563eb !important;
@@ -5865,7 +5876,7 @@ const GUIDE_MEDIA = {
   rcd_elb: { img: _SPRING_IMG.b2, url: _SPRING_BLOG_BRK + "breaker-01", alt: "누전차단기 (ELB)" }
 };
 const GUIDE_OVERVIEW = "";
-function setGuide(id, payload, mediaKey) { const isObj = payload && typeof payload === "object"; const txt = (isObj ? payload.html : payload) || ""; const mKey = isObj ? payload.media : (mediaKey || null); const has = Boolean(String(txt).replace(/<[^>]*>/g, "").trim()); const el = document.getElementById("globalGuideTxt"); if (el) el.innerHTML = txt; const mob = document.getElementById("mobileGuideDrop"); if (mob) mob.innerHTML = txt; const box = document.getElementById("globalGuide"); if (box) { box.classList.toggle("is-empty", !has); box.scrollTop = 0; } if (has && typeof showMobFloatGuide === "function" && mobGuideOpen && _appBooted) showMobFloatGuide(txt, _lastGuideAnchor, 0, mKey); else if (!has && typeof hideMobFloatGuide === "function") hideMobFloatGuide(); }
+function setGuide(id, payload, mediaKey) { const isObj = payload && typeof payload === "object"; const txt = (isObj ? payload.html : payload) || ""; const mKey = isObj ? payload.media : (mediaKey || null); const has = Boolean(String(txt).replace(/<[^>]*>/g, "").trim()); const el = document.getElementById("globalGuideTxt"); if (el) el.innerHTML = txt; const mob = document.getElementById("mobileGuideDrop"); if (mob) mob.innerHTML = txt; const box = document.getElementById("globalGuide"); if (box) { box.classList.toggle("is-empty", !has); box.scrollTop = 0; } if (has && typeof showMobFloatGuide === "function" && mobGuideOpen && _appBooted && !(typeof isDeskHoverMode === "function" && isDeskHoverMode())) showMobFloatGuide(txt, _lastGuideAnchor, 0, mKey); else if (!has && typeof hideMobFloatGuide === "function") hideMobFloatGuide(); }
 let _cardScrollT = 0;
 let _scrollAnimId = 0;
 function cancelSmoothScroll() {
@@ -10370,7 +10381,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
       const gBox = document.getElementById("mobFloatGuide");
       if (gBox && gBox.classList.contains("show") && _lastFloatGuideArgs) {
         const a = _lastFloatGuideArgs;
-        showMobFloatGuide(a.html, a.anchor, a.fixedMs, a.mediaKey, true);
+        showMobFloatGuide(a.html, a.anchor, a.fixedMs, a.mediaKey, true, a.isDeskHover);
       }
       return;
     }
@@ -10385,12 +10396,27 @@ if (typeof document !== "undefined" && document.addEventListener) {
     _mgsTimer = setTimeout(hideMobGuideSpeedPop, 220);
   });
 }
-function hideMobFloatGuide() {
+let _deskHoverOpenT = 0;
+let _deskHoverCloseT = 0;
+let _deskHoverPendingEl = null;
+let _deskHoverShownEl = null;
+let _deskHoverInBox = false;
+function isDeskHoverMode() {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+function hideMobFloatGuide(keepPendingHover) {
   clearTimeout(_mfgTimer);
+  if (!keepPendingHover) {
+    clearTimeout(_deskHoverOpenT);
+    _deskHoverPendingEl = null;
+  }
+  clearTimeout(_deskHoverCloseT);
+  _deskHoverShownEl = null;
+  _deskHoverInBox = false;
   window._mfgToken = (window._mfgToken || 0) + 1;
   hideMobGuideSpeedPop();
   const box = document.getElementById("mobFloatGuide");
-  if (box) box.classList.remove("show", "run");
+  if (box) box.classList.remove("show", "run", "is-desk-hover");
 }
 if (typeof document !== "undefined" && document.addEventListener) {
   document.addEventListener("click", e => {
@@ -10402,7 +10428,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
     hideMobFloatGuide();
   }, false);
 }
-function showMobFloatGuide(html, anchor, fixedMs, mediaKey, keepSpeedPop) {
+function showMobFloatGuide(html, anchor, fixedMs, mediaKey, keepSpeedPop, isDeskHover) {
   if (typeof window === "undefined") return;
   if (!html || !document.body) return;
   if (!keepSpeedPop) hideMobGuideSpeedPop();
@@ -10410,17 +10436,19 @@ function showMobFloatGuide(html, anchor, fixedMs, mediaKey, keepSpeedPop) {
   if (!box) return;
   const plain = String(html).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
   if (!plain) return;
-  _lastFloatGuideArgs = { html, anchor, fixedMs, mediaKey: mediaKey || null };
+  const deskHover = Boolean(isDeskHover);
+  _lastFloatGuideArgs = { html, anchor, fixedMs, mediaKey: mediaKey || null, isDeskHover: deskHover };
   const media = (mediaKey && typeof GUIDE_MEDIA !== "undefined" && GUIDE_MEDIA[mediaKey]) ? GUIDE_MEDIA[mediaKey] : null;
   const showImg = Boolean(media && _guideImg && media.img);
   const showLnk = Boolean(media && _guideLnk && media.url && /^https?:\/\//i.test(media.url));
-  const isPin = !fixedMs && _guideSpd === 0;
+  const isPin = deskHover || (!fixedMs && _guideSpd === 0);
   const mul = _GUIDE_SPD_MUL[_guideSpd] || 1.5;
   const baseDur = Math.max(1100, Math.min(4250, 700 + plain.length * 24));
   const dur = fixedMs || Math.round(baseDur * mul);
   clearTimeout(_mfgTimer);
-  box.classList.remove("show", "run", "is-pin", "pos-below", "has-media");
+  box.classList.remove("show", "run", "is-pin", "pos-below", "has-media", "is-desk-hover");
   if (isPin) box.classList.add("is-pin");
+  if (deskHover) box.classList.add("is-desk-hover");
   if (showImg) box.classList.add("has-media");
   if (box.style) box.style.width = "";
   const linkHtml = showLnk
@@ -10508,6 +10536,8 @@ function showMobFloatGuide(html, anchor, fixedMs, mediaKey, keepSpeedPop) {
     const minLeft = colRect ? Math.max(12, Math.round(colRect.left)) : 12;
     const maxRight = colRect ? Math.min(vw - 12, Math.round(colRect.right)) : (vw - 12);
     left = Math.max(minLeft, Math.min(Math.max(minLeft, maxRight - bw), left));
+    left = Math.max(12, Math.min(Math.max(12, vw - bw - 12), left));
+    top = Math.max(safeTop, Math.min(Math.max(safeTop, vh - bh - 12), top));
     const arrowX = Math.max(22, Math.min(bw - 22, Math.round(anchorCx - left)));
     box.classList.toggle("pos-below", placedBelow);
     if (box.style && typeof box.style.setProperty === "function") {
@@ -11359,6 +11389,240 @@ if (typeof window !== "undefined") {
   setTimeout(_applyInitRest, 180);
   if (window.addEventListener) window.addEventListener("load", _applyInitRest, { once: true });
 }
+
+// ===== [#26 v2] PC 데스크톱 호버 풍선 도움말 (①안: 전 그룹 버튼 data-val + 전 <select> 14종 · 250ms 열림 / 150ms 문서 위임 호버 브리지) =====
+(function initDeskHoverGuide() {
+  const DESK_HOVER_OPEN_MS = 250;
+  const DESK_HOVER_CLOSE_MS = 150;
+  const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val]";
+
+  function resolveDeskHoverGuide(el) {
+    if (!el) return null;
+    const id = el.id || "";
+    if (el.tagName === "SELECT") {
+      const val = el.value;
+      if (id === "selRoute") {
+        const list = (typeof ROUTES !== "undefined" && ROUTES[st.zone]) ? ROUTES[st.zone] : [];
+        const r = list.find(x => x.val === val);
+        return r ? { html: r.desc, media: r.val } : null;
+      }
+      if (id === "selConduit" && typeof CONDUIT_GUIDE !== "undefined") {
+        return { html: CONDUIT_GUIDE[val] || `${val} 배관입니다.`, media: val };
+      }
+      if (id === "selCable" && typeof CABLE_GUIDE !== "undefined") {
+        return { html: CABLE_GUIDE[val] || `${val} 전선입니다.`, media: val };
+      }
+      if (id === "selRcd" && typeof RCD_GUIDE !== "undefined") {
+        return { html: RCD_GUIDE[val] || RCD_GUIDE["30"], media: val !== "0" ? "rcd_elb" : null };
+      }
+      if (id === "selCircuits") {
+        const n = Number(val) || 1;
+        return {
+          html: n <= 1
+            ? "차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 회로 없이 내 회로만 단독 포설할 때 선택합니다."
+            : `차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 차단기의 회로를 포함해 총 ${n}회로를 함께 포설할 때 선택합니다.`,
+          media: null
+        };
+      }
+      if (id === "selPipeNum" && typeof getGroupingSentence === "function") {
+        return { html: getGroupingSentence(), media: null };
+      }
+      if (id === "selLayout") {
+        if (st.route === "ladder_tray") {
+          const trayDesc = {
+            ladder: "사다리형 단일층: 바닥이 사다리 살처럼 뻥 뚫린 트레이 위에 케이블을 겹치지 않게 한 층으로 나란히 까는 방식입니다. 위아래 공기가 그대로 통해 방열이 가장 우수합니다.",
+            ventTray: "환기형 단일층: 바닥에 타공 구멍이 뚫린 트레이(구멍 면적 30% 이상) 위에 케이블을 한 층으로 나란히 까는 방식입니다. 사다리형 다음으로 방열이 좋습니다.",
+            solidTray: "막힘형 단일층: 바닥에 구멍 없이 완전히 막힌 트레이 위에 케이블을 한 층으로 나란히 까는 방식입니다. 아래쪽 통풍이 막혀 사다리형·환기형보다 허용전류가 더 줄어듭니다.",
+            bundled: "묶음: 트레이 바닥 형태와 무관하게 케이블을 여러 층으로 쌓거나 한 다발로 묶어 까는 방식입니다. 열이 가장 많이 쌓여 허용전류 감소가 가장 큽니다."
+          };
+          return { html: trayDesc[val] || (typeof getGroupingSentence === "function" ? getGroupingSentence() : ""), media: null };
+        }
+        return typeof getGroupingSentence === "function" ? { html: getGroupingSentence(), media: null } : null;
+      }
+      if (id === "selTiers") {
+        const t = val === "6" ? "4~6" : val;
+        return {
+          html: Number(val) === 1
+            ? "트레이 1단: 트레이를 1층 단독으로 설치하는 기본 방식입니다. (수직 중첩에 의한 추가 열 저감 없음)"
+            : `트레이 ${t}단: 천장 아래에 트레이를 수직으로 ${t}층 겹쳐 설치하는 방식입니다. 아래 단의 열기가 위 단으로 올라와 단 수가 많을수록 허용전류가 추가로 줄어듭니다.`,
+          media: null
+        };
+      }
+      if (id === "selMixedSize") {
+        return { html: `<b>혼합 입선 추가 전선 (${val}㎟):</b> 같은 배관 안에 함께 들어가는 다른 전선의 굵기입니다.`, media: null };
+      }
+      if (id === "selTemp") {
+        return { html: `주위 온도 ${val}℃: 온도 보정계수를 적용해 허용전류를 산정합니다.`, media: null };
+      }
+      if (id === "selCapMode" && GUIDE.capMode && GUIDE.capMode[val]) {
+        return { html: GUIDE.capMode[val], media: null };
+      }
+      if (id === "selPf") {
+        return { html: "역률: 설비가 전기를 받아 실제 일에 쓰는 비율입니다. 모터·에어컨은 0.85, 일반 사무·상가는 0.90, LED 조명은 0.95, 히터·전열기는 1.00을 선택합니다. (부하 전류와 전선 전압 강하 일반식에 반영)", media: null };
+      }
+      if (id === "selEff") {
+        return { html: "효율: 모터처럼 기계 힘으로 바꾸는 설비의 출력 비율입니다. 일반 모터는 0.90(소형은 0.85), 히터·전열기·가전·콘센트처럼 소비전력(W)이 적힌 설비는 1.00을 선택합니다.", media: null };
+      }
+      if (id === "selHarm" && typeof HARM_GUIDE !== "undefined") {
+        return { html: HARM_GUIDE[val] || `고조파 ${val} 기준입니다.`, media: null };
+      }
+      return null;
+    }
+    if (el.tagName === "BUTTON" && el.dataset && el.dataset.val !== undefined) {
+      const grp = el.closest ? el.closest("[id^='grp']") : null;
+      const gid = grp ? grp.id : "";
+      const v = el.dataset.val;
+      if (gid === "grpBldg" && GUIDE.bldg && GUIDE.bldg[v]) return { html: GUIDE.bldg[v], media: null };
+      if (gid === "grpSupply" && GUIDE.supply && GUIDE.supply[v]) return { html: GUIDE.supply[v], media: null };
+      if (gid === "grpPhase" && GUIDE.phase && GUIDE.phase[v]) return { html: GUIDE.phase[v], media: null };
+      if (gid === "grpBreaker" && GUIDE.breaker && GUIDE.breaker[v]) return { html: GUIDE.breaker[v], media: v };
+      if (gid === "grpCurve" && GUIDE.curve && GUIDE.curve[v]) return { html: GUIDE.curve[v], media: "curve_" + v };
+      if (gid === "grpSys" && GUIDE.sys && GUIDE.sys[v]) return { html: GUIDE.sys[v], media: null };
+      if (gid === "grpZone" && GUIDE.zone && GUIDE.zone[v]) return { html: GUIDE.zone[v], media: null };
+      if (gid === "grpSoil" && GUIDE.soil && GUIDE.soil[v]) return { html: GUIDE.soil[v], media: null };
+      if (gid === "grpVdMode" && GUIDE.vd && GUIDE.vd[v]) return { html: GUIDE.vd[v], media: null };
+      if (gid === "grpLoad" && GUIDE.load && GUIDE.load[v]) return { html: GUIDE.load[v], media: null };
+      if (gid === "grpScMode") {
+        return {
+          html: v === "tr"
+            ? "변압기 자동계산: 변압기 바로 뒤 메인 배전반 기준으로 변압기 용량과 %Z에서 최대 예상 단락전류를 자동 계산합니다."
+            : "단락전류 직접입력: 중간·말단 분전반처럼 변압기에서 거리가 떨어져 있어 별도로 계산한 단락전류(kA)가 있을 때 직접 입력합니다.",
+          media: null
+        };
+      }
+      if (gid === "grpScTime") {
+        return {
+          html: `단락 차단시간 (${v}초): 합선 시 차단기가 회로를 완전히 끊는 데 걸리는 시간입니다. 일반 배선용차단기는 0.1초가 기본이며, 한류형 고속 차단기 성적서가 있을 때만 0.01~0.02초를 선택합니다.`,
+          media: null
+        };
+      }
+      if (gid === "grpMotorMode") {
+        const mMap = {
+          dol: "스위치를 켜는 순간 전기가 그대로 들어가 처음 몇 초간 전류가 확 튑니다. 차단기가 떨어지지 않게 넉넉히 잡으며, 모터 과부하 보호는 차단기가 아닌 별도의 EOCR이 맡습니다.",
+          yd: "처음엔 약하게 출발했다가 속도가 붙으면 제 힘으로 돌리는 방식입니다. 시동 전류가 줄어 차단기 부담이 적고 구간별로 전선 굵기가 달라지며, 모터 과부하 보호는 별도의 EOCR이 맡습니다.",
+          vfd: "인버터가 전기를 천천히 올려 부드럽게 출발하므로 시동 때문에 차단기를 키울 필요가 없습니다. 대신 고조파를 챙겨야 하며, 누전차단기를 쓸 때는 인버터용(고주파 대응) 사양을 써야 합니다."
+        };
+        return mMap[v] ? { html: mMap[v], media: null } : null;
+      }
+      if (gid === "grpDolDuty") {
+        return {
+          html: v === "normal"
+            ? "펌프나 소형 팬처럼 켜자마자 몇 초 안에 금방 속도가 붙는 모터입니다."
+            : "대형 송풍기나 컨베이어처럼 무거워서 속도가 붙는 데 10초 가까이 걸리는 모터입니다. 큰 전류가 오래 흐르므로 차단기를 더 넉넉히 잡습니다.",
+          media: null
+        };
+      }
+      if (gid === "grpYdSec") {
+        return {
+          html: v === "main"
+            ? "차단기에서 제어반(접촉기)까지 구간입니다. 모터로 가는 전기 전체가 3가닥에 그대로 흐르므로 100% 기준으로 전선을 잡습니다."
+            : "제어반(접촉기)에서 모터까지 6가닥으로 나눠 가는 구간입니다. 전류가 반 조금 넘게(58%) 나뉘어 흐르므로 전선을 더 가늘게 쓸 수 있습니다.",
+          media: null
+        };
+      }
+      if (gid === "grpParN") {
+        return { html: `이 회로 ${v}병렬: 전류를 ${v}개로 나눠 흘려 전선 굵기와 전압 강하(1/${v})를 줄입니다.`, media: null };
+      }
+    }
+    return null;
+  }
+
+  function findHoverTarget(node) {
+    if (!node || !node.closest) return null;
+    return node.closest(HOVER_SEL);
+  }
+
+  function scheduleClose() {
+    clearTimeout(_deskHoverCloseT);
+    _deskHoverCloseT = setTimeout(() => {
+      if (_deskHoverInBox) return;
+      const box = document.getElementById("mobFloatGuide");
+      if (box && box.classList.contains("is-desk-hover")) hideMobFloatGuide(true);
+    }, DESK_HOVER_CLOSE_MS);
+  }
+
+  if (typeof document !== "undefined" && document.addEventListener) {
+    // Event delegation on document handles BOTH controls AND #mobFloatGuide (regardless of DOM order!)
+    document.addEventListener("mouseover", e => {
+      if (!isDeskHoverMode() || !mobGuideOpen || !_appBooted) return;
+      const inBox = e.target && e.target.closest ? e.target.closest("#mobFloatGuide") : null;
+      if (inBox && inBox.classList.contains("is-desk-hover")) {
+        _deskHoverInBox = true;
+        clearTimeout(_deskHoverCloseT);
+        clearTimeout(_deskHoverOpenT);
+        _deskHoverPendingEl = null;
+        return;
+      }
+      const t = findHoverTarget(e.target);
+      if (!t || t.disabled) return;
+      if (_deskHoverShownEl === t) {
+        clearTimeout(_deskHoverCloseT);
+        clearTimeout(_deskHoverOpenT);
+        _deskHoverPendingEl = null;
+        return;
+      }
+      if (_deskHoverPendingEl === t) return;
+      clearTimeout(_deskHoverOpenT);
+      _deskHoverPendingEl = t;
+      const info = resolveDeskHoverGuide(t);
+      if (!info || !info.html) { _deskHoverPendingEl = null; return; }
+      _deskHoverOpenT = setTimeout(() => {
+        if (_deskHoverPendingEl !== t || _deskHoverInBox || !mobGuideOpen || !isDeskHoverMode()) return;
+        clearTimeout(_deskHoverCloseT);
+        _deskHoverShownEl = t;
+        _deskHoverPendingEl = null;
+        showMobFloatGuide(info.html, t, 0, info.media, false, true);
+      }, DESK_HOVER_OPEN_MS);
+    }, true);
+
+    document.addEventListener("mouseout", e => {
+      if (!isDeskHoverMode()) return;
+      const rel = e.relatedTarget;
+      const fromBox = e.target && e.target.closest ? e.target.closest("#mobFloatGuide") : null;
+      if (fromBox && fromBox.classList.contains("is-desk-hover")) {
+        if (rel && fromBox.contains && fromBox.contains(rel)) return;
+        _deskHoverInBox = false;
+        if (rel && _deskHoverShownEl && (_deskHoverShownEl === rel || (_deskHoverShownEl.contains && _deskHoverShownEl.contains(rel)))) return;
+        scheduleClose();
+        return;
+      }
+      const t = findHoverTarget(e.target);
+      if (!t) return;
+      if (rel && t.contains && t.contains(rel)) return;
+      if (_deskHoverPendingEl === t) {
+        clearTimeout(_deskHoverOpenT);
+        _deskHoverPendingEl = null;
+      }
+      if (_deskHoverShownEl === t) {
+        const toBox = rel && rel.closest ? rel.closest("#mobFloatGuide") : null;
+        if (toBox && toBox.classList.contains("is-desk-hover")) return;
+        scheduleClose();
+      }
+    }, true);
+
+    document.addEventListener("mousedown", e => {
+      if (!isDeskHoverMode()) return;
+      if (e.target && e.target.closest && e.target.closest("#mobFloatGuide a")) return;
+      clearTimeout(_deskHoverOpenT);
+      clearTimeout(_deskHoverCloseT);
+      _deskHoverPendingEl = null;
+      _deskHoverInBox = false;
+      const box = document.getElementById("mobFloatGuide");
+      if (box && box.classList.contains("is-desk-hover")) hideMobFloatGuide();
+    }, true);
+  }
+
+  if (typeof window !== "undefined") {
+    window._KEC_DESK_HOVER = {
+      openMs: DESK_HOVER_OPEN_MS,
+      closeMs: DESK_HOVER_CLOSE_MS,
+      selector: HOVER_SEL,
+      isDeskHoverMode,
+      resolveDeskHoverGuide
+    };
+  }
+})();
+
 </script>
 
 <script>
