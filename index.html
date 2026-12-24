@@ -661,6 +661,25 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
     width:100%; margin-top:7px;
   }
   .alert-fix-wrap .alert-fix{ margin-top:0; margin-right:0; }
+  .alert-fix.is-primary{ background:#1d4ed8; border-color:#1d4ed8; color:#ffffff; }
+  .alert-fix.is-primary:hover{ background:#1e40af; border-color:#1e40af; }
+  .alert-row.is-err .alert-fix.is-primary{ background:#b91c1c; border-color:#b91c1c; color:#ffffff; }
+  .alert-row.is-err .alert-fix.is-primary:hover{ background:#991b1b; border-color:#991b1b; }
+  .alert-row.is-check .alert-fix.is-primary{ background:#b45309; border-color:#b45309; color:#ffffff; }
+  .alert-row.is-check .alert-fix.is-primary:hover{ background:#92400e; border-color:#92400e; }
+  body.th-dark .alert-fix.is-primary{ background:#2563eb; border-color:#3b82f6; color:#ffffff; }
+  body.th-dark .alert-row.is-err .alert-fix.is-primary{ background:#dc2626; border-color:#ef4444; color:#ffffff; }
+  body.th-dark .alert-row.is-check .alert-fix.is-primary{ background:#d97706; border-color:#f59e0b; color:#ffffff; }
+  .alert-doc-lnk{ display:inline-flex; align-items:center; margin-left:6px; padding:1px 6px; border-radius:6px; font-size:.72rem; font-weight:700; color:#1d4ed8; background:rgba(37,99,235,.09); text-decoration:none; white-space:nowrap; }
+  .alert-doc-lnk:hover{ background:rgba(37,99,235,.16); }
+  body.th-dark .alert-doc-lnk{ color:#93c5fd; background:rgba(59,130,246,.18); }
+  @media (max-width:879px){
+    .alert-fix-wrap.is-abc .alert-fix{ min-height:40px; }
+  }
+  @media (max-width:340px){
+    .alert-fix-wrap.is-abc{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+    .alert-fix-wrap.is-abc .alert-fix{ width:100%; padding:0 4px; font-size:.70rem; min-height:40px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  }
   .alert-drop .alert-row{ display:flex; flex-direction:column; align-items:stretch; gap:0; }
   .alert-drop .alert-head{ display:flex; flex-wrap:nowrap; align-items:flex-start; justify-content:space-between; gap:10px; width:100%; }
   .alert-drop .alert-head .alert-msg{ flex:1 1 0; min-width:0; }
@@ -1331,7 +1350,9 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .obs-tr{ display:grid; grid-template-columns:56px 1fr auto; align-items:baseline; gap:6px; padding:3px 4px; border-radius:6px; }
 .obs-tr.obs-tap{ cursor:pointer; border-radius:7px; background:rgba(27,59,111,.045); transition:background .12s ease; }
 .obs-tr.obs-tap:hover{ background:rgba(0,113,227,.09); }
-.obs-tr.obs-tap .obs-a::after{ content:" ›"; color:var(--accent); font-weight:800; font-size:1.08em; opacity:.85; }
+.obs-a::after{ content:" ›"; font-weight:800; font-size:1.08em; visibility:hidden; }
+.obs-a:empty::after{ content:none; }
+.obs-tr.obs-tap .obs-a::after{ color:var(--accent); opacity:.85; visibility:visible; }
 .obs-tr.sub{ padding:2px 4px; font-size:0.74rem; color:var(--secondary); }
 .obs-tr.sub .obs-k{ padding-left:8px; font-weight:600; color:var(--secondary); }
 .obs-tr.err{ background:rgba(220,38,38,.07); color:#b91c1c; }
@@ -1840,7 +1861,7 @@ body.th-dark .desk-guide-btn.on{ background:#1e3a5f; border-color:#60a5fa; }
       </button>
       <div class="card-body"><div class="card-body-inner">
         <div class="q-row" style="gap:8px;">
-          <span class="q-k">수전 형태</span>
+          <span class="q-k">수전</span>
           <div class="seg route-ctrl" id="grpSupply" style="display:flex;">
             <button class="opt on" data-val="HV" type="button" style="flex:1;padding:6px 3px;font-size:clamp(.72rem,2.8vw,.84rem);white-space:nowrap;">고압수전건물</button>
             <button class="opt" data-val="LV" type="button" style="flex:1;padding:6px 3px;font-size:clamp(.72rem,2.8vw,.84rem);white-space:nowrap;">저압수전건물</button>
@@ -1991,8 +2012,8 @@ body.th-dark .desk-guide-btn.on{ background:#1e3a5f; border-color:#60a5fa; }
         </div>
 
         <div class="q-row" style="gap:8px;">
-          <span class="q-k">전선 · 케이블</span>
-          <select id="selCable" class="sel-inline route-ctrl" aria-label="전선 · 케이블"></select>
+          <span class="q-k">전선 케이블</span>
+          <select id="selCable" class="sel-inline route-ctrl" aria-label="전선 케이블"></select>
         </div>
 
         <div class="q-row" style="gap:8px;">
@@ -2125,7 +2146,7 @@ body.th-dark .desk-guide-btn.on{ background:#1e3a5f; border-color:#60a5fa; }
       </button>
       <div class="card-body"><div class="card-body-inner">
         <div class="q-row" style="gap:8px;">
-          <span class="q-k">부하 종류</span>
+          <span class="q-k">종류</span>
           <div class="seg route-ctrl" id="grpLoad" style="display:flex;">
             <button class="opt on" data-val="power" type="button" style="flex:1;">전력</button>
             <button class="opt" data-val="light" type="button" style="flex:1;">조명</button>
@@ -2134,7 +2155,7 @@ body.th-dark .desk-guide-btn.on{ background:#1e3a5f; border-color:#60a5fa; }
         </div>
 
         <div class="q-row" style="gap:8px;">
-          <span class="q-k" id="capLbl">부하 용량</span>
+          <span class="q-k" id="capLbl">용량</span>
           <div class="route-ctrl" style="display:flex;align-items:center;gap:6px;">
             <div class="num-wrap" style="flex:1 1 0;min-width:0;">
               <input id="inpCap" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
@@ -2427,6 +2448,7 @@ var Drop = (function () {
   var ctx = null;
   var noiseBuf = null;
   var on = true;
+  try { if (typeof localStorage !== "undefined" && localStorage.getItem("kec_sound") === "0") on = false; } catch (_) {}
   var lastAt = 0;
   var COOLDOWN_MS = 80;
 
@@ -2540,7 +2562,7 @@ var Drop = (function () {
     } catch (_) {}
   }
 
-  return { play: play, playErr: playErr, playDone: playDone, isOn: function () { return on; } };
+  return { play: play, playErr: playErr, playDone: playDone, isOn: function () { return on; }, setOn: function (v) { on = Boolean(v); } };
 })();
 if (typeof document !== "undefined" && document.addEventListener) {
   document.addEventListener("click", function (e) {
@@ -2548,6 +2570,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
     if (!t || !t.closest) return;
     var actDone = t.closest("#btnSideCopy, #btnSideSimpleReport, #btnSideReport");
     if (actDone && !actDone.classList.contains("is-blocked")) return;
+    if (t.closest('.mgs-btn[data-snd="0"]')) return;
     if (t.closest(".opt, .reset-btn, .card-head, .next-btn, .alert-pill, .mob-sq-btn, .act-btn, .rep-tbtn, .rep-toc-item, .rep-back-toc, .mgs-btn, [data-close-card]")) Drop.play(1);
   }, true);
   document.addEventListener("change", function (e) {
@@ -3697,6 +3720,945 @@ function getRecommendedConduit(placeKey, ceiling) {
   return "G";
 }
 
+
+/* === #7 전선 자재 DB (내장 기본본 + 외부 data/wire-specs.json Fail-safe 검증 갱신) === */
+const KEC_WIRE_DB_SCHEMA_MAJOR = "1";
+const WIRE_BLOCK_FALLBACK = {
+  VVF_MULTI: 10, TFR3_MULTI: 50, NFR3_MULTI: 50,
+  CVV_MULTI: 16, FCVV_MULTI: 16, HFCCO_MULTI: 16,
+  VCT_MULTI: 120, PNCT_MULTI: 185
+};
+const KEC_WIRE_DB_EMBEDDED = {"_meta":{"schema_version":"1.0","updated_at":"2026-12-24","owner":"Spring(용국)","single_source_of_truth":"repo db/wire.json (index.html 내장 KEC_WIRE_DB_EMBEDDED 동기화)","sizes":[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300],"availability_tier_values":{"stock":"상시 시판(시중 재고)","order":"주문제작·희귀(수배 필요)","verify":"근거 부족(추가 조사 전 차단 금지)","blocked":"미생산·미확인(차단)"},"usage_stat_basis_values":{"confirmed_stat":"공공조달 통계 직접 확인","proxy_stat":"유사 품목 통계 대리 지표","estimate":"통계 미확인·카탈로그/실무 추정"},"usage_stat_snapshot":{"FCV":{"name":"난연전력케이블(세부품명 2612162909)","suppliers":311,"orders":2839,"amount":"32억원","median_unit":"4,600원/m","as_of":"2026-12-22","url":"https://www.shifted.co.kr/items/2612162909","grade":"confirmed_stat","agencies":741,"checked_at":"2026-12-23 16:53 KST","rank_in_1044":339,"limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"},"CVV":{"name":"제어케이블(2612160301)","suppliers":91,"orders":277,"amount":"2억원","median_unit":"2,640원/m","as_of":"2026-12-21","url":"https://www.shifted.co.kr/items/2612160301","grade":"confirmed_stat","agencies":149,"checked_at":"2026-12-23 16:53 KST","rank_in_1044":371,"limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"},"KIV":{"name":"450/750V 일반용유연성단심비닐절연전선(2612152408)","suppliers":142,"orders":615,"amount":"2억원","median_unit":"2,150원/m","as_of":"2026-12-21","url":"https://www.shifted.co.kr/items/2612152408","grade":"proxy_stat","agencies":260,"checked_at":"2026-12-23 16:53 KST","rank_in_1044":357,"limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"},"FGV":{"name":"난연접지용비닐절연전선(2612152405)","suppliers":227,"orders":1399,"amount":"2억원","median_unit":"2,050원/m","as_of":"2026-12-21","url":"https://www.shifted.co.kr/items/2612152405","grade":"confirmed_stat","agencies":417,"checked_at":"2026-12-23 16:53 KST","rank_in_1044":345,"limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"}},"stat_limits":"조달청 종합쇼핑몰 최근 1년(2026-12-21~22 집계, 시프티드) 세부품명 단위. 민간 현장 물량 제외. HFIX·VCT·PNCT·TFR 계열은 세부품명 단독 거래 실적 없음(1,044품목 목록 내 4개 전선 품목만 확인).","main_ledger_file":"work/kec-change-ledger.md","main_ledger_rule":"메인 장부(work/kec-change-ledger.md)에는 번호·커밋·내용·관련 법령/규정·변환 전후·검증 결과만 기록하고, 전선 세부 규격·외경·대안 수치는 이 파일을 참조(참조: db/wire.json #<code>)로만 링크한다. 두 파일을 섞지 않는다.","human_view":"db/wire.json (JSON 단일 원본)","related":{"ledger":"work/kec-change-ledger.md #7","image_links":"GUIDE_MEDIA / 블로그 wire-01..21"},"availability_tier_note":"availability_tier는 최소 굵기 기준 대표 등급(stock/order/verify). 굵기별 판정은 size_limits·block_from_sq를 사용한다.","verified_at":"2026-12-23 16:53 KST","verification_method":"공개 제조사 카탈로그·KS/KC 인증 현황·조달 통계를 감독이 직접 대조. 확인 일시는 감독 확정 시각(2026-12-23 16:53 KST). 통계 스냅샷 기준일은 usage_stat_snapshot.rows[].as_of(2026-12-21~22).","storage":{"repo":"yonggook/kec-calculator","ssot_path":"db/wire.json","human_view_path":"db/wire.json","fallback":"index.html 내 KEC_WIRE_DB_EMBEDDED(빌드 시 이 파일 인라인) + WIRE_BLOCK_FALLBACK(8종 차단 경계). 외부 fetch는 1.5초 타임아웃·스키마 검증·최신 verified_at 통과 시에만 덮어씀"}},"cables":[{"code":"HFIX","name":"HFIX (저독성 난연전선 · 450/750V)","short_name":"HFIX","media_key":"HFIX","blog_wire_id":"wire-01","insulation":"XLPE(저독성 난연)","ks_standard":"KS C 3341 / KS C IEC 60227-3(01)","voltage":"450/750V","core_type":"single","core_counts":[1],"min_sq":1.5,"max_stock_sq":10,"max_order_sq":300,"max_any_sq":300,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"옥내 배선·전선관","allow_underground":false,"allow_direct_tray":false,"flame_retardant":true,"od_table_ref":"wireOD.single","availability_note":"단선 1.5~4, 연선 1.5~10, 16~300 원형압축연선","source_urls":"http://seoulcable.co.kr/qm/certificate02.php · https://www.dcord.com/product/cor/vin/vinyl.htm (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db HFIX)","alternatives":[],"alternatives_note":null,"basis":["KS C 3341 / KS C IEC 60227-3(01) 1.5~300㎟","단선 1.5~4, 연선 1.5~10, 원형압축 16~300"],"limitation":"16~300㎟는 제조사별 원형압축연선 생산·재고 확인 필요","evidence_urls":["http://seoulcable.co.kr/qm/certificate02.php","https://www.dcord.com/product/cor/vin/vinyl.htm"],"order_url":""},{"code":"PVC_WIRE","name":"450/750V 비닐절연전선 (구 IV·HIV)","short_name":"비닐절연전선","media_key":"PVC_WIRE","blog_wire_id":"wire-02","insulation":"PVC","ks_standard":"KS C IEC 60227-3 (01=IV, 07=HIV)","voltage":"450/750V","core_type":"single","core_counts":[1],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":400,"max_any_sq":400,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"옥내 단심 배선(구형)","allow_underground":false,"allow_direct_tray":false,"flame_retardant":false,"od_table_ref":"wireOD.single","availability_note":"IV 1.5~400. HIV(60227 IEC 07)는 0.5~2.5만 — 계산기 표기 'IV·HIV' 혼용 주의","source_urls":"http://seoulcable.co.kr/qm/certificate02.php · https://www.dcord.com/product/cor/vin/vinyl.htm · http://ww.koryocable.co.kr/default/quality/quality04.php?sub=03 (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db PVC_WIRE)","alternatives":[],"alternatives_note":null,"basis":["IV(60227 IEC 01) 1.5~400㎟ · HIV(60227 IEC 07) 0.5~2.5㎟"],"limitation":"3~4㎟ 이상 HIV 존재 여부 확인 안 됨(표준·인증상 2.5㎟ 상한)","evidence_urls":["http://seoulcable.co.kr/qm/certificate02.php","https://www.dcord.com/product/cor/vin/vinyl.htm","http://ww.koryocable.co.kr/default/quality/quality04.php?sub=03"],"order_url":""},{"code":"KIV","name":"KIV (기기배선용 비닐절연전선 · 연선)","short_name":"KIV","media_key":"KIV","blog_wire_id":"wire-03","insulation":"PVC(5등급 연선)","ks_standard":"KS C IEC 60227-3 (60227 KS IEC 02)","voltage":"450/750V","core_type":"single","core_counts":[1],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":300,"max_any_sq":300,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"판넬·기기 내부 배선","allow_underground":false,"allow_direct_tray":false,"flame_retardant":false,"od_table_ref":"wireOD.single","availability_note":"0.5~1.0은 VSF(60227 IEC 06)로 별도","source_urls":"https://www.dcord.com/product/cor/vin/kiv.htm · https://www.kiseong.co.kr/product/pro01_01.html · https://www.yhcable.co.kr/kiv (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db KIV)","alternatives":[],"alternatives_note":null,"basis":["60227 KS IEC 02 · 1.5~300㎟(5등급 연선)","0.5~1.0㎟은 VSF(60227 IEC 06) 별도"],"limitation":"300㎟ 초과(400㎟ 등) 취급 여부 미확인","evidence_urls":["https://www.dcord.com/product/cor/vin/kiv.htm","https://www.kiseong.co.kr/product/pro01_01.html","https://www.yhcable.co.kr/kiv"],"order_url":""},{"code":"FCV_MULTI","name":"F-CV / TFR-CV 난연 전력 다심케이블","short_name":"F-CV/TFR-CV","media_key":"FCV_MULTI","blog_wire_id":"wire-04","insulation":"XLPE","ks_standard":"KS C IEC 60502-1 (TFR-CV는 단체표준 SPS-KWS 등)","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":300,"max_any_sq":300,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"간선·동력 전력","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.multi3/multi4","availability_note":"2·3·4심 1.5~300, 상시 시판","source_urls":"https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf · http://daeshincable.com/quality/certification3/ (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db FCV_MULTI)","alternatives":[],"alternatives_note":null,"basis":["KS C IEC 60502-1 · 2·3·4심 1.5~300㎟"],"limitation":"5심 이상 F-CV 다심은 이번 조사에서 확인 안 함(통상 2~4심)","evidence_urls":["https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf","http://daeshincable.com/quality/certification3/"],"order_url":""},{"code":"FCV_SINGLE","name":"F-CV / TFR-CV 난연 전력 단심케이블","short_name":"F-CV 단심","media_key":"FCV_SINGLE","blog_wire_id":"wire-05","insulation":"XLPE","ks_standard":"KS C IEC 60502-1","voltage":"0.6/1kV","core_type":"single_cable","core_counts":[1],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":630,"max_any_sq":630,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"간선·동력(단심)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.singleCable","availability_note":"단심 1.5~630(계산기 범위 300)","source_urls":"https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf · http://daeshincable.com/quality/certification3/ (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db FCV_SINGLE)","alternatives":[],"alternatives_note":null,"basis":["KS C IEC 60502-1 · 단심 1.5~630㎟(계산기 300까지)"],"limitation":"계산기 범위 300㎟까지 검증, 400·500·630은 카탈로그 확인","evidence_urls":["https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf","http://daeshincable.com/quality/certification3/"],"order_url":""},{"code":"CV_MULTI","name":"CV 일반 전력 다심케이블 (비난연)","short_name":"CV 다심","media_key":"CV_MULTI","blog_wire_id":"wire-06","insulation":"XLPE","ks_standard":"KS C IEC 60502-1","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":300,"max_any_sq":300,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"전력(비난연)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":false,"od_table_ref":"wireOD.multi3/multi4","availability_note":"비난연(트레이 불가). 2~4심 1.5~300 카탈로그","source_urls":"http://prokcssmedia.blob.core.windows.net/sys-master-images/hd7/h17/9213986701342/Catalogue(Koryo%20Cable).compressed.pdf · http://www.drcable.co.kr/product2_1/327 · http://daeshincable.com/quality/certification3/ (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db CV_MULTI)","alternatives":[],"alternatives_note":null,"basis":["KS C IEC 60502-1 · 2~4심 1.5~300㎟ 카탈로그"],"limitation":"대신전선 KS 인증은 1.5~10로 좁음 — 제조사별 인증 범위 차이 있음","evidence_urls":["http://prokcssmedia.blob.core.windows.net/sys-master-images/hd7/h17/9213986701342/Catalogue(Koryo%20Cable).compressed.pdf","http://www.drcable.co.kr/product2_1/327","http://daeshincable.com/quality/certification3/"],"order_url":""},{"code":"CV_SINGLE","name":"CV 일반 전력 단심케이블 (비난연)","short_name":"CV 단심","media_key":"CV_SINGLE","blog_wire_id":"wire-07","insulation":"XLPE","ks_standard":"KS C IEC 60502-1","voltage":"0.6/1kV","core_type":"single_cable","core_counts":[1],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":630,"max_any_sq":630,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"전력(비난연·단심)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":false,"od_table_ref":"wireOD.singleCable","availability_note":"단심 1.5~630","source_urls":"http://daeshincable.com/quality/certification3/ · https://www.hanmicable.com/ko/ (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db CV_SINGLE)","alternatives":[],"alternatives_note":null,"basis":["KS C IEC 60502-1 · 단심 1.5~630㎟"],"limitation":"계산기 범위 300㎟까지 검증","evidence_urls":["http://daeshincable.com/quality/certification3/","https://www.hanmicable.com/ko/"],"order_url":""},{"code":"FVV_MULTI","name":"F-VV / TFR-VV 난연 비닐외장 다심케이블","short_name":"F-VV","media_key":"FVV_MULTI","blog_wire_id":"wire-08","insulation":"PVC(난연)","ks_standard":"단체표준/확인 필요","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4],"min_sq":1.5,"max_stock_sq":6,"max_order_sq":null,"max_any_sq":null,"availability_tier":"verify","size_limits":[],"block_from_sq":null,"usage_category":"전력(난연 비닐)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.multi3/multi4","availability_note":"확인 한계: 명성전선 KC 파생모델 TFR-VV 2C-4C×1.5~6만 확인. 8~300 근거 미확인 → 추가 조사 전 차단 금지","source_urls":"https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0 (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db FVV_MULTI)","alternatives":[],"alternatives_note":null,"basis":["명성전선 KC 파생모델 TFR-VV 2C-4C×1.5~6㎟만 확인"],"limitation":"8~300㎟ 근거 미확인, 'F-VV' 별도 표기 제품 확인 안 됨 → 차단 금지(verify)","evidence_urls":["https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0"],"order_url":""},{"code":"VV_MULTI","name":"VV 일반 비닐외장 다심케이블 (비난연)","short_name":"VV 다심","media_key":"VV_MULTI","blog_wire_id":"wire-09","insulation":"PVC","ks_standard":"KS C IEC 60502-1","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":300,"max_any_sq":300,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"전력(비난연)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":false,"od_table_ref":"wireOD.multi3/multi4","availability_note":"비난연. 고려전선 카탈로그 2심 1.5~300. 제조사별 KS 인증 범위는 1.5~10로 좁은 곳도 있음","source_urls":"http://prokcssmedia.blob.core.windows.net/sys-master-images/hd7/h17/9213986701342/Catalogue(Koryo%20Cable).compressed.pdf · http://www.drcable.co.kr/product2_1/327 · http://daeshincable.com/quality/certification3/ (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db VV_MULTI)","alternatives":[],"alternatives_note":null,"basis":["KS C IEC 60502-1 · 2~4심 1.5~300㎟(고려전선 카탈로그·대륭전선)"],"limitation":"제조사별 KS 인증 범위 1.5~10(대신전선) vs 카탈로그 300 — 인증 범위 차이","evidence_urls":["http://prokcssmedia.blob.core.windows.net/sys-master-images/hd7/h17/9213986701342/Catalogue(Koryo%20Cable).compressed.pdf","http://www.drcable.co.kr/product2_1/327","http://daeshincable.com/quality/certification3/"],"order_url":""},{"code":"VVF_MULTI","name":"VVF (로맥스) 평형 비닐외장 케이블","short_name":"VVF(로맥스)","media_key":"VVF_MULTI","blog_wire_id":"wire-10","insulation":"PVC","ks_standard":"국내 평형 VVF 단체·안전인증 기준(KS 표준번호 미확인)","voltage":"600V(450/750V급)","core_type":"multi","core_counts":[2,3],"min_sq":1.5,"max_stock_sq":4,"max_order_sq":6,"max_any_sq":6,"availability_tier":"stock","size_limits":[{"from_sq":1.5,"to_sq":4,"tier":"stock"},{"from_sq":6,"to_sq":6,"tier":"order"},{"from_sq":10,"to_sq":300,"tier":"blocked"}],"block_from_sq":10,"usage_category":"옥내 고정 소용량 배선","allow_underground":false,"allow_direct_tray":false,"flame_retardant":false,"od_table_ref":"wireOD.multi3/multi4","availability_note":"상시 1.5~4(2·3심). 6은 일부 도매·제조사/주문. 10~300 미확인 → 10부터 차단","source_urls":"http://xn--9w3bi2l.net/shop/item.php?it_id=1494823585 · https://damoda.kr/goods/view?no=10978 · https://hmelec.tistory.com/69 (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db VVF_MULTI)","alternatives":[{"tag":"A","priority_order":1,"target_cable":"FCV_MULTI","label":"F-CV","trait":"난연 전력 다심(XLPE·90℃)","reason":"국내 유통·조달 실적 1위, 전선관·트레이·지중 모두 가능","caution":"납작형이 아님→전선관/새들 필요, 굴곡반경·원형 외경 확인","require_route_change":false,"usage_stat_basis":{"name":"난연전력케이블(세부품명 2612162909)","suppliers":311,"orders":2839,"amount":"32억원","median_unit":"4,600원/m","as_of":"2026-12-22","url":"https://www.shifted.co.kr/items/2612162909","grade":"confirmed_stat","basis_note":"난연전력케이블 2,839건·32억원(최근 1년, 확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612162909"},"stat_source_url":"https://www.shifted.co.kr/items/2612162909","verified_at":"2026-12-23 16:53 KST"},{"tag":"B","priority_order":2,"target_cable":"HFIX","label":"HFIX+관","trait":"저독성 난연 단심(450/750V·90℃)","reason":"옥내 배선 현행 기본, 전선관 경유","caution":"전선관 공사로 변경 필요, 3~4가닥+PE, 10㎟↑ 원형압축연선","require_route_change":true,"usage_stat_basis":{"name":"450/750V 일반용유연성단심비닐절연전선(2612152408)","suppliers":142,"orders":615,"amount":"2억원","median_unit":"2,150원/m","as_of":"2026-12-21","url":"https://www.shifted.co.kr/items/2612152408","grade":"proxy_stat","basis_note":"유사 단심 절연전선 615건·2억원(대리 지표) + 제조사 보급도(추정)","checked_at":"2026-12-23 16:53 KST","limitation":"유사 세부품명의 공공조달 실적을 대리 지표로 사용 — 직접 통계 아님","stat_source_url":"https://www.shifted.co.kr/items/2612152408"},"stat_source_url":"https://www.shifted.co.kr/items/2612152408","verified_at":"2026-12-23 16:53 KST"},{"tag":"C","priority_order":3,"target_cable":"HFCO_MULTI","label":"HFCO","trait":"저독성 난연 다심(XLPE·90℃)","reason":"무할로겐(저독성) 요구 현장","caution":"F-CV보다 고가·수급 제한, 일반 현장엔 과사양","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"공공조달 세부품명 실적 미확인 — 제조사 카탈로그 보급도 근거(추정)","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"}],"alternatives_note":"우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.","basis":["국내 평형 VVF(로맥스) 상시 유통 1.5·2.5·4㎟(2·3심)","6㎟는 일부 도매·주문 수준, 10~300㎟ 국내 근거 없음"],"limitation":"국내 평형 VVF KS 표준번호 미확인, 6㎟ 상시 재고(제조사·도매) 추가 확인 필요","evidence_urls":["http://xn--9w3bi2l.net/shop/item.php?it_id=1494823585","https://damoda.kr/goods/view?no=10978","https://hmelec.tistory.com/69"],"order_url":""},{"code":"TFR8_MULTI","name":"TFR-8 / FR-8 난연 내화케이블 (다심)","short_name":"TFR-8 내화","media_key":"TFR8_MULTI","blog_wire_id":"wire-11","insulation":"XLPE","ks_standard":"KS C IEC 60502-1 + 소방 내화 단체표준","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":300,"max_any_sq":300,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"소방 동력·전원(내화)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.multi3/multi4","availability_note":"내화 750℃/90min, 2~4심 1.5~300","source_urls":"https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db TFR8_MULTI)","alternatives":[],"alternatives_note":null,"basis":["KS C IEC 60502-1 + 소방 내화 단체표준 · 2~4심 1.5~300㎟(LS F-FR-8)"],"limitation":"5심 이상 내화 다심은 미확인","evidence_urls":["https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf"],"order_url":""},{"code":"NFR8_MULTI","name":"NFR-8 / HFR-8 저독성 난연 내화케이블 (다심)","short_name":"NFR-8 내화","media_key":"NFR8_MULTI","blog_wire_id":"wire-12","insulation":"XLPE(저독성)","ks_standard":"KS C IEC 60502-1 + 소방 내화 단체표준","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":300,"max_any_sq":300,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"소방 동력·전원(저독성 내화)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.multi3/multi4","availability_note":"저독성 내화, 2~4심 1.5~300","source_urls":"https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db NFR8_MULTI)","alternatives":[],"alternatives_note":null,"basis":["KS C IEC 60502-1 + 소방 내화 단체표준 · 2~4심 1.5~300㎟(LS NFR-8)"],"limitation":"5심 이상 저독성 내화 다심은 미확인","evidence_urls":["https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf"],"order_url":""},{"code":"TFR3_MULTI","name":"TFR-3 / FR-3 난연 내열케이블 (다심)","short_name":"TFR-3 내열","media_key":"TFR3_MULTI","blog_wire_id":"wire-13","insulation":"XLPE","ks_standard":"KS C IEC 60502-1 (제조사 사양)","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4,5],"min_sq":1.5,"max_stock_sq":4,"max_order_sq":35,"max_any_sq":35,"availability_tier":"stock","size_limits":[{"from_sq":1.5,"to_sq":4,"tier":"stock"},{"from_sq":6,"to_sq":35,"tier":"order"},{"from_sq":50,"to_sq":300,"tier":"blocked"}],"block_from_sq":50,"usage_category":"화재경보·비상방송(내열)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.multi3/multi4","availability_note":"상시 1.5~4. 6~35는 강원전선·명성전선 안전인증·대륭전선 카탈로그(주문제작 성격). 50~300 미확인","source_urls":"https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf · http://www.kangwoncable.com/mobile/certifi/certifi_01_1.php · https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0 · http://www.drcable.co.kr/product3_10/392 (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db TFR3_MULTI)","alternatives":[{"tag":"A","priority_order":1,"target_cable":"TFR8_MULTI","label":"TFR-8","trait":"난연 내화 다심(750℃/90min)","reason":"6㎟↑ 다심을 즉시 수급 가능한 소방 내화 표준","caution":"내화 케이블은 굵고 고가, 굴곡반경·함체 크기 확인","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"공공조달 세부품명 실적 미확인 — LS·Nexans 카탈로그 1.5~300(확인), 사용량 추정","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"},{"tag":"B","priority_order":2,"target_cable":"NFR8_MULTI","label":"NFR-8","trait":"저독성 난연 내화 다심","reason":"무할로겐(저독성) 요구 소방 현장","caution":"F-CV보다 고가, 저독성 요구 조건에서만 권장","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"실적 미확인 — 추정","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"},{"tag":"C","priority_order":3,"target_cable":"FCV_MULTI","label":"F-CV","trait":"난연 전력 다심(내열 없음)","reason":"동력·일반 제어 회로일 때만","caution":"화재경보·비상방송 신호용 불가(내열·내화 성능 없음)","require_route_change":false,"usage_stat_basis":{"name":"난연전력케이블(세부품명 2612162909)","suppliers":311,"orders":2839,"amount":"32억원","median_unit":"4,600원/m","as_of":"2026-12-22","url":"https://www.shifted.co.kr/items/2612162909","grade":"confirmed_stat","basis_note":"난연전력케이블 2,839건·32억원(확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612162909"},"stat_source_url":"https://www.shifted.co.kr/items/2612162909","verified_at":"2026-12-23 16:53 KST"}],"alternatives_note":"우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.","basis":["LS F-FR-3 2~30심 1.5·2.5·4㎟(주류)","강원전선 인증 TFR-3 2C~50C 1.5~6·1C 10~35","명성전선 KC TFR-3 2C-30C 10~35","대륭전선 2~15심 1.5~10"],"limitation":"6~35㎟는 일부 제조사 인증·카탈로그(주문제작). 대륭 표는 페이지 내 타 표 혼재 가능성 있어 교차 확인 필요. 50~300㎟ 미확인","evidence_urls":["https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf","http://www.kangwoncable.com/mobile/certifi/certifi_01_1.php","https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0","http://www.drcable.co.kr/product3_10/392"],"order_url":""},{"code":"NFR3_MULTI","name":"NFR-3 / HFR-3 저독성 난연 내열케이블 (다심)","short_name":"NFR-3 내열","media_key":"NFR3_MULTI","blog_wire_id":"wire-14","insulation":"XLPE(저독성)","ks_standard":"KS C IEC 60502-1 (제조사 사양)","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4,5],"min_sq":1.5,"max_stock_sq":4,"max_order_sq":35,"max_any_sq":35,"availability_tier":"stock","size_limits":[{"from_sq":1.5,"to_sq":4,"tier":"stock"},{"from_sq":6,"to_sq":35,"tier":"order"},{"from_sq":50,"to_sq":300,"tier":"blocked"}],"block_from_sq":50,"usage_category":"화재경보·비상방송(저독성 내열)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.multi3/multi4","availability_note":"상시 1.5~4. 6~35는 강원전선 안전인증(2C~15C 10~35)·dcord 주문품. 50~300 미확인","source_urls":"https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf · https://www.nexans.co.kr/ko/products/Building/NFR-3--0.623341.html · http://www.kangwoncable.com/mobile/certifi/certifi_01_1.php · http://www.dcord.com/product/cor/fr/nfr-3.htm (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db NFR3_MULTI)","alternatives":[{"tag":"A","priority_order":1,"target_cable":"NFR8_MULTI","label":"NFR-8","trait":"저독성 난연 내화 다심","reason":"저독성 요구 화재경보·소방 회로","caution":"고가·굵음, 굴곡반경 확인","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"실적 미확인 — 카탈로그 1.5~300(확인), 사용량 추정","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"},{"tag":"B","priority_order":2,"target_cable":"TFR8_MULTI","label":"TFR-8","trait":"난연 내화 다심","reason":"일반 소방 내화 표준","caution":"저독성 요구에는 부족(PVC 시스)","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"실적 미확인 — 추정","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"},{"tag":"C","priority_order":3,"target_cable":"FCV_MULTI","label":"F-CV","trait":"난연 전력 다심(내열 없음)","reason":"동력·일반 제어 회로일 때만","caution":"화재경보·비상방송·저독성 요구 불가","require_route_change":false,"usage_stat_basis":{"name":"난연전력케이블(세부품명 2612162909)","suppliers":311,"orders":2839,"amount":"32억원","median_unit":"4,600원/m","as_of":"2026-12-22","url":"https://www.shifted.co.kr/items/2612162909","grade":"confirmed_stat","basis_note":"난연전력케이블 2,839건·32억원(확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612162909"},"stat_source_url":"https://www.shifted.co.kr/items/2612162909","verified_at":"2026-12-23 16:53 KST"}],"alternatives_note":"우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.","basis":["LS NFR-3·Nexans 1.5~4㎟(주류)","강원전선 인증 NFR-3 2C~15C 10~35·1C 10~35","dcord NFR-3 주문품 1.5~4"],"limitation":"6~35㎟는 강원전선 인증 등 일부 제조사(주문제작). 50~300㎟ 미확인","evidence_urls":["https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf","https://www.nexans.co.kr/ko/products/Building/NFR-3--0.623341.html","http://www.kangwoncable.com/mobile/certifi/certifi_01_1.php","http://www.dcord.com/product/cor/fr/nfr-3.htm"],"order_url":""},{"code":"HFCO_MULTI","name":"HFCO 저독성 난연 전력 다심케이블","short_name":"HFCO 다심","media_key":"HFCO_MULTI","blog_wire_id":"wire-15","insulation":"XLPE(저독성)","ks_standard":"KS C IEC 60502-1","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":300,"max_any_sq":300,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"전력(저독성)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.multi3/multi4","availability_note":"2~4심 1.5~300","source_urls":"https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html · http://seoulcable.co.kr/qm/certificate02.php (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db HFCO_MULTI)","alternatives":[],"alternatives_note":null,"basis":["KS C IEC 60502-1 · 2~4심 1.5~300㎟"],"limitation":"5심 이상 HFCO 다심 미확인","evidence_urls":["https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html","http://seoulcable.co.kr/qm/certificate02.php"],"order_url":""},{"code":"HFCO_SINGLE","name":"HFCO 저독성 난연 전력 단심케이블","short_name":"HFCO 단심","media_key":"HFCO_SINGLE","blog_wire_id":"wire-16","insulation":"XLPE(저독성)","ks_standard":"KS C IEC 60502-1","voltage":"0.6/1kV","core_type":"single_cable","core_counts":[1],"min_sq":1.5,"max_stock_sq":300,"max_order_sq":630,"max_any_sq":630,"availability_tier":"stock","size_limits":[],"block_from_sq":null,"usage_category":"전력(저독성·단심)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.singleCable","availability_note":"단심 1.5~630","source_urls":"https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html · http://seoulcable.co.kr/qm/certificate02.php (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db HFCO_SINGLE)","alternatives":[],"alternatives_note":null,"basis":["KS C IEC 60502-1 · 단심 1.5~630㎟"],"limitation":"계산기 범위 300㎟까지 검증","evidence_urls":["https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html","http://seoulcable.co.kr/qm/certificate02.php"],"order_url":""},{"code":"HFCCO_MULTI","name":"HFCCO 저독성 난연 제어케이블 (다심)","short_name":"HFCCO 제어","media_key":"HFCCO_MULTI","blog_wire_id":"wire-17","insulation":"XLPE(저독성)","ks_standard":"KS C IEC 60502-1","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4,5,6,7,8,10,12,15,20,30],"min_sq":1.5,"max_stock_sq":10,"max_order_sq":10,"max_any_sq":10,"availability_tier":"stock","size_limits":[{"from_sq":1.5,"to_sq":10,"tier":"stock"},{"from_sq":16,"to_sq":300,"tier":"blocked"}],"block_from_sq":16,"usage_category":"제어(저독성)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.multi3/multi4","availability_note":"2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4","source_urls":"https://www.nexans.co.kr/ko/products/Building/HFCCO-0.6-23311.html · http://seoulcable.co.kr/qm/certificate02.php · http://www.drcable.co.kr/product3_13/400 (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db HFCCO_MULTI)","alternatives":[{"tag":"A","priority_order":1,"target_cable":"HFCO_MULTI","label":"HFCO","trait":"저독성 난연 전력 다심","reason":"같은 무할로겐 계열, 1.5~300","caution":"2~4심·제어 신호 심수 부족 시 회로 분리","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"실적 미확인 — HFCO 카탈로그 보급도 근거(추정)","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"},{"tag":"B","priority_order":2,"target_cable":"FCV_MULTI","label":"F-CV","trait":"난연 전력 다심","reason":"일반 난연 현장·수급 용이","caution":"무할로겐 요구에는 부적합(PVC 시스)","require_route_change":false,"usage_stat_basis":{"name":"난연전력케이블(세부품명 2612162909)","suppliers":311,"orders":2839,"amount":"32억원","median_unit":"4,600원/m","as_of":"2026-12-22","url":"https://www.shifted.co.kr/items/2612162909","grade":"confirmed_stat","basis_note":"난연전력케이블 2,839건·32억원(확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612162909"},"stat_source_url":"https://www.shifted.co.kr/items/2612162909","verified_at":"2026-12-23 16:53 KST"},{"tag":"C","priority_order":3,"target_cable":"HFCCO_MULTI","label":"2병렬","trait":"같은 HFCCO 10㎟ 이하 2조","reason":"저독성 제어 성능 유지","caution":"병렬 등장·단자·전압강하 재계산","require_route_change":false,"usage_stat_basis":{"name":"제어케이블(2612160301)","suppliers":91,"orders":277,"amount":"2억원","median_unit":"2,640원/m","as_of":"2026-12-21","url":"https://www.shifted.co.kr/items/2612160301","grade":"confirmed_stat","basis_note":"제어케이블 277건·2억원(대리 지표, 확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612160301"},"stat_source_url":"https://www.shifted.co.kr/items/2612160301","verified_at":"2026-12-23 16:53 KST"}],"alternatives_note":"우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.","basis":["KS C IEC 60502-1 · Nexans 2~15심 1.5~10(12×10·15×6)","서울전선 KS 1.5~10㎟ · 대륭전선 HF-CCO 1.5~10㎟"],"limitation":"심수별 상한(15·20심 6, 30심 4). 가온전선 FR-CVV-S 1C×50~95는 차폐 단심으로 계산기 HFCCO(다심)와 별개","evidence_urls":["https://www.nexans.co.kr/ko/products/Building/HFCCO-0.6-23311.html","http://seoulcable.co.kr/qm/certificate02.php","http://www.drcable.co.kr/product3_13/400"],"order_url":""},{"code":"FCVV_MULTI","name":"F-CVV / TFR-CVV 난연 제어용 케이블","short_name":"F-CVV 제어","media_key":"FCVV_MULTI","blog_wire_id":"wire-18","insulation":"PVC(난연)","ks_standard":"KS C IEC 60502-1 / KWS 411","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4,5,6,7,8,10,12,15,20,30],"min_sq":1.5,"max_stock_sq":10,"max_order_sq":10,"max_any_sq":10,"availability_tier":"stock","size_limits":[{"from_sq":1.5,"to_sq":10,"tier":"stock"},{"from_sq":16,"to_sq":300,"tier":"blocked"}],"block_from_sq":16,"usage_category":"제어(난연)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":true,"od_table_ref":"wireOD.multi3/multi4","availability_note":"2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4. 16부터 차단","source_urls":"https://www.nexans.co.kr/ko/products/Building/TFR-CVV-0.23185.html · http://www.ycec.kr/static/img/catalog_ko.pdf · https://www.bye21.co.kr/bye21/cable-cvv01.htm (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db FCVV_MULTI)","alternatives":[{"tag":"A","priority_order":1,"target_cable":"FCV_MULTI","label":"F-CV","trait":"난연 전력 다심","reason":"난연 제어의 상위 호환 전력 표준","caution":"2~4심·차폐 없음·제어 신호 재검토","require_route_change":false,"usage_stat_basis":{"name":"난연전력케이블(세부품명 2612162909)","suppliers":311,"orders":2839,"amount":"32억원","median_unit":"4,600원/m","as_of":"2026-12-22","url":"https://www.shifted.co.kr/items/2612162909","grade":"confirmed_stat","basis_note":"난연전력케이블 2,839건·32억원(확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612162909"},"stat_source_url":"https://www.shifted.co.kr/items/2612162909","verified_at":"2026-12-23 16:53 KST"},{"tag":"B","priority_order":2,"target_cable":"HFCO_MULTI","label":"HFCO","trait":"저독성 난연 다심","reason":"무할로겐 요구 현장","caution":"고가·2~4심","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"실적 미확인 — 추정","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"},{"tag":"C","priority_order":3,"target_cable":"FCVV_MULTI","label":"2병렬","trait":"같은 TFR-CVV 10㎟ 이하 2조","reason":"난연 제어 성능 유지","caution":"병렬 등장·단자·전압강하 재계산","require_route_change":false,"usage_stat_basis":{"name":"제어케이블(2612160301)","suppliers":91,"orders":277,"amount":"2억원","median_unit":"2,640원/m","as_of":"2026-12-21","url":"https://www.shifted.co.kr/items/2612160301","grade":"confirmed_stat","basis_note":"제어케이블 277건·2억원(대리 지표, 확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612160301"},"stat_source_url":"https://www.shifted.co.kr/items/2612160301","verified_at":"2026-12-23 16:53 KST"}],"alternatives_note":"우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.","basis":["KS C IEC 60502-1 / KWS 411 · 2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4"],"limitation":"심수별 상한은 CVV KS 인증 기준 준용, TFR-CVV 제조사별 심수 상한은 추가 확인 필요","evidence_urls":["https://www.nexans.co.kr/ko/products/Building/TFR-CVV-0.23185.html","http://www.ycec.kr/static/img/catalog_ko.pdf","https://www.bye21.co.kr/bye21/cable-cvv01.htm"],"order_url":""},{"code":"CVV_MULTI","name":"CVV / CVV-S 일반 제어용 케이블 (비난연)","short_name":"CVV 제어","media_key":"CVV_MULTI","blog_wire_id":"wire-19","insulation":"PVC","ks_standard":"KS C IEC 60502-1 (구 KS C 3330 폐지 2006-12)","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4,5,6,7,8,10,12,15,20,30],"min_sq":1.5,"max_stock_sq":10,"max_order_sq":10,"max_any_sq":10,"availability_tier":"stock","size_limits":[{"from_sq":1.5,"to_sq":10,"tier":"stock"},{"from_sq":16,"to_sq":300,"tier":"blocked"}],"block_from_sq":16,"usage_category":"제어(일반)","allow_underground":true,"allow_direct_tray":true,"flame_retardant":false,"od_table_ref":"wireOD.multi3/multi4","availability_note":"2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4. 비난연(트레이 불가). 16부터 차단","source_urls":"https://excone.co.kr/cvv-cable-spec-ks-c-3330/ · http://www.drcable.co.kr/product4_1/409 · http://daeshincable.com/quality/certification3/ · http://seoulcable.co.kr/qm/certificate02.php (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db CVV_MULTI)","alternatives":[{"tag":"A","priority_order":1,"target_cable":"FCV_MULTI","label":"F-CV","trait":"난연 전력 다심","reason":"16㎟↑ 제어선은 실무상 동력선 오입력이 대부분, 전력 표준","caution":"2~4심만 제작·차폐 없음, 제어 신호면 회로 재검토","require_route_change":false,"usage_stat_basis":{"name":"난연전력케이블(세부품명 2612162909)","suppliers":311,"orders":2839,"amount":"32억원","median_unit":"4,600원/m","as_of":"2026-12-22","url":"https://www.shifted.co.kr/items/2612162909","grade":"confirmed_stat","basis_note":"난연전력케이블 2,839건·32억원 vs 제어케이블 277건·2억원(확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612162909"},"stat_source_url":"https://www.shifted.co.kr/items/2612162909","verified_at":"2026-12-23 16:53 KST"},{"tag":"B","priority_order":2,"target_cable":"HFCO_MULTI","label":"HFCO","trait":"저독성 난연 다심","reason":"무할로겐 요구 현장","caution":"고가·2~4심·차폐 별도","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"실적 미확인 — 추정","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"},{"tag":"C","priority_order":3,"target_cable":"CVV_MULTI","label":"2병렬","trait":"같은 제어케이블 10㎟ 이하 2조","reason":"제어 성능·차폐 유지","caution":"병렬 등장·단자대·전압강하 재계산, 제어 신호는 회로 분할 우선","require_route_change":false,"usage_stat_basis":{"name":"제어케이블(2612160301)","suppliers":91,"orders":277,"amount":"2억원","median_unit":"2,640원/m","as_of":"2026-12-21","url":"https://www.shifted.co.kr/items/2612160301","grade":"confirmed_stat","basis_note":"제어케이블 277건·2억원(확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612160301"},"stat_source_url":"https://www.shifted.co.kr/items/2612160301","verified_at":"2026-12-23 16:53 KST"}],"alternatives_note":"우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.","basis":["KS C IEC 60502-1(구 KS C 3330 폐지 2006-12) · 2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4"],"limitation":"제조사별 심수·굵기 조합 일부 차이 가능","evidence_urls":["https://excone.co.kr/cvv-cable-spec-ks-c-3330/","http://www.drcable.co.kr/product4_1/409","http://daeshincable.com/quality/certification3/","http://seoulcable.co.kr/qm/certificate02.php"],"order_url":""},{"code":"VCT_MULTI","name":"VCT / VCTF 비닐캡타이어 케이블","short_name":"VCT/VCTF","media_key":"VCT_MULTI","blog_wire_id":"wire-20","insulation":"PVC","ks_standard":"KS C IEC 60502-1 (구 KS C 3317 계열)","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4],"min_sq":1.0,"max_stock_sq":95,"max_order_sq":95,"max_any_sq":95,"availability_tier":"stock","size_limits":[{"from_sq":1.5,"to_sq":95,"tier":"stock"},{"from_sq":120,"to_sq":300,"tier":"blocked"}],"block_from_sq":120,"usage_category":"이동용 기기 전원(비닐)","allow_underground":false,"allow_direct_tray":false,"flame_retardant":false,"od_table_ref":"wireOD.vct","availability_note":"2·3·4심 1.0~95(계산기 1.5~95). 5심 16~95, 12심 이상은 더 작음. 1심은 300까지 별도. 120부터 차단","source_urls":"http://www.dcord.com/product/cor/vico/vct.htm · https://www.kiseong.co.kr/product/pro03_01.html · http://www.daemyungcable.com/kr/pdf/Movable%20Cable.pdf (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db VCT_MULTI)","alternatives":[{"tag":"A","priority_order":1,"target_cable":"PNCT_MULTI","label":"PNCT","trait":"고무 캡타이어 다심(EPR·90℃)","reason":"이동용 유연성 유지, 3·4심 최대 150㎟","caution":"120·150만 해당, 5심은 95까지, 굵고 무거움·주문 수배","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"공공조달 세부품명 실적 미확인 — 기성선·대명 카탈로그·유통 관행 근거(추정)","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"},{"tag":"B","priority_order":2,"target_cable":"FCV_MULTI","label":"F-CV","trait":"고정용 난연 전력 다심","reason":"고정 배선으로 전환 시 표준","caution":"유연성 없음→이동 기기에 부적합, 공사방법 변경","require_route_change":true,"usage_stat_basis":{"name":"난연전력케이블(세부품명 2612162909)","suppliers":311,"orders":2839,"amount":"32억원","median_unit":"4,600원/m","as_of":"2026-12-22","url":"https://www.shifted.co.kr/items/2612162909","grade":"confirmed_stat","basis_note":"난연전력케이블 2,839건·32억원(확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612162909"},"stat_source_url":"https://www.shifted.co.kr/items/2612162909","verified_at":"2026-12-23 16:53 KST"},{"tag":"C","priority_order":3,"target_cable":"HFCO_MULTI","label":"HFCO","trait":"고정용 저독성 난연 다심","reason":"무할로겐 요구 고정 현장","caution":"유연성 없음·고가","require_route_change":true,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"실적 미확인 — 추정","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"}],"alternatives_note":"우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.","basis":["dcord·기성전선 2~4심 1.0~95㎟(5심 16~95, 12심 이상 축소)","대명전선 PNCT/VCT 카탈로그","서울전선 KS VCT 1.0~16㎟"],"limitation":"대명전선 VCT 표는 PDF 이미지로 텍스트 검증 불가 → 기성전선·dcord 표로 대체 검증. 1심 1.0~300㎟는 다심과 별도","evidence_urls":["http://www.dcord.com/product/cor/vico/vct.htm","https://www.kiseong.co.kr/product/pro03_01.html","http://www.daemyungcable.com/kr/pdf/Movable%20Cable.pdf"],"order_url":""},{"code":"PNCT_MULTI","name":"2PNCT / 3PNCT 고무(EPR) 캡타이어 케이블","short_name":"2PNCT/3PNCT","media_key":"PNCT_MULTI","blog_wire_id":"wire-21","insulation":"EPR(고무)","ks_standard":"KS C IEC 60502-1","voltage":"0.6/1kV","core_type":"multi","core_counts":[2,3,4,5],"min_sq":1.5,"max_stock_sq":150,"max_order_sq":150,"max_any_sq":150,"availability_tier":"stock","size_limits":[{"from_sq":1.5,"to_sq":150,"tier":"stock"},{"from_sq":185,"to_sq":300,"tier":"blocked"}],"block_from_sq":185,"usage_category":"이동용 기기 전원(고무)","allow_underground":false,"allow_direct_tray":false,"flame_retardant":false,"od_table_ref":"wireOD.pnct","availability_note":"2~4심 1.5~150(5심 1.0~95). 1심 185~400 별도. 185부터 차단","source_urls":"http://www.daemyungcable.com/kr/pdf/Movable%20Cable.pdf · http://www.kiseong.co.kr/product/pro04_03.html · http://www.dcord.com/product/cor/vct/pnct.htm · http://www.knjsystem.co.kr/cable/pnct.php (확인 2026-12-23 16:53 KST)","verified_at":"2026-12-23 16:53 KST","verified_by":"새싹(감독, 읽기 전용 검토)","ledger_ref":"work/kec-change-ledger.md #7 (참조: kec-wire-spec-db PNCT_MULTI)","alternatives":[{"tag":"A","priority_order":1,"target_cable":"FCV_MULTI","label":"F-CV","trait":"고정용 난연 전력 다심","reason":"185㎟↑ 이동용 다심은 생산 없음→고정 배선 전환","caution":"유연성 없음→이동 기기 불가, 공사방법 변경","require_route_change":true,"usage_stat_basis":{"name":"난연전력케이블(세부품명 2612162909)","suppliers":311,"orders":2839,"amount":"32억원","median_unit":"4,600원/m","as_of":"2026-12-22","url":"https://www.shifted.co.kr/items/2612162909","grade":"confirmed_stat","basis_note":"난연전력케이블 2,839건·32억원(확인 통계)","checked_at":"2026-12-23 16:53 KST","limitation":"조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)","stat_source_url":"https://www.shifted.co.kr/items/2612162909"},"stat_source_url":"https://www.shifted.co.kr/items/2612162909","verified_at":"2026-12-23 16:53 KST"},{"tag":"B","priority_order":2,"target_cable":"HFCO_MULTI","label":"HFCO","trait":"고정용 저독성 난연 다심","reason":"무할로겐 요구 고정 현장","caution":"유연성 없음·고가","require_route_change":true,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"실적 미확인 — 추정","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"},{"tag":"C","priority_order":3,"target_cable":"PNCT_MULTI","label":"2회로 분할","trait":"같은 PNCT 150 이하 2회로","reason":"이동용 성능 유지(회로 분할)","caution":"2조 배선·단자·전압강하·보호협조 재계산","require_route_change":false,"usage_stat_basis":{"name":"공공조달 세부품명 단위 실적 미확인","grade":"estimate","basis_note":"실적 미확인 — 실무 관행 근거(추정)","checked_at":"2026-12-23 16:53 KST","limitation":"공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"},"stat_source_url":"","verified_at":"2026-12-23 16:53 KST"}],"alternatives_note":"우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.","basis":["대명전선·기성전선·dcord 2~4심 1.5~150㎟, 5심 1.0~95㎟","단심 185·240·300·400㎟(서울전선 KS 1.0~400, KNJ 400)"],"limitation":"단심 185~400은 다심 차단과 별개로 존재(안내문에 명시 필요)","evidence_urls":["http://www.daemyungcable.com/kr/pdf/Movable%20Cable.pdf","http://www.kiseong.co.kr/product/pro04_03.html","http://www.dcord.com/product/cor/vct/pnct.htm","http://www.knjsystem.co.kr/cable/pnct.php"],"order_url":""}],"schema_version":"1.0"};
+let KEC_WIRE_DB = KEC_WIRE_DB_EMBEDDED;
+let _wireDbWarned = false;
+
+function sanitizeWireDb(obj) {
+  const meta = {
+    schema_version: String(obj._meta.schema_version || obj.schema_version || "1.0"),
+    updated_at: String(obj._meta.updated_at || ""),
+    verified_at: String(obj._meta.verified_at || "")
+  };
+  const cables = obj.cables.map(c => ({
+    code: String(c.code),
+    short_name: String(c.short_name || c.code),
+    min_sq: c.min_sq != null ? Number(c.min_sq) : null,
+    max_stock_sq: c.max_stock_sq != null ? Number(c.max_stock_sq) : null,
+    max_order_sq: c.max_order_sq != null ? Number(c.max_order_sq) : null,
+    max_any_sq: c.max_any_sq != null ? Number(c.max_any_sq) : null,
+    availability_tier: String(c.availability_tier || "stock"),
+    block_from_sq: c.block_from_sq != null ? Number(c.block_from_sq) : null,
+    size_limits: Array.isArray(c.size_limits) ? c.size_limits.map(r => ({
+      from_sq: Number(r.from_sq), to_sq: Number(r.to_sq), tier: String(r.tier)
+    })) : [],
+    order_url: /^https?:\/\//i.test(String(c.order_url || "")) ? String(c.order_url) : "",
+    alternatives: Array.isArray(c.alternatives) ? c.alternatives.map(a => ({
+      tag: String(a.tag),
+      priority_order: Number(a.priority_order),
+      target_cable: String(a.target_cable),
+      label: String(a.label),
+      trait: String(a.trait || ""),
+      reason: String(a.reason || ""),
+      caution: String(a.caution || ""),
+      require_route_change: Boolean(a.require_route_change),
+      stat_source_url: String(a.stat_source_url || "")
+    })) : []
+  }));
+  return { schema_version: meta.schema_version, _meta: meta, cables };
+}
+
+function validateWireDb(obj) {
+  if (!obj || typeof obj !== "object") return null;
+  const sv = String((obj._meta && obj._meta.schema_version) || obj.schema_version || "");
+  if (sv.split(".")[0] !== KEC_WIRE_DB_SCHEMA_MAJOR) return null;
+  if (!obj._meta || !obj._meta.verified_at) return null;
+  if (!Array.isArray(obj.cables) || obj.cables.length < 21) return null;
+  const known = Object.keys(KEC_DATA.cables);
+  const seen = new Set();
+  const validTiers = new Set(["stock", "order", "blocked"]);
+  for (const c of obj.cables) {
+    if (!c || typeof c !== "object" || !known.includes(c.code) || seen.has(c.code)) return null;
+    if (!Array.isArray(c.alternatives)) return null;
+    if (c.block_from_sq != null && !KEC_DATA.sizes.includes(Number(c.block_from_sq))) return null;
+    const seq = [c.min_sq, c.max_stock_sq, c.max_order_sq, c.max_any_sq].filter(v => v != null).map(Number);
+    for (let i = 1; i < seq.length; i++) if (seq[i] < seq[i - 1]) return null;
+    if (Array.isArray(c.size_limits)) {
+      let prevTo = -1;
+      for (const r of c.size_limits) {
+        if (!r || !validTiers.has(r.tier)) return null;
+        const f = Number(r.from_sq), t = Number(r.to_sq);
+        if (!Number.isFinite(f) || !Number.isFinite(t) || t < f || f <= prevTo) return null;
+        prevTo = t;
+      }
+    }
+    const prioSeen = new Set();
+    for (const a of c.alternatives) {
+      if (!a || !known.includes(a.target_cable) || !["A", "B", "C"].includes(a.tag)) return null;
+      if (typeof a.priority_order !== "number" || prioSeen.has(a.priority_order)) return null;
+      prioSeen.add(a.priority_order);
+      if (a.stat_source_url && !/^https?:\/\//i.test(String(a.stat_source_url))) return null;
+    }
+    seen.add(c.code);
+  }
+  if (seen.size !== known.length) return null;
+  return sanitizeWireDb(obj);
+}
+
+function getWireSpec(code) {
+  const db = KEC_WIRE_DB || KEC_WIRE_DB_EMBEDDED;
+  return db && Array.isArray(db.cables) ? (db.cables.find(c => c.code === code) || null) : null;
+}
+
+function wireSizeState(code, size) {
+  const sz = Number(size);
+  const spec = getWireSpec(code);
+  if (spec) {
+    if (spec.availability_tier === "verify") return "verify";
+    if (Array.isArray(spec.size_limits) && spec.size_limits.length) {
+      const hit = spec.size_limits.find(r => sz >= Number(r.from_sq) && sz <= Number(r.to_sq));
+      if (hit) return hit.tier;
+    }
+    if (spec.block_from_sq != null && sz >= Number(spec.block_from_sq)) return "blocked";
+    return "stock";
+  }
+  const fb = WIRE_BLOCK_FALLBACK[code];
+  return (fb != null && sz >= fb) ? "blocked" : "stock";
+}
+
+function getWireAvailMsg(code, size, tier) {
+  const sz = Number(size);
+  if (code === "VVF_MULTI") {
+    return tier === "order"
+      ? `VVF ${sz}㎟는 주문해야 합니다. 납기를 확인하세요.`
+      : `VVF ${sz}㎟는 시중에서 구할 수 없습니다.`;
+  }
+  if (code === "TFR3_MULTI" || code === "NFR3_MULTI") {
+    const nm = code === "TFR3_MULTI" ? "TFR-3" : "NFR-3";
+    return tier === "order"
+      ? `${nm} ${sz}㎟는 일부 제조사만 만들어 주문해야 합니다.`
+      : `${nm} ${sz}㎟는 국내에서 구할 수 없습니다.`;
+  }
+  if (code === "CVV_MULTI" || code === "FCVV_MULTI" || code === "HFCCO_MULTI") {
+    return `제어케이블은 10㎟까지만 나옵니다. (15·20심 6㎟, 30심 4㎟)`;
+  }
+  if (code === "VCT_MULTI") {
+    return `VCT 다심은 95㎟까지입니다. (1심은 300㎟까지)`;
+  }
+  if (code === "PNCT_MULTI") {
+    return `PNCT ${sz}㎟는 다심으로 구할 수 없습니다. 1심만 나옵니다.`;
+  }
+  return tier === "order"
+    ? `선택한 ${sz}㎟ 규격은 주문제작입니다. 납기를 확인하세요.`
+    : `선택한 ${sz}㎟ 규격은 국내에서 구할 수 없습니다.`;
+}
+
+const KEC_PIPE_DB_EMBEDDED = {"schema_version":"1.0","_meta":{"schema_version":"1.0","updated_at":"2026-12-24","verified_at":"2026-12-24 14:30 KST","owner":"Spring(용국)","single_source_of_truth":"repo db/pipe.json (index.html 내장 KEC_PIPE_DB_EMBEDDED 동기화)","note":"배관 9종 + 트레이 + 금속덕트 총 11종 자재 메타데이터 · 출처 · 향후 주문 링크(order_url) 관리용 DB","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)"},"pipes":[{"code":"G","name":"후강 전선관 (G)","short_name":"후강관(G)","group":"steel","ks_standard":"KS C 8401","kec_ref":"KEC 232.12 (금속관공사)","is_resin":false,"underground_only":false,"allow_ceiling":true,"allow_underground":true,"sizes":["G16","G22","G28","G36","G42","G54","G70","G82","G92","G104"],"media_key":"G","blog_pipe_id":"pipe-01","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-01","order_url":"","availability_note":"G16~G104 상시 유통 (G70 이상은 현장 수배 확인)","limitation":"KS C 8401 호칭·안지름 기준, 제조사별 나사 가공 부속 호환 확인","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"C","name":"박강 전선관 (C)","short_name":"박강관(C)","group":"steel","ks_standard":"KS C 8401","kec_ref":"KEC 232.12 (금속관공사)","is_resin":false,"underground_only":false,"allow_ceiling":true,"allow_underground":false,"sizes":["C19","C25","C31","C39","C51","C63","C75"],"media_key":"C","blog_pipe_id":"pipe-02","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-02","order_url":"","availability_note":"C19~C75 상시 유통 (실내 노출·천장 표준)","limitation":"지중 직접 매설 불가, 콘크리트 매립 시 방청·이음 확인","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"E","name":"나사없는 전선관 (E)","short_name":"E관(전선관)","group":"steel","ks_standard":"KS C 8401","kec_ref":"KEC 232.12 (금속관공사)","is_resin":false,"underground_only":false,"allow_ceiling":true,"allow_underground":false,"sizes":["E19","E25","E31","E39","E51","E63","E75"],"media_key":"E","blog_pipe_id":"pipe-03","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-03","order_url":"","availability_note":"E19~E75 상시 유통 (이중천장 4m 초과 표준)","limitation":"방수·옥외 노출 장소 부적합, 나사없는 커플링 체결 확인","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"HI_VE","name":"HI관 · PVC관 (HI-VE / VE)","short_name":"HI관","group":"resin","ks_standard":"KS C 8431","kec_ref":"KEC 232.11 (합성수지관공사)","is_resin":true,"underground_only":false,"allow_ceiling":false,"allow_underground":true,"sizes":["HI-VE 14","HI-VE 16","HI-VE 22","HI-VE 28","HI-VE 36","HI-VE 42","HI-VE 54","HI-VE 70","HI-VE 82","HI-VE 100"],"media_key":"HI_VE","blog_pipe_id":"pipe-04","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-04","order_url":"","availability_note":"16~100 상시 유통 (이중천장 불가, 65℃ 이상 고온 주의)","limitation":"이중천장(반자 속) 시설 금지(KEC 232.11.1)","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"CD","name":"CD관 (CD)","short_name":"CD관","group":"resin","ks_standard":"KS C 8454","kec_ref":"KEC 232.11 (합성수지관공사 · 콘크리트 매입 전용)","is_resin":true,"underground_only":false,"allow_ceiling":false,"allow_underground":false,"sizes":["CD 14","CD 16","CD 18","CD 22","CD 28","CD 36","CD 42"],"media_key":"CD","blog_pipe_id":"pipe-05","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-05","order_url":"","availability_note":"16·22·28 주력 유통, 36·42 수배 확인 (콘크리트 매입 전용)","limitation":"노출·이중천장·단열벽 불가, 최소 안지름(#11) 별도 검토 예정","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"PF","name":"난연 CD관 (PF)","short_name":"PF관","group":"resin","ks_standard":"KS C 8454","kec_ref":"KEC 232.11 (합성수지관공사)","is_resin":true,"underground_only":false,"allow_ceiling":false,"allow_underground":false,"sizes":["PF 14","PF 16","PF 18","PF 22","PF 28","PF 36","PF 42"],"media_key":"PF","blog_pipe_id":"pipe-06","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-06","order_url":"","availability_note":"16·22·28 주력 유통 (단열벽·은폐장소 난연용)","limitation":"이중천장(반자 속) 합성수지관 제한 확인 필요","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"FLEX1","name":"후렉시블 (1종 가요관)","short_name":"1종 가요관","group":"flex","ks_standard":"KS C 8422","kec_ref":"KEC 232.13 (금속제가요전선관공사)","is_resin":false,"underground_only":false,"allow_ceiling":true,"allow_underground":false,"sizes":["1종 10","1종 12","1종 16","1종 22","1종 28","1종 36","1종 42","1종 54","1종 70","1종 82","1종 92","1종 104"],"media_key":"FLEX1","blog_pipe_id":"pipe-07","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-07","order_url":"","availability_note":"16·22·28 주력 유통, 4m 초과 시 2.5㎟ 나연동선 삽입 의무","limitation":"습기·물기 장소는 비닐피복 1종 또는 2종 사용","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"FLEX2","name":"방수 후렉시블 · 프리까 (2종 가요관)","short_name":"2종 가요관","group":"flex","ks_standard":"KS C 8422","kec_ref":"KEC 232.13 (금속제가요전선관공사)","is_resin":false,"underground_only":false,"allow_ceiling":true,"allow_underground":false,"sizes":["2종 10","2종 12","2종 15","2종 17","2종 24","2종 30","2종 38","2종 50","2종 63","2종 76","2종 83","2종 101"],"media_key":"FLEX2","blog_pipe_id":"pipe-08","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-08","order_url":"","availability_note":"15~50 상시 유통 (옥외·습기·모터 말단 방수용)","limitation":"50㎟ 이상 굵은 전선은 짧은 말단 접속 외 입선 곤란","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"ELP","name":"ELP관 (FEP)","short_name":"ELP관","group":"ug","ks_standard":"KS C 8455","kec_ref":"KEC 232.51 / 334 (지중전선로 관로식)","is_resin":true,"underground_only":true,"allow_ceiling":false,"allow_underground":true,"sizes":["FEP 30","FEP 40","FEP 50","FEP 65","FEP 80","FEP 100","FEP 125","FEP 150","FEP 175","FEP 200"],"media_key":"ELP","blog_pipe_id":"pipe-09","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-09","order_url":"","availability_note":"30~200 지중 관로식 표준 (옥내 사용 불가)","limitation":"지중 매설 전용 규격","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"ladder_tray","name":"케이블 트레이 (사다리형)","short_name":"케이블트레이","group":"raceway","ks_standard":"KS C IEC 61537","kec_ref":"KEC 232.41 (케이블트레이공사)","is_resin":false,"underground_only":false,"allow_ceiling":true,"allow_underground":false,"sizes":["100W","200W","300W","400W","500W","600W","800W","900W"],"media_key":"ladder_tray","blog_pipe_id":"pipe-10","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-10","order_url":"","availability_note":"난연 케이블(F-CV·HFCO·TFR-8 등) 전용, 단심 25㎟ 이상","limitation":"트레이 내측폭 검토 기능(#10) 별도 구현 예정","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]},{"code":"metal_duct","name":"금속덕트 (레이스웨이)","short_name":"금속덕트","group":"raceway","ks_standard":"KS C 8459","kec_ref":"KEC 232.31 (금속덕트공사)","is_resin":false,"underground_only":false,"allow_ceiling":true,"allow_underground":false,"sizes":["100x50","100x100","150x100","200x100","300x100","400x100","500x100","600x100"],"media_key":"metal_duct","blog_pipe_id":"pipe-11","blog_url":"https://unicyberdog.blogspot.com/2026/12/11.html#pipe-11","order_url":"","availability_note":"내부 유효 단면적 20% 이하(제어·전송 전용 50%), 판두께 1.2~2.3mm 차감 적용","limitation":"강판 두께는 KEC 232.31.2 최소 기준 적용","verified_at":"2026-12-24 14:30 KST","verified_by":"제미나이 · 새싹 독립 검증(2026-12-24)","source_urls":["https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772","https://kec.kea.kr/","https://standard.go.kr/"]}]};
+let KEC_PIPE_DB = KEC_PIPE_DB_EMBEDDED;
+
+function sanitizePipeDb(obj) {
+  const meta = {
+    schema_version: String((obj._meta && obj._meta.schema_version) || obj.schema_version || "1.0"),
+    updated_at: String((obj._meta && obj._meta.updated_at) || ""),
+    verified_at: String((obj._meta && obj._meta.verified_at) || "")
+  };
+  const pipes = obj.pipes.map(p => ({
+    code: String(p.code),
+    name: String(p.name || p.code),
+    short_name: String(p.short_name || p.code),
+    group: String(p.group || ""),
+    ks_standard: String(p.ks_standard || ""),
+    kec_ref: String(p.kec_ref || ""),
+    is_resin: Boolean(p.is_resin),
+    underground_only: Boolean(p.underground_only),
+    allow_ceiling: Boolean(p.allow_ceiling),
+    allow_underground: Boolean(p.allow_underground),
+    sizes: Array.isArray(p.sizes) ? p.sizes.map(String) : [],
+    media_key: String(p.media_key || p.code),
+    blog_pipe_id: String(p.blog_pipe_id || ""),
+    blog_url: /^https?:\/\//i.test(String(p.blog_url || "")) ? String(p.blog_url) : "",
+    order_url: /^https?:\/\//i.test(String(p.order_url || "")) ? String(p.order_url) : "",
+    availability_note: String(p.availability_note || ""),
+    limitation: String(p.limitation || "")
+  }));
+  return { schema_version: meta.schema_version, _meta: meta, pipes };
+}
+
+function validatePipeDb(obj) {
+  if (!obj || typeof obj !== "object") return null;
+  const sv = String((obj._meta && obj._meta.schema_version) || obj.schema_version || "");
+  if (sv.split(".")[0] !== KEC_WIRE_DB_SCHEMA_MAJOR) return null;
+  if (!obj._meta || !obj._meta.verified_at) return null;
+  if (!Array.isArray(obj.pipes) || obj.pipes.length < 11) return null;
+  const known = [...Object.keys(KEC_DATA.conduits), "ladder_tray", "metal_duct"];
+  const seen = new Set();
+  for (const p of obj.pipes) {
+    if (!p || typeof p !== "object" || !known.includes(p.code) || seen.has(p.code)) return null;
+    if (!Array.isArray(p.sizes) || !p.sizes.length) return null;
+    if (p.order_url && !/^https?:\/\//i.test(String(p.order_url))) return null;
+    if (p.blog_url && !/^https?:\/\//i.test(String(p.blog_url))) return null;
+    if (p.source_urls !== undefined) {
+      if (!Array.isArray(p.source_urls) || !p.source_urls.every(u => /^https?:\/\//i.test(String(u)))) return null;
+    }
+    seen.add(p.code);
+  }
+  if (seen.size !== known.length) return null;
+  return sanitizePipeDb(obj);
+}
+
+function getPipeSpec(code) {
+  const db = KEC_PIPE_DB || KEC_PIPE_DB_EMBEDDED;
+  return db && Array.isArray(db.pipes) ? (db.pipes.find(p => p.code === code) || null) : null;
+}
+
+function getMaterialOrderUrl(kind, code) {
+  const item = kind === "pipe" ? getPipeSpec(code) : getWireSpec(code);
+  const url = item && item.order_url ? String(item.order_url) : "";
+  return /^https?:\/\//i.test(url) ? url : "";
+}
+
+async function _fetchJsonSafe(url, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+    if (!res.ok) return { ok: false, data: null };
+    const text = await res.text();
+    const byteLen = (typeof TextEncoder !== "undefined") ? new TextEncoder().encode(text).length : text.length * 2;
+    if (byteLen > 512 * 1024) return { ok: false, data: null };
+    return { ok: true, data: JSON.parse(text) };
+  } catch (_) {
+    return { ok: false, data: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function refreshMaterialDbs() {
+  const warnOnce = () => {
+    if (!_wireDbWarned && typeof console !== "undefined" && console.warn) {
+      _wireDbWarned = true;
+      console.warn("[KEC] 외부 db/wire.json · db/pipe.json 로드 생략 — 내장 기본 DB로 정상 동작합니다.");
+    }
+  };
+  try {
+    if (typeof location === "undefined" || !/^https?:$/.test(location.protocol)) return;
+    if (typeof fetch !== "function" || typeof AbortController !== "function") return;
+    const [wRes, pRes] = await Promise.all([
+      _fetchJsonSafe("db/wire.json", 1500),
+      _fetchJsonSafe("db/pipe.json", 1500)
+    ]);
+    let changed = false;
+    let anyFailed = !wRes.ok || !pRes.ok;
+    if (wRes.ok && wRes.data) {
+      const okW = validateWireDb(wRes.data);
+      if (okW) {
+        if (String(okW._meta.verified_at || "") >= String(KEC_WIRE_DB_EMBEDDED._meta.verified_at || "")) {
+          KEC_WIRE_DB = okW;
+          changed = true;
+        }
+      } else {
+        anyFailed = true;
+      }
+    }
+    if (pRes.ok && pRes.data) {
+      const okP = validatePipeDb(pRes.data);
+      if (okP) {
+        if (String(okP._meta.verified_at || "") >= String(KEC_PIPE_DB_EMBEDDED._meta.verified_at || "")) {
+          KEC_PIPE_DB = okP;
+          changed = true;
+        }
+      } else {
+        anyFailed = true;
+      }
+    }
+    if (anyFailed) warnOnce();
+    if (changed && typeof syncUI === "function") syncUI();
+  } catch (_) {
+    warnOnce();
+  }
+}
+
+// ===== [04-C] KEC_RULES: 중앙 검증·추천 규칙 사전 (Single Source of Truth → db/rules.md 자동 생성) =====
+const KEC_RULES = {
+  _meta: {
+    schema_version: "1.0",
+    updated_at: "2026-12-24",
+    owner: "Spring(용국)",
+    single_source_of_truth: "index.html 내장 KEC_RULES (db/rules.md는 이 사전에서 자동 출력)",
+    levels: { err: "부적합·차단 (err)", check: "확인 필요 (check)", tip: "권장 안내 (tip)" }
+  },
+  items: {
+    // 1. 계산 핵심 · 전선 규격
+    "W-01": {
+      category: "계산·전선규격", level: "err", title: "수동 차단기 정격 < 설계전류",
+      condition: "수동 지정 차단기 정격(In) < 설계전류(IB)",
+      msg: "수동 지정 차단기({manualIn}A)가 설계전류({ib}A)보다 작아 정상 운전 중 차단됩니다.",
+      actions: ["차단기 자동 복원"], basis: "KEC 212.4 (과부하 보호)", updated_at: "2026-12-24"
+    },
+    "W-02": {
+      category: "계산·전선규격", level: "err", title: "미시판·비생산 전선 규격 차단",
+      condition: "선택 전선 굵기가 db/wire.json 기준 blocked(국내 미생산)",
+      msg: "[런타임 동적 생성 · db/wire.json] {전선} {굵기}㎟는 국내 미생산 규격 안내 + A/B/C 대안 제시",
+      actions: ["A/B/C 대안 버튼 (db/wire.json)", "전선 자동 복원"], basis: "db/wire.json (제조사 카탈로그·조달청)", updated_at: "2026-12-24"
+    },
+    "W-03": {
+      category: "계산·전선규격", level: "check", title: "주문제작(비상시) 전선 규격 주의",
+      condition: "계산 적합이나 선택 전선 굵기가 db/wire.json 기준 order(주문제작)",
+      msg: "[런타임 동적 생성 · db/wire.json] {전선} {굵기}㎟는 주문제작 규격 안내 + A/B/C 대안 제시",
+      actions: ["A/B/C 대안 버튼 (db/wire.json)"], basis: "db/wire.json (제조사 카탈로그·조달청)", updated_at: "2026-12-24"
+    },
+    "W-04": {
+      category: "계산·전선규격", level: "err", title: "최대 규격(300㎟) 전압강하 초과",
+      condition: "단일 300㎟에서도 전압강하가 허용 한도를 초과",
+      msg: "최대 규격(300㎟)에서도 전압 강하가 허용 한도를 초과합니다. 전선 길이 단축·전단 전압 강하 확인 또는 병렬 포설을 검토하세요.",
+      actions: ["전선 자동 복원", "2~4병렬 전환", "용량 ½ 분할"], basis: "KEC 232.3.11 (전압강하)", updated_at: "2026-12-24"
+    },
+    "W-05": {
+      category: "계산·전선규격", level: "err", title: "차단기 정격 < 설계전류",
+      condition: "선택 차단기 계열 최대 정격이 설계전류(IB) 미만",
+      msg: "차단기 정격이 설계전류보다 작아 정상 운전 중 차단됩니다. 차단기 정격 상향 또는 MCCB 전환을 검토하세요.",
+      actions: ["MCCB(KS) 변경"], basis: "KEC 212.4", updated_at: "2026-12-24"
+    },
+    "W-06": {
+      category: "계산·전선규격", level: "err", title: "최대 규격(300㎟) 단락 열적내량 미달",
+      condition: "단일 300㎟에서도 단락 열적내량(√I²t÷k) 미달",
+      msg: "최대 규격(300㎟)에서도 단락 열적 내량에 미달합니다. 차단시간·단락전류 확인 또는 병렬 포설을 검토하세요.",
+      actions: ["전선 자동 복원", "2~4병렬 전환", "용량 ½ 분할"], basis: "KEC 212.5.4 (단락 열적내량)", updated_at: "2026-12-24"
+    },
+    "W-07": {
+      category: "계산·전선규격", level: "err", title: "단일 전선 최대 규격(300㎟) 초과",
+      condition: "허용전류 등 종합 조건에서 300㎟ 단일 포설 불가",
+      msg: "단일 전선 최대 규격(300㎟)을 초과합니다. 병렬 포설·트레이 전환 또는 회로 분할을 검토하세요.",
+      actions: ["전선 자동 복원", "2~4병렬 전환", "용량 ½ 분할"], basis: "KEC 232.3 (허용전류)", updated_at: "2026-12-24"
+    },
+    "W-08": {
+      category: "계산·전선규격", level: "err", title: "단락 열적내량 최소 굵기 미달",
+      condition: "단락 검토 ON이고 선택 전선이 √I²t÷k 최소 굵기 미만",
+      msg: "단락 시 전선 열적 내량(√I²t÷k) 최소 굵기({minSize}㎟)에 미달합니다.",
+      actions: ["전선 자동 복원", "2~4병렬 전환", "용량 ½ 분할"], basis: "KEC 212.5.4", updated_at: "2026-12-24"
+    },
+    "W-09": {
+      category: "계산·전선규격", level: "err", title: "전압강하 허용 한도 초과",
+      condition: "선택 전선의 총 전압강하율 > 허용 한도",
+      msg: "전압 강하({vdPct}%)가 허용 한도({maxVdrop}%)를 초과합니다.",
+      actions: ["전선 자동 복원", "2~4병렬 전환", "용량 ½ 분할"], basis: "KEC 232.3.11", updated_at: "2026-12-24"
+    },
+    "W-10": {
+      category: "계산·전선규격", level: "tip", title: "수동 전선 과대 지정 (2단계 이상)",
+      condition: "수동 지정 전선이 자동 추천 규격보다 2단계 이상 굵음",
+      msg: "수동 지정 전선({manualSize}㎟)이 자동 추천 규격보다 {steps}단계 이상 큽니다. 여유·시공 목적의 상향이 맞는지 확인하세요.",
+      actions: ["전선 자동 복원"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+
+    // 2. 보호도체(PE) · 접지 · 누전(RCD) · 계통
+    "G-01": {
+      category: "접지·누전·계통", level: "err", title: "단독노출 PE 최소 4㎟ 미달",
+      condition: "PE 단독노출 ON + 직접고정/트레이 + 산출 PE < 4㎟",
+      msg: "단독노출(비보호) 보호도체(PE)는 최소 4㎟ 이상이어야 합니다. (현재 산출 {peStd}㎟)",
+      actions: ["PE노출 해제"], basis: "KEC 142.3.2 (비보호 PE 최소 4㎟)", updated_at: "2026-12-24"
+    },
+    "G-02": {
+      category: "접지·누전·계통", level: "tip", title: "단독노출 PE 4㎟ 자동 상향 안내",
+      condition: "PE 단독노출 ON + 표 기준 < 4㎟ → 4㎟로 자동 상향 적용",
+      msg: "단독노출(비보호) 조건으로 보호도체(PE)를 최소 4㎟로 자동 상향 적용했습니다. (표 기준 {rawMin}㎟ → {peStd}㎟)",
+      actions: ["PE노출 해제"], basis: "KEC 142.3.2", updated_at: "2026-12-24"
+    },
+    "G-03": {
+      category: "접지·누전·계통", level: "check", title: "배관·덕트 내 PE 단독노출 오설정",
+      condition: "PE 단독노출 ON이나 배관/금속덕트 내부 포설",
+      msg: "배관이나 금속덕트 안에 함께 넣는 접지선은 단독노출이 아닙니다. 접지선만 밖으로 노출될 때만 켜세요.",
+      actions: ["단독노출 해제"], basis: "KEC 142.3.2", updated_at: "2026-12-24"
+    },
+    "G-04": {
+      category: "접지·누전·계통", level: "check", title: "IT 특수 접지 계통 확인",
+      condition: "접지방식 = IT",
+      msg: "IT 접지는 병원 수술실 등 특수 계통입니다. 절연감시장치(IMD) 필수 및 주 접지선 6㎟ 이상 기준을 확인하세요.",
+      actions: ["TN 접지 변경", "TT(30mA) 변경"], basis: "KEC 211.2.7 (IT 계통)", updated_at: "2026-12-24"
+    },
+    "G-05": {
+      category: "접지·누전·계통", level: "check", title: "단상 3선(110/220V) 특수 배전 확인",
+      condition: "상/전압 = 단상 3선(single3w)",
+      msg: "단상 3선은 110/220V 겸용 특수 계통입니다. 실제 현장 배전방식을 확인하세요. (국내 일반 현장은 단상 2선·3상 4선)",
+      actions: ["단상2선 변경", "3상4선 변경"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "G-06": {
+      category: "접지·누전·계통", level: "check", title: "3상 3선 중성선 없음 확인",
+      condition: "3상 3선 + (조명 부하 또는 누전 15mA)",
+      msg: "3상 3선은 중성선이 없는 380V 계통입니다. 실제 380V 전용 부하인지, 220V 부하(단상 2선·3상 4선)인지 확인하세요.",
+      actions: ["3상4선 변경", "단상2선 변경"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "G-07": {
+      category: "접지·누전·계통", level: "tip", title: "단상 2선 대용량(15kW 초과) 3상 검토",
+      condition: "단상 2선(220V) + 부하 > 15kW",
+      msg: "단상 2선(220V)에 대용량({estKw}kW) 부하는 전류가 매우 큽니다. 가능하면 3상 4선 배전 검토를 권장합니다.",
+      actions: ["3상 4선 변경", "15kW로 조정"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "G-08": {
+      category: "접지·누전·계통", level: "check", title: "저압수전 75kW 이상 고압수전 확인",
+      condition: "저압수전(LV) + 부하 ≥ 75kW",
+      msg: "75kW 이상 부하는 건물 전체 수전설비(고압수전 여부)와 한전 공급 조건을 확인하세요.",
+      actions: ["고압수전 변경", "70kW로 축소"], basis: "한전 전기공급약관·KEC", updated_at: "2026-12-24"
+    },
+    "G-09": {
+      category: "접지·누전·계통", level: "tip", title: "TT 접지저항 Ra ≤ 50V/IΔn 기준 안내",
+      condition: "접지방식 = TT",
+      msg: "TT 접지는 누전 {rcd}mA 기준 접지저항 Ra ≤ {ttLim}Ω(Ra×IΔn ≤ 50V, 현장 100Ω 이하 권장)을 확보해야 합니다.",
+      actions: [], basis: "KEC 211.2.6 (TT 계통)", updated_at: "2026-12-24"
+    },
+    "G-10": {
+      category: "접지·누전·계통", level: "check", title: "TT 소형 분기회로(32A 이하) 300mA+ 부적합",
+      condition: "TT 접지 + 분기 ≤ 32A + 누전 ≥ 300mA",
+      msg: "TT 접지 소형 분기회로(32A 이하)에 {rcd}mA는 일반 콘센트·옥외 이동기기일 경우 감전 보호 기준(30mA 이하)에 부적합합니다. 콘센트·욕실 회로 여부를 확인하세요.",
+      actions: ["30mA 변경"], basis: "KEC 211.2.6 · 211.2.3", updated_at: "2026-12-24"
+    },
+    "G-11": {
+      category: "접지·누전·계통", level: "tip", title: "TT 일반 회로 30mA 누전 권장",
+      condition: "TT 접지 + 누전 > 30mA + 차단기 < 100A",
+      msg: "TT 계통 일반 회로는 30mA 누전차단기를 권장합니다.",
+      actions: ["30mA 변경"], basis: "KEC 211.2.6", updated_at: "2026-12-24"
+    },
+    "G-12": {
+      category: "접지·누전·계통", level: "check", title: "3상 4선에 누전 15mA 선택",
+      condition: "3상 4선 + 누전 ON + 15mA",
+      msg: "누전 15mA는 단상 220V 욕실·물기 구역 콘센트 전용입니다. 단상 2선으로 바꾸거나 30mA 이상을 선택하세요.",
+      actions: ["30mA 변경", "단상2선 변경"], basis: "KEC 211.2.3 · 실무 권장", updated_at: "2026-12-24"
+    },
+    "G-13": {
+      category: "접지·누전·계통", level: "check", title: "15mA 누전 대용량·모터·트레이·지중 오적용",
+      condition: "누전 15mA(3상4선 제외) + (30A 초과 / 모터 / 지중 / 트레이)",
+      msg: "누전 15mA는 욕실 등 소형 콘센트 전용입니다. 대용량·모터·트레이·지중 회로는 30mA 이상{tnSuffix}을 권장합니다.",
+      actions: ["30mA 변경", "누전 해제(TN)"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "G-14": {
+      category: "접지·누전·계통", level: "tip", title: "TN 소형 분기회로 300mA+ 화재보호용 구분",
+      condition: "TN 접지 + 분기 ≤ 32A + 누전 ≥ 300mA",
+      msg: "누전 {rcd}mA는 대용량 간선·메인 분전반 화재 보호용입니다. 소형 분기회로(콘센트·욕실·옥외)는 30mA 이하 누전차단기를 사용하세요.",
+      actions: ["30mA 변경"], basis: "KEC 211.2.3", updated_at: "2026-12-24"
+    },
+    "G-15": {
+      category: "접지·누전·계통", level: "check", title: "인버터(VFD) 회로 고주파 대응형 ELB 안내",
+      condition: "누전 ON + 전동기 ON + 인버터(VFD)",
+      msg: "인버터(VFD) 회로는 고주파 누설전류로 오동작할 수 있으니 고주파 대응형(인버터용) 누전차단기를 사용하세요.",
+      actions: [], basis: "실무 권장 (고주파 누설전류)", updated_at: "2026-12-24"
+    },
+    "G-16": {
+      category: "접지·누전·계통", level: "check", title: "내화 케이블(소방·비상) 누전차단기 주의",
+      condition: "누전 ON + 내화 케이블(TFR-8/NFR-8/TFR-3/NFR-3)",
+      msg: "내화 케이블(소방·비상전원)에 누전차단기를 달면 화재 시 전원이 끊길 수 있으므로 누전경보기(ELD) 적용을 확인하세요.",
+      actions: ["누전 해제(ELD)", "F-CV 변경"], basis: "소방시설 설치 및 관리에 관한 법령", updated_at: "2026-12-24"
+    },
+    "G-17": {
+      category: "접지·누전·계통", level: "check", title: "100A 이상 대용량 30mA 오동작 우려",
+      condition: "누전 ON + 차단기 ≥ 100A + 30mA",
+      msg: "100A 이상 대용량 회로에 30mA 누전차단기는 오동작 우려가 있습니다. 100mA 이상{tnSuffix} 검토하세요.",
+      actions: ["100mA 변경", "300mA 변경", "누전 해제(TN)"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+
+    // 3. 차단기 · 전동기 · 단락
+    "B-01": {
+      category: "차단기·전동기·단락", level: "check", title: "63A 초과 대용량 회로 소형 MCB 사용",
+      condition: "차단기 = MCB + 유효 정격 > 63A",
+      msg: "63A를 넘는 대용량 회로는 소형 MCB 대신 배선용차단기(MCCB)를 사용합니다.",
+      actions: ["MCCB(KS) 변경", "MCCB(KS) + 2병렬"], basis: "KS C IEC 60898-1 · 실무 기준", updated_at: "2026-12-24"
+    },
+    "B-02": {
+      category: "차단기·전동기·단락", level: "check", title: "소형 MCB(RCBO) 300~500mA 미지원",
+      condition: "차단기 = MCB + 누전 ON + 누전 ≥ 300mA",
+      msg: "소형 MCB(RCBO)는 보통 15mA·30mA(일부 100mA) 규격입니다. 300~500mA는 MCCB형 누전차단기를 사용하세요.",
+      actions: ["30mA 변경", "MCCB(KS) 변경"], basis: "제조사 시판 규격", updated_at: "2026-12-24"
+    },
+    "B-03": {
+      category: "차단기·전동기·단락", level: "check", title: "중부하·Y-Δ 모터 기동 소형 MCB 부적합",
+      condition: "전동기 ON + MCB + (직입 중부하 10초 또는 Y-Δ)",
+      msg: "중부하(10초)·Y-Δ 모터 기동은 소형 MCB 대신 배선용차단기(MCCB)와 EOCR 조합을 사용합니다.",
+      actions: ["MCCB(KS) 변경"], basis: "KEC 212 · 실무 기준", updated_at: "2026-12-24"
+    },
+    "B-04": {
+      category: "차단기·전동기·단락", level: "err", title: "모터 직입 기동 B형 MCB 순시 트립",
+      condition: "전동기 ON + 직입(DOL) + MCB + B형",
+      msg: "모터 직입 기동 시 B형 MCB(3~5배)는 켜자마자 바로 떨어집니다. C형·D형 또는 MCCB를 사용하세요.",
+      actions: ["MCCB(KS) 변경", "D형 변경", "C형 변경"], basis: "KS C IEC 60898-1 (B형 3~5In)", updated_at: "2026-12-24"
+    },
+    "B-05": {
+      category: "차단기·전동기·단락", level: "check", title: "인버터(VFD) B형 MCB 돌입전류 오동작",
+      condition: "전동기 ON + VFD + MCB + B형",
+      msg: "인버터(VFD)는 전원 투입 시 콘덴서 충전 돌입전류로 B형 MCB가 오동작할 수 있습니다. C형 이상을 권장합니다.",
+      actions: ["C형 변경", "MCCB(KS) 변경"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "B-06": {
+      category: "차단기·전동기·단락", level: "tip", title: "조명·제어 회로 D형 MCB 과둔감",
+      condition: "조명 또는 제어 부하 + MCB + D형",
+      msg: "조명·제어 회로에 D형(10~20배)은 순시 차단이 둔감합니다. C형(표준) 또는 B형을 권장합니다.",
+      actions: ["C형 변경", "B형 변경"], basis: "KS C IEC 60898-1", updated_at: "2026-12-24"
+    },
+    "B-07": {
+      category: "차단기·전동기·단락", level: "check", title: "3.7kW(5HP) 초과 단상 모터 확인",
+      condition: "단상 + 전동기 ON + 부하 > 3.7kW",
+      msg: "3.7kW(5마력) 초과 단상 모터({estKw}kW)는 드뭅니다. 일반적으로 3상 전동기를 사용합니다.",
+      actions: ["3상4선 변경", "3상3선 변경", "3.7kW로 축소"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "B-08": {
+      category: "차단기·전동기·단락", level: "tip", title: "5.5kW 이하 소형 모터 Y-Δ 과다설계",
+      condition: "전동기 ON + Y-Δ + 부하 ≤ 5.5kW",
+      msg: "5.5kW 이하 소형 모터는 보통 직입 기동(DOL)을 사용합니다.",
+      actions: ["직입 변경"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "B-09": {
+      category: "차단기·전동기·단락", level: "tip", title: "15kW 초과 대형 모터 직입 기동 충격",
+      condition: "전동기 ON + 직입(DOL) + 부하 > 15kW",
+      msg: "15kW 초과 대형 모터의 직입 기동은 시동 충격·전압 강하가 큽니다. Y-Δ 또는 인버터를 검토하세요.",
+      actions: ["Y-Δ 기동 변경", "인버터 변경"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "B-10": {
+      category: "차단기·전동기·단락", level: "err", title: "예상 단락전류 > 단일 차단기 한계(150kA)",
+      condition: "단락 검토 ON + 예상 단락전류 > 150kA",
+      msg: "예상 단락전류(약 {estIsc}kA)가 표준 단일 차단기 한계(150kA)를 초과합니다. 변압기 용량·%Z 또는 상위 차단기 협조를 확인하세요.",
+      actions: [], basis: "KEC 212.5 (단락 보호)", updated_at: "2026-12-24"
+    },
+    "B-11": {
+      category: "차단기·전동기·단락", level: "err", title: "예상 단락전류 > 차단기 차단용량(Icu)",
+      condition: "단락 검토 ON + 예상 단락전류 > 차단용량(Icu)",
+      msg: "예상 단락전류(약 {estIsc}kA)가 차단용량({icuVal}kA)보다 커서 단락 시 부적합합니다.",
+      actions: ["상위 kA 상향 / MCCB(KS) 전환"], basis: "KEC 212.5", updated_at: "2026-12-24"
+    },
+    "B-12": {
+      category: "차단기·전동기·단락", level: "err", title: "MCB 차단용량 4.5kA 미만",
+      condition: "단락 검토 ON + MCB + Icu < 4.5kA",
+      msg: "MCB 차단용량이 4.5kA 미만으로 시판 표준 규격(보통 6~10kA)보다 낮습니다.",
+      actions: ["6kA 변경", "10kA 변경"], basis: "KS C IEC 60898-1", updated_at: "2026-12-24"
+    },
+    "B-13": {
+      category: "차단기·전동기·단락", level: "check", title: "MCB 차단용량 15kA 초과 입력",
+      condition: "단락 검토 ON + MCB + Icu > 15kA",
+      msg: "일반 소형 MCB의 차단용량은 보통 6~10kA급입니다. 차단용량(kA)을 확인하세요.",
+      actions: ["10kA 변경", "MCCB(KS) 변경"], basis: "제조사 시판 규격", updated_at: "2026-12-24"
+    },
+    "B-14": {
+      category: "차단기·전동기·단락", level: "check", title: "차단용량 표준 상한(150kA) 초과",
+      condition: "단락 검토 ON + Icu > 150kA",
+      msg: "차단용량이 표준 목록(최대 150kA)을 초과합니다. 실제 차단기 정격을 확인하세요.",
+      actions: [], basis: "KS C IEC 60947-2", updated_at: "2026-12-24"
+    },
+    "B-15": {
+      category: "차단기·전동기·단락", level: "check", title: "MCCB 차단용량 6kA 미만",
+      condition: "단락 검토 ON + 비-MCB + Icu < 6kA",
+      msg: "차단용량이 6 kA 미만입니다. 실제 차단기 표준 규격(Icu)을 확인하세요.",
+      actions: [], basis: "KS C IEC 60947-2", updated_at: "2026-12-24"
+    },
+    "B-16": {
+      category: "차단기·전동기·단락", level: "err", title: "TN 분기회로(32A 이하) 차단시간 0.4초 초과",
+      condition: "단락 ON + 비누전 + TN + 분기 ≤ 32A + 차단시간 > 0.4초",
+      msg: "32A 이하 분기회로는 TN 접지 기준 0.4초 이내 차단이 필요합니다. 실제 차단기 동작특성을 확인하세요.",
+      actions: ["0.1초 변경", "0.02초 변경"], basis: "KEC 211.2.5 (TN 230V 0.4초)", updated_at: "2026-12-24"
+    },
+    "B-17": {
+      category: "차단기·전동기·단락", level: "err", title: "TN 간선(32A 초과) 차단시간 5.0초 초과",
+      condition: "단락 ON + 비누전 + TN + 분기 > 32A + 차단시간 > 5.0초",
+      msg: "TN 간선은 감전보호 기준 5.0초 이내 차단이 필요합니다. 실제 차단기 동작특성을 확인하세요.",
+      actions: ["0.1초 변경", "0.02초 변경"], basis: "KEC 211.2.5 (TN 간선 5초)", updated_at: "2026-12-24"
+    },
+    "B-18": {
+      category: "차단기·전동기·단락", level: "check", title: "TN 간선 단락 차단시간 0.5초 초과 과대 굵기",
+      condition: "단락 ON + TN + 분기 > 32A + 차단시간 > 0.5초",
+      msg: "감전보호 기준(TN 간선 5.0초 이하)과 별개로, 합선 시 전선이 열에 버티는 시간은 0.5초를 넘으면 전선이 과도하게 굵어집니다. 실제 차단기 동작시간을 확인하세요. (일반 MCCB 0.02~0.1초)",
+      actions: ["0.1초 변경", "0.02초 변경"], basis: "KEC 212.5.4 · 실무 권장", updated_at: "2026-12-24"
+    },
+    "B-19": {
+      category: "차단기·전동기·단락", level: "check", title: "ELB 회로 단락 열적내량 차단시간 0.5초 초과",
+      condition: "단락 ON + 누전 ON + 차단시간 > 0.5초",
+      msg: "지락 차단은 누전차단기(ELB)가 담당합니다. 다만 합선 시 전선 열적 내량 검토용 차단시간이 0.5초를 넘으면 전선이 과도하게 굵어질 수 있으니 확인하세요.",
+      actions: ["0.1초 변경", "0.02초 변경"], basis: "KEC 212.5.4 · 실무 권장", updated_at: "2026-12-24"
+    },
+    "B-20": {
+      category: "차단기·전동기·단락", level: "check", title: "변압기 %Z 표준 최소치 미달",
+      condition: "단락 변압기 모드 + 입력 %Z < KS C IEC 60076-5 최소치",
+      msg: "입력한 변압기 %Z({trZ}%)가 KS C IEC 60076-5 표준 최소 기준({stdZ}%)보다 낮아 단락전류가 과대 계산됩니다. 변압기 명판을 확인하세요.",
+      actions: ["표준 %Z 적용"], basis: "KS C IEC 60076-5", updated_at: "2026-12-24"
+    },
+    "B-21": {
+      category: "차단기·전동기·단락", level: "check", title: "저압수전 변압기 직하 단락전류 과대 안내",
+      condition: "단락 변압기 모드 + 저압수전(LV)",
+      msg: "저압수전·말단 회로는 변압기 직하보다 단락전류가 작을 수 있으므로, 확인된 단락전류가 있다면 직접입력을 사용하세요.",
+      actions: [], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "B-22": {
+      category: "차단기·전동기·단락", level: "check", title: "단상 220V 변압기 직하 단락 기준 안내",
+      condition: "단락 변압기 모드 + 단상 + 고압수전",
+      msg: "단상 220V 변압기 직하 기준(같은 kVA에서는 3상 380V보다 단락전류가 큼)으로 계산했습니다. 말단 분기회로는 직접입력을 사용하세요.",
+      actions: [], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+
+    // 4. 배관 · 포설 · 온도 · 전선 용도
+    "P-01": {
+      category: "배관·포설·온도", level: "err", title: "전선관·덕트 최대 표준 규격 초과",
+      condition: "전선 총단면적이 ELP 200mm 또는 선택 관·덕트 최대 규격 초과",
+      msg: "{pipeOverMsg}",
+      actions: ["관로 분리 / 관 분리", "트레이 전환", "2병렬 전환", "용량 ½ 분할"], basis: "KEC 232.11~232.31 (점유율)", updated_at: "2026-12-24"
+    },
+    "P-02": {
+      category: "배관·포설·온도", level: "check", title: "외경 36mm+ 굵은 관 콘크리트 매입 주의",
+      condition: "벽·천장 배관 + 산출 관 외경 ≥ 38mm (36C 이상)",
+      msg: "산출된 {spec}(외경 {od}mm)는 콘크리트 매입 시 최소 두께 {minThick}mm 이상이 필요합니다. 얇은 슬래브·벽체라면 관 분리나 트레이를 검토하세요.",
+      actions: ["트레이 전환", "관 분리 / 2병렬 전환", "용량 축소"], basis: "KDS 14 20 50 (매입관 외경×3)", updated_at: "2026-12-24"
+    },
+    "P-03": {
+      category: "배관·포설·온도", level: "check", title: "지중 직접 매설 깊이·방호 기준",
+      condition: "공사방법 = 지중 직접 매설(ground_direct)",
+      msg: "지중 직접 매설은 깊이(1.0m/0.6m)와 보호 트로프·덮개가 필요합니다.",
+      actions: ["ELP 관로 전환"], basis: "KEC 334.1 (지중 매설 깊이)", updated_at: "2026-12-24"
+    },
+    "P-04": {
+      category: "배관·포설·온도", level: "err", title: "기중 65℃ 이상 PVC 70℃ 전선 사용 불가",
+      condition: "기중 + PVC 70℃ 전선 + 주위온도 ≥ 65℃",
+      msg: "65℃ 고온 구역은 PVC 70℃ 전선을 사용할 수 없습니다. XLPE 90℃ 케이블(F-CV 등)로 변경하세요.",
+      actions: ["F-CV 변경"], basis: "KEC 표 230-1-2-14 (온도보정)", updated_at: "2026-12-24"
+    },
+    "P-05": {
+      category: "배관·포설·온도", level: "tip", title: "기중 60℃ PVC 70℃ 전선 감률 급증",
+      condition: "기중 + PVC 70℃ 전선 + 주위온도 = 60℃",
+      msg: "60℃ 고온 구역은 PVC 70℃ 전선의 허용전류가 크게 줄어듭니다. XLPE 90℃ 케이블(F-CV 등)을 권장합니다.",
+      actions: ["F-CV 변경"], basis: "KEC 표 230-1-2-14", updated_at: "2026-12-24"
+    },
+    "P-06": {
+      category: "배관·포설·온도", level: "tip", title: "지중 50℃ 이상 PVC 70℃ 전선 감률 급증",
+      condition: "지중 + PVC 70℃ 전선 + 토양온도 ≥ 50℃",
+      msg: "지중 50℃ 고온 조건은 PVC 70℃ 케이블의 허용전류가 크게 줄어듭니다. XLPE 90℃ 케이블(F-CV 등)을 권장합니다.",
+      actions: ["F-CV 변경"], basis: "KEC 표 230-1-2-15", updated_at: "2026-12-24"
+    },
+    "P-07": {
+      category: "배관·포설·온도", level: "err", title: "단열벽 속 비난연 CD관 사용 불가",
+      condition: "단열벽 배관(insulated_wall) + 비난연 CD관",
+      msg: "비난연 CD관은 콘크리트 매입 전용입니다. 단열재 속에는 난연 CD관(PF) 또는 금속관을 사용하세요.",
+      actions: ["HI관 / PF관 / C관 / E관 변경"], basis: "KEC 232.11.1 (합성수지관)", updated_at: "2026-12-24"
+    },
+    "P-08": {
+      category: "배관·포설·온도", level: "check", title: "벽·천장 배관 비난연 CD관 노출 주의",
+      condition: "벽·천장 배관(wall_conduit) + 비난연 CD관",
+      msg: "비난연 CD관은 콘크리트 직접 매입 전용입니다. 벽·천장 노출 구간이라면 난연 CD관(PF)이나 금속관을 사용하세요.",
+      actions: ["HI관 / PF관 / C관 / E관 변경"], basis: "KEC 232.11.1", updated_at: "2026-12-24"
+    },
+    "P-09": {
+      category: "배관·포설·온도", level: "check", title: "60℃ 이상 고온 구역 합성수지관 열변형",
+      condition: "기중 + 온도 ≥ 60℃(65℃ 이상 err) + 합성수지관(HI-VE/CD/PF)",
+      msg: "{tempVal}℃ 고온 구역은 합성수지관(HI-VE·CD·PF)이 열변형될 수 있습니다. 금속관(G·C·E관)을 사용하세요.",
+      actions: ["C관 변경", "G관 변경", "E관 변경"], basis: "KS C 8431 · KEC 232.11", updated_at: "2026-12-24"
+    },
+    "P-10": {
+      category: "배관·포설·온도", level: "err", title: "전단 전압강하 ≥ 전체 허용 한도",
+      condition: "전단 전압강하(upVd) ≥ 허용 한도(vdLim)",
+      msg: "전단 전압 강하({upVdVal}%)가 전체 허용 한도({vdLim}%) 이상이어서 이 회로의 잔여 여유가 없습니다. 앞단 간선 전압 강하 값과 목표치 오입력 여부를 확인하세요.",
+      actions: [], basis: "KEC 232.3.11", updated_at: "2026-12-24"
+    },
+    "P-11": {
+      category: "배관·포설·온도", level: "check", title: "전단 전압강하 과다(허용 한도의 60% 이상)",
+      condition: "전단 전압강하(upVd) ≥ 허용 한도 × 0.6",
+      msg: "전단 전압 강하({upVdVal}%)가 큽니다. 목표치가 아니라 앞단 간선에서 이미 떨어진 %인지 확인하세요.",
+      actions: [], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "P-12": {
+      category: "배관·포설·온도", level: "check", title: "KIV 전선 건물 옥내배선 사용 주의",
+      condition: "전선 = KIV",
+      msg: "KIV는 배전반·기기 내부 배선 전용입니다. 건축 옥내배선은 HFIX 또는 F-CV를 사용하세요.",
+      actions: ["HFIX 변경", "F-CV 변경"], basis: "KS C IEC 60227-3 · KESCO 실무", updated_at: "2026-12-24"
+    },
+    "P-13": {
+      category: "배관·포설·온도", level: "tip", title: "IV(비닐절연전선) 구형 규격 안내",
+      condition: "전선 = IV(PVC_WIRE)",
+      msg: "IV(비닐절연전선)는 구형 규격입니다. 국내 일반 옥내배선 표준은 저독성 난연 HFIX입니다.",
+      actions: ["HFIX 변경"], basis: "KEC 122 · KS C 3341", updated_at: "2026-12-24"
+    },
+    "P-14": {
+      category: "배관·포설·온도", level: "check", title: "VCT·PNCT 이동용 케이블 고정배선 주의",
+      condition: "전선 = VCT/PNCT + 고정배선(직접고정/배관/덕트)",
+      msg: "VCT·PNCT는 이동용 캡타이어케이블입니다. 건물 고정 배선은 F-CV 또는 HFIX를 권장합니다.",
+      actions: ["F-CV 변경"], basis: "KEC 122.3 · 실무 권장", updated_at: "2026-12-24"
+    },
+    "P-15": {
+      category: "배관·포설·온도", level: "check", title: "전력·조명 회로에 제어용 케이블 선택",
+      condition: "부하 = 전력/조명 + 제어용 케이블(CVV/F-CVV/HFCCO 등)",
+      msg: "제어용 케이블이 선택되었습니다. 일반 전력·동력 회로는 F-CV 등 전력용 케이블을 사용하세요.",
+      actions: ["F-CV 변경"], basis: "KEC 122 · 실무 권장", updated_at: "2026-12-24"
+    },
+    "P-16": {
+      category: "배관·포설·온도", level: "tip", title: "1관 6회로 이상 합입 과밀",
+      condition: "다회로 + 1관 합입(shared) + 6회로 이상 + 옥내 배관",
+      msg: "1관 6회로 이상 합입은 관 분리 또는 트레이를 권장합니다. (분전반 전체 개수가 아니라 이 관 하나에 들어가는 회로 수 기준)",
+      actions: ["관당 1회로 분리", "트레이 전환"], basis: "KEC 232.11 · 실무 권장", updated_at: "2026-12-24"
+    },
+    "P-17": {
+      category: "배관·포설·온도", level: "err", title: "케이블 트레이 단심 케이블 25㎟ 미만",
+      condition: "트레이 + 단심(F-CV/HFCO) + 25㎟ 미만",
+      msg: "KEC핸드북 표 230-1-2-11(공사방법 F · 25㎟~) 기준상 케이블 트레이 단심 케이블은 25㎟ 이상부터 적용됩니다. 다심 난연 케이블로 변경하거나 25㎟ 이상으로 상향하세요.",
+      actions: ["F-CV/HFCO 다심 변경", "25㎟ 상향"], basis: "KEC핸드북 표 230-1-2-11", updated_at: "2026-12-24"
+    },
+    "P-18": {
+      category: "배관·포설·온도", level: "tip", title: "금속덕트 15회로 이상 과밀 포설",
+      condition: "금속덕트 + 15회로 이상",
+      msg: "금속덕트 15회로 이상 과밀 포설은 채움률(20%) 초과 및 발열 우려가 큽니다. 덕트 분리 또는 트레이 전환을 검토하세요.",
+      actions: ["트레이 전환"], basis: "KEC 232.31 (금속덕트 20%)", updated_at: "2026-12-24"
+    },
+    "P-19": {
+      category: "배관·포설·온도", level: "tip", title: "100A 미만 소형 회로 병렬 포설 주의",
+      condition: "병렬 포설 ON + 차단기/부하 < 100A",
+      msg: "병렬 포설은 보통 100A 이상 대형 간선에서 사용합니다. 소형 회로는 전류 불균형 우려로 단독 포설을 권장합니다.",
+      actions: ["병렬 해제"], basis: "KEC 232.3.7 · 실무 권장", updated_at: "2026-12-24"
+    },
+    "P-20": {
+      category: "배관·포설·온도", level: "check", title: "1종 가요관(FLEX1) 4m 초과 나연동선 필수",
+      condition: "옥내 배관 + FLEX1 + 길이 > 4m",
+      msg: "1종 후렉시블(FLEX1)이 4m를 초과({lenVal}m)하면 전 길이에 2.5㎟ 이상 나연동선 삽입이 필요합니다. 장거리 구간은 C관·2종 가요관을 권장합니다.",
+      actions: ["C관 변경", "E관 변경", "2종 가요관 변경"], basis: "KEC 232.13 (1종 가요관 4m)", updated_at: "2026-12-24"
+    },
+    "P-21": {
+      category: "배관·포설·온도", level: "check", title: "3상 회로에 VVF(로맥스) 선택",
+      condition: "3상 + 전선 = VVF",
+      msg: "VVF(로맥스)는 단상 220V 주택용 평형 케이블입니다. 3상 배선은 F-CV 등 3상용 케이블을 사용하세요.",
+      actions: ["F-CV 변경"], basis: "KS C IEC 60227-4 · 실무 권장", updated_at: "2026-12-24"
+    },
+    "P-22": {
+      category: "배관·포설·온도", level: "check", title: "금속관·가요관에 평형 VVF 입선 부적합",
+      condition: "옥내 배관 + VVF + 금속관(G/C/E) 또는 가요관(FLEX1/2)",
+      msg: "VVF(로맥스)는 납작한 평형 케이블로 금속관·후렉시블 입선 시 비틀림·걸림이 심해 실무 시공에 적합하지 않습니다. 배관 공사는 HFIX 또는 F-CV를 권장합니다.",
+      actions: ["HFIX 변경", "F-CV 변경"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "P-23": {
+      category: "배관·포설·온도", level: "check", title: "지중 직매에 제어·PVC 케이블 선택",
+      condition: "지중 직접 매설 + 제어/VV/F-VV 케이블",
+      msg: "지중 직접 매설은 수분과 기계적 외상 위험이 큽니다. 제어·PVC 케이블은 ELP 관로 포설로 전환하거나 XLPE 90℃(F-CV·CV) 케이블을 권장합니다.",
+      actions: ["ELP관 전환", "F-CV 변경"], basis: "KEC 334.1 · 실무 권장", updated_at: "2026-12-24"
+    },
+    "P-24": {
+      category: "배관·포설·온도", level: "tip", title: "장거리(100m 초과) 모터 직입 기동",
+      condition: "전동기 ON + 직입(DOL) + 길이 > 100m",
+      msg: "직입 기동(DOL)은 시동 전류가 커서 {lenVal}m 장거리에서는 기동 전압 강하로 시동 불량 우려가 있습니다. Y-Δ 또는 인버터를 검토하세요.",
+      actions: ["Y-Δ 기동 변경", "인버터 변경"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "P-25": {
+      category: "배관·포설·온도", level: "tip", title: "장거리(100m 초과) 인버터(VFD) 출력측",
+      condition: "전동기 ON + VFD + 길이 > 100m",
+      msg: "인버터(VFD) 출력측 {lenVal}m 이상 장거리 배선은 고주파 서지·누설전류 우려가 있으므로 출력 리액터(필터) 설치를 확인하세요.",
+      actions: [], basis: "실무 권장 (서지·리액터)", updated_at: "2026-12-24"
+    },
+    "P-26": {
+      category: "배관·포설·온도", level: "tip", title: "전선 길이 300m 초과 편도 확인",
+      condition: "전선 길이 > 300m",
+      msg: "전선 길이({lenVal}m)가 매우 깁니다. 왕복 길이나 mm 단위가 아닌 편도 전선 길이(m)인지 확인하세요.",
+      actions: [], basis: "입력 실수 방지", updated_at: "2026-12-24"
+    },
+    "P-27": {
+      category: "배관·포설·온도", level: "check", title: "지중 토양 '습윤' 과소설계 주의",
+      condition: "지중 + 토양 = 습윤(1.5 K·m/W)",
+      msg: "토양 '습윤'은 연중 물기가 유지되는 특수 지반용입니다. 일반 현장은 과소 설계 방지를 위해 '보통' 기준을 권장합니다.",
+      actions: ["보통 변경"], basis: "KEC 표 230-1-2-16 (토양열저항률)", updated_at: "2026-12-24"
+    },
+
+    // 5. 입력 검증 · 용량 · 역률 · 효율
+    "I-01": {
+      category: "입력·용량·역률", level: "check", title: "W(와트) ↔ kW 오입력 의심",
+      condition: "kW 모드 + (3상 ≥ 500kW 또는 단상 ≥ 50kW)",
+      msg: "부하 용량({capVal}kW)이 매우 큽니다. 혹시 W(와트)를 그대로 입력하셨나요? (1,000W = 1kW)",
+      actions: ["1/1000 kW 변환"], basis: "입력 실수 방지", updated_at: "2026-12-24"
+    },
+    "I-02": {
+      category: "입력·용량·역률", level: "check", title: "모터 역률 1.00 오설정",
+      condition: "(전동기 ON 또는 HP 모드) + 역률 = 1.00",
+      msg: "모터(전동기)는 유도성 부하로 역률이 1.00이 될 수 없습니다. 일반 모터는 0.85를 선택하세요.",
+      actions: ["역률 0.85 변경"], basis: "전기공학 기본·실무", updated_at: "2026-12-24"
+    },
+    "I-03": {
+      category: "입력·용량·역률", level: "check", title: "전열(역률 1.00) 효율 < 1.00 과대계산",
+      condition: "비모터 + 전력 + kW + 역률 = 1.00 + 효율 < 1.00",
+      msg: "역률 1.00(히터·전열) 부하는 효율도 1.00을 사용합니다. 0.90을 그대로 두면 전류가 과대 계산됩니다.",
+      actions: ["효율 1.00 변경"], basis: "전기공학 기본·실무", updated_at: "2026-12-24"
+    },
+    "I-04": {
+      category: "입력·용량·역률", level: "check", title: "모터 효율 1.00 오설정",
+      condition: "(전동기 ON 또는 HP 모드) + 전력 + kW/HP + 효율 ≥ 1.00",
+      msg: "모터(전동기)는 기계 손실이 있어 효율이 1.00(100%)일 수 없습니다. 일반 모터는 0.90(소형 0.85)을 선택하세요.",
+      actions: ["효율 0.90 변경"], basis: "전기공학 기본·실무", updated_at: "2026-12-24"
+    },
+    "I-05": {
+      category: "입력·용량·역률", level: "tip", title: "HP(마력) 단위 선택 시 전동기 옵션 OFF",
+      condition: "용량 단위 = HP + 전동기 OFF",
+      msg: "HP(마력)는 모터 전용 단위입니다. 시동 전류 검토를 위해 1단계 '전동기'를 켜는 것을 권장합니다.",
+      actions: ["전동기 켜기"], basis: "입력 실수 방지", updated_at: "2026-12-24"
+    },
+    "I-06": {
+      category: "입력·용량·역률", level: "check", title: "조명 1회로 30kW 초과 과다 입력",
+      condition: "부하 = 조명 + 용량 > 30kW",
+      msg: "조명 1회로 용량({estKw}kW)이 매우 큽니다. W(와트) 오입력이나 여러 분전반 합산이 아닌지 확인하세요.",
+      actions: [], basis: "입력 실수 방지", updated_at: "2026-12-24"
+    },
+    "I-07": {
+      category: "입력·용량·역률", level: "check", title: "제어 회로 5kW / 20A 초과",
+      condition: "부하 = 제어 + (용량 > 5kW 또는 전류 > 20A)",
+      msg: "제어 회로 용량이 매우 큽니다. 일반 동력·전열 부하라면 '전력'을 선택하세요.",
+      actions: ["전력 변경"], basis: "KEC 232.31 (제어회로 예외 오적용 방지)", updated_at: "2026-12-24"
+    },
+    "I-08": {
+      category: "입력·용량·역률", level: "tip", title: "3상 4선 VFD 고조파 미적용",
+      condition: "3상 4선 + 전동기 ON + VFD + 고조파 = 0%",
+      msg: "3상 4선 인버터(VFD) 회로는 중성선 발열 방지를 위해 고조파 15~33% 이상 적용을 권장합니다.",
+      actions: ["15~33% 변경"], basis: "KEC 232.3.10 (고조파 전류)", updated_at: "2026-12-24"
+    },
+    "I-09": {
+      category: "입력·용량·역률", level: "check", title: "600A 초과 단독 포설 시공 한계",
+      condition: "병렬 OFF + 1회로 전류 > 600A",
+      msg: "{cktScope}(약 {estLoadA}A)가 600A를 초과해 단일 케이블 시공이 어렵습니다. 병렬 포설 또는 버스덕트를 검토하세요.",
+      actions: ["2병렬 전환"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+
+    // 6. 계산 엔진 보완 규칙 (calculateKEC 내부 warnings → 중복 제거 후 병합)
+    "E-01": {
+      category: "엔진 보완 규칙", level: "err", title: "이중 천장(반자 속) 합성수지관 불가",
+      condition: "이중 천장 ON + 합성수지관(HI-VE/CD/PF)",
+      msg: "이중 천장(반자 속)에는 합성수지관을 시설할 수 없습니다. E관·FLEX1 또는 케이블트레이로 변경하세요.",
+      actions: ["E관 / FLEX1 / 트레이 전환"], basis: "KEC 232.11.1", updated_at: "2026-12-24"
+    },
+    "E-02": {
+      category: "엔진 보완 규칙", level: "err", title: "옥내 배관에 지중 전용 ELP관 사용 불가",
+      condition: "옥내 배관 + ELP관",
+      msg: "ELP관(FEP)은 지중 관로식 매설 전용 규격입니다. 옥내 표준 배관(HI-VE/E/FLEX1)으로 변경하세요.",
+      actions: ["HI관 / E관 / FLEX1 변경"], basis: "KEC 334.1 · KS C 8455", updated_at: "2026-12-24"
+    },
+    "E-03": {
+      category: "엔진 보완 규칙", level: "err", title: "지중 관로(D1)에 비표준 배관 사용 불가",
+      condition: "지중 관로 + ELP/HI-VE 외 배관",
+      msg: "선택한 배관은 지중 관로(D1)에 시설할 수 없습니다. 지중 표준 배관인 ELP관(FEP)으로 바꾸세요.",
+      actions: ["ELP관 변경"], basis: "KEC 334.1", updated_at: "2026-12-24"
+    },
+    "E-04": {
+      category: "엔진 보완 규칙", level: "check", title: "단심 케이블 지중 금속관 단독 입선 발열",
+      condition: "지중 관로 + 단심 케이블 + 금속관",
+      msg: "단심 케이블을 땅속 관로에 따로 넣을 때는 ELP·HI관 같은 비금속 관을 써야 합니다. 금속관에 1가닥씩 넣으면 열이 많이 발생합니다.",
+      actions: [], basis: "KEC 232.12 (와전류 발열 방지)", updated_at: "2026-12-24"
+    },
+    "E-05": {
+      category: "엔진 보완 규칙", level: "check", title: "70㎟ 이상 간략식 전압강하 오차",
+      condition: "선정 전선 ≥ 70㎟ + 간략식 전압강하",
+      msg: "70㎟ 이상 굵은 전선은 간략식 오차가 커지므로 일반식(임피던스) 전압 강하로 확인하는 것을 권장합니다.",
+      actions: ["일반식 전환"], basis: "KEC 232.3.11 (리액턴스 영향)", updated_at: "2026-12-24"
+    },
+    "E-06": {
+      category: "엔진 보완 규칙", level: "check", title: "95㎟ 초과 전선 시험성적서 확인",
+      condition: "선정 전선 > 95㎟",
+      msg: "95㎟ 초과 전선은 KC·KS 인증마크가 없으면 제조사 시험성적서 원본을 검사 시 확인해야 합니다.",
+      actions: [], basis: "KESCO 사용전검사 실무", updated_at: "2026-12-24"
+    },
+    "E-07": {
+      category: "엔진 보완 규칙", level: "check", title: "240㎟ 이상 포설 난이도·병렬 검토",
+      condition: "선정 전선 ≥ 240㎟",
+      msg: "240㎟ 이상은 굴곡·포설이 어려우므로 동일 규격·동일 길이 병렬 포설(4가닥 이상은 버스덕트)을 함께 검토하세요.",
+      actions: ["2병렬 전환"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "E-08": {
+      category: "엔진 보완 규칙", level: "check", title: "1관 4회로 이상 입선 난이도",
+      condition: "1관 합입(shared) + 4회로 이상",
+      msg: "전선관 하나에 4회로 이상을 한꺼번에 넣으면 입선 시 피복 손상·막힘 우려가 큽니다. 1관 1회로 분리 또는 트레이 시공을 권장합니다.",
+      actions: ["관당 1회로 분리", "트레이 전환"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "E-09": {
+      category: "엔진 보완 규칙", level: "check", title: "벽·슬래브 6관 이상 병렬 매입",
+      condition: "옥내 배관 + 관당 1회로 + 6회로 이상",
+      msg: "벽이나 슬래브 속에 전선관 6개 이상을 나란히 묻으면 배관 간격(30mm 이상) 확보가 어렵고 구조체 강도가 약해질 수 있습니다.",
+      actions: ["트레이 전환"], basis: "KDS 14 20 50 · 실무", updated_at: "2026-12-24"
+    },
+    "E-10": {
+      category: "엔진 보완 규칙", level: "check", title: "옥내 전선관 50m 이상 중간 풀박스",
+      condition: "옥내 배관 + 길이 ≥ 50m",
+      msg: "옥내 전선관 길이가 50m 이상으로 길어 한 번에 입선하기 어렵습니다. 30m 이내 또는 굴곡 3개소마다 중간 풀박스를 설치하세요.",
+      actions: [], basis: "표준시방서(KCS 31 65 10)", updated_at: "2026-12-24"
+    },
+    "E-11": {
+      category: "엔진 보완 규칙", level: "check", title: "50㎟ 이상 굵은 전선 후렉시블 입선",
+      condition: "가요전선관(FLEX1/2) + 선정 전선 ≥ 50㎟",
+      msg: "선정된 전선(50㎟ 이상)이 굵어 후렉시블 관에 길게 입선하기 어렵습니다. 짧은 말단 접속이 아니라면 트레이나 덕트로 시공하세요.",
+      actions: ["트레이 전환"], basis: "실무 권장", updated_at: "2026-12-24"
+    },
+    "E-12": {
+      category: "엔진 보완 규칙", level: "check", title: "TN 대형 차단기 고장루프 임피던스 한계(Zs ≤ 0.05Ω)",
+      condition: "TN 비누전 + 허용 고장루프 임피던스 Zs ≤ 0.05Ω",
+      msg: "차단기 용량이 커서 누전 시 0.4초 이내 차단을 위한 허용 루프 저항(Zs)이 0.05Ω 이하로 매우 작습니다. 누전차단기(ELCB)나 지락보호장치(GR)를 검토하세요.",
+      actions: ["누전 100mA 적용"], basis: "KEC 211.2.5 (Zs ≤ Uo/Ia)", updated_at: "2026-12-24"
+    },
+    "E-13": {
+      category: "엔진 보완 규칙", level: "check", title: "고조파 중성선 전류 초과 차단기 정격 상향",
+      condition: "3상 4선 고조파 > 33%로 중성선 전류 > 차단기 정격",
+      msg: "제3고조파로 중성선 전류가 상전류를 초과하므로 차단기 정격 상향이 필요합니다.",
+      actions: ["차단기 정격 상향"], basis: "KEC 232.3.10", updated_at: "2026-12-24"
+    }
+  }
+};
+function renderRuleMsg(tpl, vars) {
+  if (!vars) return String(tpl || "");
+  return String(tpl || "").replace(/\{([a-zA-Z0-9_]+)\}/g, (_, k) =>
+    (vars[k] !== undefined && vars[k] !== null) ? String(vars[k]) : `{${k}}`
+  );
+}
+function ruleAlert(id, vars, extra) {
+  const r = KEC_RULES.items[id];
+  const base = r
+    ? { ruleId: id, type: (extra && extra.type) || r.level, msg: renderRuleMsg(r.msg, vars) }
+    : { ruleId: id, type: (extra && extra.type) || "check", msg: "" };
+  return extra ? { ...base, ...extra } : base;
+}
+function exportRulesMarkdown() {
+  const meta = KEC_RULES._meta;
+  const items = Object.entries(KEC_RULES.items);
+  const byCat = new Map();
+  for (const [id, r] of items) {
+    if (!byCat.has(r.category)) byCat.set(r.category, []);
+    byCat.get(r.category).push({ id, ...r });
+  }
+  const lvlBadge = (l) => l === "err" ? "부적합(err)" : (l === "check" ? "확인(check)" : "권장(tip)");
+  const esc = (s) => String(s || "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+  const lines = [
+    "# KEC 배선 설계 검증·추천 규칙표 (`db/rules.md`)",
+    "",
+    "> **자동 생성 문서**: 이 파일은 `index.html` 내부의 중앙 규칙 사전(`KEC_RULES`)에서 자동 출력된 읽기용 기준표입니다.",
+    "> 규칙을 추가·수정할 때는 `index.html`의 `KEC_RULES`를 수정한 뒤 `window.KEC_DB.exportRulesMd()`로 이 문서를 재생성하세요.",
+    "",
+    `- **스키마 버전**: \`${meta.schema_version}\``,
+    `- **최종 갱신일**: \`${meta.updated_at}\``,
+    `- **관리 주체**: ${meta.owner}`,
+    `- **총 등록 규칙 수**: **${items.length}개** (${byCat.size}개 분류)`,
+    ""
+  ];
+  let idx = 1;
+  for (const [cat, list] of byCat.entries()) {
+    lines.push(`## ${idx}. ${cat} (${list.length}개)`, "");
+    if (cat === "엔진 보완 규칙") {
+      lines.push("> ※ 아래 `E-01~E-13`은 `calculateKEC()` 엔진 내부에서 조건별 수치(길이·관경·굵기 등)를 넣어 런타임 동적 생성하는 경고의 **요약 목록**입니다.", "");
+    }
+    lines.push("| ID | 등급 | 규칙명 | 발동 조건 | 안내 문구 템플릿 | 추천 버튼 | 근거 | 갱신일 |");
+    lines.push("|---|---|---|---|---|---|---|---|");
+    for (const r of list) {
+      const acts = (r.actions && r.actions.length) ? r.actions.join(", ") : "-";
+      lines.push(`| \`${r.id}\` | ${lvlBadge(r.level)} | ${esc(r.title)} | ${esc(r.condition)} | ${esc(r.msg)} | ${esc(acts)} | ${esc(r.basis)} | ${esc(r.updated_at)} |`);
+    }
+    lines.push("");
+    idx++;
+  }
+  return lines.join("\n");
+}
+
+if (typeof window !== "undefined") {
+  window.KEC_DB = {
+    getWire: () => KEC_WIRE_DB,
+    getPipe: () => KEC_PIPE_DB,
+    getWireSpec,
+    getPipeSpec,
+    wireSizeState,
+    getMaterialOrderUrl,
+    rules: KEC_RULES,
+    getRule: (id) => KEC_RULES.items[id] || null,
+    exportRulesMd: exportRulesMarkdown
+  };
+  if (typeof document !== "undefined") {
+    if (document.readyState === "complete") setTimeout(refreshMaterialDbs, 0);
+    else if (window.addEventListener) window.addEventListener("load", () => setTimeout(refreshMaterialDbs, 0), { once: true });
+  }
+}
+
 // ===== [05] KEC_ENGINE: DOM 비의존 계산 엔진 (향후 js/kec-engine.js) =====
 function calculateKEC(cfg) {
   const cable = KEC_DATA.cables[cfg.cable];
@@ -3809,8 +4771,11 @@ function calculateKEC(cfg) {
     const condCo2 = branchI2 <= Number((1.45 * IZ).toFixed(2));
     const condVd = totalVdPct <= maxVdrop;
     const condScThermal = !scEnable || ((scK * size * parN) * (scK * size * parN) >= (scIscA * scIscA * scTime));
+    const availTier = wireSizeState(cfg.cable, size);
+    const condAvail = availTier !== "blocked";
 
     const reasons = [];
+    if (!condAvail) reasons.push(getWireAvailMsg(cfg.cable, size, "blocked"));
     if (!condFloor) reasons.push(`최소단면적 미달(${minFloor}㎟ 규정)`);
     if (!condAmpIB) reasons.push(`허용전류 부족(IZ ${IZ}A < ${effectiveIB}A)`);
     else if (!condCo1) reasons.push(In < IB ? `차단기(${In}A) < 부하(${IB}A)` : `보호협조 탈락(IZ ${IZ}A < In ${In}A)`);
@@ -3821,6 +4786,7 @@ function calculateKEC(cfg) {
     return {
       size, baseA, izEach, parN, IZ, eV, ePct, totalVdPct, R: imp.R, X: imp.X,
       condFloor, condAmpIB, condCo1, condCo2, condVd, condScThermal,
+      availTier, condAvail,
       pass: reasons.length === 0,
       dropReason: reasons.join(" · ")
     };
@@ -3829,17 +4795,22 @@ function calculateKEC(cfg) {
   // Pick surviving smallest cable (or manualSize if user tests one)
   const autoPick = candidates.find(c => c.pass) || null;
   const maxCand = candidates[candidates.length - 1] || null;
+  const firstElecPass = candidates.find(c => c.baseA !== null && c.condFloor && c.condAmpIB && c.condCo1 && c.condCo2 && c.condVd && c.condScThermal) || null;
   let failCause = "";
+  let blockedReqSize = null;
   if (!autoPick) {
     if (In < IB) failCause = "breaker_low";
-    else if (maxCand && maxCand.baseA !== null && maxCand.condAmpIB && maxCand.condCo1 && maxCand.condCo2 && !maxCand.condVd) failCause = "vdrop_only";
+    else if (firstElecPass && firstElecPass.availTier === "blocked") {
+      failCause = "wire_blocked";
+      blockedReqSize = firstElecPass.size;
+    } else if (maxCand && maxCand.baseA !== null && maxCand.condAmpIB && maxCand.condCo1 && maxCand.condCo2 && !maxCand.condVd) failCause = "vdrop_only";
     else if (maxCand && maxCand.baseA !== null && maxCand.condAmpIB && maxCand.condCo1 && maxCand.condCo2 && maxCand.condVd && !maxCand.condScThermal) failCause = "sc_only";
     else failCause = "amp_over";
   }
-  // 병렬 포설 참고 추천 (단일 300㎟ 초과 시 2~6조 동일 굵기 병렬 검토)
+  // 병렬 포설 참고 추천 (단일 300㎟ 초과 시 2~6조 동일 굵기 병렬 검토 — 미시판 차단 굵기 제외)
   let parallelRec = null;
   if (!autoPick && In >= IB) {
-    const validCands = candidates.filter(c => c.baseA !== null && c.IZ !== null && c.size >= 16);
+    const validCands = candidates.filter(c => c.baseA !== null && c.IZ !== null && c.size >= 16 && c.availTier !== "blocked");
     outerPar:
     for (let n = 2; n <= 6; n++) {
       for (const c of validCands) {
@@ -4379,6 +5350,10 @@ function calculateKEC(cfg) {
     candidates, autoPick, selected, pe, conduitRec, floorRaised, warnings,
     isManual, isManualIn, isManualSize, oversizedSteps, oversizedWarning,
     ampTable, calcPass, hasErrWarning, hasWarnWarning, pass, status,
+    wireBlocked: Boolean((selected && selected.availTier === "blocked") || failCause === "wire_blocked"),
+    wireOrder: Boolean(selected && selected.availTier === "order"),
+    blockedReqSize: (selected && selected.availTier === "blocked") ? selected.size : blockedReqSize,
+    orderReqSize: (selected && selected.availTier === "order") ? selected.size : null,
     tnLoop,
     ttLimit: KEC_DATA.ttEarthLimit[Number(cfg.rcd)] || 1667
   };
@@ -4521,6 +5496,14 @@ function getCalcFailHint(res) {
     return r ? r.slice(0, 44) : "온도·전선·경로 조건을 확인하세요";
   }
   if (st.manualIn && Number(st.manualIn) < res.IB) return "수동 차단기 < 부하 → 차단기 자동 복원";
+  if (res.failCause === "wire_blocked" || res.wireBlocked) {
+    const reqSz = res.blockedReqSize || (res.selected && res.selected.size) || "";
+    const cabObj = KEC_DATA.cables[st.cable];
+    const cabNm = (cabObj && (cabObj.shortName || cabObj.name)) || st.cable;
+    return reqSz
+      ? `${cabNm} ${reqSz}㎟는 국내 미시판 → A/B/C 대안 버튼에서 선택`
+      : `${cabNm} 해당 규격은 국내 미시판 → A/B/C 대안 버튼에서 선택`;
+  }
   if (st.manualSize && !res.calcPass) return "수동 전선 부족 → 전선 자동 복원";
   if (res.failCause === "breaker_low") {
     return st.breaker === "mcb" ? "MCB 정격 초과 → MCCB(KS) 변경" : "차단기 최대 정격 초과 → 회로 분할";
@@ -4567,10 +5550,7 @@ function buildObservationHtmlV275(res, alerts) {
   const ydI2Scale = (res.cfg && res.cfg.ydBranch) ? (1 / Math.sqrt(3)) : 1;
   const i2ValNum = Number(((res.I2 || 0) * ydI2Scale).toFixed(2));
   const izLimNum = sel.IZ != null ? Number((1.45 * sel.IZ).toFixed(2)) : null;
-  const fmtI2 = (v) => {
-    const r1 = Number(v.toFixed(1));
-    return Number.isInteger(r1) ? String(r1) : r1.toFixed(1);
-  };
+  const fmtI2 = (v) => String(Math.round(Number(v)));
   const i2Pass = izLimNum != null && i2ValNum <= izLimNum + 1e-6;
   const i2Fail = izLimNum != null && !i2Pass;
   const i2Txt = izLimNum != null
@@ -4594,8 +5574,8 @@ function buildObservationHtmlV275(res, alerts) {
   // 전선 & 감소계수
   const cabShort = (ALL_CABLES.find(c => c[0] === st.cable) || ["", "", st.cable])[2];
   const parOn = document.getElementById("chkParallel").checked;
-  const baseTxt = parOn && sel.izEach != null ? ` (1조 ${Number(sel.izEach).toFixed(1)}A)` : (sel.baseA != null ? ` (기준 ${sel.baseA}A)` : "");
-  const izNum = sel.IZ != null ? `${Number(sel.IZ).toFixed(1)} A` : "- A";
+  const baseTxt = parOn && sel.izEach != null ? ` (1조 ${Math.round(Number(sel.izEach))}A)` : (sel.baseA != null ? ` (기준 ${Math.round(Number(sel.baseA))}A)` : "");
+  const izNum = sel.IZ != null ? `${Math.round(Number(sel.IZ))} A` : "- A";
   const wireErr = sel.condCo1 === false || sel.condCo2 === false || (res.sc && res.sc.enable && !res.sc.thermalPass);
 
   const dParts = [];
@@ -4617,62 +5597,72 @@ function buildObservationHtmlV275(res, alerts) {
         ? Number(st.cap || 0) * pfVal
         : (Number(res.IB || 0) * (is3p ? Math.sqrt(3) : 1) * nomV * pfVal) / 1000;
   const loadMeta = st.load === "power"
-    ? `역률 ${pfVal.toFixed(2)}·효율 ${effVal.toFixed(2)}`
+    ? `역률 ${pfVal.toFixed(2)} · 효율 ${effVal.toFixed(2)}`
     : `역률 ${pfVal.toFixed(2)}`;
   const loadTxt = `<strong style="font-weight:800;">${activeKw.toFixed(1)} kW</strong>`;
-  const ibNum = `${Number(res.IB || 0).toFixed(1)} A`;
+  const ibNum = `${Math.round(Number(res.IB || 0))} A`;
 
   // 전압 강하
   const hasVd = sel.totalVdPct != null || sel.ePct != null;
-  const vdTot = sel.totalVdPct != null ? Number(sel.totalVdPct).toFixed(2) : (sel.ePct != null ? Number(sel.ePct).toFixed(2) : null);
-  const maxVd = Number(res.maxVdrop || 5).toFixed(2);
+  const vdTot = sel.totalVdPct != null ? Number(sel.totalVdPct).toFixed(1) : (sel.ePct != null ? Number(sel.ePct).toFixed(1) : null);
+  const maxVd = Number(res.maxVdrop || 5).toFixed(1);
   const vdOk = hasVd && sel.condVd !== false;
   const vdSym = vdOk ? "&lt;" : "&gt;";
   const vdTxt = hasVd
-    ? `${vdTot}% ${vdSym} 허용 ${maxVd}%${res.upVdrop > 0 ? ` (전단 ${res.upVdrop}% 포함)` : ""}`
+    ? `${vdTot}% ${vdSym} ${maxVd}%${res.upVdrop > 0 ? ` (전단 ${res.upVdrop}% 포함)` : ""}`
     : `산출 불가 (허용 ${maxVd}%${res.upVdrop > 0 ? ` · 전단 ${res.upVdrop}%` : ""})`;
 
-  // 배관 (점유율 + 시공기준)
-  let pipeTxt = "-";
+  // 배관 (본행 규격 + 하위행 점유율·시공기준)
+  let pipeMain = "-";
+  let pipeSub = "";
   let pipeCls = "";
   if (st.route === "metal_duct") {
     const cr = res.conduitRec || {};
     const overDuct = !cr.spec || cr.fillPct === null || cr.fillPct === undefined || cr.spec.includes("초과") || cr.spec.includes("트레이 검토");
-    pipeTxt = !overDuct
-      ? `${cr.spec} (점유 ${cr.fillPct}% / ${cr.ductLimitPct || 20}%) · 3m 지지`
-      : `표준 금속덕트 600×100 초과 · 트레이 전환 검토`;
-    if (overDuct) pipeCls = "err";
+    if (!overDuct) {
+      pipeMain = cr.spec;
+      pipeSub = `점유 ${cr.fillPct}% / ${cr.ductLimitPct || 20}% &nbsp; 3m 지지`;
+    } else {
+      pipeMain = "표준 금속덕트 600×100 초과";
+      pipeSub = "트레이 전환 검토";
+      pipeCls = "err";
+    }
   } else if (st.route === "ladder_tray") {
-    pipeTxt = `트레이 ${st.tiers === "6" ? "4~6" : st.tiers}단 · 난연 케이블 전용`;
+    pipeMain = `트레이 ${st.tiers === "6" ? "4~6" : st.tiers}단`;
+    pipeSub = "난연 케이블 전용";
   } else if (st.route === "surface_clip") {
-    pipeTxt = `직접고정 · 지지 2m(수직 6m) 이하`;
+    pipeMain = "직접고정";
+    pipeSub = "지지 2m 이하 &nbsp; 수직 6m 이하";
   } else if (st.route === "ground_direct") {
-    pipeTxt = `지중 직접 매설 · 깊이 1.0m/0.6m · 트로프 방호`;
+    pipeMain = "지중 직접 매설";
+    pipeSub = "깊이 1.0m/0.6m &nbsp; 트로프 방호";
     pipeCls = "check";
   } else if (res.conduitRec && res.conduitRec.spec) {
     const overPipe = res.conduitRec.spec.includes("초과");
     if (overPipe) {
-      pipeTxt = st.route === "ground_duct"
-        ? "최대 관경 초과 · 관로 분리(관당 1회로) 필요"
-        : "최대 관경 초과 · 관 분리 또는 덕트·트레이 전환 필요";
+      pipeMain = "최대 관경 초과";
+      pipeSub = st.route === "ground_duct"
+        ? "관로 분리 관당 1회로 필요"
+        : "관 분리 또는 덕트·트레이 전환 필요";
       pipeCls = "err";
     } else {
-      const fill = res.conduitRec.fillPct != null ? ` (점유 ${res.conduitRec.fillPct}%)` : "";
       const emb = res.conduitRec.embedCheck;
-      const notes = [];
-      if (st.route === "ground_duct") notes.push("깊이 1.0m/0.6m");
-      else if (["HI_VE", "CD", "PF"].includes(st.conduit)) notes.push("1.5m 지지");
-      else notes.push("2m 지지");
+      const subParts = [];
+      if (res.conduitRec.fillPct != null) subParts.push(`점유 ${res.conduitRec.fillPct}%`);
+      if (st.route === "ground_duct") subParts.push("깊이 1.0m/0.6m");
+      else if (["HI_VE", "CD", "PF"].includes(st.conduit)) subParts.push("1.5m 지지");
+      else subParts.push("2m 지지");
       if (st.route === "wall_conduit" && emb && emb.is36Plus) {
-        notes.push(`<span class="obs-tag-warn">매입 ${emb.minThick}mm↑</span>`);
+        subParts.push(`<span class="obs-tag-warn">매입 ${emb.minThick}mm↑</span>`);
         pipeCls = "check";
       }
-      if (document.getElementById("chkCeil").checked) notes.push("이중 천장");
+      if (document.getElementById("chkCeil").checked) subParts.push("이중 천장");
       const parPipeTag = (parOn && st.cg === "separate") ? ` ×${st.parallel}관` : "";
-      pipeTxt = `${res.conduitRec.spec}${parPipeTag}${fill} · ${notes.join(" · ")}`;
+      pipeMain = `${res.conduitRec.spec}${parPipeTag}`;
+      pipeSub = subParts.join(" &nbsp; ");
     }
   } else {
-    pipeTxt = "관경 산정 범위 초과";
+    pipeMain = "관경 산정 범위 초과";
     pipeCls = "err";
   }
 
@@ -4691,20 +5681,20 @@ function buildObservationHtmlV275(res, alerts) {
     ${failHintRow}
     <div class="obs-sheet">
       <div class="obs-tr" data-ok="phase"><span class="obs-k">전압</span><span class="obs-m">${phaseLbl}</span><span class="obs-a"></span></div>
+      <div class="obs-tr sub ${vdOk ? "" : "err"}" data-ok="vd"><span class="obs-k">&nbsp;</span><span class="obs-m">${st.len}m &nbsp; ${vdTxt}</span><span class="obs-a"></span></div>
       <div class="obs-tr" data-ok="load"><span class="obs-k">부하</span><span class="obs-m">${loadTxt}</span><span class="obs-a">${ibNum}</span></div>
       <div class="obs-tr sub"><span class="obs-k">&nbsp;</span><span class="obs-m">${loadMeta}</span><span class="obs-a"></span></div>
-      <div class="obs-tr obs-tap ${brkErr ? "err" : ""}" data-ok="brk" data-spec="brk" role="button" tabindex="0" title="눌러서 차단기 정격 수동 변경"><span class="obs-k">차단기</span><span class="obs-m">${brkName}</span><span class="obs-a">${Number(res.In || 0).toFixed(1)} A</span></div>
+      <div class="obs-sep"></div>
+      <div class="obs-tr obs-tap ${brkErr ? "err" : ""}" data-ok="brk" data-spec="brk" role="button" tabindex="0" title="눌러서 차단기 정격 수동 변경"><span class="obs-k">차단기</span><span class="obs-m">${brkName}</span><span class="obs-a">${Math.round(Number(res.In || 0))} A</span></div>
       <div class="obs-tr sub ${i2Fail ? "err" : ""}"><span class="obs-k">&nbsp;</span><span class="obs-m">${i2Txt}</span><span class="obs-a"></span></div>
-      ${protParts.length ? `<div class="obs-tr sub"><span class="obs-k">보호</span><span class="obs-m">${protTxt}</span><span class="obs-a"></span></div>` : ""}
+      ${protParts.length ? `<div class="obs-tr sub"><span class="obs-k">&nbsp;</span><span class="obs-m">${protTxt}</span><span class="obs-a"></span></div>` : ""}
       <div class="obs-sep"></div>
       <div class="obs-tr obs-tap ${wireErr ? "err" : ""}" data-ok="wire" data-spec="wire" role="button" tabindex="0" title="눌러서 전선 굵기 수동 변경"><span class="obs-k">전선</span><span class="obs-m">${formatWireSpec(st.cable, cabShort, sel.size, st.phase, parOn, st.parallel, Boolean(res.cfg && res.cfg.ydBranch))}${res.cfg && res.cfg.ydBranch ? " · 6선(58%)" : ""}${baseTxt}</span><span class="obs-a">${izNum}</span></div>
-      <div class="obs-tr sub"><span class="obs-k">감소</span><span class="obs-m">${derateTxt}</span><span class="obs-a"></span></div>
+      <div class="obs-tr sub"><span class="obs-k"></span><span class="obs-m">${derateTxt}</span><span class="obs-a"></span></div>
       <div class="obs-tr ${peErr ? "err" : ""}" data-ok="pe"><span class="obs-k">접지</span><span class="obs-m">${peTxt}</span><span class="obs-a"></span></div>
       <div class="obs-sep"></div>
-      <div class="obs-tr ${pipeCls}" data-ok="pipe"><span class="obs-k">배관</span><span class="obs-m">${pipeTxt}</span><span class="obs-a"></span></div>
-      <div class="obs-sep"></div>
-      <div class="obs-tr ${vdOk ? "" : "err"}" data-ok="vd"><span class="obs-k">전압 강하</span><span class="obs-m">${vdTxt}</span><span class="obs-a"></span></div>
-      <div class="obs-tr sub"><span class="obs-k">전선 길이</span><span class="obs-m">${st.len} m</span><span class="obs-a"></span></div>
+      <div class="obs-tr ${pipeCls}" data-ok="pipe"><span class="obs-k">배관</span><span class="obs-m">${pipeMain}</span><span class="obs-a"></span></div>
+      ${pipeSub ? `<div class="obs-tr sub ${pipeCls}"><span class="obs-k">&nbsp;</span><span class="obs-m">${pipeSub}</span><span class="obs-a"></span></div>` : ""}
     </div>`;
 }
 
@@ -4785,34 +5775,35 @@ const _SPRING_GH_PIPE = "https://yonggook.github.io/kec-calculator/spring/pipe/"
 const _SPRING_GH_WIRE = "https://yonggook.github.io/kec-calculator/spring/wire/";
 const _SPRING_BLOG_BRK = "https://unicyberdog.blogspot.com/2026/12/blog-post_23.html#";
 const _SPRING_GH_BRK = "https://yonggook.github.io/kec-calculator/spring/breaker/";
+const _SPRING_GH_THUMB = "https://yonggook.github.io/kec-calculator/spring/thumbnail/";
 const _SPRING_IMG = {
-  p1: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgs7wsLrdm_ddET543i35h3CEeNI-1aQqp1dBBtBSVQdITaRc-RN620DUUPqSda2BPJ9QpxDaBWTPdpuuRoak8ZxHScpy2UrPPKW2MB8fkF7xXMkqT9C_TJ9p-HHV7yH1dkloq6IHqhQGvgTaCJlO5hKjCwce3355MpJLcXXyNHNfDLyoUFbXriy0KZ5J31/s480/image1.png", _SPRING_GH_PIPE + "01_g_rigid_steel_conduit.png"],
-  p2: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjHqFGVIos6GfnVM7vPJBFDtkLL_gh5hzLkI4Ibp3i205X2EOT6wfmbxAXKm5rpRgUS2hWpEk6Z5dBd8kLaOObrNaAV-kFOysWQOgh5OvJ9iB4TUMc92-acS5Cfh2EpXUIVskKlpfshTYGLsnaFlzPF_ESS-ZYzpZvCtGMBWM6-oDXC8IhzXvSCWPgkYlQe/s480/image2.png", _SPRING_GH_PIPE + "02_c_thin_steel_conduit.png"],
-  p3: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiYmFcWF51f1TNkrM5AmDWp5WuhH3mZvaEli9vxQB4fOwhZOcaf8qtGPSn_KGecEK7qUNK4RQmXINkZQJvIdCy5IwUtmmUr7_pbuZFKB_vyRnC8g_vSBVRc2epeD8PtTnQWBgXD1uzPpWLUZUCP0b-le9mhkLCgguaFiueL5x2aqCeHLR_11DE4ocGWlWnj/s480/image3.png", _SPRING_GH_PIPE + "03_e_screwless_conduit.png"],
-  p4: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjJ6VhBKDHfZV_BdEVk4R8gNWT5Oqk3W-7nLgUPxqh1209vyJskw6-dIvsUNkg3x_iJ9FN8N53LUEwrh72w4lPe-yaxlDO4sq5OoxCnctenHswd2GvKT_Ohx9VLaCPMz3q9bHIXIZqgbdzAGSL2ELy8esRwnoeHo1JBfWfnR1Pina_1dbD-ZwTIBaSdUKIX/s480/image4.png", _SPRING_GH_PIPE + "04_hi_ve_rigid_pvc_conduit.png"],
-  p5: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjLCSbFE5aId9tGvwGeibH1CEODzxjmeQdOK-w1pl85MhYnsQAWIEJPbhgneVjgb6U2Rt4xB9L39i6UYf6KyDY8Xuz_28yETi6pyshv8zhsqmh-4iksrrngpzhU05b4jDV9MhL352DF6HcSF-awgGI9TpZu5I1lBZoU-jk-uVtlln0vmij_2iNUAEQL4m5m/s480/image5.png", _SPRING_GH_PIPE + "05_cd_flexible_conduit.png"],
-  p6: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEixmHw_71lfYy51SBUnlJV-Oglzow3Vi-YAvdB6_swu1bWxPswWlkS9h1RlbGIgNqE7ubA-tCpXhu4JDDJTJLjQJSTsLKXq9rx0h6Q9L9hTazPqoeW9VuJKMEQD5xRe9nhV0GveSNDwifuk-tWbU7uC0j818vVsp7lnqrVm0RwYhoJSRt4MRZ8mOpjQbvzP/s480/image6.png", _SPRING_GH_PIPE + "06_pf_flame_retardant_conduit.png"],
-  p7: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhLPbrsuqXjZFu_U8FZ7q4JZCllsC-0caR1lu1gWKz4S5hEqZtYnTCwil38E0Nt_YzPqlqd3gOQKs4KDPME92wb5rosnhptBXjCEJj9ddiSX_qxmy4kpiYPuo91x6aCJWcljToIUlfZjkFY7QW9GhyouJ4gAt4RipInMLWBZ15SC7dsNUW86y-5kuvYsyJm/s480/image7.png", _SPRING_GH_PIPE + "07_flexible_metal_conduit_type1.png"],
-  p8: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgUIfKvzDnu-CTUqNo_FNWFZnVtlydPHlZd7CIw77p2LCNrqon6_bbRekNmcMEmasPmizctdOdPBvI4KaIdv-B-ewjuvUjquIaEgnGa2uwSZQwEdTTQ7UHWtzqcSitHyp0koyAt0EOkZkN_AcAc4ycIBn8TCKA7j8Hr5tLPuPJY_7HGwCfMcaEYf1ZsXbWA/s480/image8.png", _SPRING_GH_PIPE + "08_waterproof_flexible_conduit_type2.png"],
-  p9: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEheBb2PRx1zspy3YsRh2xEknSmlla1Qfgi4_3qa9mqXdQXQPQ8joLl3rZ1C6cJHBHHMDBR7QfyTdguzV0GE8d434C34Of99oxj_F-JLyaNfSJlQ558R8BiO1NIkasF2k3UbOq35yqFehE1bJuWH-kwa00T4Qm2gI1PXnpenuEvs31HfjgdrjXa5ZyYa_2QW/s480/image9.png", _SPRING_GH_PIPE + "09_elp_corrugated_pe_conduit.png"],
-  p10: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjRUmRhOSqtpOsMoyrMbCmmyp6s7KZQZ6YyMS70jqFx5aWUr9w8OPISzi-FXCGx6TajUm_QhUVk_AUY4tuNNtn8wh8S05i_QbXVZ-nY0cA1mr_I3HsnU3E_bwZieTBlz2WCG2K3WUdTb5SPJlIGarfmKFKyoLcunA4Uz44unYe-WTZV3Mmtrol2AhVr3wTz/s480/image10.png", _SPRING_GH_PIPE + "10_ladder_cable_tray.png"],
-  p11: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg-y6Vm61w3CcYH8bcOm2yNzNaQg16ldhvV5jvLaTJCn7m6E-dhyphenhyphenS_3tlpfsRbB0gAkU4WrBLj1N6piFkJZLIB_7BjQiaPTLh3_ukoO9-kO3EzwXpw5ZTvdZ926xVbpQdU0hxOt0z5jkioXKBbhZTL_KnkqnE4s1hDQiZIjV2NwosdMkQnKa0vTFMNVqLHQ/s480/image11.png", _SPRING_GH_PIPE + "11_metal_duct_raceway.png"],
-  w1: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj9ZSwUGwDmBuohCiC19qqgIE_iBjMhQLy78tWD3jUA72_wOqAFHgAUK-H9xux5Jld5UMM1wBgBcmPGxqGHXFQpJBJ5NCf0UL92Rc4Aul5OKHJMKO5zSSgYg_TbmlpOLuvcRU2xyypii5TjbYeqyjK2ANLDYQ9U98XzE9kAYObXCunvlXIQ3DR3NHZVXgif/s480/image1.png", _SPRING_GH_WIRE + "01_hfix_iv_single_core_wire.png"],
-  w2: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjVs2zPHXaoG6qISUgYooIewdbqtJiB1en7Vse3tgcE6kFOGejvv838BSbQFeETXaIRI1my4crA5X8TFuRHFwztys3TW0bFYe-jdiNnxRPELeN7VYBr8ZeManepBQ2gEMgDIF3ACrhZPGPWhtikJv3Fd7DCwmAcbvQ1oPBbR80YaOPb7NLvnKeUcPntsJah/s480/image2.png", _SPRING_GH_WIRE + "02_kiv_fine_strand_wire.png"],
-  w3: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjvosZRbCjg2kxS0l4IACWGJZxWQ_b-mFhfi-RF14SGZxXBEl7ydeTsk_kjpd4bcyqoV0CBJq5mu_WvxWFkLf48b1_2JwJA91dkjS5bByp-13oxrfLRSl9h1CfeVJX1nMbQsyg_vZjbcyqQPZ22tXh3Op4w2DSkURAlkMOWvj19JWA5pUo1J5rTNWHEdv7Z/s480/image3.png", _SPRING_GH_WIRE + "03_fcv_tfr_cv_hfco_multicore_cable.png"],
-  w4: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEihk5sS8QascIV_hLk1hSRxRZ_rnST2I-DBw0nXCECdNg0tOirt08eFNjzBkelUzWsCFxxwFrnK3UrtmxozOkvv8bHiJrtROe7rVSjT2RKLMxvhw6YGa1pdQhoLVQ1yN4W_VxX-BPjHfido-dzg1Nsk5s3_84rjxPib6rkd4sRR5oHpfPWZ6ZQx1xbemGgD/s480/image4.png", _SPRING_GH_WIRE + "04_fcv_tfr_cv_hfco_single_core_cable.png"],
-  w5: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhzZYcMvT1_Ui2iJiQfol75rXLn-X18pbO_VtVn2wfQo7JaZAmHvp-5qFPcsZSSGkJ9ujV42bJTER6tfU8kOjW8cbMqGO0qlUmXuw6YQigH53SFg7t0xQj8rgbxf0jqeRb_p9qG2J4WjtLv7El3kWafsVaaDydb5y0Zp-tobHDiq6aN5nIJ6u7Hxs4W9-cs/s480/image5.png", _SPRING_GH_WIRE + "05_fvv_vv_multicore_cable.png"],
-  w6: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhKiTC7AQa-8bAGmYNt3HGkmnC9lA9iW8AAIHhNaz6ToMyAHcNf6gzZ63rpPAMC2_pxbkPjoNrEwc_dG7CZdFhGpzvtLMPAOQ6IOOJceHkqs_qrHf-eOmWuBZMw4BmLpeSfFqkACtd7Ll1FvNiD7wlGTa-qL_z84WNlYCN3JPZ18ZHVDblB5QAkwJVNOf5I/s480/image6.png", _SPRING_GH_WIRE + "06_vvf_flat_cable.png"],
-  w7: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgCPKDWvEZF4MUoDgEgVCcNMK1oSOHAGDSat-CQWmhgKrHAap2WFgPiXYPk81JLM6LdT-AF15crTbWfX1B9_dmBltUs-jcGC6GIf3S9sMsgOBiPMbJcK9qGUtvcKcGXCB9EkoCiazMxyGXdtEJq3bOqEGJsSkXkfYXod7tCPRCq2gutl-YoxhJZZhIBneu3/s480/image7.png", _SPRING_GH_WIRE + "07_tfr8_nfr8_tfr3_nfr3_fire_resistant_cable.png"],
-  w8: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjNpt93iOfIbvIM91klaazSxMVuSQwlVIwLluq080DXDODuSfsqQ9fMlS7Blx9vp4I6fv-I4RYQ6bPlrswKw49_DVvb31DWmd9ucnN0YaBNKa2NHU9yXKu9_XZtKpK-8QSe2-RoMCRM53N1YgKbch7qK3yQu1BHIL5wExkl3guyrtM9EccsSNG8_UJS66NB/s480/image8.png", _SPRING_GH_WIRE + "08_hfcco_fcvv_cvv_control_cable.png"],
-  w9: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhcKdtMK1txqkeDwPkFWZ2d8l_wldWmSYkNkuYnKj7VLnuuQoBflcpwTaAmCV4yIsJxRzpxLQr5DAzAqYbVtWcSIY7aNJRGYqH-9aQqmtkNBWEgLt1PrVMBeVUtDM-UiCvJf-LVgIu41B3gZMbkyxkgh_GX4c-_IHx7iAKFRU17NLbNfg6kJ-sQfYbrH_E9/s480/image9.png", _SPRING_GH_WIRE + "09_vct_pnct_rubber_cable.png"],
-  b2: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh3xzWo68s9Oazf53S1nt1LV0tMcY8CztEqJwwP3tBT9JKLUT95Kjyd2vhAoQkfqGrS5PUaY8OhhjcLBGvHaLAz7sE5HBGZF9-7GP89e2ykfhyTv_CkEN5HJzpHJxNq2m23hCH0Ht6jvC_6RcCCDxhKZiXW4xt6jyws2cSHZ5u7xpjRlinkyl33c4mIFfKO/s480/image2.png", _SPRING_GH_BRK + "02_ks_elb_ls_32grc.png"],
-  b3: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgJvY9TNpSu7wePOP0WVe5f6fJHk8fO-zaMy_pt72lDStkHHQwQKoG4CqbqA78H4qKfFHUrtFzIzrEpjKU40zyqHWOnatYBRidHQwNLZlrtBhstNT0cGSnlzavzvjCtwwcJgjvp4IZfCViRyBIk2D3Ftyz2IH_Ylb4sP2E6mZlZ5tLdiMEE5WsKosEvQGaI/s480/image3.png", _SPRING_GH_BRK + "03_ks_mccb_ls_abs.png"],
-  b4: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgvnjKDX7YKAJrD3Ml371aCKEeGZloSV9IWhyzPY0sMAype72VSkW-wZoatXse_77zu7ixqJxKE_1Gw7OaoflAFKwCWLLxz1oUk2JSC8OOllcDLXwwUul_snmQIrRg7EzUlIwGa7NxrwNiTUOCX1TPhQJCT8kDDs9UTRpnNR3l2zi37u8UsZidsD_rtW9PT/s480/image4.png", _SPRING_GH_BRK + "04_iec_mccb_schneider_nsx.png"],
-  b5: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEizjRxzw7Sv6Jc-hBBRNaNZiJEgI-Z3KuY4UA_wmDy-40dIBBTgZ0tunf0xS5J8WiJRqSRybzb5ZiHNBJhxJ6nwc1nJtTHqP6PIGEIwBNLA2iMAKUc3rh17YQKJY_yeGnFz2hbxMzagMIw9L-aL-D8dfWLWTBIaHGp2VJI2vGG2koUdwHHT0LtX12-E-FRZ/s480/image5.png", _SPRING_GH_BRK + "05_mcb_ls_bk63h.png"],
-  b6: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg5VHvLRG50_dnQwkW6i1aOh-iqkQhFBTAAacTMqXhJSO-aVbqNswdD9-wBJkt-UR7QvcudQICahVamEc1D2ub_ie-j1SW_qGWDYgK0dn4cGe-Igm1iwE5SKEZvdJ5H8M6B8Hkw1NT5yeMjj4jO80qsoHkkAkk96mtfgm1bQRz5qLdN9tVy5hldtWT_aTza/s480/image6.png", _SPRING_GH_BRK + "06_mcb_type_b_legrand_b16.png"],
-  b7: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg8RbUQg5pmKXJ7ZtSuz97IaiXqAu7wZ2WD10SbJnaW4OtuolmRo7GbOC-27gXiv8V7u6hEKa7QW-MZnNBVr_XEH6yBIkEyTnphCL_hRkjRmaWOmTV6Wkw8URPGRkudWxGcKIjsHcDfvLhZ9XCX_q2NGdoCMG0qVHzlgmf1thAHVRaeZ5xbJFenogqLJWWB/s480/image7.png", _SPRING_GH_BRK + "07_mcb_type_c_legrand_c16.png"],
-  b8: ["https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiyxpJqMa4zvK0nt3GJc1j8Kf_wIUC1dDgSKpWTE-Z-Aa4twj0V8z7PEvDsd3sW3hUd-Q4C1FdggxllByhspomNvJENYvmd2loHH6fd7IjLtxzR4O2cjzXGaqcxZRRQWENEM0OXRPHwBFpxISa8dZ7FX2tEgzfQf6oMYoNI6yzKja2Cv9y7ZEJPFSicogxG/s480/image8.png", _SPRING_GH_BRK + "08_mcb_type_d_siemens_d16.png"]
+  p1: [_SPRING_GH_THUMB + "p1.webp", _SPRING_GH_PIPE + "01_g_rigid_steel_conduit.png"],
+  p2: [_SPRING_GH_THUMB + "p2.webp", _SPRING_GH_PIPE + "02_c_thin_steel_conduit.png"],
+  p3: [_SPRING_GH_THUMB + "p3.webp", _SPRING_GH_PIPE + "03_e_screwless_conduit.png"],
+  p4: [_SPRING_GH_THUMB + "p4.webp", _SPRING_GH_PIPE + "04_hi_ve_rigid_pvc_conduit.png"],
+  p5: [_SPRING_GH_THUMB + "p5.webp", _SPRING_GH_PIPE + "05_cd_flexible_conduit.png"],
+  p6: [_SPRING_GH_THUMB + "p6.webp", _SPRING_GH_PIPE + "06_pf_flame_retardant_conduit.png"],
+  p7: [_SPRING_GH_THUMB + "p7.webp", _SPRING_GH_PIPE + "07_flexible_metal_conduit_type1.png"],
+  p8: [_SPRING_GH_THUMB + "p8.webp", _SPRING_GH_PIPE + "08_waterproof_flexible_conduit_type2.png"],
+  p9: [_SPRING_GH_THUMB + "p9.webp", _SPRING_GH_PIPE + "09_elp_corrugated_pe_conduit.png"],
+  p10: [_SPRING_GH_THUMB + "p10.webp", _SPRING_GH_PIPE + "10_ladder_cable_tray.png"],
+  p11: [_SPRING_GH_THUMB + "p11.webp", _SPRING_GH_PIPE + "11_metal_duct_raceway.png"],
+  w1: [_SPRING_GH_THUMB + "w1.webp", _SPRING_GH_WIRE + "01_hfix_iv_single_core_wire.png"],
+  w2: [_SPRING_GH_THUMB + "w2.webp", _SPRING_GH_WIRE + "02_kiv_fine_strand_wire.png"],
+  w3: [_SPRING_GH_THUMB + "w3.webp", _SPRING_GH_WIRE + "03_fcv_tfr_cv_hfco_multicore_cable.png"],
+  w4: [_SPRING_GH_THUMB + "w4.webp", _SPRING_GH_WIRE + "04_fcv_tfr_cv_hfco_single_core_cable.png"],
+  w5: [_SPRING_GH_THUMB + "w5.webp", _SPRING_GH_WIRE + "05_fvv_vv_multicore_cable.png"],
+  w6: [_SPRING_GH_THUMB + "w6.webp", _SPRING_GH_WIRE + "06_vvf_flat_cable.png"],
+  w7: [_SPRING_GH_THUMB + "w7.webp", _SPRING_GH_WIRE + "07_tfr8_nfr8_tfr3_nfr3_fire_resistant_cable.png"],
+  w8: [_SPRING_GH_THUMB + "w8.webp", _SPRING_GH_WIRE + "08_hfcco_fcvv_cvv_control_cable.png"],
+  w9: [_SPRING_GH_THUMB + "w9.webp", _SPRING_GH_WIRE + "09_vct_pnct_rubber_cable.png"],
+  b2: [_SPRING_GH_THUMB + "b2.webp", _SPRING_GH_BRK + "02_ks_elb_ls_32grc.png"],
+  b3: [_SPRING_GH_THUMB + "b3.webp", _SPRING_GH_BRK + "03_ks_mccb_ls_abs.png"],
+  b4: [_SPRING_GH_THUMB + "b4.webp", _SPRING_GH_BRK + "04_iec_mccb_schneider_nsx.png"],
+  b5: [_SPRING_GH_THUMB + "b5.webp", _SPRING_GH_BRK + "05_mcb_ls_bk63h.png"],
+  b6: [_SPRING_GH_THUMB + "b6.webp", _SPRING_GH_BRK + "06_mcb_type_b_legrand_b16.png"],
+  b7: [_SPRING_GH_THUMB + "b7.webp", _SPRING_GH_BRK + "07_mcb_type_c_legrand_c16.png"],
+  b8: [_SPRING_GH_THUMB + "b8.webp", _SPRING_GH_BRK + "08_mcb_type_d_siemens_d16.png"]
 };
 const GUIDE_MEDIA = {
   G: { img: _SPRING_IMG.p1, url: _SPRING_BLOG_PIPE + "pipe-01", alt: "후강 전선관 (G)" },
@@ -5064,6 +6055,7 @@ function getActiveAlerts() {
     const manualLow = Boolean(cfg.manualIn && Number(cfg.manualIn) < r.IB);
     if (manualLow) cats.add("manual_in_low");
     if (!r.calcPass || manualLow) cats.add("calc_fail");
+    if (r.wireBlocked || r.failCause === "wire_blocked") cats.add("wire_blocked");
     if (cfg.peUnprot && (cfg.place === "surface_clip" || cfg.place === "ladder_tray") && r.pe && Number(r.pe.std) < 4) cats.add("pe_unprot");
     if (r.conduitRec && ((r.conduitRec.spec && (r.conduitRec.spec.includes("초과") || r.conduitRec.spec.includes("트레이 검토"))) || (cfg.place === "metal_duct" && r.selected && r.conduitRec.fillPct === null))) cats.add("conduit_over");
     if (r.sc && r.sc.enable && !r.sc.thermalPass) cats.add("sc_thermal");
@@ -5116,7 +6108,7 @@ function getActiveAlerts() {
     }
     return true;
   };
-  const filterSafeFixes = (list) => list.filter(f => !f.dry || isFixCfgSafe(f.dry)).slice(0, 3).map(({ label, fix }) => ({ label, fix }));
+  const filterSafeFixes = (list) => list.filter(f => !f.dry || isFixCfgSafe(f.dry)).slice(0, 3).map(({ label, fix, title, isPrimary }) => ({ label, fix, title: title || "", isPrimary: Boolean(isPrimary) }));
 
   const switchToTraySafe = () => {
     clearManualLocks();
@@ -5287,47 +6279,118 @@ function getActiveAlerts() {
   if (LAST_RES && LAST_RES.valid) {
     const manualInTooLow = Boolean(st.manualIn && Number(st.manualIn) < LAST_RES.IB);
     if (manualInTooLow) {
-      alerts.push({
-        type: "err",
-        msg: `수동 지정 차단기(${st.manualIn}A)가 설계전류(${LAST_RES.IB.toFixed(1)}A)보다 작아 정상 운전 중 차단됩니다.`,
+      alerts.push(ruleAlert("W-01", { manualIn: st.manualIn, ib: LAST_RES.IB.toFixed(1) }, {
         fixLabel: "차단기 자동 복원",
         fix: () => { st.manualIn = ""; syncUI(); }
-      });
+      }));
     }
-    if (!LAST_RES.calcPass && !manualInTooLow) {
-      let reason = "";
-      let calcFix = wireAutoOrParFix();
-      if (LAST_RES.selected && LAST_RES.selected.dropReason) {
-        reason = `계산 부적합: ${LAST_RES.selected.dropReason}`;
-      } else if (LAST_RES.failCause === "vdrop_only") {
-        reason = "최대 규격(300㎟)에서도 전압 강하가 허용 한도를 초과합니다. 전선 길이 단축·전단 전압 강하 확인 또는 병렬 포설을 검토하세요.";
-      } else if (LAST_RES.failCause === "breaker_low") {
-        reason = "차단기 정격이 설계전류보다 작아 정상 운전 중 차단됩니다. 차단기 정격 상향 또는 MCCB 전환을 검토하세요.";
-        calcFix = (st.breaker !== "mccb_ks")
-          ? { fixLabel: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; if (Number(document.getElementById("inpScIcu").value) <= 10) document.getElementById("inpScIcu").value = "25"; syncUI(); } }
-          : {};
-      } else if (LAST_RES.failCause === "sc_only") {
-        reason = "최대 규격(300㎟)에서도 단락 열적 내량에 미달합니다. 차단시간·단락전류 확인 또는 병렬 포설을 검토하세요.";
-      } else {
-        reason = "단일 전선 최대 규격(300㎟)을 초과합니다. 병렬 포설·트레이 전환 또는 회로 분할을 검토하세요.";
+    const buildWireAlts = (code) => {
+      const spec = getWireSpec(code);
+      if (!spec || !Array.isArray(spec.alternatives) || !spec.alternatives.length) return [];
+      const sorted = [...spec.alternatives].sort((a, b) => a.priority_order - b.priority_order);
+      const list = [];
+      for (const alt of sorted) {
+        const btnLabel = `${alt.tag} ${alt.label}`;
+        const btnTitle = `${alt.label} · ${alt.trait}${alt.reason ? " — " + alt.reason : ""}`;
+        const isPrimary = alt.priority_order === 1;
+        if (alt.target_cable === code && alt.label.includes("병렬")) {
+          if (!document.getElementById("chkParallel").checked) {
+            list.push({ label: btnLabel, title: btnTitle, isPrimary, dry: dryParallelPatch(2), fix: () => enableParallelN(2) });
+          }
+          continue;
+        }
+        if (alt.target_cable === code && alt.label.includes("회로")) {
+          if (Number(st.cap) >= 0.4) {
+            list.push({ label: btnLabel, title: btnTitle, isPrimary, dry: dryHalveCapPatch(), fix: halveCapSafe });
+          }
+          continue;
+        }
+        const tgtCable = alt.target_cable;
+        const needRoute = Boolean(alt.require_route_change && (st.route === "surface_clip" || st.zone === "ground" || (tgtCable === "HFIX" && st.route === "ladder_tray")));
+        const nextRoute = needRoute ? "wall_conduit" : st.route;
+        const nextZone = needRoute ? "air" : st.zone;
+        const dryPatch = {
+          _uiCable: tgtCable,
+          _uiZone: nextZone,
+          cable: mapCableToEngine(tgtCable),
+          ...(needRoute ? { place: "wall_conduit", conduit: st.conduit || "HI_VE" } : {})
+        };
+        list.push({
+          label: btnLabel,
+          title: btnTitle,
+          isPrimary,
+          dry: dryPatch,
+          fix: () => {
+            clearManualLocks();
+            st.cable = tgtCable;
+            if (needRoute) {
+              st.zone = "air";
+              st.route = "wall_conduit";
+              syncLayoutOptions();
+              renderRoutes();
+            }
+            syncUI();
+            const msg = needRoute
+              ? `✓ ${alt.label} · 전선관 공사로 바꿨습니다`
+              : `✓ ${alt.label}(으)로 바꿨습니다`;
+            _toastTriggered = true;
+            showToast(msg);
+          }
+        });
       }
-      alerts.push({ type: "err", msg: reason, ...calcFix });
+      return filterSafeFixes(list);
+    };
+    const wireDocUrl = (typeof GUIDE_MEDIA !== "undefined" && GUIDE_MEDIA[st.cable] && /^https?:\/\//i.test(GUIDE_MEDIA[st.cable].url || ""))
+      ? GUIDE_MEDIA[st.cable].url : "";
+
+    if (!LAST_RES.calcPass && !manualInTooLow) {
+      if (LAST_RES.wireBlocked || LAST_RES.failCause === "wire_blocked") {
+        const reqSz = LAST_RES.blockedReqSize || (LAST_RES.selected && LAST_RES.selected.size) || "";
+        const abcFixes = buildWireAlts(st.cable);
+        alerts.push(ruleAlert("W-02", null, {
+          msg: getWireAvailMsg(st.cable, reqSz, "blocked"),
+          docUrl: wireDocUrl,
+          isAbc: abcFixes.length > 0,
+          ...(abcFixes.length ? { fixes: abcFixes } : (st.manualSize ? { fixLabel: "전선 자동 복원", fix: () => { st.manualSize = ""; syncUI(); } } : {}))
+        }));
+      } else {
+        let calcFix = wireAutoOrParFix();
+        if (LAST_RES.selected && LAST_RES.selected.dropReason) {
+          alerts.push({ type: "err", msg: `계산 부적합: ${LAST_RES.selected.dropReason}`, ...calcFix });
+        } else if (LAST_RES.failCause === "vdrop_only") {
+          alerts.push(ruleAlert("W-04", null, calcFix));
+        } else if (LAST_RES.failCause === "breaker_low") {
+          calcFix = (st.breaker !== "mccb_ks")
+            ? { fixLabel: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; if (Number(document.getElementById("inpScIcu").value) <= 10) document.getElementById("inpScIcu").value = "25"; syncUI(); } }
+            : {};
+          alerts.push(ruleAlert("W-05", null, calcFix));
+        } else if (LAST_RES.failCause === "sc_only") {
+          alerts.push(ruleAlert("W-06", null, calcFix));
+        } else {
+          alerts.push(ruleAlert("W-07", null, calcFix));
+        }
+      }
+    } else if (LAST_RES.calcPass && LAST_RES.wireOrder) {
+      const ordSz = LAST_RES.orderReqSize || (LAST_RES.selected && LAST_RES.selected.size) || "";
+      const abcFixes = buildWireAlts(st.cable);
+      alerts.push(ruleAlert("W-03", null, {
+        msg: getWireAvailMsg(st.cable, ordSz, "order"),
+        docUrl: wireDocUrl,
+        isAbc: abcFixes.length > 0,
+        ...(abcFixes.length ? { fixes: abcFixes } : {})
+      }));
     }
     if (document.getElementById("chkPeUnprot").checked && (st.route === "surface_clip" || st.route === "ladder_tray") && LAST_RES.pe) {
       if (Number(LAST_RES.pe.std) < 4) {
-        alerts.push({
-          type: "err",
-          msg: `단독노출(비보호) 보호도체(PE)는 최소 4㎟ 이상이어야 합니다. (현재 산출 ${LAST_RES.pe.std}㎟)`,
+        alerts.push(ruleAlert("G-01", { peStd: LAST_RES.pe.std }, {
           fixLabel: "PE노출 해제",
           fix: () => { document.getElementById("chkPeUnprot").checked = false; syncUI(); }
-        });
+        }));
       } else if (LAST_RES.pe.floorRaised) {
-        alerts.push({
-          type: "tip",
-          msg: `단독노출(비보호) 조건으로 보호도체(PE)를 최소 4㎟로 자동 상향 적용했습니다. (표 기준 ${LAST_RES.pe.rawMin}㎟ → ${LAST_RES.pe.std}㎟)`,
+        alerts.push(ruleAlert("G-02", { rawMin: LAST_RES.pe.rawMin, peStd: LAST_RES.pe.std }, {
           fixLabel: "PE노출 해제",
           fix: () => { document.getElementById("chkPeUnprot").checked = false; syncUI(); }
-        });
+        }));
       }
     }
     if (LAST_RES.conduitRec && ((LAST_RES.conduitRec.spec && (LAST_RES.conduitRec.spec.includes("초과") || LAST_RES.conduitRec.spec.includes("트레이 검토"))) || (st.route === "metal_duct" && LAST_RES.selected && LAST_RES.conduitRec.fillPct === null))) {
@@ -5342,11 +6405,9 @@ function getActiveAlerts() {
             ...(st.route !== "metal_duct" && nCktCur > 1 && st.cg === "shared" ? [{ label: "관 분리", fix: () => { clearManualLocks(); st.cg = "separate"; syncUI(); }, dry: { conduitGrouping: "separate" } }] : []),
             ...(Number(st.cap) >= 0.4 ? [{ label: "용량 ½ 분할", fix: halveCapSafe, dry: dryHalveCapPatch() }] : [])
           ];
-      alerts.push({
-        type: "err",
-        msg: st.route === "ground_duct" ? "전선 총단면적이 ELP 최대 관경(200mm)을 초과합니다. 관로를 분리(관당 1회로)하세요." : "전선 총단면적이 선택한 관·덕트의 최대 표준 규격을 초과합니다. 관을 분리하거나 트레이로 전환하세요.",
-        fixes: filterSafeFixes(pipeCands)
-      });
+      alerts.push(ruleAlert("P-01", {
+        pipeOverMsg: st.route === "ground_duct" ? "전선 총단면적이 ELP 최대 관경(200mm)을 초과합니다. 관로를 분리(관당 1회로)하세요." : "전선 총단면적이 선택한 관·덕트의 최대 표준 규격을 초과합니다. 관을 분리하거나 트레이로 전환하세요."
+      }, { fixes: filterSafeFixes(pipeCands) }));
     }
     if (st.route === "wall_conduit" && LAST_RES.conduitRec && LAST_RES.conduitRec.embedCheck && LAST_RES.conduitRec.embedCheck.is36Plus) {
       const emb = LAST_RES.conduitRec.embedCheck;
@@ -5360,32 +6421,20 @@ function getActiveAlerts() {
       if (safeKw != null) {
         embCands.push({ label: `${safeKw}kW로 축소`, fix: () => switchCapKwSafe(safeKw), dry: dryCapKwPatch(safeKw) });
       }
-      alerts.push({
-        type: "check",
-        msg: `산출된 ${LAST_RES.conduitRec.spec}(외경 ${emb.od}mm)는 콘크리트 매입 시 최소 두께 ${emb.minThick}mm 이상이 필요합니다. 얇은 슬래브·벽체라면 관 분리나 트레이를 검토하세요.`,
+      alerts.push(ruleAlert("P-02", { spec: LAST_RES.conduitRec.spec, od: emb.od, minThick: emb.minThick }, {
         fixes: filterSafeFixes(embCands)
-      });
+      }));
     }
     if (LAST_RES.sc && LAST_RES.sc.enable && !LAST_RES.sc.thermalPass) {
-      alerts.push({
-        type: "err",
-        msg: `단락 시 전선 열적 내량(√I²t÷k) 최소 굵기(${LAST_RES.sc.minSize || "-"}㎟)에 미달합니다.`,
-        ...wireAutoOrParFix()
-      });
+      alerts.push(ruleAlert("W-08", { minSize: LAST_RES.sc.minSize || "-" }, wireAutoOrParFix()));
     }
     if (LAST_RES.selected && LAST_RES.selected.condVd === false) {
-      alerts.push({
-        type: "err",
-        msg: `전압 강하(${Number(LAST_RES.selected.totalVdPct || LAST_RES.selected.ePct).toFixed(2)}%)가 허용 한도(${LAST_RES.maxVdrop}%)를 초과합니다.`,
-        ...wireAutoOrParFix()
-      });
+      alerts.push(ruleAlert("W-09", { vdPct: Number(LAST_RES.selected.totalVdPct || LAST_RES.selected.ePct).toFixed(2), maxVdrop: LAST_RES.maxVdrop }, wireAutoOrParFix()));
     }
   }
   if (st.route === "ground_direct") {
     const elpDry = { place: "ground_duct", conduit: "ELP", ...(nCktCur > 1 ? { conduitGrouping: "separate" } : {}) };
-    alerts.push({
-      type: "check",
-      msg: "지중 직접 매설은 깊이(1.0m/0.6m)와 보호 트로프·덮개가 필요합니다.",
+    alerts.push(ruleAlert("P-03", null, {
       fixes: filterSafeFixes([{
         label: "ELP 관로 전환",
         fix: () => {
@@ -5400,7 +6449,7 @@ function getActiveAlerts() {
         },
         dry: elpDry
       }])
-    });
+    }));
   }
 
   const elbOn = (st.sys === "TT") || (st.sys === "TN" && st.rcd !== "0");
@@ -5426,77 +6475,60 @@ function getActiveAlerts() {
   const branchRefA = st.manualIn ? Number(st.manualIn) : ((LAST_RES && LAST_RES.In) ? Number(LAST_RES.In) : estLoadA);
 
   if (st.sys === "IT") {
-    alerts.push({
-      type: "check",
-      msg: "IT 접지는 병원 수술실 등 특수 계통입니다. 절연감시장치(IMD) 필수 및 주 접지선 6㎟ 이상 기준을 확인하세요.",
+    alerts.push(ruleAlert("G-04", null, {
       fixes: filterSafeFixes([
         { label: "TN 접지 변경", fix: () => { st.sys = "TN"; st.rcd = "0"; syncUI(); }, dry: { _keepManual: true, sys: "TN", rcd: 0 } },
         { label: "TT(30mA) 변경", fix: () => { st.sys = "TT"; st.rcd = "30"; syncUI(); }, dry: { _keepManual: true, sys: "TT", rcd: 30 } }
       ])
-    });
+    }));
   }
   if (st.phase === "single3w") {
-    alerts.push({
-      type: "check",
-      msg: "단상 3선은 110/220V 겸용 특수 계통입니다. 실제 현장 배전방식을 확인하세요. (국내 일반 현장은 단상 2선·3상 4선)",
+    alerts.push(ruleAlert("G-05", null, {
       fixes: filterSafeFixes([
         { label: "단상2선 변경", fix: () => switchPhaseSafe("single2w"), dry: dryPhasePatch("single2w") },
         { label: "3상4선 변경", fix: () => switchPhaseSafe("three4w"), dry: dryPhasePatch("three4w") }
       ])
-    });
+    }));
   }
   if (st.phase === "three3w" && (st.load === "light" || (elbOn && st.rcd === "15"))) {
-    alerts.push({
-      type: "check",
-      msg: "3상 3선은 중성선이 없는 380V 계통입니다. 실제 380V 전용 부하인지, 220V 부하(단상 2선·3상 4선)인지 확인하세요.",
+    alerts.push(ruleAlert("G-06", null, {
       fixes: filterSafeFixes([
         { label: "3상4선 변경", fix: () => { switchPhaseSafe("three4w"); setGuide("guide1", GUIDE.phase.three4w); }, dry: dryPhasePatch("three4w") },
         { label: "단상2선 변경", fix: () => { switchPhaseSafe("single2w"); setGuide("guide1", GUIDE.phase.single2w); }, dry: dryPhasePatch("single2w") }
       ])
-    });
+    }));
   }
   if (st.phase === "single2w" && estKw > 15) {
-    alerts.push({
-      type: "tip",
-      msg: `단상 2선(220V)에 대용량(${estKw.toFixed(1)}kW) 부하는 전류가 매우 큽니다. 가능하면 3상 4선 배전 검토를 권장합니다.`,
+    alerts.push(ruleAlert("G-07", { estKw: estKw.toFixed(1) }, {
       fixes: filterSafeFixes([
         { label: "3상 4선 변경", fix: () => switchPhaseSafe("three4w"), dry: dryPhasePatch("three4w") },
         { label: "15kW로 조정", fix: () => switchCapKwSafe(15), dry: dryCapKwPatch(15) }
       ])
-    });
+    }));
   }
   if (st.supply === "LV" && estKw >= 75) {
-    alerts.push({
-      type: "check",
-      msg: "75kW 이상 부하는 건물 전체 수전설비(고압수전 여부)와 한전 공급 조건을 확인하세요.",
+    alerts.push(ruleAlert("G-08", null, {
       fixes: filterSafeFixes([
         { label: "고압수전 변경", fix: () => { clearManualLocks(); st.supply = "HV"; syncUI(); }, dry: { supply: "HV" } },
         { label: "70kW로 축소", fix: () => switchCapKwSafe(70), dry: dryCapKwPatch(70) }
       ])
-    });
+    }));
   }
   if (st.sys === "TT") {
     const ttLim = { "15": 3333, "30": 1666, "50": 1000, "100": 500, "300": 166, "500": 100 }[String(st.rcd)] || 1666;
-    alerts.push({
-      type: "tip",
-      msg: `TT 접지는 누전 ${st.rcd}mA 기준 접지저항 Ra ≤ ${ttLim}Ω(Ra×IΔn ≤ 50V, 현장 100Ω 이하 권장)을 확보해야 합니다.`
-    });
+    alerts.push(ruleAlert("G-09", { rcd: st.rcd, ttLim }));
   }
   if (st.sys === "TT" && Number(st.rcd) > 30) {
     if (branchRefA <= 32 && Number(st.rcd) >= 300) {
-      alerts.push({
-        type: "check",
-        msg: `TT 접지 소형 분기회로(32A 이하)에 ${st.rcd}mA는 일반 콘센트·옥외 이동기기일 경우 감전 보호 기준(30mA 이하)에 부적합합니다. 콘센트·욕실 회로 여부를 확인하세요.`,
+      alerts.push(ruleAlert("G-10", { rcd: st.rcd }, {
         fixLabel: "30mA 변경",
         fix: () => { st.rcd = "30"; syncUI(); }
-      });
+      }));
     } else if (effBrkA < 100) {
-      alerts.push({
-        type: "tip",
-        msg: "TT 계통 일반 회로는 30mA 누전차단기를 권장합니다.",
+      alerts.push(ruleAlert("G-11", null, {
         fixLabel: "30mA 변경",
         fix: () => { st.rcd = "30"; syncUI(); }
-      });
+      }));
     }
   }
   if (st.breaker === "mcb" && effBrkA > 63) {
@@ -5512,101 +6544,79 @@ function getActiveAlerts() {
           fix: () => { st.breaker = "mccb_ks"; if (Number(document.getElementById("inpScIcu").value) <= 10) document.getElementById("inpScIcu").value = "25"; enableParallelN(2); },
           dry: { ...mccbDry, ...dryParallelPatch(2) }
         }]);
-    alerts.push({
-      type: "check",
-      msg: "63A를 넘는 대용량 회로는 소형 MCB 대신 배선용차단기(MCCB)를 사용합니다.",
-      fixes: mccbFixes
-    });
+    alerts.push(ruleAlert("B-01", null, { fixes: mccbFixes }));
   }
   if (st.breaker === "mcb" && elbOn && Number(st.rcd) >= 300) {
-    alerts.push({
-      type: "check",
-      msg: "소형 MCB(RCBO)는 보통 15mA·30mA(일부 100mA) 규격입니다. 300~500mA는 MCCB형 누전차단기를 사용하세요.",
+    alerts.push(ruleAlert("B-02", null, {
       fixes: filterSafeFixes([
         { label: "30mA 변경", fix: () => { st.rcd = "30"; syncUI(); }, dry: { _keepManual: true, rcd: 30 } },
         { label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; syncUI(); }, dry: { breakerType: "mccb_ks" } }
       ])
-    });
+    }));
   }
   if (motorOn && st.breaker === "mcb" && ((st.motorMode === "dol" && st.dolDuty === "heavy") || st.motorMode === "yd")) {
     const nxtIcu = Number(document.getElementById("inpScIcu").value) <= 10 ? 25 : Number(document.getElementById("inpScIcu").value);
-    alerts.push({
-      type: "check",
-      msg: "중부하(10초)·Y-Δ 모터 기동은 소형 MCB 대신 배선용차단기(MCCB)와 EOCR 조합을 사용합니다.",
+    alerts.push(ruleAlert("B-03", null, {
       fixes: filterSafeFixes([{
         label: "MCCB(KS) 변경",
         fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; if (Number(document.getElementById("inpScIcu").value) <= 10) document.getElementById("inpScIcu").value = "25"; syncUI(); },
         dry: { breakerType: "mccb_ks", scIcu: nxtIcu }
       }])
-    });
+    }));
   }
   if (motorOn && st.motorMode === "dol" && st.breaker === "mcb" && st.curve === "B") {
-    alerts.push({
-      type: "err",
-      msg: "모터 직입 기동 시 B형 MCB(3~5배)는 켜자마자 바로 떨어집니다. C형·D형 또는 MCCB를 사용하세요.",
+    alerts.push(ruleAlert("B-04", null, {
       fixes: filterSafeFixes([
         { label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; syncUI(); }, dry: { breakerType: "mccb_ks" } },
         { label: "D형 변경", fix: () => { clearManualLocks(); st.curve = "D"; syncUI(); }, dry: { mcbCurve: "D" } },
         { label: "C형 변경", fix: () => { clearManualLocks(); st.curve = "C"; syncUI(); }, dry: { mcbCurve: "C" } }
       ])
-    });
+    }));
   }
   if (motorOn && st.motorMode === "vfd" && st.breaker === "mcb" && st.curve === "B") {
-    alerts.push({
-      type: "check",
-      msg: "인버터(VFD)는 전원 투입 시 콘덴서 충전 돌입전류로 B형 MCB가 오동작할 수 있습니다. C형 이상을 권장합니다.",
+    alerts.push(ruleAlert("B-05", null, {
       fixes: filterSafeFixes([
         { label: "C형 변경", fix: () => { clearManualLocks(); st.curve = "C"; syncUI(); }, dry: { mcbCurve: "C" } },
         { label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; syncUI(); }, dry: { breakerType: "mccb_ks" } }
       ])
-    });
+    }));
   }
   if ((st.load === "light" || st.load === "ctrl") && st.breaker === "mcb" && st.curve === "D") {
-    alerts.push({
-      type: "tip",
-      msg: "조명·제어 회로에 D형(10~20배)은 순시 차단이 둔감합니다. C형(표준) 또는 B형을 권장합니다.",
+    alerts.push(ruleAlert("B-06", null, {
       fixes: filterSafeFixes([
         { label: "C형 변경", fix: () => { clearManualLocks(); st.curve = "C"; syncUI(); }, dry: { mcbCurve: "C" } },
         { label: "B형 변경", fix: () => { clearManualLocks(); st.curve = "B"; syncUI(); }, dry: { mcbCurve: "B" } }
       ])
-    });
+    }));
   }
   if (!is3p && motorOn && estKw > 3.7) {
-    alerts.push({
-      type: "check",
-      msg: `3.7kW(5마력) 초과 단상 모터(${estKw.toFixed(1)}kW)는 드뭅니다. 일반적으로 3상 전동기를 사용합니다.`,
+    alerts.push(ruleAlert("B-07", { estKw: estKw.toFixed(1) }, {
       fixes: filterSafeFixes([
         { label: "3상4선 변경", fix: () => switchPhaseSafe("three4w"), dry: dryPhasePatch("three4w") },
         { label: "3상3선 변경", fix: () => switchPhaseSafe("three3w"), dry: dryPhasePatch("three3w") },
         { label: "3.7kW로 축소", fix: () => switchCapKwSafe(3.7), dry: dryCapKwPatch(3.7) }
       ])
-    });
+    }));
   }
   if (st.phase === "three4w" && elbOn && st.rcd === "15") {
-    alerts.push({
-      type: "check",
-      msg: "누전 15mA는 단상 220V 욕실·물기 구역 콘센트 전용입니다. 단상 2선으로 바꾸거나 30mA 이상을 선택하세요.",
+    alerts.push(ruleAlert("G-12", null, {
       fixes: filterSafeFixes([
         { label: "30mA 변경", fix: () => { st.rcd = "30"; syncUI(); }, dry: { _keepManual: true, rcd: 30 } },
         { label: "단상2선 변경", fix: () => switchPhaseSafe("single2w"), dry: dryPhasePatch("single2w") }
       ])
-    });
+    }));
   }
   if (motorOn && st.motorMode === "yd" && estKw > 0 && estKw <= 5.5) {
-    alerts.push({
-      type: "tip",
-      msg: "5.5kW 이하 소형 모터는 보통 직입 기동(DOL)을 사용합니다.",
+    alerts.push(ruleAlert("B-08", null, {
       fixes: filterSafeFixes([{
         label: "직입 변경",
         fix: () => { clearManualLocks(); st.motorMode = "dol"; syncUI(); },
         dry: { _uiMotorMode: "dol", ydBranch: false, startSec: st.dolDuty === "heavy" ? 10 : 3, beta: st.dolDuty === "heavy" ? 7.0 : 6.0, delta: st.dolDuty === "heavy" ? 3.5 : 4.5 }
       }])
-    });
+    }));
   }
   if (motorOn && st.motorMode === "dol" && estKw > 15) {
-    alerts.push({
-      type: "tip",
-      msg: "15kW 초과 대형 모터의 직입 기동은 시동 충격·전압 강하가 큽니다. Y-Δ 또는 인버터를 검토하세요.",
+    alerts.push(ruleAlert("B-09", null, {
       fixes: filterSafeFixes([
         ...(is3p ? [{
           label: "Y-Δ 기동 변경",
@@ -5619,49 +6629,41 @@ function getActiveAlerts() {
           dry: { _uiMotorMode: "vfd", ydBranch: false, startSec: 0, beta: 0, delta: 0 }
         }
       ])
-    });
+    }));
   }
   if (elbOn && st.rcd === "15" && st.phase !== "three4w" && (branchRefA > 30 || motorOn || st.zone === "ug" || st.route === "ladder_tray")) {
-    alerts.push({
-      type: "check",
-      msg: st.sys === "TT" ? "누전 15mA는 욕실 등 소형 콘센트 전용입니다. 대용량·모터·트레이·지중 회로는 30mA 이상을 권장합니다." : "누전 15mA는 욕실 등 소형 콘센트 전용입니다. 대용량·모터·트레이·지중 회로는 30mA 이상 또는 누전 없음을 권장합니다.",
+    alerts.push(ruleAlert("G-13", { tnSuffix: st.sys === "TT" ? "" : " 또는 누전 없음" }, {
       fixes: filterSafeFixes([
         { label: "30mA 변경", fix: () => { st.rcd = "30"; syncUI(); }, dry: { _keepManual: true, rcd: 30 } },
         ...(st.sys === "TN" ? [{ label: "누전 해제", fix: () => { st.rcd = "0"; syncUI(); }, dry: { _keepManual: true, rcd: 0 } }] : [])
       ])
-    });
+    }));
   }
   if (st.sys === "TN" && branchRefA <= 32 && Number(st.rcd) >= 300) {
-    alerts.push({
-      type: "tip",
-      msg: `누전 ${st.rcd}mA는 대용량 간선·메인 분전반 화재 보호용입니다. 소형 분기회로(콘센트·욕실·옥외)는 30mA 이하 누전차단기를 사용하세요.`,
+    alerts.push(ruleAlert("G-14", { rcd: st.rcd }, {
       fixLabel: "30mA 변경",
       fix: () => { st.rcd = "30"; syncUI(); }
-    });
+    }));
   }
   if (elbOn && motorOn && st.motorMode === "vfd") {
-    alerts.push({ type: "check", msg: "인버터(VFD) 회로는 고주파 누설전류로 오동작할 수 있으니 고주파 대응형(인버터용) 누전차단기를 사용하세요." });
+    alerts.push(ruleAlert("G-15"));
   }
   if (elbOn && (st.cable === "TFR8_MULTI" || st.cable === "NFR8_MULTI" || st.cable === "TFR3_MULTI" || st.cable === "NFR3_MULTI")) {
-    alerts.push({
-      type: "check",
-      msg: "내화 케이블(소방·비상전원)에 누전차단기를 달면 화재 시 전원이 끊길 수 있으므로 누전경보기(ELD) 적용을 확인하세요.",
+    alerts.push(ruleAlert("G-16", null, {
       fixes: filterSafeFixes([
         ...(st.sys === "TN" ? [{ label: "누전 해제(ELD)", fix: () => { st.rcd = "0"; syncUI(); }, dry: { _keepManual: true, rcd: 0 } }] : []),
         { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
       ])
-    });
+    }));
   }
   if (elbOn && effBrkA >= 100 && Number(st.rcd) === 30) {
-    alerts.push({
-      type: "check",
-      msg: st.sys === "TT" ? "100A 이상 대용량 회로에 30mA 누전차단기는 오동작 우려가 있습니다. 100mA 이상으로 변경을 검토하세요." : "100A 이상 대용량 회로에 30mA 누전차단기는 오동작 우려가 있습니다. 100mA 이상 또는 누전 해제를 검토하세요.",
+    alerts.push(ruleAlert("G-17", { tnSuffix: st.sys === "TT" ? "으로 변경을" : " 또는 누전 해제를" }, {
       fixes: filterSafeFixes([
         { label: "100mA 변경", fix: () => { st.rcd = "100"; syncUI(); }, dry: { _keepManual: true, rcd: 100 } },
         { label: "300mA 변경", fix: () => { st.rcd = "300"; syncUI(); }, dry: { _keepManual: true, rcd: 300 } },
         ...(st.sys === "TN" ? [{ label: "누전 해제", fix: () => { st.rcd = "0"; syncUI(); }, dry: { _keepManual: true, rcd: 0 } }] : [])
       ])
-    });
+    }));
   }
   if (scOn) {
     const icuVal = Number(document.getElementById("inpScIcu").value) || 0;
@@ -5674,15 +6676,10 @@ function getActiveAlerts() {
     if (estIsc > icuVal && icuVal > 0) {
       const nextIcu = stdIcus.find(x => x >= estIsc);
       if (!nextIcu) {
-        alerts.push({
-          type: "err",
-          msg: `예상 단락전류(약 ${estIsc.toFixed(1)}kA)가 표준 단일 차단기 한계(150kA)를 초과합니다. 변압기 용량·%Z 또는 상위 차단기 협조를 확인하세요.`
-        });
+        alerts.push(ruleAlert("B-10", { estIsc: estIsc.toFixed(1) }));
       } else {
         const needMccb = st.breaker === "mcb" && nextIcu > 15;
-        alerts.push({
-          type: "err",
-          msg: `예상 단락전류(약 ${estIsc.toFixed(1)}kA)가 차단용량(${icuVal}kA)보다 커서 단락 시 부적합합니다.`,
+        alerts.push(ruleAlert("B-11", { estIsc: estIsc.toFixed(1), icuVal }, {
           fixes: filterSafeFixes([{
             label: needMccb ? `MCCB(KS) ${nextIcu}kA` : `${nextIcu}kA 상향`,
             fix: () => {
@@ -5693,92 +6690,62 @@ function getActiveAlerts() {
             },
             dry: { ...(needMccb ? { breakerType: "mccb_ks" } : {}), scIcu: nextIcu }
           }])
-        });
+        }));
       }
     }
     if (st.breaker === "mcb" && icuVal < 4.5) {
-      alerts.push({
-        type: "err",
-        msg: "MCB 차단용량이 4.5kA 미만으로 시판 표준 규격(보통 6~10kA)보다 낮습니다.",
+      alerts.push(ruleAlert("B-12", null, {
         fixes: filterSafeFixes([
           { label: "6kA 변경", fix: () => { document.getElementById("inpScIcu").value = "6"; syncUI(); }, dry: { _keepManual: true, scIcu: 6 } },
           { label: "10kA 변경", fix: () => { document.getElementById("inpScIcu").value = "10"; syncUI(); }, dry: { _keepManual: true, scIcu: 10 } }
         ])
-      });
+      }));
     } else if (st.breaker === "mcb" && icuVal > 15) {
-      alerts.push({
-        type: "check",
-        msg: "일반 소형 MCB의 차단용량은 보통 6~10kA급입니다. 차단용량(kA)을 확인하세요.",
+      alerts.push(ruleAlert("B-13", null, {
         fixes: filterSafeFixes([
           ...(estIsc <= 10 ? [{ label: "10kA 변경", fix: () => { document.getElementById("inpScIcu").value = "10"; syncUI(); }, dry: { _keepManual: true, scIcu: 10 } }] : []),
           { label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; syncUI(); }, dry: { breakerType: "mccb_ks" } }
         ])
-      });
+      }));
     } else if (icuVal > 150) {
-      alerts.push({ type: "check", msg: "차단용량이 표준 목록(최대 150kA)을 초과합니다. 실제 차단기 정격을 확인하세요." });
+      alerts.push(ruleAlert("B-14"));
     } else if (icuVal < 6 && st.breaker !== "mcb") {
-      alerts.push({ type: "check", msg: "차단용량이 6 kA 미만입니다. 실제 차단기 표준 규격(Icu)을 확인하세요." });
+      alerts.push(ruleAlert("B-15"));
     }
     const scTimeFixes = filterSafeFixes([
       { label: "0.1초 변경", fix: () => { clearManualLocks(); document.getElementById("inpScTime").value = "0.1"; syncUI(); }, dry: { scTime: 0.1 } },
       { label: "0.02초 변경", fix: () => { clearManualLocks(); document.getElementById("inpScTime").value = "0.02"; syncUI(); }, dry: { scTime: 0.02 } }
     ]);
     if (!elbOn && branchRefA <= 32 && st.sys === "TN" && scTimeVal > 0.4) {
-      alerts.push({
-        type: "err",
-        msg: "32A 이하 분기회로는 TN 접지 기준 0.4초 이내 차단이 필요합니다. 실제 차단기 동작특성을 확인하세요.",
-        fixes: scTimeFixes
-      });
+      alerts.push(ruleAlert("B-16", null, { fixes: scTimeFixes }));
     } else if (!elbOn && branchRefA > 32 && st.sys === "TN" && scTimeVal > 5.0) {
-      alerts.push({
-        type: "err",
-        msg: "TN 간선은 감전보호 기준 5.0초 이내 차단이 필요합니다. 실제 차단기 동작특성을 확인하세요.",
-        fixes: scTimeFixes
-      });
+      alerts.push(ruleAlert("B-17", null, { fixes: scTimeFixes }));
     } else if (branchRefA > 32 && st.sys === "TN" && scTimeVal > 0.5) {
-      alerts.push({
-        type: "check",
-        msg: "감전보호 기준(TN 간선 5.0초 이하)과 별개로, 합선 시 전선이 열에 버티는 시간은 0.5초를 넘으면 전선이 과도하게 굵어집니다. 실제 차단기 동작시간을 확인하세요. (일반 MCCB 0.02~0.1초)",
-        fixes: scTimeFixes
-      });
+      alerts.push(ruleAlert("B-18", null, { fixes: scTimeFixes }));
     } else if (elbOn && scTimeVal > 0.5) {
-      alerts.push({
-        type: "check",
-        msg: "지락 차단은 누전차단기(ELB)가 담당합니다. 다만 합선 시 전선 열적 내량 검토용 차단시간이 0.5초를 넘으면 전선이 과도하게 굵어질 수 있으니 확인하세요.",
-        fixes: scTimeFixes
-      });
+      alerts.push(ruleAlert("B-19", null, { fixes: scTimeFixes }));
     }
     if (st.scMode === "tr" && typeof getStdTrZ === "function" && trZ < getStdTrZ(trKva)) {
       const stdZ = getStdTrZ(trKva);
-      alerts.push({
-        type: "check",
-        msg: `입력한 변압기 %Z(${trZ}%)가 KS C IEC 60076-5 표준 최소 기준(${stdZ}%)보다 낮아 단락전류가 과대 계산됩니다. 변압기 명판을 확인하세요.`,
+      alerts.push(ruleAlert("B-20", { trZ, stdZ }, {
         fixes: filterSafeFixes([{
           label: `표준 ${stdZ}% 적용`,
           fix: () => { clearManualLocks(); trZManual = false; document.getElementById("inpTrZ").value = String(stdZ); syncUI(); },
           dry: { trZ: stdZ }
         }])
-      });
+      }));
     }
     if (st.supply === "LV" && st.scMode === "tr") {
-      alerts.push({
-        type: "check",
-        msg: "저압수전·말단 회로는 변압기 직하보다 단락전류가 작을 수 있으므로, 확인된 단락전류가 있다면 직접입력을 사용하세요."
-      });
+      alerts.push(ruleAlert("B-21"));
     } else if (!is3p && st.scMode === "tr") {
-      alerts.push({
-        type: "check",
-        msg: "단상 220V 변압기 직하 기준(같은 kVA에서는 3상 380V보다 단락전류가 큼)으로 계산했습니다. 말단 분기회로는 직접입력을 사용하세요."
-      });
+      alerts.push(ruleAlert("B-22"));
     }
   }
   if (peOn && (st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "ground_duct" || st.route === "metal_duct")) {
-    alerts.push({
-      type: "check",
-      msg: "배관이나 금속덕트 안에 함께 넣는 접지선은 단독노출이 아닙니다. 접지선만 밖으로 노출될 때만 켜세요.",
+    alerts.push(ruleAlert("G-03", null, {
       fixLabel: "단독노출 해제",
       fix: () => { document.getElementById("chkPeUnprot").checked = false; syncUI(); }
-    });
+    }));
   }
   const tempVal = Number(st.temp) || 40;
   const lenVal = Number(st.len) || 0;
@@ -5789,23 +6756,17 @@ function getActiveAlerts() {
   const parChecked = document.getElementById("chkParallel").checked;
 
   if (st.zone === "air" && pvc70Set.has(st.cable) && tempVal >= 65) {
-    alerts.push({
-      type: "err",
-      msg: "65℃ 고온 구역은 PVC 70℃ 전선을 사용할 수 없습니다. XLPE 90℃ 케이블(F-CV 등)로 변경하세요.",
+    alerts.push(ruleAlert("P-04", null, {
       fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
-    });
+    }));
   } else if (st.zone === "air" && pvc70Set.has(st.cable) && tempVal === 60) {
-    alerts.push({
-      type: "tip",
-      msg: "60℃ 고온 구역은 PVC 70℃ 전선의 허용전류가 크게 줄어듭니다. XLPE 90℃ 케이블(F-CV 등)을 권장합니다.",
+    alerts.push(ruleAlert("P-05", null, {
       fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
-    });
+    }));
   } else if (st.zone === "ug" && pvc70Set.has(st.cable) && tempVal >= 50) {
-    alerts.push({
-      type: "tip",
-      msg: "지중 50℃ 고온 조건은 PVC 70℃ 케이블의 허용전류가 크게 줄어듭니다. XLPE 90℃ 케이블(F-CV 등)을 권장합니다.",
+    alerts.push(ruleAlert("P-06", null, {
       fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
-    });
+    }));
   }
   const cdCands = (tempVal >= 60 || document.getElementById("chkCeil").checked)
     ? [
@@ -5818,149 +6779,108 @@ function getActiveAlerts() {
         { label: "C관 변경", fix: () => { clearManualLocks(); st.conduit = "C"; syncUI(); }, dry: { conduit: "C" } }
       ];
   if (st.route === "insulated_wall" && st.conduit === "CD") {
-    alerts.push({
-      type: "err",
-      msg: "비난연 CD관은 콘크리트 매입 전용입니다. 단열재 속에는 난연 CD관(PF) 또는 금속관을 사용하세요.",
-      fixes: filterSafeFixes(cdCands)
-    });
+    alerts.push(ruleAlert("P-07", null, { fixes: filterSafeFixes(cdCands) }));
   } else if (st.route === "wall_conduit" && st.conduit === "CD") {
-    alerts.push({
-      type: "check",
-      msg: "비난연 CD관은 콘크리트 직접 매입 전용입니다. 벽·천장 노출 구간이라면 난연 CD관(PF)이나 금속관을 사용하세요.",
-      fixes: filterSafeFixes(cdCands)
-    });
+    alerts.push(ruleAlert("P-08", null, { fixes: filterSafeFixes(cdCands) }));
   }
   if (st.zone === "air" && tempVal >= 60 && (st.route === "wall_conduit" || st.route === "insulated_wall") && (st.conduit === "HI_VE" || st.conduit === "CD" || st.conduit === "PF")) {
-    alerts.push({
+    alerts.push(ruleAlert("P-09", { tempVal }, {
       type: tempVal >= 65 ? "err" : "check",
-      msg: `${tempVal}℃ 고온 구역은 합성수지관(HI-VE·CD·PF)이 열변형될 수 있습니다. 금속관(G·C·E관)을 사용하세요.`,
       fixes: filterSafeFixes([
         { label: "C관 변경", fix: () => { clearManualLocks(); st.conduit = "C"; syncUI(); }, dry: { conduit: "C" } },
         { label: "G관 변경", fix: () => { clearManualLocks(); st.conduit = "G"; syncUI(); }, dry: { conduit: "G" } },
         { label: "E관 변경", fix: () => { clearManualLocks(); st.conduit = "E"; syncUI(); }, dry: { conduit: "E" } }
       ])
-    });
+    }));
   }
   if (upVdVal >= vdLim) {
-    alerts.push({
-      type: "err",
-      msg: `전단 전압 강하(${upVdVal}%)가 전체 허용 한도(${vdLim}%) 이상이어서 이 회로의 잔여 여유가 없습니다. 앞단 간선 전압 강하 값과 목표치 오입력 여부를 확인하세요.`
-    });
+    alerts.push(ruleAlert("P-10", { upVdVal, vdLim }));
   } else if (upVdVal >= vdLim * 0.6) {
-    alerts.push({
-      type: "check",
-      msg: `전단 전압 강하(${upVdVal}%)가 큽니다. 목표치가 아니라 앞단 간선에서 이미 떨어진 %인지 확인하세요.`
-    });
+    alerts.push(ruleAlert("P-11", { upVdVal }));
   }
   if (st.cable === "KIV") {
-    alerts.push({
-      type: "check",
-      msg: "KIV는 배전반·기기 내부 배선 전용입니다. 건축 옥내배선은 HFIX 또는 F-CV를 사용하세요.",
+    alerts.push(ruleAlert("P-12", null, {
       fixes: filterSafeFixes([
         { label: "HFIX 변경", fix: () => { clearManualLocks(); st.cable = "HFIX"; syncUI(); }, dry: { _uiCable: "HFIX", cable: mapCableToEngine("HFIX") } },
         { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
       ])
-    });
+    }));
   }
   if (st.cable === "PVC_WIRE") {
-    alerts.push({
-      type: "tip",
-      msg: "IV(비닐절연전선)는 구형 규격입니다. 국내 일반 옥내배선 표준은 저독성 난연 HFIX입니다.",
+    alerts.push(ruleAlert("P-13", null, {
       fixes: filterSafeFixes([{ label: "HFIX 변경", fix: () => { clearManualLocks(); st.cable = "HFIX"; syncUI(); }, dry: { _uiCable: "HFIX", cable: mapCableToEngine("HFIX") } }])
-    });
+    }));
   }
   if ((st.cable === "VCT_MULTI" || st.cable === "PNCT_MULTI") && (st.route === "surface_clip" || st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "metal_duct")) {
-    alerts.push({
-      type: "check",
-      msg: "VCT·PNCT는 이동용 캡타이어케이블입니다. 건물 고정 배선은 F-CV 또는 HFIX를 권장합니다.",
+    alerts.push(ruleAlert("P-14", null, {
       fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
-    });
+    }));
   }
   if ((st.load === "power" || st.load === "light") && ctrlCabSet.has(st.cable)) {
-    alerts.push({
-      type: "check",
-      msg: "제어용 케이블이 선택되었습니다. 일반 전력·동력 회로는 F-CV 등 전력용 케이블을 사용하세요.",
+    alerts.push(ruleAlert("P-15", null, {
       fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
-    });
+    }));
   }
   if (st.bundle === "multi" && nCktCur >= 6 && (st.route === "wall_conduit" || st.route === "insulated_wall") && st.cg === "shared") {
-    alerts.push({
-      type: "tip",
-      msg: "1관 6회로 이상 합입은 관 분리 또는 트레이를 권장합니다. (분전반 전체 개수가 아니라 이 관 하나에 들어가는 회로 수 기준)",
+    alerts.push(ruleAlert("P-16", null, {
       fixes: filterSafeFixes([
         { label: "관당 1회로 분리", fix: () => { clearManualLocks(); st.cg = "separate"; syncUI(); }, dry: { conduitGrouping: "separate" } },
         ...(st.zone === "air" ? [{ label: "트레이 전환", fix: switchToTraySafe, dry: dryTrayPatch() }] : [])
       ])
-    });
+    }));
   }
   if (st.route === "ladder_tray" && (st.cable === "FCV_SINGLE" || st.cable === "HFCO_SINGLE") && (!LAST_RES || !LAST_RES.selected || LAST_RES.selected.size < 25 || LAST_RES.selected.baseA == null)) {
     const multiKey = st.cable === "HFCO_SINGLE" ? "HFCO_MULTI" : "FCV_MULTI";
     const multiLbl = st.cable === "HFCO_SINGLE" ? "HFCO 다심 변경" : "F-CV 다심 변경";
-    alerts.push({
-      type: "err",
-      msg: "KEC핸드북 표 230-1-2-11(공사방법 F · 25㎟~) 기준상 케이블 트레이 단심 케이블은 25㎟ 이상부터 적용됩니다. 다심 난연 케이블로 변경하거나 25㎟ 이상으로 상향하세요.",
+    alerts.push(ruleAlert("P-17", null, {
       fixes: filterSafeFixes([
         { label: multiLbl, fix: () => { clearManualLocks(); st.cable = multiKey; syncUI(); }, dry: { _uiCable: multiKey, cable: mapCableToEngine(multiKey) } },
         { label: "25㎟ 상향", fix: () => { st.manualSize = "25"; syncUI(); }, dry: { _keepManual: true, manualSize: 25 } }
       ])
-    });
+    }));
   }
   if (st.route === "metal_duct" && nCktCur >= 15) {
-    alerts.push({
-      type: "tip",
-      msg: "금속덕트 15회로 이상 과밀 포설은 채움률(20%) 초과 및 발열 우려가 큽니다. 덕트 분리 또는 트레이 전환을 검토하세요.",
+    alerts.push(ruleAlert("P-18", null, {
       fixes: filterSafeFixes([{ label: "트레이 전환", fix: switchToTraySafe, dry: dryTrayPatch() }])
-    });
+    }));
   }
   if (parChecked && branchRefA < 100) {
-    alerts.push({
-      type: "tip",
-      msg: "병렬 포설은 보통 100A 이상 대형 간선에서 사용합니다. 소형 회로는 전류 불균형 우려로 단독 포설을 권장합니다.",
+    alerts.push(ruleAlert("P-19", null, {
       fixes: filterSafeFixes([{ label: "병렬 해제", fix: () => { clearManualLocks(); document.getElementById("chkParallel").checked = false; syncUI(); }, dry: { parallel: 1, circuits: nCktCur } }])
-    });
+    }));
   }
   if ((st.route === "wall_conduit" || st.route === "insulated_wall") && st.conduit === "FLEX1" && lenVal > 4) {
-    alerts.push({
-      type: "check",
-      msg: `1종 후렉시블(FLEX1)이 4m를 초과(${lenVal}m)하면 전 길이에 2.5㎟ 이상 나연동선 삽입이 필요합니다. 장거리 구간은 C관·2종 가요관을 권장합니다.`,
+    alerts.push(ruleAlert("P-20", { lenVal }, {
       fixes: filterSafeFixes([
         { label: "C관 변경", fix: () => { clearManualLocks(); st.conduit = "C"; syncUI(); }, dry: { conduit: "C" } },
         { label: "E관 변경", fix: () => { clearManualLocks(); st.conduit = "E"; syncUI(); }, dry: { conduit: "E" } },
         { label: "2종 가요관 변경", fix: () => { clearManualLocks(); st.conduit = "FLEX2"; syncUI(); }, dry: { conduit: "FLEX2" } }
       ])
-    });
+    }));
   }
   if (is3p && st.cable === "VVF_MULTI") {
-    alerts.push({
-      type: "check",
-      msg: "VVF(로맥스)는 단상 220V 주택용 평형 케이블입니다. 3상 배선은 F-CV 등 3상용 케이블을 사용하세요.",
+    alerts.push(ruleAlert("P-21", null, {
       fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
-    });
+    }));
   }
   if ((st.route === "wall_conduit" || st.route === "insulated_wall") && st.cable === "VVF_MULTI" && (st.conduit === "G" || st.conduit === "C" || st.conduit === "E" || st.conduit === "FLEX1" || st.conduit === "FLEX2")) {
-    alerts.push({
-      type: "check",
-      msg: "VVF(로맥스)는 납작한 평형 케이블로 금속관·후렉시블 입선 시 비틀림·걸림이 심해 실무 시공에 적합하지 않습니다. 배관 공사는 HFIX 또는 F-CV를 권장합니다.",
+    alerts.push(ruleAlert("P-22", null, {
       fixes: filterSafeFixes([
         { label: "HFIX 변경", fix: () => { clearManualLocks(); st.cable = "HFIX"; syncUI(); }, dry: { _uiCable: "HFIX", cable: mapCableToEngine("HFIX") } },
         { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
       ])
-    });
+    }));
   }
   if (st.route === "ground_direct" && (ctrlCabSet.has(st.cable) || st.cable === "VV_MULTI" || st.cable === "FVV_MULTI")) {
-    alerts.push({
-      type: "check",
-      msg: "지중 직접 매설은 수분과 기계적 외상 위험이 큽니다. 제어·PVC 케이블은 ELP 관로 포설로 전환하거나 XLPE 90℃(F-CV·CV) 케이블을 권장합니다.",
+    alerts.push(ruleAlert("P-23", null, {
       fixes: filterSafeFixes([
         { label: "ELP관 전환", fix: () => { clearManualLocks(); st.route = "ground_duct"; st.conduit = "ELP"; if (nCktCur > 1) st.cg = "separate"; syncLayoutOptions(); syncUI(); }, dry: { place: "ground_duct", conduit: "ELP", ...(nCktCur > 1 ? { conduitGrouping: "separate" } : {}) } },
         { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
       ])
-    });
+    }));
   }
   if (motorOn && st.motorMode === "dol" && lenVal > 100) {
-    alerts.push({
-      type: "tip",
-      msg: `직입 기동(DOL)은 시동 전류가 커서 ${lenVal}m 장거리에서는 기동 전압 강하로 시동 불량 우려가 있습니다. Y-Δ 또는 인버터를 검토하세요.`,
+    alerts.push(ruleAlert("P-24", { lenVal }, {
       fixes: filterSafeFixes([
         ...(is3p ? [{
           label: "Y-Δ 기동 변경",
@@ -5973,41 +6893,29 @@ function getActiveAlerts() {
           dry: { _uiMotorMode: "vfd", ydBranch: false, startSec: 0, beta: 0, delta: 0 }
         }
       ])
-    });
+    }));
   }
   if (motorOn && st.motorMode === "vfd" && lenVal > 100) {
-    alerts.push({
-      type: "tip",
-      msg: `인버터(VFD) 출력측 ${lenVal}m 이상 장거리 배선은 고주파 서지·누설전류 우려가 있으므로 출력 리액터(필터) 설치를 확인하세요.`
-    });
+    alerts.push(ruleAlert("P-25", { lenVal }));
   }
   if (lenVal > 300) {
-    alerts.push({
-      type: "tip",
-      msg: `전선 길이(${lenVal}m)가 매우 깁니다. 왕복 길이나 mm 단위가 아닌 편도 전선 길이(m)인지 확인하세요.`
-    });
+    alerts.push(ruleAlert("P-26", { lenVal }));
   }
   if (st.zone === "ug" && st.soil === "wet") {
-    alerts.push({
-      type: "check",
-      msg: "토양 '습윤'은 연중 물기가 유지되는 특수 지반용입니다. 일반 현장은 과소 설계 방지를 위해 '보통' 기준을 권장합니다.",
+    alerts.push(ruleAlert("P-27", null, {
       fixes: filterSafeFixes([{ label: "보통 변경", fix: () => { clearManualLocks(); st.soil = "normal"; syncUI(); }, dry: { soilRes: mapSoilToEngine("normal") } }])
-    });
+    }));
   }
   // Step 3 guards
   if (st.capMode === "kw" && ((is3p && capVal >= 500) || (!is3p && capVal >= 50))) {
     const conv = Math.max(0.1, +(capVal / 1000).toFixed(2));
-    alerts.push({
-      type: "check",
-      msg: `부하 용량(${capVal}kW)이 매우 큽니다. 혹시 W(와트)를 그대로 입력하셨나요? (1,000W = 1kW)`,
+    alerts.push(ruleAlert("I-01", { capVal }, {
       fixes: filterSafeFixes([{ label: `${conv}kW 변환`, fix: () => { clearManualLocks(); st.cap = String(conv); document.getElementById("inpCap").value = st.cap; syncUI(); }, dry: { ibMode: "kw", kw: conv, ib: 0 } }])
-    });
+    }));
   }
   const isMotorCtx = motorOn || st.capMode === "hp";
   if (isMotorCtx && pfVal === 1 && ((st.capMode === "kw" || st.capMode === "hp") || st.vdMode === "impedance")) {
-    alerts.push({
-      type: "check",
-      msg: "모터(전동기)는 유도성 부하로 역률이 1.00이 될 수 없습니다. 일반 모터는 0.85를 선택하세요.",
+    alerts.push(ruleAlert("I-02", null, {
       fixes: filterSafeFixes([{
         label: "역률 0.85 변경",
         fix: () => { clearManualLocks(); document.getElementById("selPf").value = "0.85"; syncUI(); },
@@ -6017,25 +6925,19 @@ function getActiveAlerts() {
             ? (Number(document.getElementById("selHarm").value) || 0) : 0
         }
       }])
-    });
+    }));
   } else if (!isMotorCtx && st.load === "power" && st.capMode === "kw" && pfVal === 1 && effVal < 1) {
-    alerts.push({
-      type: "check",
-      msg: "역률 1.00(히터·전열) 부하는 효율도 1.00을 사용합니다. 0.90을 그대로 두면 전류가 과대 계산됩니다.",
+    alerts.push(ruleAlert("I-03", null, {
       fixes: filterSafeFixes([{ label: "효율 1.00 변경", fix: () => { clearManualLocks(); document.getElementById("selEff").value = "1.00"; syncUI(); }, dry: { eff: 1.0 } }])
-    });
+    }));
   }
   if (isMotorCtx && st.load === "power" && (st.capMode === "kw" || st.capMode === "hp") && effVal >= 1) {
-    alerts.push({
-      type: "check",
-      msg: "모터(전동기)는 기계 손실이 있어 효율이 1.00(100%)일 수 없습니다. 일반 모터는 0.90(소형 0.85)을 선택하세요.",
+    alerts.push(ruleAlert("I-04", null, {
       fixes: filterSafeFixes([{ label: "효율 0.90 변경", fix: () => { clearManualLocks(); document.getElementById("selEff").value = "0.90"; syncUI(); }, dry: { eff: 0.9 } }])
-    });
+    }));
   }
   if (st.capMode === "hp" && !motorOn) {
-    alerts.push({
-      type: "tip",
-      msg: "HP(마력)는 모터 전용 단위입니다. 시동 전류 검토를 위해 1단계 '전동기'를 켜는 것을 권장합니다.",
+    alerts.push(ruleAlert("I-05", null, {
       fixes: filterSafeFixes([{
         label: "전동기 켜기",
         fix: () => { clearManualLocks(); document.getElementById("chkMotor").checked = true; syncUI(); },
@@ -6047,18 +6949,13 @@ function getActiveAlerts() {
           ydBranch: Boolean(st.motorMode === "yd" && st.ydSec === "branch")
         }
       }])
-    });
+    }));
   }
   if (st.load === "light" && estKw > 30) {
-    alerts.push({
-      type: "check",
-      msg: `조명 1회로 용량(${estKw.toFixed(1)}kW)이 매우 큽니다. W(와트) 오입력이나 여러 분전반 합산이 아닌지 확인하세요.`
-    });
+    alerts.push(ruleAlert("I-06", { estKw: estKw.toFixed(1) }));
   }
   if (st.load === "ctrl" && (estKw > 5 || estLoadA > 20)) {
-    alerts.push({
-      type: "check",
-      msg: "제어 회로 용량이 매우 큽니다. 일반 동력·전열 부하라면 '전력'을 선택하세요.",
+    alerts.push(ruleAlert("I-07", null, {
       fixes: filterSafeFixes([{
         label: "전력 변경",
         fix: () => { clearManualLocks(); st.load = "power"; syncUI(); },
@@ -6069,29 +6966,26 @@ function getActiveAlerts() {
             ? (Number(document.getElementById("selHarm").value) || 0) : 0
         }
       }])
-    });
+    }));
   }
   if (st.phase === "three4w" && motorOn && st.motorMode === "vfd" && document.getElementById("selHarm").value === "0") {
-    alerts.push({
-      type: "tip",
-      msg: "3상 4선 인버터(VFD) 회로는 중성선 발열 방지를 위해 고조파 15~33% 이상 적용을 권장합니다.",
+    alerts.push(ruleAlert("I-08", null, {
       fixes: filterSafeFixes([{ label: "15~33% 변경", fix: () => { clearManualLocks(); document.getElementById("selHarm").value = "20"; syncUI(); }, dry: { harmonics: 20 } }])
-    });
+    }));
   }
   if (!parChecked && estLoadA > 600) {
-    alerts.push({
-      type: "check",
-      msg: `${nCktCur > 1 ? "1회로당 부하 전류" : "단독 1회로 부하 전류"}(약 ${Math.round(estLoadA)}A)가 600A를 초과해 단일 케이블 시공이 어렵습니다. 병렬 포설 또는 버스덕트를 검토하세요.`,
+    alerts.push(ruleAlert("I-09", {
+      cktScope: nCktCur > 1 ? "1회로당 부하 전류" : "단독 1회로 부하 전류",
+      estLoadA: Math.round(estLoadA)
+    }, {
       fixes: filterSafeFixes([{ label: parFixLabel(), fix: enableParallel2, dry: dryParallel2Patch() }])
-    });
+    }));
   }
   if (LAST_RES && LAST_RES.valid && LAST_RES.oversizedWarning && st.manualSize) {
-    alerts.push({
-      type: "tip",
-      msg: `수동 지정 전선(${st.manualSize}㎟)이 자동 추천 규격보다 ${LAST_RES.oversizedSteps || 2}단계 이상 큽니다. 여유·시공 목적의 상향이 맞는지 확인하세요.`,
+    alerts.push(ruleAlert("W-10", { manualSize: st.manualSize, steps: LAST_RES.oversizedSteps || 2 }, {
       fixLabel: "전선 자동 복원",
       fix: () => { st.manualSize = ""; syncUI(); }
-    });
+    }));
   }
   // D-03: If invalid and no UI err alert already explains it, add engine reason once
   if (LAST_RES && !LAST_RES.valid && !alerts.some(a => a.type === "err")) {
@@ -6253,13 +7147,21 @@ function renderTopAlerts() {
   pulseMonitor();
   const renderFixBtns = (a, i, attr) => {
     if (Array.isArray(a.fixes) && a.fixes.length) {
-      return `<div class="alert-fix-wrap">${a.fixes.map((f, j) => `<button class="alert-fix" ${attr}="${i}:${j}" type="button">${f.label}</button>`).join("")}</div>`;
+      const wrapCls = a.isAbc ? "alert-fix-wrap is-abc" : "alert-fix-wrap";
+      return `<div class="${wrapCls}">${a.fixes.map((f, j) => {
+        const cls = f.isPrimary ? "alert-fix is-primary" : "alert-fix";
+        const ttl = f.title ? ` title="${String(f.title).replace(/"/g, "&quot;")}" aria-label="${String(f.title).replace(/"/g, "&quot;")}"` : "";
+        return `<button class="${cls}" ${attr}="${i}:${j}" type="button"${ttl}>${f.label}</button>`;
+      }).join("")}</div>`;
     }
     if (a.fixLabel && a.fix) {
       return `<div class="alert-fix-wrap"><button class="alert-fix" ${attr}="${i}" type="button">${a.fixLabel}</button></div>`;
     }
     return "";
   };
+  const renderDocLnk = (a) => (a.docUrl && /^https?:\/\//i.test(a.docUrl))
+    ? `<a class="alert-doc-lnk" href="${a.docUrl}" target="_blank" rel="noopener" title="현장 자재 도감 보기">도감 ↗</a>`
+    : "";
   const runFix = (val) => {
     if (!val) return;
     let fn = null, lbl = "";
@@ -6282,7 +7184,7 @@ function renderTopAlerts() {
   };
   sideAl.innerHTML = alerts.map((a, i) => {
     const m = alertMeta(a.type);
-    return `<div class="alert-row is-${m.cls}"><div class="alert-msg"><span class="alert-tag ${m.cls}">${m.lbl}</span>${a.msg}${renderFixBtns(a, i, "data-sfix")}</div></div>`;
+    return `<div class="alert-row is-${m.cls}"><div class="alert-msg"><span class="alert-tag ${m.cls}">${m.lbl}</span>${a.msg}${renderDocLnk(a)}${renderFixBtns(a, i, "data-sfix")}</div></div>`;
   }).join("");
   sideAl.querySelectorAll(".alert-fix").forEach(b => b.addEventListener("click", () => runFix(b.dataset.sfix)));
 
@@ -6292,7 +7194,7 @@ function renderTopAlerts() {
     const m = alertMeta(a.type);
     return `<div class="alert-row is-${m.cls}">
       <div class="alert-head">
-        <div class="alert-msg"><span class="alert-tag ${m.cls}">${m.lbl}</span>${a.msg}</div>
+        <div class="alert-msg"><span class="alert-tag ${m.cls}">${m.lbl}</span>${a.msg}${renderDocLnk(a)}</div>
         ${i === 0 ? `<button class="alert-x" id="btnCloseAlert" type="button" aria-label="접기">×</button>` : ""}
       </div>
       ${renderFixBtns(a, i, "data-fix")}
@@ -6436,7 +7338,7 @@ function syncUI() {
   document.getElementById("effWrap").classList.toggle("show", showEff);
   document.getElementById("harmWrap").classList.toggle("show", showHarm);
   document.getElementById("loadSubBox").style.display = (showPf || showEff || showHarm) ? "block" : "none";
-  document.getElementById("capLbl").textContent = st.capMode === "amp" ? "부하 전류" : "부하 용량";
+  document.getElementById("capLbl").textContent = st.capMode === "amp" ? "전류" : "용량";
 
   // Full non-truncated right-hand summaries showing ALL selected values
   const phMap = { single2w: "단상2선", single3w: "단상3선", three4w: "3상4선", three3w: "3상3선" };
@@ -9235,6 +10137,12 @@ function showMobGuideSpeedPop(anchor) {
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    const sndOnNow = typeof Drop !== "undefined" && Drop.isOn ? Drop.isOn() : true;
+    pop.querySelectorAll(".mgs-btn[data-snd]").forEach(b => {
+      const on = (b.dataset.snd === "1") === sndOnNow;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
   if (anchor && anchor.getBoundingClientRect) {
     const r = anchor.getBoundingClientRect();
@@ -9254,6 +10162,22 @@ if (typeof document !== "undefined" && document.addEventListener) {
     const btn = e.target && e.target.closest ? e.target.closest("#mobGuideSpeedPop .mgs-btn") : null;
     if (!btn) return;
     const pop = document.getElementById("mobGuideSpeedPop");
+    if (btn.dataset.snd != null) {
+      const nextOn = btn.dataset.snd === "1";
+      if (typeof Drop !== "undefined" && Drop.setOn) Drop.setOn(nextOn);
+      safeStorageSet("kec_sound", nextOn ? "1" : "0");
+      if (pop && pop.querySelectorAll) {
+        pop.querySelectorAll(".mgs-btn[data-snd]").forEach(b => {
+          const on = (b.dataset.snd === "1") === nextOn;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+      if (nextOn && typeof Drop !== "undefined" && Drop.play) Drop.play(0.8);
+      clearTimeout(_mgsTimer);
+      _mgsTimer = setTimeout(hideMobGuideSpeedPop, 3800);
+      return;
+    }
     if (btn.dataset.opt) {
       if (btn.dataset.opt === "img") {
         _guideImg = !_guideImg;
@@ -9317,7 +10241,7 @@ function showMobFloatGuide(html, anchor, fixedMs, mediaKey, keepSpeedPop) {
   _lastFloatGuideArgs = { html, anchor, fixedMs, mediaKey: mediaKey || null };
   const media = (mediaKey && typeof GUIDE_MEDIA !== "undefined" && GUIDE_MEDIA[mediaKey]) ? GUIDE_MEDIA[mediaKey] : null;
   const showImg = Boolean(media && _guideImg && media.img);
-  const showLnk = Boolean(media && _guideLnk && media.url);
+  const showLnk = Boolean(media && _guideLnk && media.url && /^https?:\/\//i.test(media.url));
   const isPin = !fixedMs && _guideSpd === 0;
   const mul = _GUIDE_SPD_MUL[_guideSpd] || 1.5;
   const baseDur = Math.max(1100, Math.min(4250, 700 + plain.length * 24));
@@ -10472,7 +11396,7 @@ if (typeof window !== "undefined") {
 })();
 </script>
 <div id="mobFloatGuide" role="status" aria-live="polite"></div>
-<div id="mobGuideSpeedPop" role="group" aria-label="설명 표시 설정"><div class="mgs-row"><span class="mgs-lbl">표시 시간</span><span class="mgs-btns"><button class="mgs-btn" type="button" data-spd="1">1</button><button class="mgs-btn" type="button" data-spd="2">2</button><button class="mgs-btn" type="button" data-spd="3">3</button><button class="mgs-btn on" type="button" data-spd="0">고정</button></span></div><div class="mgs-row mgs-row-sub"><span class="mgs-lbl">자재 도감</span><span class="mgs-btns"><button class="mgs-btn mgs-opt on" type="button" data-opt="img" aria-pressed="true">사진</button><button class="mgs-btn mgs-opt on" type="button" data-opt="lnk" aria-pressed="true">링크 ↗</button></span></div></div>
+<div id="mobGuideSpeedPop" role="group" aria-label="설명 표시 설정"><div class="mgs-row"><span class="mgs-lbl">표시 시간</span><span class="mgs-btns"><button class="mgs-btn" type="button" data-spd="1">1</button><button class="mgs-btn" type="button" data-spd="2">2</button><button class="mgs-btn" type="button" data-spd="3">3</button><button class="mgs-btn on" type="button" data-spd="0">고정</button></span></div><div class="mgs-row mgs-row-sub"><span class="mgs-lbl">자재 도감</span><span class="mgs-btns"><button class="mgs-btn mgs-opt on" type="button" data-opt="img" aria-pressed="true">사진</button><button class="mgs-btn mgs-opt on" type="button" data-opt="lnk" aria-pressed="true">링크 ↗</button></span></div><div class="mgs-row mgs-row-sub"><span class="mgs-lbl">소리</span><span class="mgs-btns"><button class="mgs-btn mgs-opt on" type="button" data-snd="1" aria-pressed="true">켜짐</button><button class="mgs-btn mgs-opt" type="button" data-snd="0" aria-pressed="false">꺼짐</button></span></div></div>
 <script>
 /* ===== [12] BOOT_A11Y: 네임스페이스 등록 · 버전 SSOT · 접근성 ===== */
 (function () {

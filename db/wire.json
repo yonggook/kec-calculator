@@ -1,0 +1,1732 @@
+{
+  "_meta": {
+    "schema_version": "1.0",
+    "updated_at": "2026-12-24",
+    "owner": "Spring(용국)",
+    "single_source_of_truth": "repo db/wire.json (index.html 내장 KEC_WIRE_DB_EMBEDDED 동기화)",
+    "sizes": [
+      1.5,
+      2.5,
+      4,
+      6,
+      10,
+      16,
+      25,
+      35,
+      50,
+      70,
+      95,
+      120,
+      150,
+      185,
+      240,
+      300
+    ],
+    "availability_tier_values": {
+      "stock": "상시 시판(시중 재고)",
+      "order": "주문제작·희귀(수배 필요)",
+      "verify": "근거 부족(추가 조사 전 차단 금지)",
+      "blocked": "미생산·미확인(차단)"
+    },
+    "usage_stat_basis_values": {
+      "confirmed_stat": "공공조달 통계 직접 확인",
+      "proxy_stat": "유사 품목 통계 대리 지표",
+      "estimate": "통계 미확인·카탈로그/실무 추정"
+    },
+    "usage_stat_snapshot": {
+      "FCV": {
+        "name": "난연전력케이블(세부품명 2612162909)",
+        "suppliers": 311,
+        "orders": 2839,
+        "amount": "32억원",
+        "median_unit": "4,600원/m",
+        "as_of": "2026-12-22",
+        "url": "https://www.shifted.co.kr/items/2612162909",
+        "grade": "confirmed_stat",
+        "agencies": 741,
+        "checked_at": "2026-12-23 16:53 KST",
+        "rank_in_1044": 339,
+        "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"
+      },
+      "CVV": {
+        "name": "제어케이블(2612160301)",
+        "suppliers": 91,
+        "orders": 277,
+        "amount": "2억원",
+        "median_unit": "2,640원/m",
+        "as_of": "2026-12-21",
+        "url": "https://www.shifted.co.kr/items/2612160301",
+        "grade": "confirmed_stat",
+        "agencies": 149,
+        "checked_at": "2026-12-23 16:53 KST",
+        "rank_in_1044": 371,
+        "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"
+      },
+      "KIV": {
+        "name": "450/750V 일반용유연성단심비닐절연전선(2612152408)",
+        "suppliers": 142,
+        "orders": 615,
+        "amount": "2억원",
+        "median_unit": "2,150원/m",
+        "as_of": "2026-12-21",
+        "url": "https://www.shifted.co.kr/items/2612152408",
+        "grade": "proxy_stat",
+        "agencies": 260,
+        "checked_at": "2026-12-23 16:53 KST",
+        "rank_in_1044": 357,
+        "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"
+      },
+      "FGV": {
+        "name": "난연접지용비닐절연전선(2612152405)",
+        "suppliers": 227,
+        "orders": 1399,
+        "amount": "2억원",
+        "median_unit": "2,050원/m",
+        "as_of": "2026-12-21",
+        "url": "https://www.shifted.co.kr/items/2612152405",
+        "grade": "confirmed_stat",
+        "agencies": 417,
+        "checked_at": "2026-12-23 16:53 KST",
+        "rank_in_1044": 345,
+        "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"
+      }
+    },
+    "stat_limits": "조달청 종합쇼핑몰 최근 1년(2026-12-21~22 집계, 시프티드) 세부품명 단위. 민간 현장 물량 제외. HFIX·VCT·PNCT·TFR 계열은 세부품명 단독 거래 실적 없음(1,044품목 목록 내 4개 전선 품목만 확인).",
+    "main_ledger_file": "work/kec-change-ledger.md",
+    "main_ledger_rule": "메인 장부(work/kec-change-ledger.md)에는 번호·커밋·내용·관련 법령/규정·변환 전후·검증 결과만 기록하고, 전선 세부 규격·외경·대안 수치는 이 파일을 참조(참조: db/wire.json #<code>)로만 링크한다. 두 파일을 섞지 않는다.",
+    "human_view": "db/wire.json (JSON 단일 원본)",
+    "related": {
+      "ledger": "work/kec-change-ledger.md #7",
+      "image_links": "GUIDE_MEDIA / 블로그 wire-01..21"
+    },
+    "availability_tier_note": "availability_tier는 최소 굵기 기준 대표 등급(stock/order/verify). 굵기별 판정은 size_limits·block_from_sq를 사용한다.",
+    "verified_at": "2026-12-23 16:53 KST",
+    "verification_method": "공개 제조사 카탈로그·KS/KC 인증 현황·조달 통계를 감독이 직접 대조. 확인 일시는 감독 확정 시각(2026-12-23 16:53 KST). 통계 스냅샷 기준일은 usage_stat_snapshot.rows[].as_of(2026-12-21~22).",
+    "storage": {
+      "repo": "yonggook/kec-calculator",
+      "ssot_path": "db/wire.json",
+      "human_view_path": "db/wire.json",
+      "fallback": "index.html 내 KEC_WIRE_DB_EMBEDDED(빌드 시 이 파일 인라인) + WIRE_BLOCK_FALLBACK(8종 차단 경계). 외부 fetch는 1.5초 타임아웃·스키마 검증·최신 verified_at 통과 시에만 덮어씀"
+    }
+  },
+  "cables": [
+    {
+      "code": "HFIX",
+      "name": "HFIX (저독성 난연전선 · 450/750V)",
+      "short_name": "HFIX",
+      "media_key": "HFIX",
+      "blog_wire_id": "wire-01",
+      "insulation": "XLPE(저독성 난연)",
+      "ks_standard": "KS C 3341 / KS C IEC 60227-3(01)",
+      "voltage": "450/750V",
+      "core_type": "single",
+      "core_counts": [
+        1
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 10,
+      "max_order_sq": 300,
+      "max_any_sq": 300,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "옥내 배선·전선관",
+      "allow_underground": false,
+      "allow_direct_tray": false,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.single",
+      "availability_note": "단선 1.5~4, 연선 1.5~10, 16~300 원형압축연선",
+      "source_urls": "http://seoulcable.co.kr/qm/certificate02.php · https://www.dcord.com/product/cor/vin/vinyl.htm (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db HFIX)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C 3341 / KS C IEC 60227-3(01) 1.5~300㎟",
+        "단선 1.5~4, 연선 1.5~10, 원형압축 16~300"
+      ],
+      "limitation": "16~300㎟는 제조사별 원형압축연선 생산·재고 확인 필요",
+      "evidence_urls": [
+        "http://seoulcable.co.kr/qm/certificate02.php",
+        "https://www.dcord.com/product/cor/vin/vinyl.htm"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "PVC_WIRE",
+      "name": "450/750V 비닐절연전선 (구 IV·HIV)",
+      "short_name": "비닐절연전선",
+      "media_key": "PVC_WIRE",
+      "blog_wire_id": "wire-02",
+      "insulation": "PVC",
+      "ks_standard": "KS C IEC 60227-3 (01=IV, 07=HIV)",
+      "voltage": "450/750V",
+      "core_type": "single",
+      "core_counts": [
+        1
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 400,
+      "max_any_sq": 400,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "옥내 단심 배선(구형)",
+      "allow_underground": false,
+      "allow_direct_tray": false,
+      "flame_retardant": false,
+      "od_table_ref": "wireOD.single",
+      "availability_note": "IV 1.5~400. HIV(60227 IEC 07)는 0.5~2.5만 — 계산기 표기 'IV·HIV' 혼용 주의",
+      "source_urls": "http://seoulcable.co.kr/qm/certificate02.php · https://www.dcord.com/product/cor/vin/vinyl.htm · http://ww.koryocable.co.kr/default/quality/quality04.php?sub=03 (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db PVC_WIRE)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "IV(60227 IEC 01) 1.5~400㎟ · HIV(60227 IEC 07) 0.5~2.5㎟"
+      ],
+      "limitation": "3~4㎟ 이상 HIV 존재 여부 확인 안 됨(표준·인증상 2.5㎟ 상한)",
+      "evidence_urls": [
+        "http://seoulcable.co.kr/qm/certificate02.php",
+        "https://www.dcord.com/product/cor/vin/vinyl.htm",
+        "http://ww.koryocable.co.kr/default/quality/quality04.php?sub=03"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "KIV",
+      "name": "KIV (기기배선용 비닐절연전선 · 연선)",
+      "short_name": "KIV",
+      "media_key": "KIV",
+      "blog_wire_id": "wire-03",
+      "insulation": "PVC(5등급 연선)",
+      "ks_standard": "KS C IEC 60227-3 (60227 KS IEC 02)",
+      "voltage": "450/750V",
+      "core_type": "single",
+      "core_counts": [
+        1
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 300,
+      "max_any_sq": 300,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "판넬·기기 내부 배선",
+      "allow_underground": false,
+      "allow_direct_tray": false,
+      "flame_retardant": false,
+      "od_table_ref": "wireOD.single",
+      "availability_note": "0.5~1.0은 VSF(60227 IEC 06)로 별도",
+      "source_urls": "https://www.dcord.com/product/cor/vin/kiv.htm · https://www.kiseong.co.kr/product/pro01_01.html · https://www.yhcable.co.kr/kiv (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db KIV)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "60227 KS IEC 02 · 1.5~300㎟(5등급 연선)",
+        "0.5~1.0㎟은 VSF(60227 IEC 06) 별도"
+      ],
+      "limitation": "300㎟ 초과(400㎟ 등) 취급 여부 미확인",
+      "evidence_urls": [
+        "https://www.dcord.com/product/cor/vin/kiv.htm",
+        "https://www.kiseong.co.kr/product/pro01_01.html",
+        "https://www.yhcable.co.kr/kiv"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "FCV_MULTI",
+      "name": "F-CV / TFR-CV 난연 전력 다심케이블",
+      "short_name": "F-CV/TFR-CV",
+      "media_key": "FCV_MULTI",
+      "blog_wire_id": "wire-04",
+      "insulation": "XLPE",
+      "ks_standard": "KS C IEC 60502-1 (TFR-CV는 단체표준 SPS-KWS 등)",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 300,
+      "max_any_sq": 300,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "간선·동력 전력",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "2·3·4심 1.5~300, 상시 시판",
+      "source_urls": "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf · http://daeshincable.com/quality/certification3/ (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db FCV_MULTI)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C IEC 60502-1 · 2·3·4심 1.5~300㎟"
+      ],
+      "limitation": "5심 이상 F-CV 다심은 이번 조사에서 확인 안 함(통상 2~4심)",
+      "evidence_urls": [
+        "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf",
+        "http://daeshincable.com/quality/certification3/"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "FCV_SINGLE",
+      "name": "F-CV / TFR-CV 난연 전력 단심케이블",
+      "short_name": "F-CV 단심",
+      "media_key": "FCV_SINGLE",
+      "blog_wire_id": "wire-05",
+      "insulation": "XLPE",
+      "ks_standard": "KS C IEC 60502-1",
+      "voltage": "0.6/1kV",
+      "core_type": "single_cable",
+      "core_counts": [
+        1
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 630,
+      "max_any_sq": 630,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "간선·동력(단심)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.singleCable",
+      "availability_note": "단심 1.5~630(계산기 범위 300)",
+      "source_urls": "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf · http://daeshincable.com/quality/certification3/ (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db FCV_SINGLE)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C IEC 60502-1 · 단심 1.5~630㎟(계산기 300까지)"
+      ],
+      "limitation": "계산기 범위 300㎟까지 검증, 400·500·630은 카탈로그 확인",
+      "evidence_urls": [
+        "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf",
+        "http://daeshincable.com/quality/certification3/"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "CV_MULTI",
+      "name": "CV 일반 전력 다심케이블 (비난연)",
+      "short_name": "CV 다심",
+      "media_key": "CV_MULTI",
+      "blog_wire_id": "wire-06",
+      "insulation": "XLPE",
+      "ks_standard": "KS C IEC 60502-1",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 300,
+      "max_any_sq": 300,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "전력(비난연)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": false,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "비난연(트레이 불가). 2~4심 1.5~300 카탈로그",
+      "source_urls": "http://prokcssmedia.blob.core.windows.net/sys-master-images/hd7/h17/9213986701342/Catalogue(Koryo%20Cable).compressed.pdf · http://www.drcable.co.kr/product2_1/327 · http://daeshincable.com/quality/certification3/ (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db CV_MULTI)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C IEC 60502-1 · 2~4심 1.5~300㎟ 카탈로그"
+      ],
+      "limitation": "대신전선 KS 인증은 1.5~10로 좁음 — 제조사별 인증 범위 차이 있음",
+      "evidence_urls": [
+        "http://prokcssmedia.blob.core.windows.net/sys-master-images/hd7/h17/9213986701342/Catalogue(Koryo%20Cable).compressed.pdf",
+        "http://www.drcable.co.kr/product2_1/327",
+        "http://daeshincable.com/quality/certification3/"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "CV_SINGLE",
+      "name": "CV 일반 전력 단심케이블 (비난연)",
+      "short_name": "CV 단심",
+      "media_key": "CV_SINGLE",
+      "blog_wire_id": "wire-07",
+      "insulation": "XLPE",
+      "ks_standard": "KS C IEC 60502-1",
+      "voltage": "0.6/1kV",
+      "core_type": "single_cable",
+      "core_counts": [
+        1
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 630,
+      "max_any_sq": 630,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "전력(비난연·단심)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": false,
+      "od_table_ref": "wireOD.singleCable",
+      "availability_note": "단심 1.5~630",
+      "source_urls": "http://daeshincable.com/quality/certification3/ · https://www.hanmicable.com/ko/ (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db CV_SINGLE)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C IEC 60502-1 · 단심 1.5~630㎟"
+      ],
+      "limitation": "계산기 범위 300㎟까지 검증",
+      "evidence_urls": [
+        "http://daeshincable.com/quality/certification3/",
+        "https://www.hanmicable.com/ko/"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "FVV_MULTI",
+      "name": "F-VV / TFR-VV 난연 비닐외장 다심케이블",
+      "short_name": "F-VV",
+      "media_key": "FVV_MULTI",
+      "blog_wire_id": "wire-08",
+      "insulation": "PVC(난연)",
+      "ks_standard": "단체표준/확인 필요",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 6,
+      "max_order_sq": null,
+      "max_any_sq": null,
+      "availability_tier": "verify",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "전력(난연 비닐)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "확인 한계: 명성전선 KC 파생모델 TFR-VV 2C-4C×1.5~6만 확인. 8~300 근거 미확인 → 추가 조사 전 차단 금지",
+      "source_urls": "https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0 (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db FVV_MULTI)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "명성전선 KC 파생모델 TFR-VV 2C-4C×1.5~6㎟만 확인"
+      ],
+      "limitation": "8~300㎟ 근거 미확인, 'F-VV' 별도 표기 제품 확인 안 됨 → 차단 금지(verify)",
+      "evidence_urls": [
+        "https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "VV_MULTI",
+      "name": "VV 일반 비닐외장 다심케이블 (비난연)",
+      "short_name": "VV 다심",
+      "media_key": "VV_MULTI",
+      "blog_wire_id": "wire-09",
+      "insulation": "PVC",
+      "ks_standard": "KS C IEC 60502-1",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 300,
+      "max_any_sq": 300,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "전력(비난연)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": false,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "비난연. 고려전선 카탈로그 2심 1.5~300. 제조사별 KS 인증 범위는 1.5~10로 좁은 곳도 있음",
+      "source_urls": "http://prokcssmedia.blob.core.windows.net/sys-master-images/hd7/h17/9213986701342/Catalogue(Koryo%20Cable).compressed.pdf · http://www.drcable.co.kr/product2_1/327 · http://daeshincable.com/quality/certification3/ (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db VV_MULTI)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C IEC 60502-1 · 2~4심 1.5~300㎟(고려전선 카탈로그·대륭전선)"
+      ],
+      "limitation": "제조사별 KS 인증 범위 1.5~10(대신전선) vs 카탈로그 300 — 인증 범위 차이",
+      "evidence_urls": [
+        "http://prokcssmedia.blob.core.windows.net/sys-master-images/hd7/h17/9213986701342/Catalogue(Koryo%20Cable).compressed.pdf",
+        "http://www.drcable.co.kr/product2_1/327",
+        "http://daeshincable.com/quality/certification3/"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "VVF_MULTI",
+      "name": "VVF (로맥스) 평형 비닐외장 케이블",
+      "short_name": "VVF(로맥스)",
+      "media_key": "VVF_MULTI",
+      "blog_wire_id": "wire-10",
+      "insulation": "PVC",
+      "ks_standard": "국내 평형 VVF 단체·안전인증 기준(KS 표준번호 미확인)",
+      "voltage": "600V(450/750V급)",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 4,
+      "max_order_sq": 6,
+      "max_any_sq": 6,
+      "availability_tier": "stock",
+      "size_limits": [
+        {
+          "from_sq": 1.5,
+          "to_sq": 4,
+          "tier": "stock"
+        },
+        {
+          "from_sq": 6,
+          "to_sq": 6,
+          "tier": "order"
+        },
+        {
+          "from_sq": 10,
+          "to_sq": 300,
+          "tier": "blocked"
+        }
+      ],
+      "block_from_sq": 10,
+      "usage_category": "옥내 고정 소용량 배선",
+      "allow_underground": false,
+      "allow_direct_tray": false,
+      "flame_retardant": false,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "상시 1.5~4(2·3심). 6은 일부 도매·제조사/주문. 10~300 미확인 → 10부터 차단",
+      "source_urls": "http://xn--9w3bi2l.net/shop/item.php?it_id=1494823585 · https://damoda.kr/goods/view?no=10978 · https://hmelec.tistory.com/69 (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db VVF_MULTI)",
+      "alternatives": [
+        {
+          "tag": "A",
+          "priority_order": 1,
+          "target_cable": "FCV_MULTI",
+          "label": "F-CV",
+          "trait": "난연 전력 다심(XLPE·90℃)",
+          "reason": "국내 유통·조달 실적 1위, 전선관·트레이·지중 모두 가능",
+          "caution": "납작형이 아님→전선관/새들 필요, 굴곡반경·원형 외경 확인",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "난연전력케이블(세부품명 2612162909)",
+            "suppliers": 311,
+            "orders": 2839,
+            "amount": "32억원",
+            "median_unit": "4,600원/m",
+            "as_of": "2026-12-22",
+            "url": "https://www.shifted.co.kr/items/2612162909",
+            "grade": "confirmed_stat",
+            "basis_note": "난연전력케이블 2,839건·32억원(최근 1년, 확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "B",
+          "priority_order": 2,
+          "target_cable": "HFIX",
+          "label": "HFIX+관",
+          "trait": "저독성 난연 단심(450/750V·90℃)",
+          "reason": "옥내 배선 현행 기본, 전선관 경유",
+          "caution": "전선관 공사로 변경 필요, 3~4가닥+PE, 10㎟↑ 원형압축연선",
+          "require_route_change": true,
+          "usage_stat_basis": {
+            "name": "450/750V 일반용유연성단심비닐절연전선(2612152408)",
+            "suppliers": 142,
+            "orders": 615,
+            "amount": "2억원",
+            "median_unit": "2,150원/m",
+            "as_of": "2026-12-21",
+            "url": "https://www.shifted.co.kr/items/2612152408",
+            "grade": "proxy_stat",
+            "basis_note": "유사 단심 절연전선 615건·2억원(대리 지표) + 제조사 보급도(추정)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "유사 세부품명의 공공조달 실적을 대리 지표로 사용 — 직접 통계 아님",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612152408"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612152408",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "C",
+          "priority_order": 3,
+          "target_cable": "HFCO_MULTI",
+          "label": "HFCO",
+          "trait": "저독성 난연 다심(XLPE·90℃)",
+          "reason": "무할로겐(저독성) 요구 현장",
+          "caution": "F-CV보다 고가·수급 제한, 일반 현장엔 과사양",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "공공조달 세부품명 실적 미확인 — 제조사 카탈로그 보급도 근거(추정)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        }
+      ],
+      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "basis": [
+        "국내 평형 VVF(로맥스) 상시 유통 1.5·2.5·4㎟(2·3심)",
+        "6㎟는 일부 도매·주문 수준, 10~300㎟ 국내 근거 없음"
+      ],
+      "limitation": "국내 평형 VVF KS 표준번호 미확인, 6㎟ 상시 재고(제조사·도매) 추가 확인 필요",
+      "evidence_urls": [
+        "http://xn--9w3bi2l.net/shop/item.php?it_id=1494823585",
+        "https://damoda.kr/goods/view?no=10978",
+        "https://hmelec.tistory.com/69"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "TFR8_MULTI",
+      "name": "TFR-8 / FR-8 난연 내화케이블 (다심)",
+      "short_name": "TFR-8 내화",
+      "media_key": "TFR8_MULTI",
+      "blog_wire_id": "wire-11",
+      "insulation": "XLPE",
+      "ks_standard": "KS C IEC 60502-1 + 소방 내화 단체표준",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 300,
+      "max_any_sq": 300,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "소방 동력·전원(내화)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "내화 750℃/90min, 2~4심 1.5~300",
+      "source_urls": "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db TFR8_MULTI)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C IEC 60502-1 + 소방 내화 단체표준 · 2~4심 1.5~300㎟(LS F-FR-8)"
+      ],
+      "limitation": "5심 이상 내화 다심은 미확인",
+      "evidence_urls": [
+        "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "NFR8_MULTI",
+      "name": "NFR-8 / HFR-8 저독성 난연 내화케이블 (다심)",
+      "short_name": "NFR-8 내화",
+      "media_key": "NFR8_MULTI",
+      "blog_wire_id": "wire-12",
+      "insulation": "XLPE(저독성)",
+      "ks_standard": "KS C IEC 60502-1 + 소방 내화 단체표준",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 300,
+      "max_any_sq": 300,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "소방 동력·전원(저독성 내화)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "저독성 내화, 2~4심 1.5~300",
+      "source_urls": "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db NFR8_MULTI)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C IEC 60502-1 + 소방 내화 단체표준 · 2~4심 1.5~300㎟(LS NFR-8)"
+      ],
+      "limitation": "5심 이상 저독성 내화 다심은 미확인",
+      "evidence_urls": [
+        "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "TFR3_MULTI",
+      "name": "TFR-3 / FR-3 난연 내열케이블 (다심)",
+      "short_name": "TFR-3 내열",
+      "media_key": "TFR3_MULTI",
+      "blog_wire_id": "wire-13",
+      "insulation": "XLPE",
+      "ks_standard": "KS C IEC 60502-1 (제조사 사양)",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 4,
+      "max_order_sq": 35,
+      "max_any_sq": 35,
+      "availability_tier": "stock",
+      "size_limits": [
+        {
+          "from_sq": 1.5,
+          "to_sq": 4,
+          "tier": "stock"
+        },
+        {
+          "from_sq": 6,
+          "to_sq": 35,
+          "tier": "order"
+        },
+        {
+          "from_sq": 50,
+          "to_sq": 300,
+          "tier": "blocked"
+        }
+      ],
+      "block_from_sq": 50,
+      "usage_category": "화재경보·비상방송(내열)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "상시 1.5~4. 6~35는 강원전선·명성전선 안전인증·대륭전선 카탈로그(주문제작 성격). 50~300 미확인",
+      "source_urls": "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf · http://www.kangwoncable.com/mobile/certifi/certifi_01_1.php · https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0 · http://www.drcable.co.kr/product3_10/392 (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db TFR3_MULTI)",
+      "alternatives": [
+        {
+          "tag": "A",
+          "priority_order": 1,
+          "target_cable": "TFR8_MULTI",
+          "label": "TFR-8",
+          "trait": "난연 내화 다심(750℃/90min)",
+          "reason": "6㎟↑ 다심을 즉시 수급 가능한 소방 내화 표준",
+          "caution": "내화 케이블은 굵고 고가, 굴곡반경·함체 크기 확인",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "공공조달 세부품명 실적 미확인 — LS·Nexans 카탈로그 1.5~300(확인), 사용량 추정",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "B",
+          "priority_order": 2,
+          "target_cable": "NFR8_MULTI",
+          "label": "NFR-8",
+          "trait": "저독성 난연 내화 다심",
+          "reason": "무할로겐(저독성) 요구 소방 현장",
+          "caution": "F-CV보다 고가, 저독성 요구 조건에서만 권장",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "실적 미확인 — 추정",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "C",
+          "priority_order": 3,
+          "target_cable": "FCV_MULTI",
+          "label": "F-CV",
+          "trait": "난연 전력 다심(내열 없음)",
+          "reason": "동력·일반 제어 회로일 때만",
+          "caution": "화재경보·비상방송 신호용 불가(내열·내화 성능 없음)",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "난연전력케이블(세부품명 2612162909)",
+            "suppliers": 311,
+            "orders": 2839,
+            "amount": "32억원",
+            "median_unit": "4,600원/m",
+            "as_of": "2026-12-22",
+            "url": "https://www.shifted.co.kr/items/2612162909",
+            "grade": "confirmed_stat",
+            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+          "verified_at": "2026-12-23 16:53 KST"
+        }
+      ],
+      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "basis": [
+        "LS F-FR-3 2~30심 1.5·2.5·4㎟(주류)",
+        "강원전선 인증 TFR-3 2C~50C 1.5~6·1C 10~35",
+        "명성전선 KC TFR-3 2C-30C 10~35",
+        "대륭전선 2~15심 1.5~10"
+      ],
+      "limitation": "6~35㎟는 일부 제조사 인증·카탈로그(주문제작). 대륭 표는 페이지 내 타 표 혼재 가능성 있어 교차 확인 필요. 50~300㎟ 미확인",
+      "evidence_urls": [
+        "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf",
+        "http://www.kangwoncable.com/mobile/certifi/certifi_01_1.php",
+        "https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0",
+        "http://www.drcable.co.kr/product3_10/392"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "NFR3_MULTI",
+      "name": "NFR-3 / HFR-3 저독성 난연 내열케이블 (다심)",
+      "short_name": "NFR-3 내열",
+      "media_key": "NFR3_MULTI",
+      "blog_wire_id": "wire-14",
+      "insulation": "XLPE(저독성)",
+      "ks_standard": "KS C IEC 60502-1 (제조사 사양)",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 4,
+      "max_order_sq": 35,
+      "max_any_sq": 35,
+      "availability_tier": "stock",
+      "size_limits": [
+        {
+          "from_sq": 1.5,
+          "to_sq": 4,
+          "tier": "stock"
+        },
+        {
+          "from_sq": 6,
+          "to_sq": 35,
+          "tier": "order"
+        },
+        {
+          "from_sq": 50,
+          "to_sq": 300,
+          "tier": "blocked"
+        }
+      ],
+      "block_from_sq": 50,
+      "usage_category": "화재경보·비상방송(저독성 내열)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "상시 1.5~4. 6~35는 강원전선 안전인증(2C~15C 10~35)·dcord 주문품. 50~300 미확인",
+      "source_urls": "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf · https://www.nexans.co.kr/ko/products/Building/NFR-3--0.623341.html · http://www.kangwoncable.com/mobile/certifi/certifi_01_1.php · http://www.dcord.com/product/cor/fr/nfr-3.htm (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db NFR3_MULTI)",
+      "alternatives": [
+        {
+          "tag": "A",
+          "priority_order": 1,
+          "target_cable": "NFR8_MULTI",
+          "label": "NFR-8",
+          "trait": "저독성 난연 내화 다심",
+          "reason": "저독성 요구 화재경보·소방 회로",
+          "caution": "고가·굵음, 굴곡반경 확인",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "실적 미확인 — 카탈로그 1.5~300(확인), 사용량 추정",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "B",
+          "priority_order": 2,
+          "target_cable": "TFR8_MULTI",
+          "label": "TFR-8",
+          "trait": "난연 내화 다심",
+          "reason": "일반 소방 내화 표준",
+          "caution": "저독성 요구에는 부족(PVC 시스)",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "실적 미확인 — 추정",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "C",
+          "priority_order": 3,
+          "target_cable": "FCV_MULTI",
+          "label": "F-CV",
+          "trait": "난연 전력 다심(내열 없음)",
+          "reason": "동력·일반 제어 회로일 때만",
+          "caution": "화재경보·비상방송·저독성 요구 불가",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "난연전력케이블(세부품명 2612162909)",
+            "suppliers": 311,
+            "orders": 2839,
+            "amount": "32억원",
+            "median_unit": "4,600원/m",
+            "as_of": "2026-12-22",
+            "url": "https://www.shifted.co.kr/items/2612162909",
+            "grade": "confirmed_stat",
+            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+          "verified_at": "2026-12-23 16:53 KST"
+        }
+      ],
+      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "basis": [
+        "LS NFR-3·Nexans 1.5~4㎟(주류)",
+        "강원전선 인증 NFR-3 2C~15C 10~35·1C 10~35",
+        "dcord NFR-3 주문품 1.5~4"
+      ],
+      "limitation": "6~35㎟는 강원전선 인증 등 일부 제조사(주문제작). 50~300㎟ 미확인",
+      "evidence_urls": [
+        "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf",
+        "https://www.nexans.co.kr/ko/products/Building/NFR-3--0.623341.html",
+        "http://www.kangwoncable.com/mobile/certifi/certifi_01_1.php",
+        "http://www.dcord.com/product/cor/fr/nfr-3.htm"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "HFCO_MULTI",
+      "name": "HFCO 저독성 난연 전력 다심케이블",
+      "short_name": "HFCO 다심",
+      "media_key": "HFCO_MULTI",
+      "blog_wire_id": "wire-15",
+      "insulation": "XLPE(저독성)",
+      "ks_standard": "KS C IEC 60502-1",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 300,
+      "max_any_sq": 300,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "전력(저독성)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "2~4심 1.5~300",
+      "source_urls": "https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html · http://seoulcable.co.kr/qm/certificate02.php (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db HFCO_MULTI)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C IEC 60502-1 · 2~4심 1.5~300㎟"
+      ],
+      "limitation": "5심 이상 HFCO 다심 미확인",
+      "evidence_urls": [
+        "https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html",
+        "http://seoulcable.co.kr/qm/certificate02.php"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "HFCO_SINGLE",
+      "name": "HFCO 저독성 난연 전력 단심케이블",
+      "short_name": "HFCO 단심",
+      "media_key": "HFCO_SINGLE",
+      "blog_wire_id": "wire-16",
+      "insulation": "XLPE(저독성)",
+      "ks_standard": "KS C IEC 60502-1",
+      "voltage": "0.6/1kV",
+      "core_type": "single_cable",
+      "core_counts": [
+        1
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 300,
+      "max_order_sq": 630,
+      "max_any_sq": 630,
+      "availability_tier": "stock",
+      "size_limits": [],
+      "block_from_sq": null,
+      "usage_category": "전력(저독성·단심)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.singleCable",
+      "availability_note": "단심 1.5~630",
+      "source_urls": "https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html · http://seoulcable.co.kr/qm/certificate02.php (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db HFCO_SINGLE)",
+      "alternatives": [],
+      "alternatives_note": null,
+      "basis": [
+        "KS C IEC 60502-1 · 단심 1.5~630㎟"
+      ],
+      "limitation": "계산기 범위 300㎟까지 검증",
+      "evidence_urls": [
+        "https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html",
+        "http://seoulcable.co.kr/qm/certificate02.php"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "HFCCO_MULTI",
+      "name": "HFCCO 저독성 난연 제어케이블 (다심)",
+      "short_name": "HFCCO 제어",
+      "media_key": "HFCCO_MULTI",
+      "blog_wire_id": "wire-17",
+      "insulation": "XLPE(저독성)",
+      "ks_standard": "KS C IEC 60502-1",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        15,
+        20,
+        30
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 10,
+      "max_order_sq": 10,
+      "max_any_sq": 10,
+      "availability_tier": "stock",
+      "size_limits": [
+        {
+          "from_sq": 1.5,
+          "to_sq": 10,
+          "tier": "stock"
+        },
+        {
+          "from_sq": 16,
+          "to_sq": 300,
+          "tier": "blocked"
+        }
+      ],
+      "block_from_sq": 16,
+      "usage_category": "제어(저독성)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4",
+      "source_urls": "https://www.nexans.co.kr/ko/products/Building/HFCCO-0.6-23311.html · http://seoulcable.co.kr/qm/certificate02.php · http://www.drcable.co.kr/product3_13/400 (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db HFCCO_MULTI)",
+      "alternatives": [
+        {
+          "tag": "A",
+          "priority_order": 1,
+          "target_cable": "HFCO_MULTI",
+          "label": "HFCO",
+          "trait": "저독성 난연 전력 다심",
+          "reason": "같은 무할로겐 계열, 1.5~300",
+          "caution": "2~4심·제어 신호 심수 부족 시 회로 분리",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "실적 미확인 — HFCO 카탈로그 보급도 근거(추정)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "B",
+          "priority_order": 2,
+          "target_cable": "FCV_MULTI",
+          "label": "F-CV",
+          "trait": "난연 전력 다심",
+          "reason": "일반 난연 현장·수급 용이",
+          "caution": "무할로겐 요구에는 부적합(PVC 시스)",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "난연전력케이블(세부품명 2612162909)",
+            "suppliers": 311,
+            "orders": 2839,
+            "amount": "32억원",
+            "median_unit": "4,600원/m",
+            "as_of": "2026-12-22",
+            "url": "https://www.shifted.co.kr/items/2612162909",
+            "grade": "confirmed_stat",
+            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "C",
+          "priority_order": 3,
+          "target_cable": "HFCCO_MULTI",
+          "label": "2병렬",
+          "trait": "같은 HFCCO 10㎟ 이하 2조",
+          "reason": "저독성 제어 성능 유지",
+          "caution": "병렬 등장·단자·전압강하 재계산",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "제어케이블(2612160301)",
+            "suppliers": 91,
+            "orders": 277,
+            "amount": "2억원",
+            "median_unit": "2,640원/m",
+            "as_of": "2026-12-21",
+            "url": "https://www.shifted.co.kr/items/2612160301",
+            "grade": "confirmed_stat",
+            "basis_note": "제어케이블 277건·2억원(대리 지표, 확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612160301"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612160301",
+          "verified_at": "2026-12-23 16:53 KST"
+        }
+      ],
+      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "basis": [
+        "KS C IEC 60502-1 · Nexans 2~15심 1.5~10(12×10·15×6)",
+        "서울전선 KS 1.5~10㎟ · 대륭전선 HF-CCO 1.5~10㎟"
+      ],
+      "limitation": "심수별 상한(15·20심 6, 30심 4). 가온전선 FR-CVV-S 1C×50~95는 차폐 단심으로 계산기 HFCCO(다심)와 별개",
+      "evidence_urls": [
+        "https://www.nexans.co.kr/ko/products/Building/HFCCO-0.6-23311.html",
+        "http://seoulcable.co.kr/qm/certificate02.php",
+        "http://www.drcable.co.kr/product3_13/400"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "FCVV_MULTI",
+      "name": "F-CVV / TFR-CVV 난연 제어용 케이블",
+      "short_name": "F-CVV 제어",
+      "media_key": "FCVV_MULTI",
+      "blog_wire_id": "wire-18",
+      "insulation": "PVC(난연)",
+      "ks_standard": "KS C IEC 60502-1 / KWS 411",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        15,
+        20,
+        30
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 10,
+      "max_order_sq": 10,
+      "max_any_sq": 10,
+      "availability_tier": "stock",
+      "size_limits": [
+        {
+          "from_sq": 1.5,
+          "to_sq": 10,
+          "tier": "stock"
+        },
+        {
+          "from_sq": 16,
+          "to_sq": 300,
+          "tier": "blocked"
+        }
+      ],
+      "block_from_sq": 16,
+      "usage_category": "제어(난연)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": true,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4. 16부터 차단",
+      "source_urls": "https://www.nexans.co.kr/ko/products/Building/TFR-CVV-0.23185.html · http://www.ycec.kr/static/img/catalog_ko.pdf · https://www.bye21.co.kr/bye21/cable-cvv01.htm (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db FCVV_MULTI)",
+      "alternatives": [
+        {
+          "tag": "A",
+          "priority_order": 1,
+          "target_cable": "FCV_MULTI",
+          "label": "F-CV",
+          "trait": "난연 전력 다심",
+          "reason": "난연 제어의 상위 호환 전력 표준",
+          "caution": "2~4심·차폐 없음·제어 신호 재검토",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "난연전력케이블(세부품명 2612162909)",
+            "suppliers": 311,
+            "orders": 2839,
+            "amount": "32억원",
+            "median_unit": "4,600원/m",
+            "as_of": "2026-12-22",
+            "url": "https://www.shifted.co.kr/items/2612162909",
+            "grade": "confirmed_stat",
+            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "B",
+          "priority_order": 2,
+          "target_cable": "HFCO_MULTI",
+          "label": "HFCO",
+          "trait": "저독성 난연 다심",
+          "reason": "무할로겐 요구 현장",
+          "caution": "고가·2~4심",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "실적 미확인 — 추정",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "C",
+          "priority_order": 3,
+          "target_cable": "FCVV_MULTI",
+          "label": "2병렬",
+          "trait": "같은 TFR-CVV 10㎟ 이하 2조",
+          "reason": "난연 제어 성능 유지",
+          "caution": "병렬 등장·단자·전압강하 재계산",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "제어케이블(2612160301)",
+            "suppliers": 91,
+            "orders": 277,
+            "amount": "2억원",
+            "median_unit": "2,640원/m",
+            "as_of": "2026-12-21",
+            "url": "https://www.shifted.co.kr/items/2612160301",
+            "grade": "confirmed_stat",
+            "basis_note": "제어케이블 277건·2억원(대리 지표, 확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612160301"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612160301",
+          "verified_at": "2026-12-23 16:53 KST"
+        }
+      ],
+      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "basis": [
+        "KS C IEC 60502-1 / KWS 411 · 2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4"
+      ],
+      "limitation": "심수별 상한은 CVV KS 인증 기준 준용, TFR-CVV 제조사별 심수 상한은 추가 확인 필요",
+      "evidence_urls": [
+        "https://www.nexans.co.kr/ko/products/Building/TFR-CVV-0.23185.html",
+        "http://www.ycec.kr/static/img/catalog_ko.pdf",
+        "https://www.bye21.co.kr/bye21/cable-cvv01.htm"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "CVV_MULTI",
+      "name": "CVV / CVV-S 일반 제어용 케이블 (비난연)",
+      "short_name": "CVV 제어",
+      "media_key": "CVV_MULTI",
+      "blog_wire_id": "wire-19",
+      "insulation": "PVC",
+      "ks_standard": "KS C IEC 60502-1 (구 KS C 3330 폐지 2006-12)",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        15,
+        20,
+        30
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 10,
+      "max_order_sq": 10,
+      "max_any_sq": 10,
+      "availability_tier": "stock",
+      "size_limits": [
+        {
+          "from_sq": 1.5,
+          "to_sq": 10,
+          "tier": "stock"
+        },
+        {
+          "from_sq": 16,
+          "to_sq": 300,
+          "tier": "blocked"
+        }
+      ],
+      "block_from_sq": 16,
+      "usage_category": "제어(일반)",
+      "allow_underground": true,
+      "allow_direct_tray": true,
+      "flame_retardant": false,
+      "od_table_ref": "wireOD.multi3/multi4",
+      "availability_note": "2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4. 비난연(트레이 불가). 16부터 차단",
+      "source_urls": "https://excone.co.kr/cvv-cable-spec-ks-c-3330/ · http://www.drcable.co.kr/product4_1/409 · http://daeshincable.com/quality/certification3/ · http://seoulcable.co.kr/qm/certificate02.php (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db CVV_MULTI)",
+      "alternatives": [
+        {
+          "tag": "A",
+          "priority_order": 1,
+          "target_cable": "FCV_MULTI",
+          "label": "F-CV",
+          "trait": "난연 전력 다심",
+          "reason": "16㎟↑ 제어선은 실무상 동력선 오입력이 대부분, 전력 표준",
+          "caution": "2~4심만 제작·차폐 없음, 제어 신호면 회로 재검토",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "난연전력케이블(세부품명 2612162909)",
+            "suppliers": 311,
+            "orders": 2839,
+            "amount": "32억원",
+            "median_unit": "4,600원/m",
+            "as_of": "2026-12-22",
+            "url": "https://www.shifted.co.kr/items/2612162909",
+            "grade": "confirmed_stat",
+            "basis_note": "난연전력케이블 2,839건·32억원 vs 제어케이블 277건·2억원(확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "B",
+          "priority_order": 2,
+          "target_cable": "HFCO_MULTI",
+          "label": "HFCO",
+          "trait": "저독성 난연 다심",
+          "reason": "무할로겐 요구 현장",
+          "caution": "고가·2~4심·차폐 별도",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "실적 미확인 — 추정",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "C",
+          "priority_order": 3,
+          "target_cable": "CVV_MULTI",
+          "label": "2병렬",
+          "trait": "같은 제어케이블 10㎟ 이하 2조",
+          "reason": "제어 성능·차폐 유지",
+          "caution": "병렬 등장·단자대·전압강하 재계산, 제어 신호는 회로 분할 우선",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "제어케이블(2612160301)",
+            "suppliers": 91,
+            "orders": 277,
+            "amount": "2억원",
+            "median_unit": "2,640원/m",
+            "as_of": "2026-12-21",
+            "url": "https://www.shifted.co.kr/items/2612160301",
+            "grade": "confirmed_stat",
+            "basis_note": "제어케이블 277건·2억원(확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612160301"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612160301",
+          "verified_at": "2026-12-23 16:53 KST"
+        }
+      ],
+      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "basis": [
+        "KS C IEC 60502-1(구 KS C 3330 폐지 2006-12) · 2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4"
+      ],
+      "limitation": "제조사별 심수·굵기 조합 일부 차이 가능",
+      "evidence_urls": [
+        "https://excone.co.kr/cvv-cable-spec-ks-c-3330/",
+        "http://www.drcable.co.kr/product4_1/409",
+        "http://daeshincable.com/quality/certification3/",
+        "http://seoulcable.co.kr/qm/certificate02.php"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "VCT_MULTI",
+      "name": "VCT / VCTF 비닐캡타이어 케이블",
+      "short_name": "VCT/VCTF",
+      "media_key": "VCT_MULTI",
+      "blog_wire_id": "wire-20",
+      "insulation": "PVC",
+      "ks_standard": "KS C IEC 60502-1 (구 KS C 3317 계열)",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4
+      ],
+      "min_sq": 1.0,
+      "max_stock_sq": 95,
+      "max_order_sq": 95,
+      "max_any_sq": 95,
+      "availability_tier": "stock",
+      "size_limits": [
+        {
+          "from_sq": 1.5,
+          "to_sq": 95,
+          "tier": "stock"
+        },
+        {
+          "from_sq": 120,
+          "to_sq": 300,
+          "tier": "blocked"
+        }
+      ],
+      "block_from_sq": 120,
+      "usage_category": "이동용 기기 전원(비닐)",
+      "allow_underground": false,
+      "allow_direct_tray": false,
+      "flame_retardant": false,
+      "od_table_ref": "wireOD.vct",
+      "availability_note": "2·3·4심 1.0~95(계산기 1.5~95). 5심 16~95, 12심 이상은 더 작음. 1심은 300까지 별도. 120부터 차단",
+      "source_urls": "http://www.dcord.com/product/cor/vico/vct.htm · https://www.kiseong.co.kr/product/pro03_01.html · http://www.daemyungcable.com/kr/pdf/Movable%20Cable.pdf (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db VCT_MULTI)",
+      "alternatives": [
+        {
+          "tag": "A",
+          "priority_order": 1,
+          "target_cable": "PNCT_MULTI",
+          "label": "PNCT",
+          "trait": "고무 캡타이어 다심(EPR·90℃)",
+          "reason": "이동용 유연성 유지, 3·4심 최대 150㎟",
+          "caution": "120·150만 해당, 5심은 95까지, 굵고 무거움·주문 수배",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "공공조달 세부품명 실적 미확인 — 기성선·대명 카탈로그·유통 관행 근거(추정)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "B",
+          "priority_order": 2,
+          "target_cable": "FCV_MULTI",
+          "label": "F-CV",
+          "trait": "고정용 난연 전력 다심",
+          "reason": "고정 배선으로 전환 시 표준",
+          "caution": "유연성 없음→이동 기기에 부적합, 공사방법 변경",
+          "require_route_change": true,
+          "usage_stat_basis": {
+            "name": "난연전력케이블(세부품명 2612162909)",
+            "suppliers": 311,
+            "orders": 2839,
+            "amount": "32억원",
+            "median_unit": "4,600원/m",
+            "as_of": "2026-12-22",
+            "url": "https://www.shifted.co.kr/items/2612162909",
+            "grade": "confirmed_stat",
+            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "C",
+          "priority_order": 3,
+          "target_cable": "HFCO_MULTI",
+          "label": "HFCO",
+          "trait": "고정용 저독성 난연 다심",
+          "reason": "무할로겐 요구 고정 현장",
+          "caution": "유연성 없음·고가",
+          "require_route_change": true,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "실적 미확인 — 추정",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        }
+      ],
+      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "basis": [
+        "dcord·기성전선 2~4심 1.0~95㎟(5심 16~95, 12심 이상 축소)",
+        "대명전선 PNCT/VCT 카탈로그",
+        "서울전선 KS VCT 1.0~16㎟"
+      ],
+      "limitation": "대명전선 VCT 표는 PDF 이미지로 텍스트 검증 불가 → 기성전선·dcord 표로 대체 검증. 1심 1.0~300㎟는 다심과 별도",
+      "evidence_urls": [
+        "http://www.dcord.com/product/cor/vico/vct.htm",
+        "https://www.kiseong.co.kr/product/pro03_01.html",
+        "http://www.daemyungcable.com/kr/pdf/Movable%20Cable.pdf"
+      ],
+      "order_url": ""
+    },
+    {
+      "code": "PNCT_MULTI",
+      "name": "2PNCT / 3PNCT 고무(EPR) 캡타이어 케이블",
+      "short_name": "2PNCT/3PNCT",
+      "media_key": "PNCT_MULTI",
+      "blog_wire_id": "wire-21",
+      "insulation": "EPR(고무)",
+      "ks_standard": "KS C IEC 60502-1",
+      "voltage": "0.6/1kV",
+      "core_type": "multi",
+      "core_counts": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "min_sq": 1.5,
+      "max_stock_sq": 150,
+      "max_order_sq": 150,
+      "max_any_sq": 150,
+      "availability_tier": "stock",
+      "size_limits": [
+        {
+          "from_sq": 1.5,
+          "to_sq": 150,
+          "tier": "stock"
+        },
+        {
+          "from_sq": 185,
+          "to_sq": 300,
+          "tier": "blocked"
+        }
+      ],
+      "block_from_sq": 185,
+      "usage_category": "이동용 기기 전원(고무)",
+      "allow_underground": false,
+      "allow_direct_tray": false,
+      "flame_retardant": false,
+      "od_table_ref": "wireOD.pnct",
+      "availability_note": "2~4심 1.5~150(5심 1.0~95). 1심 185~400 별도. 185부터 차단",
+      "source_urls": "http://www.daemyungcable.com/kr/pdf/Movable%20Cable.pdf · http://www.kiseong.co.kr/product/pro04_03.html · http://www.dcord.com/product/cor/vct/pnct.htm · http://www.knjsystem.co.kr/cable/pnct.php (확인 2026-12-23 16:53 KST)",
+      "verified_at": "2026-12-23 16:53 KST",
+      "verified_by": "새싹(감독, 읽기 전용 검토)",
+      "ledger_ref": "work/kec-change-ledger.md #7 (참조: kec-wire-spec-db PNCT_MULTI)",
+      "alternatives": [
+        {
+          "tag": "A",
+          "priority_order": 1,
+          "target_cable": "FCV_MULTI",
+          "label": "F-CV",
+          "trait": "고정용 난연 전력 다심",
+          "reason": "185㎟↑ 이동용 다심은 생산 없음→고정 배선 전환",
+          "caution": "유연성 없음→이동 기기 불가, 공사방법 변경",
+          "require_route_change": true,
+          "usage_stat_basis": {
+            "name": "난연전력케이블(세부품명 2612162909)",
+            "suppliers": 311,
+            "orders": 2839,
+            "amount": "32억원",
+            "median_unit": "4,600원/m",
+            "as_of": "2026-12-22",
+            "url": "https://www.shifted.co.kr/items/2612162909",
+            "grade": "confirmed_stat",
+            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+          },
+          "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "B",
+          "priority_order": 2,
+          "target_cable": "HFCO_MULTI",
+          "label": "HFCO",
+          "trait": "고정용 저독성 난연 다심",
+          "reason": "무할로겐 요구 고정 현장",
+          "caution": "유연성 없음·고가",
+          "require_route_change": true,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "실적 미확인 — 추정",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        },
+        {
+          "tag": "C",
+          "priority_order": 3,
+          "target_cable": "PNCT_MULTI",
+          "label": "2회로 분할",
+          "trait": "같은 PNCT 150 이하 2회로",
+          "reason": "이동용 성능 유지(회로 분할)",
+          "caution": "2조 배선·단자·전압강하·보호협조 재계산",
+          "require_route_change": false,
+          "usage_stat_basis": {
+            "name": "공공조달 세부품명 단위 실적 미확인",
+            "grade": "estimate",
+            "basis_note": "실적 미확인 — 실무 관행 근거(추정)",
+            "checked_at": "2026-12-23 16:53 KST",
+            "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
+          },
+          "stat_source_url": "",
+          "verified_at": "2026-12-23 16:53 KST"
+        }
+      ],
+      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "basis": [
+        "대명전선·기성전선·dcord 2~4심 1.5~150㎟, 5심 1.0~95㎟",
+        "단심 185·240·300·400㎟(서울전선 KS 1.0~400, KNJ 400)"
+      ],
+      "limitation": "단심 185~400은 다심 차단과 별개로 존재(안내문에 명시 필요)",
+      "evidence_urls": [
+        "http://www.daemyungcable.com/kr/pdf/Movable%20Cable.pdf",
+        "http://www.kiseong.co.kr/product/pro04_03.html",
+        "http://www.dcord.com/product/cor/vct/pnct.htm",
+        "http://www.knjsystem.co.kr/cable/pnct.php"
+      ],
+      "order_url": ""
+    }
+  ],
+  "schema_version": "1.0"
+}
