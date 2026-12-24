@@ -3,10 +3,10 @@
   "_meta": {
     "schema_version": "1.0",
     "updated_at": "2026-12-24",
-    "verified_at": "2026-12-24 14:30 KST",
+    "verified_at": "2026-12-24 17:15 KST",
     "owner": "Spring(용국)",
     "single_source_of_truth": "repo db/pipe.json (index.html 내장 KEC_PIPE_DB_EMBEDDED 동기화)",
-    "note": "배관 9종 + 트레이 + 금속덕트 총 11종 자재 메타데이터 · 출처 · 향후 주문 링크(order_url) 관리용 DB",
+    "note": "배관 9종 + 트레이 + 금속덕트 총 11종 자재 메타데이터 · 공식 출처 · 향후 주문 링크(order_url) 관리용 DB",
     "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)"
   },
   "pipes": [
@@ -39,12 +39,12 @@
       "order_url": "",
       "availability_note": "G16~G104 상시 유통 (G70 이상은 현장 수배 확인)",
       "limitation": "KS C 8401 호칭·안지름 기준, 제조사별 나사 가공 부속 호환 확인",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-01"
       ]
     },
     {
@@ -73,12 +73,12 @@
       "order_url": "",
       "availability_note": "C19~C75 상시 유통 (실내 노출·천장 표준)",
       "limitation": "지중 직접 매설 불가, 콘크리트 매립 시 방청·이음 확인",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-02"
       ]
     },
     {
@@ -107,12 +107,12 @@
       "order_url": "",
       "availability_note": "E19~E75 상시 유통 (이중천장 4m 초과 표준)",
       "limitation": "방수·옥외 노출 장소 부적합, 나사없는 커플링 체결 확인",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-03"
       ]
     },
     {
@@ -144,12 +144,12 @@
       "order_url": "",
       "availability_note": "16~100 상시 유통 (이중천장 불가, 65℃ 이상 고온 주의)",
       "limitation": "이중천장(반자 속) 시설 금지(KEC 232.11.1)",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-04"
       ]
     },
     {
@@ -178,12 +178,12 @@
       "order_url": "",
       "availability_note": "16·22·28 주력 유통, 36·42 수배 확인 (콘크리트 매입 전용)",
       "limitation": "노출·이중천장·단열벽 불가, 최소 안지름(#11) 별도 검토 예정",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-05"
       ]
     },
     {
@@ -212,12 +212,12 @@
       "order_url": "",
       "availability_note": "16·22·28 주력 유통 (단열벽·은폐장소 난연용)",
       "limitation": "이중천장(반자 속) 합성수지관 제한 확인 필요",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-06"
       ]
     },
     {
@@ -251,12 +251,12 @@
       "order_url": "",
       "availability_note": "16·22·28 주력 유통, 4m 초과 시 2.5㎟ 나연동선 삽입 의무",
       "limitation": "습기·물기 장소는 비닐피복 1종 또는 2종 사용",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-07"
       ]
     },
     {
@@ -290,12 +290,12 @@
       "order_url": "",
       "availability_note": "15~50 상시 유통 (옥외·습기·모터 말단 방수용)",
       "limitation": "50㎟ 이상 굵은 전선은 짧은 말단 접속 외 입선 곤란",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-08"
       ]
     },
     {
@@ -327,12 +327,13 @@
       "order_url": "",
       "availability_note": "30~200 지중 관로식 표준 (옥내 사용 불가)",
       "limitation": "지중 매설 전용 규격",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://www.kcsc.re.kr/standardCode/search?searchType=0&kcsc_cd=%EC%A0%84%EA%B8%B0",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-09"
       ]
     },
     {
@@ -362,12 +363,13 @@
       "order_url": "",
       "availability_note": "난연 케이블(F-CV·HFCO·TFR-8 등) 전용, 단심 25㎟ 이상",
       "limitation": "트레이 내측폭 검토 기능(#10) 별도 구현 예정",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://www.kcsc.re.kr/standardCode/search?searchType=0&kcsc_cd=%EC%A0%84%EA%B8%B0",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-10"
       ]
     },
     {
@@ -397,12 +399,13 @@
       "order_url": "",
       "availability_note": "내부 유효 단면적 20% 이하(제어·전송 전용 50%), 판두께 1.2~2.3mm 차감 적용",
       "limitation": "강판 두께는 KEC 232.31.2 최소 기준 적용",
-      "verified_at": "2026-12-24 14:30 KST",
+      "verified_at": "2026-12-24 17:15 KST",
       "verified_by": "제미나이 · 새싹 독립 검증(2026-12-24)",
       "source_urls": [
         "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000270772",
-        "https://kec.kea.kr/",
-        "https://standard.go.kr/"
+        "https://standard.go.kr/",
+        "https://www.kcsc.re.kr/standardCode/search?searchType=0&kcsc_cd=%EC%A0%84%EA%B8%B0",
+        "https://unicyberdog.blogspot.com/2026/12/11.html#pipe-11"
       ]
     }
   ]

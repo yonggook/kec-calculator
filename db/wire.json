@@ -37,61 +37,61 @@
       "FCV": {
         "name": "난연전력케이블(세부품명 2612162909)",
         "suppliers": 311,
-        "orders": 2839,
+        "orders": 2834,
         "amount": "32억원",
         "median_unit": "4,600원/m",
-        "as_of": "2026-12-22",
+        "as_of": "2026-12-24",
         "url": "https://www.shifted.co.kr/items/2612162909",
         "grade": "confirmed_stat",
         "agencies": 741,
-        "checked_at": "2026-12-23 16:53 KST",
+        "checked_at": "2026-12-24 16:05 KST",
         "rank_in_1044": 339,
         "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"
       },
       "CVV": {
         "name": "제어케이블(2612160301)",
         "suppliers": 91,
-        "orders": 277,
+        "orders": 275,
         "amount": "2억원",
         "median_unit": "2,640원/m",
-        "as_of": "2026-12-21",
+        "as_of": "2026-12-24",
         "url": "https://www.shifted.co.kr/items/2612160301",
         "grade": "confirmed_stat",
         "agencies": 149,
-        "checked_at": "2026-12-23 16:53 KST",
+        "checked_at": "2026-12-24 16:05 KST",
         "rank_in_1044": 371,
         "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"
       },
       "KIV": {
         "name": "450/750V 일반용유연성단심비닐절연전선(2612152408)",
         "suppliers": 142,
-        "orders": 615,
+        "orders": 614,
         "amount": "2억원",
         "median_unit": "2,150원/m",
-        "as_of": "2026-12-21",
+        "as_of": "2026-12-24",
         "url": "https://www.shifted.co.kr/items/2612152408",
         "grade": "proxy_stat",
-        "agencies": 260,
-        "checked_at": "2026-12-23 16:53 KST",
+        "agencies": 262,
+        "checked_at": "2026-12-24 16:05 KST",
         "rank_in_1044": 357,
-        "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"
+        "limitation": "대리 지표(KIV류 유연성 단심 PVC) — HFIX(저독성난연 2612162902)는 종합쇼핑몰 미수록·나라장터 총액계약은 고압 위주라 저압 HFIX 직접 실적 통계 아님"
       },
       "FGV": {
         "name": "난연접지용비닐절연전선(2612152405)",
         "suppliers": 227,
-        "orders": 1399,
+        "orders": 1397,
         "amount": "2억원",
         "median_unit": "2,050원/m",
-        "as_of": "2026-12-21",
+        "as_of": "2026-12-24",
         "url": "https://www.shifted.co.kr/items/2612152405",
         "grade": "confirmed_stat",
         "agencies": 417,
-        "checked_at": "2026-12-23 16:53 KST",
+        "checked_at": "2026-12-24 16:05 KST",
         "rank_in_1044": 345,
         "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외"
       }
     },
-    "stat_limits": "조달청 종합쇼핑몰 최근 1년(2026-12-21~22 집계, 시프티드) 세부품명 단위. 민간 현장 물량 제외. HFIX·VCT·PNCT·TFR 계열은 세부품명 단독 거래 실적 없음(1,044품목 목록 내 4개 전선 품목만 확인).",
+    "stat_limits": "조달청 종합쇼핑몰 최근 1년(2026-12-24 16:05 KST 시프티드 live 집계) 세부품명 단위. 민간 현장 물량 제외. HFIX·HFCO(2612162902)·VCT(2612161321)·PNCT·TFR/NFR 계열(26121640)은 종합쇼핑몰 최근 1년 미수록(404)으로 단독 통계 없음.",
     "main_ledger_file": "work/kec-change-ledger.md",
     "main_ledger_rule": "메인 장부(work/kec-change-ledger.md)에는 번호·커밋·내용·관련 법령/규정·변환 전후·검증 결과만 기록하고, 전선 세부 규격·외경·대안 수치는 이 파일을 참조(참조: db/wire.json #<code>)로만 링크한다. 두 파일을 섞지 않는다.",
     "human_view": "db/wire.json (JSON 단일 원본)",
@@ -100,7 +100,7 @@
       "image_links": "GUIDE_MEDIA / 블로그 wire-01..21"
     },
     "availability_tier_note": "availability_tier는 최소 굵기 기준 대표 등급(stock/order/verify). 굵기별 판정은 size_limits·block_from_sq를 사용한다.",
-    "verified_at": "2026-12-23 16:53 KST",
+    "verified_at": "2026-12-24 16:05 KST",
     "verification_method": "공개 제조사 카탈로그·KS/KC 인증 현황·조달 통계를 감독이 직접 대조. 확인 일시는 감독 확정 시각(2026-12-23 16:53 KST). 통계 스냅샷 기준일은 usage_stat_snapshot.rows[].as_of(2026-12-21~22).",
     "storage": {
       "repo": "yonggook/kec-calculator",
@@ -151,7 +151,8 @@
         "http://seoulcable.co.kr/qm/certificate02.php",
         "https://www.dcord.com/product/cor/vin/vinyl.htm"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-01"
     },
     {
       "code": "PVC_WIRE",
@@ -194,7 +195,8 @@
         "https://www.dcord.com/product/cor/vin/vinyl.htm",
         "http://ww.koryocable.co.kr/default/quality/quality04.php?sub=03"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-02"
     },
     {
       "code": "KIV",
@@ -238,7 +240,8 @@
         "https://www.kiseong.co.kr/product/pro01_01.html",
         "https://www.yhcable.co.kr/kiv"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-03"
     },
     {
       "code": "FCV_MULTI",
@@ -282,7 +285,8 @@
         "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf",
         "http://daeshincable.com/quality/certification3/"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-04"
     },
     {
       "code": "FCV_SINGLE",
@@ -324,7 +328,8 @@
         "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf",
         "http://daeshincable.com/quality/certification3/"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-05"
     },
     {
       "code": "CV_MULTI",
@@ -369,7 +374,8 @@
         "http://www.drcable.co.kr/product2_1/327",
         "http://daeshincable.com/quality/certification3/"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-06"
     },
     {
       "code": "CV_SINGLE",
@@ -411,7 +417,8 @@
         "http://daeshincable.com/quality/certification3/",
         "https://www.hanmicable.com/ko/"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-07"
     },
     {
       "code": "FVV_MULTI",
@@ -454,7 +461,8 @@
       "evidence_urls": [
         "https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-08"
     },
     {
       "code": "VV_MULTI",
@@ -499,7 +507,8 @@
         "http://www.drcable.co.kr/product2_1/327",
         "http://daeshincable.com/quality/certification3/"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-09"
     },
     {
       "code": "VVF_MULTI",
@@ -561,19 +570,20 @@
           "usage_stat_basis": {
             "name": "난연전력케이블(세부품명 2612162909)",
             "suppliers": 311,
-            "orders": 2839,
+            "orders": 2834,
             "amount": "32억원",
             "median_unit": "4,600원/m",
-            "as_of": "2026-12-22",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612162909",
             "grade": "confirmed_stat",
-            "basis_note": "난연전력케이블 2,839건·32억원(최근 1년, 확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
+            "basis_note": "난연전력케이블 2,834건·32억원(최근 1년, 확인 통계)",
+            "checked_at": "2026-12-24 16:05 KST",
             "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+            "agencies": 741
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         },
         {
           "tag": "B",
@@ -587,19 +597,20 @@
           "usage_stat_basis": {
             "name": "450/750V 일반용유연성단심비닐절연전선(2612152408)",
             "suppliers": 142,
-            "orders": 615,
+            "orders": 614,
             "amount": "2억원",
             "median_unit": "2,150원/m",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612152408",
             "grade": "proxy_stat",
-            "basis_note": "유사 단심 절연전선 615건·2억원(대리 지표) + 제조사 보급도(추정)",
-            "checked_at": "2026-12-23 16:53 KST",
-            "limitation": "유사 세부품명의 공공조달 실적을 대리 지표로 사용 — 직접 통계 아님",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612152408"
+            "basis_note": "유사 단심 절연전선(KIV류 PVC) 614건·2억원(대리 지표) + 제조사 보급도(추정)",
+            "checked_at": "2026-12-24 16:05 KST",
+            "limitation": "대리 지표(2612152408)는 KIV류 PVC 단심 실적이며, HFIX(저독성난연케이블 2612162902)는 종합쇼핑몰 최근 1년 미수록·나라장터 총액계약은 고압(HFCO-W·FR CN/CO) 위주 — 저압 HFIX 직접 실적 통계 아님",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612152408",
+            "agencies": 262
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612152408",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         },
         {
           "tag": "C",
@@ -621,7 +632,7 @@
           "verified_at": "2026-12-23 16:53 KST"
         }
       ],
-      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "alternatives_note": "우선순위: priority_order 1→2→3, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 label만 표시(tag는 내부 식별자).",
       "basis": [
         "국내 평형 VVF(로맥스) 상시 유통 1.5·2.5·4㎟(2·3심)",
         "6㎟는 일부 도매·주문 수준, 10~300㎟ 국내 근거 없음"
@@ -632,7 +643,8 @@
         "https://damoda.kr/goods/view?no=10978",
         "https://hmelec.tistory.com/69"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-10"
     },
     {
       "code": "TFR8_MULTI",
@@ -675,7 +687,8 @@
       "evidence_urls": [
         "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-11"
     },
     {
       "code": "NFR8_MULTI",
@@ -718,7 +731,8 @@
       "evidence_urls": [
         "https://premiumemart.com/cdn/shop/files/pem-f-9f90a71b11bf83b8.pdf"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-12"
     },
     {
       "code": "TFR3_MULTI",
@@ -815,27 +829,28 @@
           "label": "F-CV",
           "trait": "난연 전력 다심(내열 없음)",
           "reason": "동력·일반 제어 회로일 때만",
-          "caution": "화재경보·비상방송 신호용 불가(내열·내화 성능 없음)",
+          "caution": "조달 통계 1위(2,834건·32억)이나 내열·내화 성능 없음 → 화재경보·비상방송 대체 불가(동력·일반제어 한정)",
           "require_route_change": false,
           "usage_stat_basis": {
             "name": "난연전력케이블(세부품명 2612162909)",
             "suppliers": 311,
-            "orders": 2839,
+            "orders": 2834,
             "amount": "32억원",
             "median_unit": "4,600원/m",
-            "as_of": "2026-12-22",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612162909",
             "grade": "confirmed_stat",
-            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
+            "basis_note": "난연전력케이블 2,834건·32억원(확인 통계 · 단 내열 없음, 동력·일반제어 한정)",
+            "checked_at": "2026-12-24 16:05 KST",
             "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+            "agencies": 741
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         }
       ],
-      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "alternatives_note": "우선순위: priority_order 1→2→3, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 label만 표시(tag는 내부 식별자).",
       "basis": [
         "LS F-FR-3 2~30심 1.5·2.5·4㎟(주류)",
         "강원전선 인증 TFR-3 2C~50C 1.5~6·1C 10~35",
@@ -849,7 +864,8 @@
         "https://pairfacto.com/factories/8ded52ae-%EB%AA%85%EC%84%B1%EC%A0%84%EC%84%A0",
         "http://www.drcable.co.kr/product3_10/392"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-13"
     },
     {
       "code": "NFR3_MULTI",
@@ -946,27 +962,28 @@
           "label": "F-CV",
           "trait": "난연 전력 다심(내열 없음)",
           "reason": "동력·일반 제어 회로일 때만",
-          "caution": "화재경보·비상방송·저독성 요구 불가",
+          "caution": "조달 통계 1위(2,834건·32억)이나 내열·내화 성능 없음 → 화재경보·비상방송 대체 불가(동력·일반제어 한정) · 저독성 요구 불가",
           "require_route_change": false,
           "usage_stat_basis": {
             "name": "난연전력케이블(세부품명 2612162909)",
             "suppliers": 311,
-            "orders": 2839,
+            "orders": 2834,
             "amount": "32억원",
             "median_unit": "4,600원/m",
-            "as_of": "2026-12-22",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612162909",
             "grade": "confirmed_stat",
-            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
+            "basis_note": "난연전력케이블 2,834건·32억원(확인 통계 · 단 내열 없음, 동력·일반제어 한정)",
+            "checked_at": "2026-12-24 16:05 KST",
             "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+            "agencies": 741
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         }
       ],
-      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "alternatives_note": "우선순위: priority_order 1→2→3, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 label만 표시(tag는 내부 식별자).",
       "basis": [
         "LS NFR-3·Nexans 1.5~4㎟(주류)",
         "강원전선 인증 NFR-3 2C~15C 10~35·1C 10~35",
@@ -979,7 +996,8 @@
         "http://www.kangwoncable.com/mobile/certifi/certifi_01_1.php",
         "http://www.dcord.com/product/cor/fr/nfr-3.htm"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-14"
     },
     {
       "code": "HFCO_MULTI",
@@ -1023,7 +1041,8 @@
         "https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html",
         "http://seoulcable.co.kr/qm/certificate02.php"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-15"
     },
     {
       "code": "HFCO_SINGLE",
@@ -1065,7 +1084,8 @@
         "https://www.nexans.co.kr/ko/products/Building/HFCO--0.6-23308.html",
         "http://seoulcable.co.kr/qm/certificate02.php"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-16"
     },
     {
       "code": "HFCCO_MULTI",
@@ -1151,19 +1171,20 @@
           "usage_stat_basis": {
             "name": "난연전력케이블(세부품명 2612162909)",
             "suppliers": 311,
-            "orders": 2839,
+            "orders": 2834,
             "amount": "32억원",
             "median_unit": "4,600원/m",
-            "as_of": "2026-12-22",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612162909",
             "grade": "confirmed_stat",
-            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
+            "basis_note": "난연전력케이블 2,834건·32억원(확인 통계)",
+            "checked_at": "2026-12-24 16:05 KST",
             "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+            "agencies": 741
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         },
         {
           "tag": "C",
@@ -1177,22 +1198,23 @@
           "usage_stat_basis": {
             "name": "제어케이블(2612160301)",
             "suppliers": 91,
-            "orders": 277,
+            "orders": 275,
             "amount": "2억원",
             "median_unit": "2,640원/m",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612160301",
-            "grade": "confirmed_stat",
-            "basis_note": "제어케이블 277건·2억원(대리 지표, 확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
-            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612160301"
+            "grade": "estimate",
+            "basis_note": "제어케이블 범주 275건·2억원은 참고치일 뿐 2병렬 제품 통계 아님(추정)",
+            "checked_at": "2026-12-24 16:05 KST",
+            "limitation": "2병렬 시공 방식은 별도 조달 제품 통계 없음(제어케이블 범주 275건 참고치, 추정 등급)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612160301",
+            "agencies": 149
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612160301",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         }
       ],
-      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "alternatives_note": "우선순위: priority_order 1→2→3, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 label만 표시(tag는 내부 식별자).",
       "basis": [
         "KS C IEC 60502-1 · Nexans 2~15심 1.5~10(12×10·15×6)",
         "서울전선 KS 1.5~10㎟ · 대륭전선 HF-CCO 1.5~10㎟"
@@ -1203,7 +1225,8 @@
         "http://seoulcable.co.kr/qm/certificate02.php",
         "http://www.drcable.co.kr/product3_13/400"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-17"
     },
     {
       "code": "FCVV_MULTI",
@@ -1270,19 +1293,20 @@
           "usage_stat_basis": {
             "name": "난연전력케이블(세부품명 2612162909)",
             "suppliers": 311,
-            "orders": 2839,
+            "orders": 2834,
             "amount": "32억원",
             "median_unit": "4,600원/m",
-            "as_of": "2026-12-22",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612162909",
             "grade": "confirmed_stat",
-            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
+            "basis_note": "난연전력케이블 2,834건·32억원(확인 통계)",
+            "checked_at": "2026-12-24 16:05 KST",
             "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+            "agencies": 741
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         },
         {
           "tag": "B",
@@ -1315,22 +1339,23 @@
           "usage_stat_basis": {
             "name": "제어케이블(2612160301)",
             "suppliers": 91,
-            "orders": 277,
+            "orders": 275,
             "amount": "2억원",
             "median_unit": "2,640원/m",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612160301",
-            "grade": "confirmed_stat",
-            "basis_note": "제어케이블 277건·2억원(대리 지표, 확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
-            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612160301"
+            "grade": "estimate",
+            "basis_note": "제어케이블 범주 275건·2억원은 참고치일 뿐 2병렬 제품 통계 아님(추정)",
+            "checked_at": "2026-12-24 16:05 KST",
+            "limitation": "2병렬 시공 방식은 별도 조달 제품 통계 없음(제어케이블 범주 275건 참고치, 추정 등급)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612160301",
+            "agencies": 149
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612160301",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         }
       ],
-      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "alternatives_note": "우선순위: priority_order 1→2→3, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 label만 표시(tag는 내부 식별자).",
       "basis": [
         "KS C IEC 60502-1 / KWS 411 · 2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4"
       ],
@@ -1340,7 +1365,8 @@
         "http://www.ycec.kr/static/img/catalog_ko.pdf",
         "https://www.bye21.co.kr/bye21/cable-cvv01.htm"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-18"
     },
     {
       "code": "CVV_MULTI",
@@ -1407,19 +1433,20 @@
           "usage_stat_basis": {
             "name": "난연전력케이블(세부품명 2612162909)",
             "suppliers": 311,
-            "orders": 2839,
+            "orders": 2834,
             "amount": "32억원",
             "median_unit": "4,600원/m",
-            "as_of": "2026-12-22",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612162909",
             "grade": "confirmed_stat",
-            "basis_note": "난연전력케이블 2,839건·32억원 vs 제어케이블 277건·2억원(확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
+            "basis_note": "난연전력케이블 2,834건·32억원 vs 제어케이블 275건·2억원(확인 통계)",
+            "checked_at": "2026-12-24 16:05 KST",
             "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+            "agencies": 741
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         },
         {
           "tag": "B",
@@ -1452,22 +1479,23 @@
           "usage_stat_basis": {
             "name": "제어케이블(2612160301)",
             "suppliers": 91,
-            "orders": 277,
+            "orders": 275,
             "amount": "2억원",
             "median_unit": "2,640원/m",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612160301",
-            "grade": "confirmed_stat",
-            "basis_note": "제어케이블 277건·2억원(확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
-            "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612160301"
+            "grade": "estimate",
+            "basis_note": "제어케이블 범주 275건·2억원은 참고치일 뿐 2병렬 제품 통계 아님(추정)",
+            "checked_at": "2026-12-24 16:05 KST",
+            "limitation": "2병렬 시공 방식은 별도 조달 제품 통계 없음(제어케이블 범주 275건 참고치, 추정 등급)",
+            "stat_source_url": "https://www.shifted.co.kr/items/2612160301",
+            "agencies": 149
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612160301",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         }
       ],
-      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "alternatives_note": "우선순위: priority_order 1→2→3, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 label만 표시(tag는 내부 식별자).",
       "basis": [
         "KS C IEC 60502-1(구 KS C 3330 폐지 2006-12) · 2~12심 1.5~10, 15·20심 1.5~6, 30심 1.5~4"
       ],
@@ -1478,7 +1506,8 @@
         "http://daeshincable.com/quality/certification3/",
         "http://seoulcable.co.kr/qm/certificate02.php"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-19"
     },
     {
       "code": "VCT_MULTI",
@@ -1531,7 +1560,7 @@
           "label": "PNCT",
           "trait": "고무 캡타이어 다심(EPR·90℃)",
           "reason": "이동용 유연성 유지, 3·4심 최대 150㎟",
-          "caution": "120·150만 해당, 5심은 95까지, 굵고 무거움·주문 수배",
+          "caution": "이동용 유지 가능하나 고부하 시 PNCT 다심 150㎟ 상한 초과로 185~240㎟ 차단(부적합) — 185㎟↑은 1심만 생산",
           "require_route_change": false,
           "usage_stat_basis": {
             "name": "공공조달 세부품명 단위 실적 미확인",
@@ -1541,7 +1570,7 @@
             "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
           },
           "stat_source_url": "",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         },
         {
           "tag": "B",
@@ -1555,19 +1584,20 @@
           "usage_stat_basis": {
             "name": "난연전력케이블(세부품명 2612162909)",
             "suppliers": 311,
-            "orders": 2839,
+            "orders": 2834,
             "amount": "32억원",
             "median_unit": "4,600원/m",
-            "as_of": "2026-12-22",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612162909",
             "grade": "confirmed_stat",
-            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
+            "basis_note": "난연전력케이블 2,834건·32억원(확인 통계)",
+            "checked_at": "2026-12-24 16:05 KST",
             "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+            "agencies": 741
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         },
         {
           "tag": "C",
@@ -1589,7 +1619,7 @@
           "verified_at": "2026-12-23 16:53 KST"
         }
       ],
-      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "alternatives_note": "우선순위: priority_order 1→2→3, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 label만 표시(tag는 내부 식별자).",
       "basis": [
         "dcord·기성전선 2~4심 1.0~95㎟(5심 16~95, 12심 이상 축소)",
         "대명전선 PNCT/VCT 카탈로그",
@@ -1601,7 +1631,8 @@
         "https://www.kiseong.co.kr/product/pro03_01.html",
         "http://www.daemyungcable.com/kr/pdf/Movable%20Cable.pdf"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-20"
     },
     {
       "code": "PNCT_MULTI",
@@ -1655,24 +1686,25 @@
           "label": "F-CV",
           "trait": "고정용 난연 전력 다심",
           "reason": "185㎟↑ 이동용 다심은 생산 없음→고정 배선 전환",
-          "caution": "유연성 없음→이동 기기 불가, 공사방법 변경",
+          "caution": "고정배선 전환 전용(이동기기·크레인 사용 불가) · 유연성 없음→이동 기기 불가, 공사방법 변경",
           "require_route_change": true,
           "usage_stat_basis": {
             "name": "난연전력케이블(세부품명 2612162909)",
             "suppliers": 311,
-            "orders": 2839,
+            "orders": 2834,
             "amount": "32억원",
             "median_unit": "4,600원/m",
-            "as_of": "2026-12-22",
+            "as_of": "2026-12-24",
             "url": "https://www.shifted.co.kr/items/2612162909",
             "grade": "confirmed_stat",
-            "basis_note": "난연전력케이블 2,839건·32억원(확인 통계)",
-            "checked_at": "2026-12-23 16:53 KST",
+            "basis_note": "난연전력케이블 2,834건·32억원(확인 통계)",
+            "checked_at": "2026-12-24 16:05 KST",
             "limitation": "조달청 종합쇼핑몰 최근 1년(공공기관) 집계 — 민간 현장 물량 제외, 세부품명 단위(규격별 구분 없음)",
-            "stat_source_url": "https://www.shifted.co.kr/items/2612162909"
+            "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
+            "agencies": 741
           },
           "stat_source_url": "https://www.shifted.co.kr/items/2612162909",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         },
         {
           "tag": "B",
@@ -1681,7 +1713,7 @@
           "label": "HFCO",
           "trait": "고정용 저독성 난연 다심",
           "reason": "무할로겐 요구 고정 현장",
-          "caution": "유연성 없음·고가",
+          "caution": "고정배선 전환 전용(이동기기·크레인 사용 불가) · 유연성 없음·고가",
           "require_route_change": true,
           "usage_stat_basis": {
             "name": "공공조달 세부품명 단위 실적 미확인",
@@ -1691,7 +1723,7 @@
             "limitation": "공공조달 세부품명 단독 실적 미확인 — 제조사 카탈로그 보급도·실무 관행 기반 추정"
           },
           "stat_source_url": "",
-          "verified_at": "2026-12-23 16:53 KST"
+          "verified_at": "2026-12-24 16:05 KST"
         },
         {
           "tag": "C",
@@ -1713,7 +1745,7 @@
           "verified_at": "2026-12-23 16:53 KST"
         }
       ],
-      "alternatives_note": "우선순위: A→B→C, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 tag·label만 표시.",
+      "alternatives_note": "우선순위: priority_order 1→2→3, usage_stat_basis.grade가 confirmed_stat/proxy_stat/estimate 순. UI 버튼은 label만 표시(tag는 내부 식별자).",
       "basis": [
         "대명전선·기성전선·dcord 2~4심 1.5~150㎟, 5심 1.0~95㎟",
         "단심 185·240·300·400㎟(서울전선 KS 1.0~400, KNJ 400)"
@@ -1725,7 +1757,8 @@
         "http://www.dcord.com/product/cor/vct/pnct.htm",
         "http://www.knjsystem.co.kr/cable/pnct.php"
       ],
-      "order_url": ""
+      "order_url": "",
+      "blog_url": "https://unicyberdog.blogspot.com/2026/12/21.html#wire-21"
     }
   ],
   "schema_version": "1.0"
