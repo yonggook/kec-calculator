@@ -2296,7 +2296,22 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           </div>
         </div>
 
-        <div class="q-row">
+        <div class="q-row" style="gap:8px;">
+          <span class="q-k" id="capLbl">용량</span>
+          <div class="route-ctrl" style="display:flex;align-items:center;gap:6px;">
+            <div class="num-wrap" style="flex:1 1 0;min-width:0;">
+              <input id="inpCap" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
+            </div>
+            <select id="selCapMode" class="sel-inline" aria-label="부하 단위" style="flex:0 0 82px;width:82px;text-align:center;font-size:.84rem;padding:0 22px 0 8px;">
+              <option value="kw" selected>kW</option>
+              <option value="hp">HP</option>
+              <option value="kva">kVA</option>
+              <option value="amp">A</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="q-row cond show" id="motorRow">
           <span class="q-k">전동기</span>
           <label class="sw-row"><input type="checkbox" id="chkMotor"></label>
         </div>
@@ -2320,21 +2335,6 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
               <button class="opt on" data-val="main" type="button" style="padding:5px 10px;">주회로 (100%)</button>
               <button class="opt" data-val="branch" type="button" style="padding:5px 10px;">6선 구간 (58%)</button>
             </div>
-          </div>
-        </div>
-
-        <div class="q-row" style="gap:8px;">
-          <span class="q-k" id="capLbl">용량</span>
-          <div class="route-ctrl" style="display:flex;align-items:center;gap:6px;">
-            <div class="num-wrap" style="flex:1 1 0;min-width:0;">
-              <input id="inpCap" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
-            </div>
-            <select id="selCapMode" class="sel-inline" aria-label="부하 단위" style="flex:0 0 82px;width:82px;text-align:center;font-size:.84rem;padding:0 22px 0 8px;">
-              <option value="kw" selected>kW</option>
-              <option value="hp">HP</option>
-              <option value="kva">kVA</option>
-              <option value="amp">A</option>
-            </select>
           </div>
         </div>
 
@@ -2365,7 +2365,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
             <span class="q-k">고조파</span>
             <select id="selHarm" class="sel-inline route-ctrl" aria-label="고조파">
               <option value="0" selected>0~15% (일반)</option>
-              <option value="20">15~33% (LED·PC)</option>
+              <option value="20">15~33% (LED·PC·인버터)</option>
               <option value="40">33~45% (전산·인버터)</option>
               <option value="50">45%↑ (고고조파·중성선 과부하)</option>
             </select>
@@ -7877,11 +7877,15 @@ function syncUI() {
     if (brkLabels[x.dataset.val]) x.textContent = brkLabels[x.dataset.val];
   });
   const scOn = document.getElementById("chkSc").checked;
-  const motorOn = document.getElementById("chkMotor").checked;
+  const allowMotor = st.load === "power";
+  if (!allowMotor) document.getElementById("chkMotor").checked = false;
+  const motorOn = allowMotor && document.getElementById("chkMotor").checked;
   const peOn = document.getElementById("chkPeUnprot").checked;
   document.getElementById("scWrap").classList.toggle("show", scOn);
   document.getElementById("scTrRow").style.display = st.scMode === "tr" ? "grid" : "none";
   document.getElementById("scIscWrap").classList.toggle("show", st.scMode === "direct");
+  const motorRowEl = document.getElementById("motorRow");
+  if (motorRowEl) motorRowEl.classList.toggle("show", allowMotor);
   document.getElementById("motorWrap").classList.toggle("show", motorOn);
 
   document.getElementById("conduitFldWrap").classList.toggle("show", r.conduit);
@@ -7942,6 +7946,12 @@ function syncUI() {
     capModeSel.value = st.capMode;
   }
   const unitLbl = st.capMode === "kw" ? "kW" : (st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : "A"));
+  const pf100Opt = document.querySelector('#selPf option[value="1.00"]');
+  if (pf100Opt) pf100Opt.disabled = motorOn;
+  if (motorOn && document.getElementById("selPf").value === "1.00") document.getElementById("selPf").value = "0.85";
+  const eff100Opt = document.querySelector('#selEff option[value="1.00"]');
+  if (eff100Opt) eff100Opt.disabled = motorOn;
+  if (motorOn && document.getElementById("selEff").value === "1.00") document.getElementById("selEff").value = "0.90";
   const showPf = (st.capMode === "kw" || st.capMode === "hp") || st.vdMode === "impedance";
   const showEff = st.load === "power" && (st.capMode === "kw" || st.capMode === "hp");
   const isLinearMotorOrHeater = (motorOn && (st.motorMode === "dol" || st.motorMode === "yd")) || (st.load === "power" && document.getElementById("selPf").value === "1.00");
@@ -7954,16 +7964,13 @@ function syncUI() {
 
   // Full non-truncated right-hand summaries showing ALL selected values
   const phMap = { single2w: "단상2선", single3w: "단상3선", three4w: "3상4선", three3w: "3상3선" };
-  const brkLbl = st.breaker === "mcb" ? `MCB(${st.curve})` : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
-  const sysLbl = st.sys === "TT" ? `TT(${st.rcd}mA)` : (st.sys === "TN" && st.rcd !== "0" ? `TN(ELB ${st.rcd}mA)` : st.sys);
-  const s1 = [st.supply === "HV" ? "고압수전" : "저압수전", phMap[st.phase], sysLbl];
-  if (peOn) s1.push("PE노출");
+  const brkLbl = rcdActive
+    ? (st.breaker === "mcb" ? `RCBO(${st.curve}) ${st.rcd}mA` : (st.breaker === "mccb_iec" ? `ELB(IEC) ${st.rcd}mA` : `ELB(KS) ${st.rcd}mA`))
+    : (st.breaker === "mcb" ? `MCB(${st.curve})` : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)"));
+  const s1 = [st.supply === "HV" ? "고압수전" : "저압수전", phMap[st.phase], st.sys];
+  if (peOn) s1.push("PE선 단독노출");
   s1.push(brkLbl);
   if (scOn) s1.push(`단락 ${document.getElementById("inpScIcu").value}kA`);
-  if (motorOn) {
-    const mLbl = st.motorMode === "yd" ? (st.ydSec === "branch" ? "Y-Δ(6선)" : "Y-Δ(주회로)") : (st.motorMode === "vfd" ? "인버터" : (st.dolDuty === "heavy" ? "직입(중부하)" : "직입기동"));
-    s1.push(mLbl);
-  }
   if (!window._defSumSets) {
     window._defSumSets = { sum1: new Set(s1), sum2: null, sum3: null };
   }
@@ -8000,7 +8007,12 @@ function syncUI() {
   _setSum("sum2", s2);
 
   const loadMap = { power: "전력", light: "조명", ctrl: "제어" };
-  const s3 = [loadMap[st.load], `${st.cap}${unitLbl}`];
+  const s3 = [loadMap[st.load]];
+  if (motorOn) {
+    const mLbl = st.motorMode === "yd" ? (st.ydSec === "branch" ? "Y-Δ(6선)" : "Y-Δ(주회로)") : (st.motorMode === "vfd" ? "인버터" : (st.dolDuty === "heavy" ? "직입(중부하)" : "직입기동"));
+    s3.push(mLbl);
+  }
+  s3.push(`${st.cap}${unitLbl}`);
   if (showPf) s3.push(`역률${document.getElementById("selPf").value}`);
   if (showEff) s3.push(`효율${document.getElementById("selEff").value}`);
   if (showHarm && document.getElementById("selHarm").value !== "0") {
@@ -11168,7 +11180,7 @@ bindSeg("grpBldg", v => {
   setGuide("guide1", GUIDE.bldg[v]);
   scrollToCollapsedTop();
 });
-bindSeg("grpSupply", v => { st.supply = v; st.bldg = ""; setGuide("guide1", GUIDE.supply[v], "supply_" + v); });
+bindSeg("grpSupply", v => { st.supply = v; st.bldg = ""; if (v === "LV") st.scMode = "direct"; setGuide("guide1", GUIDE.supply[v], "supply_" + v); });
 bindSeg("grpPhase", v => { st.phase = v; st.bldg = ""; setGuide("guide1", GUIDE.phase[v], "phase_" + v); });
 bindSeg("grpBreaker", v => {
   st.breaker = v; st.bldg = "";
@@ -11399,6 +11411,7 @@ document.getElementById("chkPeUnprot").addEventListener("change", e => {
 });
 document.getElementById("chkSc").addEventListener("change", e => {
   st.bldg = "";
+  if (e.target.checked && st.supply === "LV") st.scMode = "direct";
   setGuide("guide1", e.target.checked
     ? "단락 검토: 변압기 직하 배전반이나 대형 분전반처럼 합선 전류가 큰 위치에서 씁니다. 합선 순간 전선이 녹지 않는 최소 굵기와 차단기가 끊을 수 있는 차단용량(kA)·프레임 등급을 함께 검토합니다."
     : "단락 검토 해제: 과부하·허용전류·전압 강하 기준으로만 차단기와 전선을 선정합니다.", "sc_what");
