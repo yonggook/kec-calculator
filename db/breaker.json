@@ -1,0 +1,1188 @@
+{
+  "schema_version": "1.1",
+  "_meta": {
+    "schema_version": "1.1",
+    "updated_at": "2026-12-26",
+    "verified_at": "2026-12-26 02:00 KST",
+    "owner": "Spring(용국)",
+    "single_source_of_truth": "repo db/breaker.json (계산기 차단기 표기·시판 경계·다중 제조사 교차 참조 DB)",
+    "monthly_maintenance_rule": "매월 초 대표 제조사(LS·HD현대·슈나이더·대륙 등) 카탈로그 및 KS/KEC 개정 변동분만 점검·갱신 (변동 없는 달은 monthly_check_log에 '변동 없음' 1줄 기록)",
+    "verified_by": "제미나이 (LS ELECTRIC·HD현대일렉트릭·Schneider·ABB·Siemens·대륙 공식 자료 확인, 2026-12-26)",
+    "availability_tier_values": {
+      "stock": "상시 시판(시중 전기자재상 재고)",
+      "order": "주문제작·납기 확인 필요",
+      "verify": "근거 보완 필요",
+      "blocked": "미생산·해당 극수 미시판(대체 조합 필수)"
+    },
+    "monthly_check_log": [
+      {
+        "month": "2026-12",
+        "checked_at": "2026-12-26",
+        "status": "v1.1 확장 구축 (다중 제조사 교차 매핑 + Susol/MMS 추가)",
+        "changes": "v1.0(LS Metasol 6개 군)에 LS Susol MCCB·Metasol MMS 추가 및 HD현대일렉트릭·슈나이더·ABB·지멘스·대륙(DACO) 제조사 교차 매핑 반영"
+      }
+    ]
+  },
+  "selection_rules": {
+    "calculator_display_mapping": [
+      {
+        "condition": "누전보호 OFF",
+        "mcb": "MCB(B/C/D형)",
+        "mccb_ks": "MCCB(KS)",
+        "mccb_iec": "MCCB(IEC)"
+      },
+      {
+        "condition": "누전보호 ON & MCB & In <= 63A",
+        "display": "RCBO(B/C/D형)",
+        "note": "일체형 과전류보호 겸용 누전차단기(LS L-Series/RKJ-b, 슈나이더 Acti9 Vigi 등 최대 63A)"
+      },
+      {
+        "condition": "누전보호 ON & MCB & In > 63A",
+        "display": "MCB(B/C/D형) + ZCT·GFR",
+        "note": "63A 초과 시 일체형 RCBO 시판 한계로 외부 ZCT·GFR 조합"
+      },
+      {
+        "condition": "누전보호 ON & MCCB & In <= 400A",
+        "display_ks": "ELB(KS)",
+        "display_iec": "ELB(IEC)",
+        "note": "국산 표준(LS Metasol ELCB·HD현대 HGE) 기준 400AF 이하 3P/4P 상시 시판"
+      },
+      {
+        "condition": "누전보호 ON & MCCB & In > 400A",
+        "display_ks": "MCCB(KS) + ZCT·GFR",
+        "display_iec": "MCCB(IEC) + ZCT·GFR",
+        "note": "국산 Metasol ELCB 630~1200AF는 3극 전용. 3상4선(4P) 대용량은 MCCB/ACB + ZCT + GFR/ELR + SHT 조합이 실무 정석 (외자 고급형 슈나이더 ComPacT NSX + MicroLogic Vigi 4.3 등은 400/630A 4P 모듈형 옵션 별도 존재)"
+      }
+    ],
+    "rcd_sensitivity_guide_kec": [
+      {
+        "ma": 15,
+        "max_time_ms": 30,
+        "kec_ref": "KEC 234.5 / 235.1",
+        "use_case": "욕실·수영장·수경시설 등 물기·인체 감전 고위험 구역"
+      },
+      {
+        "ma": 30,
+        "max_time_ms": 30,
+        "kec_ref": "KEC 211.2.3 / 211.2.4",
+        "use_case": "일반인 사용 20A 이하 콘센트, 옥외 32A 이하 이동기기 추가보호 (인체 감전 보호 표준)"
+      },
+      {
+        "ma": 100,
+        "max_time_ms": 100,
+        "kec_ref": "KEC 211.2.6",
+        "use_case": "분전반 분기·중간 간선 지락보호 (TT계통 접지저항 RA×IΔn ≤ 50V 검토)"
+      },
+      {
+        "ma": 200,
+        "max_time_ms": 100,
+        "kec_ref": "KEC 211.2.6 / 212",
+        "use_case": "동력 간선·대용량 설비 지락·화재 예방 (상·하위 시한 협조 검토)"
+      },
+      {
+        "ma": 300,
+        "max_time_ms": 200,
+        "kec_ref": "KEC 212 / 소방설비",
+        "use_case": "화재 예방용 간선 지락보호 및 인버터·누설전류 큰 간선 (인체 직접보호 불가)"
+      },
+      {
+        "ma": 500,
+        "max_time_ms": 200,
+        "kec_ref": "KEC 212",
+        "use_case": "대용량 메인 간선 지락보호 (ZCT·GFR 조합 권장)"
+      }
+    ]
+  },
+  "breakers": [
+    {
+      "code": "MCCB_KS",
+      "name": "배선용차단기 (MCCB · KS 산업용 표준형)",
+      "short_name": "MCCB(KS)",
+      "category": "mccb",
+      "ks_standard": "KS C 8321",
+      "iec_equivalent": "KS C IEC 60947-2",
+      "kec_ref": "KEC 212.3 / 212.4",
+      "overload_trip_factor_I2": 1.3,
+      "reference_manufacturer": "LS ELECTRIC (Metasol MCCB)",
+      "rated_insulation_V": 1000,
+      "rated_impulse_kV": 8,
+      "ics_ratio_pct": 100,
+      "frames": [
+        {
+          "af": 30,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            3,
+            5,
+            10,
+            15,
+            20,
+            30
+          ],
+          "series_icu_460V_3P_kA": {
+            "ABS33c": 14
+          },
+          "availability": "stock"
+        },
+        {
+          "af": 50,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30,
+            40,
+            50
+          ],
+          "series_icu_460V_3P_kA": {
+            "ABN53c": 14,
+            "ABS53c": 18,
+            "ABH53c": 50
+          },
+          "availability": "stock"
+        },
+        {
+          "af": 60,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30,
+            40,
+            50,
+            60
+          ],
+          "series_icu_460V_3P_kA": {
+            "ABN63c": 14,
+            "ABS63c": 18
+          },
+          "availability": "stock"
+        },
+        {
+          "af": 100,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30,
+            40,
+            50,
+            60,
+            75,
+            100
+          ],
+          "series_icu_460V_3P_kA": {
+            "ABN103c": 18,
+            "ABN103d": 26,
+            "ABN103e": 31
+          },
+          "availability": "stock"
+        },
+        {
+          "af": 125,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30,
+            40,
+            50,
+            60,
+            75,
+            100,
+            125
+          ],
+          "series_icu_460V_3P_kA": {
+            "ABS103c": 37,
+            "ABH103c": 50,
+            "ABL103c": 60
+          },
+          "availability": "stock"
+        },
+        {
+          "af": 250,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            100,
+            125,
+            150,
+            175,
+            200,
+            225,
+            250
+          ],
+          "series_icu_460V_3P_kA": {
+            "ABN203c": 26,
+            "ABS203c": 37,
+            "ABH203c": 50,
+            "ABL203c": 60
+          },
+          "availability": "stock"
+        },
+        {
+          "af": 400,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            250,
+            300,
+            350,
+            400
+          ],
+          "series_icu_460V_3P_kA": {
+            "ABN403c": 37,
+            "ABS403c": 50,
+            "ABH403c": 65,
+            "ABL403c": 85
+          },
+          "availability": "stock"
+        },
+        {
+          "af": 630,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            500,
+            600,
+            630
+          ],
+          "series_icu_460V_3P_kA": {
+            "ABN603c": 37,
+            "ABS603c": 65,
+            "ABL603c": 85
+          },
+          "availability": "stock"
+        },
+        {
+          "af": 800,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            700,
+            800
+          ],
+          "series_icu_460V_3P_kA": {
+            "ABN803c": 37,
+            "ABS803c": 65,
+            "ABL803c": 85
+          },
+          "availability": "stock"
+        },
+        {
+          "af": 1000,
+          "poles": [
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            1000
+          ],
+          "series_icu_415V_3P_kA": {
+            "ABS1003b": 65,
+            "ABL1003b": 85
+          },
+          "availability": "order"
+        },
+        {
+          "af": 1200,
+          "poles": [
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            1200
+          ],
+          "series_icu_415V_3P_kA": {
+            "ABS1203b": 65,
+            "ABL1203b": 85
+          },
+          "availability": "order"
+        }
+      ],
+      "manufacturers": [
+        {
+          "maker": "LS ELECTRIC",
+          "series": "Metasol (ABN/ABS/ABH/ABL)",
+          "af_range": "30~1200AF",
+          "icu_range": "14~85kA (460V/415V)",
+          "note": "국내 최다 유통 표준. ELCB와 외형 치수·부속 공용"
+        },
+        {
+          "maker": "HD현대일렉트릭",
+          "series": "HG-Series (HGM) · HMB(30/50AF)",
+          "af_range": "30~800AF",
+          "icu_range": "16~85kA (460V, Ics=100% Icu)",
+          "note": "관급·플랜트·조선·대형 건설사 배전반 주력"
+        },
+        {
+          "maker": "대륙(DACO)",
+          "series": "보급형 N-Type / 분전반용 MCCB",
+          "af_range": "30~800AF",
+          "icu_range": "표준 보급형",
+          "note": "주택·상가·중소 분전반 현장 가성비 주력"
+        }
+      ],
+      "compatible_accessories": [
+        "SHT",
+        "UVT",
+        "AX_AL",
+        "ZCT",
+        "GFR"
+      ],
+      "blog_url": "",
+      "order_url": "",
+      "limitation": "KS C 8321 산업용 기준 I2=1.3×In. 1000/1200AF는 415Vac 기준 Icu 표기이며 대형 배전반은 ACB와 경제성·인출 유지보수 비교 권장",
+      "verified_at": "2026-12-26 02:00 KST",
+      "source_urls": [
+        "https://www.ls-electric.com/ko/product/view/P01023",
+        "https://standard.go.kr/KSCI/standardIntro/getStandardSearchView.do?tmprKsNo=KSC8321&reformNo=27&ksNo=KSC8321",
+        "http://www.hde2015.co.kr/product_03.html",
+        "https://www.e-daco.com/reference/catalog.php?cat=1"
+      ]
+    },
+    {
+      "code": "MCCB_IEC",
+      "name": "배선용차단기 (MCCB · IEC 고급형/전자식 트립)",
+      "short_name": "MCCB(IEC)",
+      "category": "mccb_iec",
+      "ks_standard": "KS C IEC 60947-2",
+      "kec_ref": "KEC 212.3 / 212.4",
+      "overload_trip_factor_I2": 1.3,
+      "reference_manufacturer": "LS ELECTRIC (Susol MCCB) / Schneider (ComPacT NSX)",
+      "standard_ratings_A": [
+        16,
+        20,
+        25,
+        32,
+        40,
+        50,
+        63,
+        80,
+        100,
+        125,
+        160,
+        200,
+        250,
+        320,
+        400,
+        500,
+        630,
+        800,
+        1000,
+        1250,
+        1600
+      ],
+      "poles": [
+        2,
+        3,
+        4
+      ],
+      "susol_frames": [
+        {
+          "af": 160,
+          "models": [
+            "TS100",
+            "TS160"
+          ],
+          "icu_380_415V_kA": {
+            "N": 50,
+            "H": 85,
+            "L": 150
+          }
+        },
+        {
+          "af": 250,
+          "models": [
+            "TS100",
+            "TS160",
+            "TS250"
+          ],
+          "icu_380_415V_kA": {
+            "N": 50,
+            "H": 85,
+            "L": 150
+          }
+        },
+        {
+          "af": 630,
+          "models": [
+            "TS400",
+            "TS630"
+          ],
+          "icu_380_415V_kA": {
+            "N": 65,
+            "H": 85,
+            "L": 150
+          }
+        },
+        {
+          "af": 800,
+          "models": [
+            "TS800"
+          ],
+          "icu_380_415V_kA": {
+            "N": 65,
+            "H": 100,
+            "L": 150
+          }
+        },
+        {
+          "af": 1600,
+          "models": [
+            "TS1000",
+            "TS1250",
+            "TS1600"
+          ],
+          "icu_380_415V_kA": {
+            "N": 50,
+            "H": 70,
+            "L": 150
+          }
+        }
+      ],
+      "trip_units": {
+        "thermal_magnetic": [
+          "FTU",
+          "FMU",
+          "ATU (LS Susol)",
+          "TMD/TMA (ABB/Schneider)"
+        ],
+        "electronic_ocr": [
+          "ETS",
+          "ETM",
+          "OCR (LS Susol)",
+          "MicroLogic (Schneider)",
+          "ETU (Siemens 3VA2)",
+          "Ekip (ABB)"
+        ]
+      },
+      "manufacturers": [
+        {
+          "maker": "LS ELECTRIC",
+          "series": "Susol MCCB (TE/TD/TS)",
+          "af_range": "100~1600AF (5 Frame 단순화)",
+          "icu_range": "50~150kA (380/415V, Ics=Icu)",
+          "note": "MODBUS 통신, 전자식 트립(OCR), RCD 모듈(RTU23) 지원"
+        },
+        {
+          "maker": "Schneider Electric",
+          "series": "ComPacT NSX",
+          "af_range": "16~630A (3P/4P)",
+          "icu_range": "25~150kA (415V)",
+          "note": "반도체·데이터센터·외자 플랜트 표준. MicroLogic Vigi 4.3 장착 시 400/630A 4P 누전보호 일체 구성 가능"
+        },
+        {
+          "maker": "ABB",
+          "series": "Tmax XT (XT1~XT7)",
+          "af_range": "16~1600A",
+          "icu_range": "IEC 60947-2 고차단",
+          "note": "XT1/XT3 열동식(250A 이하), XT2~XT7 전자식 Ekip 지원"
+        },
+        {
+          "maker": "Siemens",
+          "series": "SENTRON 3VA (3VA1/3VA2)",
+          "af_range": "3VA1 16~1000A / 3VA2 25~1600A",
+          "icu_range": "16~110kA (415V)",
+          "note": "3VA1 열동식(TM), 3VA2 전자식(ETU) 라인업 구분"
+        }
+      ],
+      "compatible_accessories": [
+        "SHT",
+        "UVT",
+        "AX_AL",
+        "ZCT",
+        "GFR"
+      ],
+      "blog_url": "",
+      "order_url": "",
+      "limitation": "KS C IEC 60947-2 기준 I2=1.3×In. 고차단(85~150kA), 전자식 선택차단(LSI/LSIG), 통신(Modbus)이 필요한 관급·데이터센터·플랜트에 적용",
+      "verified_at": "2026-12-26 02:00 KST",
+      "source_urls": [
+        "https://www.ls-electric.com/ko/product/view/P01021",
+        "https://www.se.com/kr/ko/product-range/1887-compact-nsx-630a/",
+        "https://www.se.com/kr/ko/product/C4044V400/%ED%8A%B8%EB%A6%BD-%EC%9C%A0%EB%8B%9B-micrologic-vigi-4-3-compact-nsx400-630-4%EA%B7%B9-%EC%A0%84%EC%9E%90-%EA%B8%B0%EB%B3%B8-%EB%B0%8F-%EC%A0%91%EC%A7%80-%EB%88%84%EC%84%A4-%EB%B3%B4%ED%98%B8-400a-%EB%93%B1%EA%B8%89/",
+        "https://www.siemens.com/ko-kr/products/sentron/molded-case-circuit-breakers/"
+      ]
+    },
+    {
+      "code": "ELB_INDUSTRIAL",
+      "name": "누전차단기 (ELB/ELCB · 산업용)",
+      "short_name": "ELB(KS/IEC)",
+      "category": "elb",
+      "ks_standard": "KS C 4613",
+      "iec_equivalent": "KS C IEC 60947-2 Annex B",
+      "kec_ref": "KEC 211.2.3 ~ 211.2.6",
+      "reference_manufacturer": "LS ELECTRIC (Metasol ELCB)",
+      "sensitivity_mA_options": [
+        30,
+        100,
+        200,
+        300,
+        500
+      ],
+      "max_4p_commercial_af": 400,
+      "frames": [
+        {
+          "af": 30,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30
+          ],
+          "series_icu_460V_3P_kA": {
+            "EBS33c": 14
+          },
+          "availability_4p": "stock"
+        },
+        {
+          "af": 50,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30,
+            40,
+            50
+          ],
+          "series_icu_460V_3P_kA": {
+            "EBN53c": 14,
+            "EBS53c": 18,
+            "EBH53c": 50
+          },
+          "availability_4p": "stock"
+        },
+        {
+          "af": 60,
+          "poles": [
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30,
+            40,
+            50,
+            60
+          ],
+          "series_icu_460V_3P_kA": {
+            "EBN63c": 14,
+            "EBS63c": 18
+          },
+          "availability_4p": "stock"
+        },
+        {
+          "af": 100,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30,
+            40,
+            50,
+            60,
+            75,
+            100
+          ],
+          "series_icu_460V_3P_kA": {
+            "EBN103c": 18
+          },
+          "availability_4p": "stock"
+        },
+        {
+          "af": 125,
+          "poles": [
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30,
+            40,
+            50,
+            60,
+            75,
+            100,
+            125
+          ],
+          "series_icu_460V_3P_kA": {
+            "EBS103c": 37,
+            "EBH103c": 50
+          },
+          "availability_4p": "stock"
+        },
+        {
+          "af": 250,
+          "poles": [
+            2,
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            100,
+            125,
+            150,
+            175,
+            200,
+            225,
+            250
+          ],
+          "series_icu_460V_3P_kA": {
+            "EBN203c": 26,
+            "EBS203c": 37,
+            "EBH203c": 50
+          },
+          "availability_4p": "stock"
+        },
+        {
+          "af": 400,
+          "poles": [
+            3,
+            4
+          ],
+          "rated_currents_A": [
+            250,
+            300,
+            350,
+            400
+          ],
+          "series_icu_460V_3P_kA": {
+            "EBN403c": 37,
+            "EBS403c": 50,
+            "EBH403c": 65,
+            "EBL403c": 85
+          },
+          "availability_4p": "stock"
+        },
+        {
+          "af": 630,
+          "poles": [
+            3
+          ],
+          "rated_currents_A": [
+            500,
+            600,
+            630
+          ],
+          "series_icu_460V_3P_kA": {
+            "EBN603c": 37,
+            "EBS603c": 65,
+            "EBL603c": 85
+          },
+          "availability_4p": "blocked",
+          "note": "3극 전용 (4극 미시판 → 3상4선은 MCCB + ZCT·GFR 사용)"
+        },
+        {
+          "af": 800,
+          "poles": [
+            3
+          ],
+          "rated_currents_A": [
+            700,
+            800
+          ],
+          "series_icu_460V_3P_kA": {
+            "EBN803c": 37,
+            "EBS803c": 65,
+            "EBL803c": 85
+          },
+          "availability_4p": "blocked",
+          "note": "3극 전용 (4극 미시판 → 3상4선은 MCCB + ZCT·GFR 사용)"
+        },
+        {
+          "af": 1000,
+          "poles": [
+            3
+          ],
+          "rated_currents_A": [
+            1000
+          ],
+          "series_icu_415V_3P_kA": {
+            "EBS1003b": 85
+          },
+          "availability_4p": "blocked",
+          "note": "3극 전용 주문품"
+        },
+        {
+          "af": 1200,
+          "poles": [
+            3
+          ],
+          "rated_currents_A": [
+            1200
+          ],
+          "series_icu_415V_3P_kA": {
+            "EBS1203b": 85
+          },
+          "availability_4p": "blocked",
+          "note": "3극 전용 주문품"
+        }
+      ],
+      "manufacturers": [
+        {
+          "maker": "LS ELECTRIC",
+          "series": "Metasol ELCB (EBN/EBS/EBH/EBL) · SI ELCB",
+          "af_range": "30~400AF(3/4P), 630~1200AF(3P 전용)",
+          "note": "인버터·고조파 부하용 SI형 별도 보유"
+        },
+        {
+          "maker": "HD현대일렉트릭",
+          "series": "HG-Series (HGE) · HMG(30/50AF)",
+          "af_range": "30~400AF(2/3/4P 상시), 630~800AF(HGE 800H/L 대용량, 극수·납기 확인)",
+          "note": "LS와 동일하게 400AF 이하가 4P 주력 상시 시판 구간"
+        },
+        {
+          "maker": "Schneider Electric",
+          "series": "ComPacT NSX + MicroLogic Vigi 4.2/4.3",
+          "af_range": "100~630A (3P/4P)",
+          "note": "외자 사양에서 400~630A 4P 누전 일체화가 필요할 때 대안"
+        },
+        {
+          "maker": "대륙(DACO)",
+          "series": "ELCB SMART L-Type",
+          "af_range": "소·중용량 산업/분전반용",
+          "note": "중소 배전반·상가 현장 유통"
+        }
+      ],
+      "compatible_accessories": [
+        "SHT",
+        "UVT",
+        "AX_AL"
+      ],
+      "blog_url": "",
+      "order_url": "",
+      "limitation": "국내 표준 Metasol ELCB는 630~1200AF가 3극(3P) 전용이므로 3상4선(4P) 400A 초과는 MCCB + ZCT·GFR 조합이 현장 표준",
+      "verified_at": "2026-12-26 02:00 KST",
+      "source_urls": [
+        "https://www.ls-electric.com/ko/product/view/P01027",
+        "https://www.ls-electric.com/upload/customer/download/2494/ELCB_KS_C_4613.pdf",
+        "https://www.hd-sk.com/bbs/board.php?bo_table=catalogue&wr_id=1",
+        "https://www.e-daco.com/reference/catalog.php?cat=1"
+      ]
+    },
+    {
+      "code": "ELB_PANEL",
+      "name": "분전반용 소형 누전차단기 (주택·상가 분기용)",
+      "short_name": "분전반용 ELB",
+      "category": "elb_panel",
+      "ks_standard": "KS C 4613",
+      "kec_ref": "KEC 211.2.3 / 211.2.4",
+      "reference_manufacturer": "LS ELECTRIC / 대륙(DACO) / 제일전기",
+      "series": [
+        {
+          "name": "32KGR / 32KGR-K (LS)",
+          "af": [
+            30,
+            32
+          ],
+          "poles": [
+            2
+          ],
+          "rated_currents_A": [
+            15,
+            16,
+            20,
+            30,
+            32
+          ],
+          "icu_220V_kA": [
+            1.5,
+            2.5
+          ],
+          "availability": "stock"
+        },
+        {
+          "name": "EGR / EGR-K (LS)",
+          "af": [
+            30,
+            32,
+            50
+          ],
+          "poles": [
+            2
+          ],
+          "rated_currents_A": [
+            15,
+            16,
+            20,
+            30,
+            32,
+            40,
+            50
+          ],
+          "icu_220V_kA": [
+            5
+          ],
+          "availability": "stock"
+        },
+        {
+          "name": "EBE(S) Fb / Fb-K (LS)",
+          "af": [
+            30,
+            32,
+            50,
+            100
+          ],
+          "poles": [
+            2,
+            3
+          ],
+          "rated_currents_A": [
+            15,
+            20,
+            30,
+            40,
+            50,
+            60,
+            75,
+            100
+          ],
+          "icu_220V_kA": [
+            2.5,
+            5,
+            10
+          ],
+          "availability": "stock"
+        },
+        {
+          "name": "EBN100c-K (LS)",
+          "af": [
+            32,
+            50,
+            60,
+            100
+          ],
+          "poles": [
+            4
+          ],
+          "rated_currents_A": [
+            16,
+            20,
+            30,
+            32,
+            40,
+            50,
+            60,
+            75,
+            100
+          ],
+          "icu_380V_kA": [
+            20
+          ],
+          "availability": "stock"
+        }
+      ],
+      "manufacturers": [
+        {
+          "maker": "LS ELECTRIC",
+          "series": "32GRhs / 32KGR / EGR / EBE Fb / EBN100c-K",
+          "note": "국내 분전반 기준 규격"
+        },
+        {
+          "maker": "대륙(DACO) · 제일전기",
+          "series": "주택·상가 분전반용 소형 ELB/MCCB",
+          "note": "세대 분전반·상가 현장 점유율 매우 높음 (취부 치수 호환 확인)"
+        }
+      ],
+      "sensitivity_mA_options": [
+        15,
+        30
+      ],
+      "blog_url": "",
+      "order_url": "",
+      "limitation": "주택·소규모 분전반 분기용(단락차단용량 1.5~10kA 수준)이므로 변압기 직근 메인 등 단락전류가 큰 개소에는 산업용 MCCB/ELB(14kA 이상) 적용 필요",
+      "verified_at": "2026-12-26 02:00 KST",
+      "source_urls": [
+        "https://www.ls-electric.com/ko/product/view/P01028",
+        "https://www.e-daco.com/reference/catalog.php?cat=1"
+      ]
+    },
+    {
+      "code": "MCB_RCBO",
+      "name": "초소형차단기(MCB) · 과전류겸용 누전차단기(RCBO)",
+      "short_name": "MCB / RCBO",
+      "category": "mcb_rcbo",
+      "ks_standard": "KS C IEC 60898-1 (MCB) / KS C IEC 61009-1 (RCBO)",
+      "kec_ref": "KEC 211.2.3 / 212.4",
+      "overload_trip_factor_I2": 1.45,
+      "reference_manufacturer": "LS ELECTRIC (L-Series / BKN / RKJ-b) / Schneider (Acti9)",
+      "max_commercial_in_A": 63,
+      "rated_currents_A": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        10,
+        16,
+        20,
+        25,
+        32,
+        40,
+        50,
+        63
+      ],
+      "trip_curves": {
+        "B": {
+          "instantaneous_range": "3~5 × In",
+          "use_case": "저항부하·조명·긴 선로(낮은 단락전류)"
+        },
+        "C": {
+          "instantaneous_range": "5~10 × In",
+          "use_case": "일반 분기·콘센트·소형 동력 표준"
+        },
+        "D": {
+          "instantaneous_range": "10~20 × In",
+          "use_case": "돌입전류 큰 변압기·전동기·용접기"
+        }
+      },
+      "rcbo_leakage_types": [
+        "AC형(정현파 교류)",
+        "A형(교류+맥동직류)",
+        "B형(인버터·EV충전기 등 직류성분 포함)"
+      ],
+      "poles": [
+        "1P",
+        "1P+N",
+        "2P",
+        "3P",
+        "3P+N",
+        "4P"
+      ],
+      "icn_kA": [
+        6,
+        10
+      ],
+      "manufacturers": [
+        {
+          "maker": "LS ELECTRIC",
+          "series": "L-Series MCB/RCBO · BKN · RKJ-b",
+          "max_in_A": 63,
+          "note": "AC/A/B 누설동작특성, 최대 10kA"
+        },
+        {
+          "maker": "Schneider Electric",
+          "series": "Acti9 iC60 MCB + Vigi iC60 애드온 / iDPN Vigi",
+          "max_in_A": 63,
+          "note": "2P/3P/4P 25·40·63A Vigi 모듈, SI(고조파·서지 내성)형 강점"
+        },
+        {
+          "maker": "Siemens",
+          "series": "5SL MCB / 5SU1 RCBO",
+          "max_in_A": 63,
+          "note": "유럽형 제어반·외산 설비반 표준"
+        }
+      ],
+      "compatible_accessories": [
+        "AX_AL",
+        "SHT",
+        "UVT"
+      ],
+      "blog_url": "",
+      "order_url": "",
+      "limitation": "DIN 레일 취부형. 일반 시판 상한 63A (63A 초과 시 MCCB/ELB 또는 MCB+ZCT·GFR 검토). I2=1.45×In으로 MCCB(1.3×In)보다 과부하 허용계수 높음",
+      "verified_at": "2026-12-26 02:00 KST",
+      "source_urls": [
+        "https://www.ls-electric.com/ko/product/view/P03088",
+        "https://www.ls-electric.com/ko/cat/[RCBO]_RKJ-b_Leaflet_KO_C015W1-01-202409.pdf",
+        "https://kr.misumi-ec.com/vona2/detail/222302145135/"
+      ]
+    },
+    {
+      "code": "MMS",
+      "name": "모터보호용 배선용차단기 (Manual Motor Starter)",
+      "short_name": "MMS",
+      "category": "motor_breaker",
+      "ks_standard": "KS C IEC 60947-2 / 60947-4-1",
+      "kec_ref": "KEC 212 / 전동기 분기회로 보호",
+      "reference_manufacturer": "LS ELECTRIC (Metasol MMS)",
+      "frames": [
+        {
+          "series": "MMS-32 (32S / 32H / 32HI)",
+          "af": 32,
+          "width_mm": 45,
+          "current_range_A": "0.1 ~ 40A",
+          "trip_class": "Class 10",
+          "rated_insulation_V": 690
+        },
+        {
+          "series": "MMS-63 (63S / 63H / 63HI)",
+          "af": 63,
+          "width_mm": 55,
+          "current_range_A": "6 ~ 65A",
+          "trip_class": "Class 10",
+          "rated_insulation_V": 690
+        },
+        {
+          "series": "MMS-100 (100S / 100H / 100HI)",
+          "af": 100,
+          "width_mm": 70,
+          "current_range_A": "11 ~ 100A",
+          "trip_class": "Class 10",
+          "rated_insulation_V": 690
+        }
+      ],
+      "manufacturers": [
+        {
+          "maker": "LS ELECTRIC",
+          "series": "Metasol MMS (MMS-32/63/100)",
+          "note": "단락+과부하+결상 보호 통합, 로터리 핸들"
+        },
+        {
+          "maker": "Schneider Electric",
+          "series": "TeSys GV2 / GV3",
+          "note": "외산 기계·자동화 제어반 표준 MMS"
+        },
+        {
+          "maker": "Siemens",
+          "series": "SIRIUS 3RV2",
+          "note": "유럽 설비 제어반 표준 MMS"
+        }
+      ],
+      "blog_url": "",
+      "order_url": "",
+      "limitation": "소형·중소형 전동기(최대 100A)에서 MCCB+EOCR 대신 콤팩트하게 단락·과부하·결상을 통합 보호. 원격 기동·정지가 필요하면 하단에 MC(전자접촉기) 직결 조합",
+      "verified_at": "2026-12-26 02:00 KST",
+      "source_urls": [
+        "https://www.ls-electric.com/ko/product/category/AAA014006"
+      ]
+    },
+    {
+      "code": "ACB",
+      "name": "기중차단기 (ACB · 저압 메인 배전반용)",
+      "short_name": "ACB",
+      "category": "acb",
+      "ks_standard": "KS C IEC 60947-2",
+      "kec_ref": "KEC 212.3 / 212.4 / 212.5",
+      "reference_manufacturer": "LS ELECTRIC (Metasol / Susol ACB)",
+      "frames_AF": [
+        1600,
+        2000,
+        3200,
+        4000,
+        5000,
+        6300
+      ],
+      "typical_ratings_A": [
+        630,
+        800,
+        1000,
+        1250,
+        1600,
+        2000,
+        2500,
+        3200,
+        4000,
+        5000,
+        6300
+      ],
+      "poles": [
+        3,
+        4
+      ],
+      "max_icu_kA": "최대 120kA (6300AF at 500Vac)",
+      "neutral_capacity_pct": 100,
+      "mounting_types": [
+        "고정형(Fixed)",
+        "인출형(Draw-out)"
+      ],
+      "trip_relay_series": [
+        {
+          "type": "N형(Normal)",
+          "features": "Self-Power + 전류보호(L/S/I/G)"
+        },
+        {
+          "type": "A형(Ammeter)",
+          "features": "전류계측 + 전류보호 + DO제어 + 통신"
+        },
+        {
+          "type": "P형(Power Meter)",
+          "features": "A형 + 전력계측 + 전압/주파수/불평형 보호"
+        }
+      ],
+      "manufacturers": [
+        {
+          "maker": "LS ELECTRIC",
+          "series": "Metasol ACB (AN/AS/AH) · Susol ACB",
+          "af_range": "1600~6300AF",
+          "note": "국내 저압 메인반 최다 적용, N상 100% 통전"
+        },
+        {
+          "maker": "HD현대일렉트릭",
+          "series": "UAN / UAS ACB",
+          "af_range": "630~6300AF",
+          "note": "관급·플랜트·발전소 저압 메인 주력"
+        },
+        {
+          "maker": "Schneider Electric",
+          "series": "MasterPacT MTZ / NW",
+          "af_range": "630~6300A",
+          "note": "데이터센터·반도체·글로벌 프로젝트 표준"
+        }
+      ],
+      "compatible_accessories": [
+        "SHT",
+        "UVT",
+        "AX_AL",
+        "ZCT",
+        "GFR"
+      ],
+      "blog_url": "",
+      "order_url": "",
+      "limitation": "저압 메인 간선(통상 800A~6300A) 및 선택차단(S단) 보호협조 핵심 기기. 외장 ZCT 또는 내장 지락보호(G기능)로 지락차단 구성",
+      "verified_at": "2026-12-26 02:00 KST",
+      "source_urls": [
+        "https://www.ls-electric.com/ko/product/view/P01030",
+        "https://www.hd-hyundaielectric.com/elect/m/ko/product/product8.jsp"
+      ]
+    }
+  ]
+}

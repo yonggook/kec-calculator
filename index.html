@@ -339,7 +339,14 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .rep-official .rep-eq-box{ margin:7px 0 9px; padding:10px 14px; border:1px solid #94a3b8; border-radius:4px; background:#ffffff; font-size:.83rem; line-height:1.65; color:#0f172a; }
 .rep-official .rep-eq-part + .rep-eq-part{ margin-top:9px; padding-top:9px; border-top:1px dashed #cbd5e1; }
 .rep-official .rep-eq-box{ page-break-inside:avoid; }
-.rep-official .rep-eq-box .rep-tbl.ref{ margin-bottom:0; }
+.rep-official .rep-eq-box .rep-tbl-wrap{ width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 0 8px; }
+.rep-tbl-wrap > .rep-tbl.ref{ margin-bottom:0; }
+.rep-tbl.ref.wide-cols{ table-layout:fixed; width:100%; font-size:.69rem; }
+.rep-tbl.ref.wide-cols th, .rep-official .rep-tbl.ref.wide-cols td{ padding:3.5px 1.5px !important; text-align:center; font-size:.69rem !important; }
+.rep-tbl.ref.wide-cols th:first-child, .rep-official .rep-tbl.ref.wide-cols td:first-child{ width:21%; padding:4px 5px !important; text-align:left; white-space:normal; word-break:keep-all; }
+.rep-tbl.ref.wide-cols th:not(:first-child), .rep-official .rep-tbl.ref.wide-cols td:not(:first-child){ width:auto; }
+@media (max-width:640px){ .rep-tbl.ref.wide-cols{ min-width:520px; } }
+.rep-tbl.ref{ margin-bottom:0; }
 .rep-official .rep-eq-box .rep-ref-cap{ margin-top:8px; }
 .rep-official.is-pdf-doc .rep-list{ padding-left:0; }
 .rep-official.is-pdf-doc .rep-list li{ padding-left:0; }
@@ -505,6 +512,9 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .rep-official .rep-tbl thead{ display:table-header-group; }
   .rep-official .rep-tbl tr{ break-inside:avoid; page-break-inside:avoid; }
   .rep-official .rep-tbl.ref th, .rep-official .rep-tbl.ref td{ padding:2.5px 4px !important; font-size:7.8pt !important; line-height:1.25 !important; }
+    .rep-tbl-wrap{ overflow:visible !important; }
+    .rep-tbl.ref.wide-cols{ min-width:0 !important; width:100% !important; }
+    .rep-tbl.ref.wide-cols th, .rep-official .rep-tbl.ref.wide-cols td{ padding:2px 1.5px !important; font-size:6.8pt !important; }
   .rep-official .rep-eq-part:has(> .rep-tbl.ref){ break-inside:auto !important; page-break-inside:auto !important; }
   .rep-official .rep-ref-cap{ break-after:avoid !important; page-break-after:avoid !important; }
 }
@@ -5667,7 +5677,8 @@ function getCalcFailHint(res) {
     if (r.includes("단락")) return "단락 조건 초과 → 차단용량·%Z 확인";
     return r ? r.slice(0, 44) : "온도·전선·경로 조건을 확인하세요";
   }
-  if (st.manualIn && Number(st.manualIn) < res.IB) return "수동 차단기 < 부하 → 차단기 자동 복원";
+  const _reqIbSum = (res.effectiveIB && res.effectiveIB > res.IB) ? res.effectiveIB : res.IB;
+  if (st.manualIn && Number(st.manualIn) < _reqIbSum) return (res.effectiveIB && res.effectiveIB > res.IB) ? "수동 차단기 < 중성선 등가전류 → 차단기 자동 복원" : "수동 차단기 < 부하 → 차단기 자동 복원";
   if (res.failCause === "wire_blocked" || res.wireBlocked) {
     const reqSz = res.blockedReqSize || (res.selected && res.selected.size) || "";
     const cabObj = KEC_DATA.cables[st.cable];
@@ -6748,9 +6759,10 @@ function getActiveAlerts() {
   };
 
   if (LAST_RES && LAST_RES.valid) {
-    const manualInTooLow = Boolean(st.manualIn && Number(st.manualIn) < LAST_RES.IB);
+    const reqIbAlert = (LAST_RES.effectiveIB && LAST_RES.effectiveIB > LAST_RES.IB) ? LAST_RES.effectiveIB : LAST_RES.IB;
+    const manualInTooLow = Boolean(st.manualIn && Number(st.manualIn) < reqIbAlert);
     if (manualInTooLow) {
-      alerts.push(ruleAlert("W-01", { manualIn: st.manualIn, ib: LAST_RES.IB.toFixed(1) }, {
+      alerts.push(ruleAlert("W-01", { manualIn: st.manualIn, ib: reqIbAlert.toFixed(1) }, {
         fixLabel: "차단기 자동 복원",
         fix: () => { st.manualIn = ""; syncUI(); }
       }));
@@ -7218,9 +7230,10 @@ function getActiveAlerts() {
     }));
   }
   if (elbOn && st.breaker !== "mcb" && effBrkA > 400) {
+    const effBrkDisp = Number.isInteger(effBrkA) ? effBrkA : Math.round(effBrkA);
     alerts.push({
       type: "check",
-      msg: `정격 ${effBrkA}A는 일체형 누전차단기(ELB, 4P 기준 400AF 이하) 시판 범위를 넘으므로, 실제 발주·시공 시 배선용차단기(MCCB/ACB) + 영상변류기(ZCT) + 지락계전기(GFR/SHT) 조합을 적용하세요.`,
+      msg: `정격 ${effBrkDisp}A는 일체형 누전차단기(ELB, 4P 기준 400AF 이하) 시판 범위를 넘으므로, 실제 발주·시공 시 배선용차단기(MCCB/ACB) + 영상변류기(ZCT) + 지락계전기(GFR/SHT) 조합을 적용하세요.`,
       basis: "시판 규격 · KEC 211.2.5"
     });
   }
@@ -8765,9 +8778,11 @@ function buildCausalReportHtml(mode) {
     const co2SignS = co2Pass ? "≤" : ">";
     const vdSignS = vdPass ? "≤" : ">";
     const scSignS = scThermPass ? "≤" : ">";
-    const gateIbLabel = isYdBrS
-      ? `${brIBS}A`
-      : (hasNeutralEff ? `${res.IB.toFixed(1)}A(중성선 ${res.effectiveIB.toFixed(1)}A)` : `${res.IB.toFixed(1)}A`);
+    const gateIbLabel = (valid && res.IB != null)
+      ? (isYdBrS
+        ? `${brIBS}A`
+        : (hasNeutralEff ? `${res.IB.toFixed(1)}A(중성선 ${res.effectiveIB.toFixed(1)}A)` : `${res.IB.toFixed(1)}A`))
+      : "—";
     const gateRows = (valid && sel) ? `
       <tr>
         <td>상시 보호협조</td>
@@ -9078,15 +9093,15 @@ function buildCausalReportHtml(mode) {
     grpTocLabel = `지중 다회로 집합감소계수 기준표 (${ugCapRef})`;
     grpTableHtml = `
     <div class="rep-ref-cap" style="margin-top:0;">지중 다회로 집합감소계수 기준표 <span>(${ugCapRef})</span></div>
-    <table class="rep-tbl ref">
-      <thead><tr><th>케이블·관로 간격 (회로 수 →)</th>${ugCols.map(c => `<th class="${c === ugMatchCol ? "hi-col" : ""}">${c}회로</th>`).join("")}</tr></thead>
+    <div class="rep-tbl-wrap"><table class="rep-tbl ref wide-cols">
+      <thead><tr><th>케이블·관로 간격 (회로 수 →)</th>${ugCols.map(c => `<th class="${c === ugMatchCol ? "hi-col" : ""}">${c}</th>`).join("")}</tr></thead>
       <tbody>${ugKeys.map(k => `
         <tr class="${k === ugActiveKey ? "hi-row" : ""}">
           <td class="tl">${k === ugActiveKey ? `<strong>${KEC_DATA.layoutLabels[k] || k}</strong>` : (KEC_DATA.layoutLabels[k] || k)}</td>
           ${ugCols.map(c => `<td class="${c === ugMatchCol ? (k === ugActiveKey ? "hi-cell" : "hi-col") : ""}">${ugObj[k] && ugObj[k][c] != null ? ugObj[k][c].toFixed(2) : "—"}</td>`).join("")}
         </tr>`).join("")}
       </tbody>
-    </table>`;
+    </table></div>`;
   } else if (isSingleTrayTbl) {
     const sCols = [1, 2, 3];
     const sMatchC = Math.min(3, Math.max(1, effCircPdf));
@@ -9153,7 +9168,7 @@ function buildCausalReportHtml(mode) {
     grpTocLabel = `집합감소계수 기준표 (${grpCapSrc})`;
     grpTableHtml = `
     <div class="rep-ref-cap" style="margin-top:0;">집합감소계수 기준표 <span>(${grpCapSrc})</span></div>
-    <table class="rep-tbl ref">
+    <div class="rep-tbl-wrap"><table class="rep-tbl ref">
       <thead><tr><th>배치 형태 (회로 수 →)</th>${grpCols.map((c, idx) => `<th class="${c === grpMatchCol ? "hi-col" : ""}">${idx === grpCols.length - 1 && c === 9 ? "9+" : c}</th>`).join("")}</tr></thead>
       <tbody>${grpRowsDef.map(gr => `
         <tr class="${gr.key === activeGrpKey ? "hi-row" : ""}">
@@ -9161,7 +9176,7 @@ function buildCausalReportHtml(mode) {
           ${grpCols.map(c => `<td class="${c === grpMatchCol ? (gr.key === activeGrpKey ? "hi-cell" : "hi-col") : ""}">${gr.data[c] != null ? gr.data[c].toFixed(2) : "—"}</td>`).join("")}
         </tr>`).join("")}
       </tbody>
-    </table>${solidNoteHtml}`;
+    </table></div>${solidNoteHtml}`;
   }
   const grpPairHtml = pairBox(
     boxPart("동일 경로 회로 수에 따른 집합감소계수 확인",
@@ -11153,9 +11168,13 @@ function fitMobHudRow1() {
   if (ideal >= MIN_PX) {
     let chosen = Math.min(MAX_PX, ideal);
     r1.style.setProperty("--hud-base", chosen + "px");
-    if (r1.scrollWidth > r1.clientWidth + 1) {
+    while (r1.scrollWidth > r1.clientWidth + 1 && chosen > MIN_PX) {
       chosen = Math.max(MIN_PX, Math.floor((chosen - 0.5) * 10) / 10);
       r1.style.setProperty("--hud-base", chosen + "px");
+    }
+    if (r1.scrollWidth > r1.clientWidth + 1) {
+      r1.style.setProperty("--hud-base", "12.5px");
+      r1.classList.add("is-2line");
     }
   } else {
     r1.style.setProperty("--hud-base", "12.5px");
