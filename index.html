@@ -2306,12 +2306,18 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           </div>
         </div>
 
+        <div class="q-row cond show" id="motorRow">
+          <span class="q-k">전동기</span>
+          <label class="sw-row"><input type="checkbox" id="chkMotor"></label>
+        </div>
+
         <div class="q-row" style="gap:8px;">
           <span class="q-k" id="capLbl">용량</span>
           <div class="route-ctrl" style="display:flex;align-items:center;gap:6px;">
-            <div class="num-wrap" style="flex:1 1 0;min-width:0;">
+            <div class="num-wrap" id="capNumWrap" style="flex:1 1 0;min-width:0;">
               <input id="inpCap" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
             </div>
+            <select id="selMotorCap" class="sel-inline" aria-label="전동기 표준 용량" style="display:none;flex:1 1 0;min-width:0;text-align:right;font-size:.9rem;font-weight:700;padding:0 26px 0 10px;"></select>
             <select id="selCapMode" class="sel-inline" aria-label="부하 단위" style="flex:0 0 82px;width:82px;text-align:center;font-size:.84rem;padding:0 22px 0 8px;">
               <option value="kw" selected>kW</option>
               <option value="hp">HP</option>
@@ -2319,11 +2325,6 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
               <option value="amp">A</option>
             </select>
           </div>
-        </div>
-
-        <div class="q-row cond show" id="motorRow">
-          <span class="q-k">전동기</span>
-          <label class="sw-row"><input type="checkbox" id="chkMotor"></label>
         </div>
         <div class="cond-blk sub-card" id="motorWrap">
           <div class="sub-card-title">전동기 기동</div>
@@ -8017,6 +8018,7 @@ function syncUI() {
     if (hpOpt) hpOpt.disabled = !allowHp;
     capModeSel.value = st.capMode;
   }
+  syncMotorCapControl();
   const unitLbl = st.capMode === "kw" ? "kW" : (st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : "A"));
   const pf100Opt = document.querySelector('#selPf option[value="1.00"]');
   if (pf100Opt) pf100Opt.disabled = motorOn;
@@ -11254,27 +11256,28 @@ bindSeg("grpBldg", v => {
   const _tk = document.getElementById("inpTrKva"); if (_tk) _tk.value = "500";
   const _tz = document.getElementById("inpTrZ"); if (_tz) _tz.value = "4.0";
   trZManual = false;
+  motorCapCustom = false;
   document.querySelectorAll(".card.open").forEach(c => c.classList.remove("open"));
   const icuEl = document.getElementById("inpScIcu");
   const capEl = document.getElementById("inpCap");
   const lenEl = document.getElementById("inpLen");
   if (v === "home") {
-    st.supply = "LV"; st.phase = "single2w"; st.breaker = "mcb";
-    st.route = "wall_conduit"; st.conduit = "HI_VE"; st.cable = "HFIX";
+    st.supply = "LV"; st.phase = "single2w"; st.breaker = "mccb_ks"; st.rcd = "30";
+    st.route = "wall_conduit"; st.conduit = "CD"; st.cable = "HFIX";
     st.bundle = "single"; st.circuits = "1"; st.cg = "shared";
-    st.temp = "30"; st.len = "20"; st.load = "power"; st.cap = "3";
-    icuEl.value = "10"; capEl.value = "3"; lenEl.value = "20";
+    st.temp = "30"; st.len = "20"; st.load = "power"; st.cap = "3.5";
+    icuEl.value = "10"; capEl.value = "3.5"; lenEl.value = "20";
     document.getElementById("selPf").value = "0.95";
     document.getElementById("selEff").value = "1.00";
     document.getElementById("chkMotor").checked = false;
     showToast("주택 표준 샘플 적용");
   } else if (v === "motor") {
-    st.supply = "HV"; st.phase = "three3w"; st.breaker = "mccb_ks";
+    st.supply = "HV"; st.phase = "three3w"; st.breaker = "mccb_ks"; st.rcd = "0";
     st.route = "wall_conduit"; st.conduit = "C"; st.cable = "FCV_MULTI";
     st.bundle = "single"; st.circuits = "1"; st.cg = "shared";
-    st.temp = "40"; st.len = "30"; st.load = "power"; st.cap = "15";
+    st.temp = "40"; st.len = "30"; st.load = "power"; st.cap = "7.5";
     st.motorMode = "dol"; st.dolDuty = "normal"; st.ydSec = "main";
-    icuEl.value = "25"; capEl.value = "15"; lenEl.value = "30";
+    icuEl.value = "25"; capEl.value = "7.5"; lenEl.value = "30";
     document.getElementById("selPf").value = "0.85";
     document.getElementById("selEff").value = "0.90";
     document.getElementById("chkMotor").checked = true;
@@ -11304,7 +11307,7 @@ bindSeg("grpBldg", v => {
   scrollToCollapsedTop();
 });
 bindSeg("grpSupply", v => { st.supply = v; st.bldg = ""; if (v === "LV") st.scMode = "direct"; setGuide("guide1", GUIDE.supply[v], "supply_" + v); });
-bindSeg("grpPhase", v => { st.phase = v; st.bldg = ""; setGuide("guide1", GUIDE.phase[v], "phase_" + v); });
+bindSeg("grpPhase", v => { st.phase = v; st.bldg = ""; autoSyncMotorMode(); setGuide("guide1", GUIDE.phase[v], "phase_" + v); });
 bindSeg("grpBreaker", v => {
   st.breaker = v; st.bldg = "";
   const icuEl = document.getElementById("inpScIcu");
@@ -11511,6 +11514,8 @@ document.getElementById("selCapMode").addEventListener("change", e => {
     return;
   }
   st.capMode = v;
+  motorCapCustom = false;
+  autoSyncMotorMode();
   setGuide("guide3", GUIDE.capMode[v]);
   syncUI();
 });
@@ -11542,6 +11547,7 @@ document.getElementById("chkSc").addEventListener("change", e => {
 });
 document.getElementById("chkMotor").addEventListener("change", e => {
   st.bldg = "";
+  motorCapCustom = false;
   if (e.target.checked && st.load !== "power") {
     st.load = "power";
     document.getElementById("selPf").value = "0.85";
@@ -11551,10 +11557,88 @@ document.getElementById("chkMotor").addEventListener("change", e => {
   setGuide("guide3", e.target.checked
     ? "전동기 기동 검토: 모터는 켤 때 순간 전류가 크게 튀어 일반 차단기로는 떨어질 수 있습니다. 기동 방식(직입·Y-Δ·인버터)에 맞춰 차단기와 전선을 따로 검토합니다."
     : "전동기 기동 해제: 일반 연속 부하 기준으로 차단기와 전선을 선정합니다.", "motor_compare");
+  autoSyncMotorMode();
   syncUI();
 });
 
 let trZManual = false;
+let motorCapCustom = false;
+const MOTOR_STD_KW_3P = [0.4, 0.75, 1.5, 2.2, 3.7, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200, 250, 315];
+const MOTOR_STD_KW_1P = [0.4, 0.75, 1.5, 2.2, 3.7];
+const MOTOR_STD_HP_3P = [0.5, 1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 175, 215, 270, 335, 420];
+const MOTOR_STD_HP_1P = [0.5, 1, 2, 3, 5];
+
+function getMotorStdList() {
+  const is3p = st.phase === "three4w" || st.phase === "three3w";
+  if (st.capMode === "kw") return is3p ? MOTOR_STD_KW_3P : MOTOR_STD_KW_1P;
+  if (st.capMode === "hp") return is3p ? MOTOR_STD_HP_3P : MOTOR_STD_HP_1P;
+  return null;
+}
+
+function getEquivMotorKw() {
+  const v = Number(st.cap) || 0;
+  if (v <= 0) return 0;
+  if (st.capMode === "kw") return v;
+  if (st.capMode === "hp") return v * 0.746;
+  const pfEl = document.getElementById("selPf");
+  const effEl = document.getElementById("selEff");
+  const pf = Number(pfEl && pfEl.value) || 0.85;
+  const eff = Number(effEl && effEl.value) || 0.90;
+  if (st.capMode === "kva") return v * pf;
+  const is3p = st.phase === "three4w" || st.phase === "three3w";
+  const V = is3p ? 380 : 220;
+  return (is3p ? Math.sqrt(3) * V * v : V * v) * pf * eff / 1000;
+}
+
+function autoSyncMotorMode() {
+  const motChk = document.getElementById("chkMotor");
+  const motorOn = Boolean(st.load === "power" && motChk && motChk.checked);
+  if (!motorOn) return;
+  const is3p = st.phase === "three4w" || st.phase === "three3w";
+  if (!is3p) {
+    if (st.motorMode === "yd") {
+      st.motorMode = "dol";
+      st.ydSec = "main";
+    }
+    return;
+  }
+  if (st.motorMode === "vfd") return;
+  const eqKw = getEquivMotorKw();
+  if (eqKw >= 10.5) {
+    st.motorMode = "yd";
+  } else if (eqKw > 0) {
+    st.motorMode = "dol";
+    st.ydSec = "main";
+  }
+}
+
+function syncMotorCapControl() {
+  const sel = document.getElementById("selMotorCap");
+  const numWrap = document.getElementById("capNumWrap");
+  const motChk = document.getElementById("chkMotor");
+  if (!sel || !numWrap) return;
+  const motorOn = Boolean(st.load === "power" && motChk && motChk.checked);
+  const list = motorOn ? getMotorStdList() : null;
+  const curVal = Number(st.cap);
+  const inList = Boolean(list && list.some(x => Math.abs(x - curVal) < 1e-6));
+  const useSel = Boolean(motorOn && list && !motorCapCustom && inList);
+  if (useSel) {
+    const unitTag = st.capMode === "hp" ? "HP" : "kW";
+    const key = `${st.phase === "three4w" || st.phase === "three3w" ? "3p" : "1p"}_${st.capMode}`;
+    if (sel.dataset.listKey !== key) {
+      sel.innerHTML = list.map(x => `<option value="${x}">${x} ${unitTag}</option>`).join("")
+        + `<option value="__custom__">직접 입력…</option>`;
+      sel.dataset.listKey = key;
+    }
+    const matched = list.find(x => Math.abs(x - curVal) < 1e-6);
+    sel.value = String(matched);
+    sel.style.display = "";
+    numWrap.style.display = "none";
+  } else {
+    sel.style.display = "none";
+    numWrap.style.display = "";
+  }
+}
 function getStdTrZ(kva) {
   if (kva <= 630) return "4.0";
   if (kva <= 1250) return "5.0";
@@ -11716,7 +11800,24 @@ document.getElementById("inpMixedCount").addEventListener("input", () => { syncU
 bindExplain("inpMixedCount", "guide2", el => `혼합 입선 추가 가닥 수 (${el.value || 0}가닥): 지금 계산하는 내 회로 전선은 빼고, 같은 관에 추가로 더 넣는 다른 전선의 실제 가닥 수(회로 수가 아닌 선 가닥 수)만 입력합니다.`);
 
 // Step 3: 모든 드롭박스·숫자 입력 설명 연결
-document.getElementById("inpCap").addEventListener("input", e => { const v = Number(e.target.value); st.cap = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; syncUI(); });
+document.getElementById("inpCap").addEventListener("input", e => { const v = Number(e.target.value); st.cap = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; autoSyncMotorMode(); syncUI(); });
+document.getElementById("selMotorCap").addEventListener("change", e => {
+  const v = e.target.value;
+  if (v === "__custom__") {
+    motorCapCustom = true;
+    syncMotorCapControl();
+    const inp = document.getElementById("inpCap");
+    if (inp) { inp.focus(); inp.select(); }
+    return;
+  }
+  motorCapCustom = false;
+  st.bldg = "";
+  st.cap = String(v);
+  const inp = document.getElementById("inpCap");
+  if (inp) inp.value = st.cap;
+  autoSyncMotorMode();
+  syncUI();
+});
 document.getElementById("inpCap").addEventListener("blur", e => {
   const v = parseFloat(e.target.value);
   const fixed = (!Number.isFinite(v) || v < 0.1) ? 0.1 : (v > 10000 ? 10000 : v);
