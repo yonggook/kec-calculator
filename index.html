@@ -4881,7 +4881,7 @@ function calculateKEC(cfg) {
   if (sSec > 2 && beta > 0 && delta > 0) {
     startInMin = Number(((IB * beta) / delta).toFixed(2));
   }
-  const minRequiredIn = Math.max(IB, startInMin);
+  const minRequiredIn = Math.max(IB, startInMin, effectiveIB);
   const maxBreakerRating = brk.ratings[brk.ratings.length - 1];
   const overMaxBreaker = minRequiredIn > maxBreakerRating;
   const autoIn = brk.ratings.find(r => r >= minRequiredIn) || maxBreakerRating;
@@ -4938,7 +4938,7 @@ function calculateKEC(cfg) {
     const totalVdPct = Number((ePct + upVdrop).toFixed(2));
     const condFloor = size >= minFloor;
     const condAmpIB = IZ >= branchEffIB;
-    const condCo1 = IB <= In && branchIn <= IZ;
+    const condCo1 = branchEffIB <= branchIn && branchIn <= IZ;
     const condCo2 = branchI2 <= Number((1.45 * IZ).toFixed(2));
     const condVd = totalVdPct <= maxVdrop;
     const condScThermal = !scEnable || ((scK * size * parN) * (scK * size * parN) >= (scIscA * scIscA * scTime));
@@ -4949,7 +4949,7 @@ function calculateKEC(cfg) {
     if (!condAvail) reasons.push(getWireAvailMsg(cfg.cable, size, "blocked"));
     if (!condFloor) reasons.push(`최소단면적 미달(${minFloor}㎟ 규정)`);
     if (!condAmpIB) reasons.push(`허용전류 부족(IZ ${IZ}A < ${effectiveIB}A)`);
-    else if (!condCo1) reasons.push(In < IB ? `차단기(${In}A) < 부하(${IB}A)` : `보호협조 탈락(IZ ${IZ}A < In ${In}A)`);
+    else if (!condCo1) reasons.push(In < effectiveIB ? `차단기(${In}A) < 기준전류(${effectiveIB}A)` : `보호협조 탈락(IZ ${IZ}A < In ${In}A)`);
     if (!condCo2) reasons.push(`규약동작 탈락(I2 ${I2}A > 1.45×IZ ${(1.45*IZ).toFixed(1)}A)`);
     if (!condVd) reasons.push(upVdrop > 0 ? `누적 전압 강하 초과(${ePct}+${upVdrop}=${totalVdPct}% > ${maxVdrop}%)` : `전압 강하 초과(${ePct}% > ${maxVdrop}%)`);
     if (!condScThermal) reasons.push(`단락 내열 부족(최소 ${scMinSize}㎟ · k=${scK})`);
@@ -5207,7 +5207,7 @@ function calculateKEC(cfg) {
           ? (isSharedEnclosure
             ? `${cable.name} ${cnt}본(외경 약 ${cOD}mm${cfg.ydBranch ? " · Y-Δ 2조" : ""}) + 공통 PE 1가닥`
             : `${cable.name} ${cnt}본(외경 약 ${cOD}mm${cfg.ydBranch ? " · Y-Δ 2조" : ""}) + 별도 PE 1가닥`)
-          : `${cable.name} ${cfg.ydBranch ? `${cnt}본` : ""}(외경 약 ${cOD}mm) + 별도 PE ${pe.over300 ? "300㎟ 초과 (별도 병렬 검토)" : `${pe.std}㎟`}`;
+          : `${cable.name} ${cfg.ydBranch ? `${cnt}본` : ""}(외경 약 ${cOD}mm${Math.max(cnt, parN) > 1 ? ` ×${Math.max(cnt, parN)}조, 합계 폭 약 ${Number((cOD * Math.max(cnt, parN)).toFixed(1))}mm` : ""}) + 별도 PE ${pe.over300 ? "300㎟ 초과 (별도 병렬 검토)" : `${pe.std}㎟`}`;
       }
       wiresCount = cnt + (peInConduit ? 1 : 0);
     } else {
@@ -5696,6 +5696,59 @@ function getCalcFailHint(res) {
   return "";
 }
 
+// [SSOT] 차단기 현실 스펙 명칭 통일 (In≤400A ELB · MCB≤63A RCBO · 초과 MCCB+ZCT·GFR) & 한국어 조사 자동화
+function getBreakerDisplay(breaker, curve, In, elbOn, rcd, shortCurve) {
+  const cTag = shortCurve ? `(${curve || "C"})` : `(${curve || "C"}형)`;
+  const inNum = Number(In || 0);
+  const rcdVal = Number(rcd || 0);
+  if (!elbOn) {
+    const name = breaker === "mcb" ? `MCB${cTag}` : (breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
+    return { name, isElb: false, isZctGfr: false, rcdTxt: "" };
+  }
+  if (breaker === "mcb") {
+    if (!inNum || inNum <= 63) {
+      return { name: `RCBO${cTag}`, isElb: true, isZctGfr: false, rcdTxt: rcdVal > 0 ? `${rcdVal}mA` : "" };
+    }
+    return { name: `MCB${cTag} + ZCT·GFR`, isElb: false, isZctGfr: true, rcdTxt: rcdVal > 0 ? `${rcdVal}mA` : "" };
+  }
+  if (!inNum || inNum <= 400) {
+    const name = breaker === "mccb_iec" ? "ELB(IEC)" : "ELB(KS)";
+    return { name, isElb: true, isZctGfr: false, rcdTxt: rcdVal > 0 ? `${rcdVal}mA` : "" };
+  }
+  const name = breaker === "mccb_iec" ? "MCCB(IEC) + ZCT·GFR" : "MCCB(KS) + ZCT·GFR";
+  return { name, isElb: false, isZctGfr: true, rcdTxt: rcdVal > 0 ? `${rcdVal}mA` : "" };
+}
+function koJosa(text, pair) {
+  const clean = String(text || "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\(([^)]*[가-힣][^)]*)\)\s*$/g, "$1").replace(/\s*\([^)]*\)\s*$/g, "")
+    .trim();
+  const [withB, noB] = pair.split("/");
+  if (!clean) return noB;
+  if (clean.endsWith("㎟") || clean.endsWith("mm²") || clean.endsWith("mm") || clean.endsWith("kW") || clean.endsWith("kVA") || clean.endsWith("mA") || clean.endsWith("kA") || clean.endsWith("℃") || clean.endsWith("Ω") || clean.endsWith("%")) {
+    const hasBatchim = clean.endsWith("Ω") || clean.endsWith("mm") && false;
+    return hasBatchim ? withB : noB;
+  }
+  const ch = clean[clean.length - 1];
+  const code = ch.charCodeAt(0);
+  if (code >= 0xAC00 && code <= 0xD7A3) {
+    const jong = (code - 0xAC00) % 28;
+    if (pair === "으로/로") return (jong === 0 || jong === 8) ? "로" : "으로";
+    return jong === 0 ? noB : withB;
+  }
+  if (/[0-9]/.test(ch)) {
+    const hasB = /[013678]/.test(ch);
+    if (pair === "으로/로") return /[036]/.test(ch) ? "으로" : "로";
+    return hasB ? withB : noB;
+  }
+  if (/[A-Za-z]/.test(ch)) {
+    const u = ch.toUpperCase();
+    const hasB = /[LMNR]/.test(u);
+    if (pair === "으로/로") return /[MN]/.test(u) ? "으로" : "로";
+    return hasB ? withB : noB;
+  }
+  return noB;
+}
 function buildObservationHtmlV275(res, alerts) {
   if (!res || !res.valid) {
     const errCntInv = Math.max(1, alerts.filter(a => a.type === "err").length);
@@ -5719,9 +5772,8 @@ function buildObservationHtmlV275(res, alerts) {
     : "단상2선 · 220V";
 
   const isElb = (st.sys !== "IT" && Number(st.rcd) > 0);
-  const brkName = st.breaker === "mcb"
-    ? `MCB(${st.curve}형)`
-    : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
+  const brkDispObs = getBreakerDisplay(st.breaker, st.curve, res.In, isElb, st.rcd, false);
+  const brkName = brkDispObs.name;
   const brkErr = (res.sc && res.sc.enable && !res.sc.icuPass) || (st.manualIn && Number(st.manualIn) < res.IB);
   const ydI2Scale = (res.cfg && res.cfg.ydBranch) ? (1 / Math.sqrt(3)) : 1;
   const i2ValNum = Number(((res.I2 || 0) * ydI2Scale).toFixed(2));
@@ -5924,7 +5976,7 @@ const GUIDE = {
   },
   zone: {
     air: "전선이 건물 안이나 바깥의 공기 중을 지나갈 때 선택합니다. 기본 주위 온도 40℃ 기준이 자동 설정됩니다.",
-    ug: "전선이 땅속을 지나갈 때 선택합니다. 기본 지중 온도 30℃와 토양 열저항 기준이 자동 설정됩니다."
+    ug: "전선이 땅속을 지나갈 때 선택합니다. 기본 지중 온도 20℃(KESC 원표)와 토양 열저항 기준이 자동 설정됩니다."
   },
   bundle: { multi: "<b>같이:</b> 다회로 발열 감소계수를 적용합니다.", single: "<b>혼자:</b> 1회로 단독 포설(감소 없음)입니다." },
   soil: {
@@ -7165,6 +7217,13 @@ function getActiveAlerts() {
       ])
     }));
   }
+  if (elbOn && st.breaker !== "mcb" && effBrkA > 400) {
+    alerts.push({
+      type: "check",
+      msg: `정격 ${effBrkA}A는 일체형 누전차단기(ELB, 4P 기준 400AF 이하) 시판 범위를 넘으므로, 실제 발주·시공 시 배선용차단기(MCCB/ACB) + 영상변류기(ZCT) + 지락계전기(GFR/SHT) 조합을 적용하세요.`,
+      basis: "시판 규격 · KEC 211.2.5"
+    });
+  }
   if (elbOn && effBrkA >= 100 && Number(st.rcd) === 30) {
     alerts.push(ruleAlert("G-17", { tnSuffix: st.sys === "TT" ? "으로 변경을" : " 또는 누전 해제를" }, {
       fixes: filterSafeFixes([
@@ -8030,12 +8089,29 @@ function syncUI() {
     console.error("calculateKEC error:", e);
     LAST_RES = null;
   }
-  const brkPrefix = st.breaker === "mcb" ? "MCB" : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
   const isCalcValid = Boolean(calcRes && calcRes.valid);
   const hasSel = Boolean(isCalcValid && calcRes.selected && calcRes.selected.size != null);
   const brkA = isCalcValid && calcRes.In ? calcRes.In : "";
-  const rcdSuffix = (st.sys !== "IT" && Number(st.rcd) > 0) ? ` (누전 ${st.rcd}mA)` : "";
-  const dispBrk = brkA ? `${brkPrefix}${st.breaker === "mcb" ? `(${st.curve}형)` : ""} ${brkA}A${rcdSuffix}` : "계산 불가";
+  const isElbLive = (st.sys !== "IT" && Number(st.rcd) > 0);
+  const brkDispLive = getBreakerDisplay(st.breaker, st.curve, brkA, isElbLive, st.rcd, false);
+  const brkDispSum1 = getBreakerDisplay(st.breaker, st.curve, brkA, isElbLive, st.rcd, true);
+  // Sync sum1 & breaker button label with real commercial In cutoff (<=400A ELB / >400A MCCB+ZCT·GFR)
+  if (isElbLive) {
+    const _s1Live = [st.supply === "HV" ? "고압수전" : "저압수전", phMap[st.phase], st.sys];
+    if (peOn) _s1Live.push("PE선 단독노출");
+    _s1Live.push(`${brkDispSum1.name} ${st.rcd}mA`);
+    if (scOn) _s1Live.push(`단락 ${document.getElementById("inpScIcu").value}kA`);
+    _setSum("sum1", _s1Live);
+    const _zctOver = brkDispLive.isZctGfr;
+    document.querySelectorAll("#grpBreaker .opt").forEach(x => {
+      const v = x.dataset.val;
+      if (v === "mccb_ks") x.textContent = _zctOver ? "MCCB(KS)" : "ELB(KS)";
+      else if (v === "mccb_iec") x.textContent = _zctOver ? "MCCB(IEC)" : "ELB(IEC)";
+      else if (v === "mcb") x.textContent = (brkA && Number(brkA) > 63) ? "MCB" : "RCBO";
+    });
+  }
+  const rcdSuffix = isElbLive ? ` (${st.rcd}mA)` : "";
+  const dispBrk = brkA ? `${brkDispLive.name} ${brkA}A${rcdSuffix}` : "계산 불가";
   const cabShortLive = (ALL_CABLES.find(c => c[0] === st.cable) || ["", "", st.cable])[2];
   const selSz = hasSel ? calcRes.selected.size : null;
   const peSz = hasSel && calcRes.pe && calcRes.pe.std != null ? calcRes.pe.std : null;
@@ -8065,7 +8141,7 @@ function syncUI() {
       mobR1.className = "mob-hud-r1 err";
       mobR1.textContent = `계산 불가 · ${getCalcFailHint(calcRes)}`;
     } else {
-      const ibInt = Math.max(1, Math.ceil(Number(calcRes.IB || 0)));
+      const ibInt = Number(calcRes.IB || 0).toFixed(1).replace(/\.0$/, "");
       const inV = Number(calcRes.In || 0);
       const scTag = (calcRes.sc && calcRes.sc.enable) ? `<span class="m-sc-ka${calcRes.sc.icuPass ? "" : " val-sc-fail"}">(${calcRes.sc.icu}kA)</span>` : "";
       const izInt = hasSel && calcRes.selected.IZ != null ? Math.floor(Number(calcRes.selected.IZ)) : null;
@@ -8252,7 +8328,9 @@ function buildSmsReportText() {
   const cabInfo = ALL_CABLES.find(x => x[0] === st.cable) || [st.cable, st.cable, st.cable];
   const phShort = { single2w: "단상2선", single3w: "단상3선", three4w: "3상4선", three3w: "3상3선" };
   const unitMap = { kw: "kW", hp: "HP", kva: "kVA", amp: "A" };
-  const brkName = st.breaker === "mcb" ? `MCB(${st.curve || "C"}형)` : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
+  const smsElbOn = (st.sys === "TT" || (st.sys === "TN" && Number(st.rcd || 0) > 0));
+  const smsBrkDisp = getBreakerDisplay(st.breaker, st.curve || "C", valid ? res.In : 0, smsElbOn, st.rcd || 30, false);
+  const brkName = smsBrkDisp.name;
   const motorOn = document.getElementById("chkMotor").checked;
   const scOn = document.getElementById("chkSc").checked;
   const parOn = document.getElementById("chkParallel").checked;
@@ -8280,7 +8358,7 @@ function buildSmsReportText() {
   const ibTxt = valid ? `(${res.IB.toFixed(1)}A)` : "";
   const lineCond = `■ 조건: ${phShort[st.phase] || st.phase}(${st.sys}) ${st.cap}${unitMap[st.capMode] || "kW"}${ibTxt} · ${routeShort}${methodTag} · ${st.temp}℃ · ${circBase}${deratePart}${condExtraStr} · ${st.len}m`;
 
-  const elTxt = (st.sys === "TT" || (st.sys === "TN" && Number(st.rcd || 0) > 0)) ? `·ELB ${st.rcd || 30}mA` : "";
+  const elTxt = smsElbOn ? ` (${st.rcd || 30}mA)` : "";
   const brkTxt = `${brkName} ${valid && res.In ? res.In + "A" : "-"}${elTxt}`;
   const wireSpec = sel
     ? formatWireSpec(st.cable, cabInfo[2], sel.size, st.phase, parOn, st.parallel, ydBranchOn).replace(/\s+×/g, "×")
@@ -8435,10 +8513,14 @@ function getRouteMaterialReason() {
   if (st.route === "ladder_tray") return "다회로·대용량 옥내 간선이므로 방열과 추후 증설·점검에 유리한 케이블 트레이 포설을 적용하였습니다.";
   if (st.route === "metal_duct") return "다수 분기회로가 집중되는 구간이므로 기계적 보호가 가능한 금속덕트 공사를 적용하였습니다. (KEC 232.31)";
   if (st.route === "surface_clip") return "노출 벽면·천장 구간이므로 케이블 직접고정(새들·클립 지지) 방식을 적용하였습니다. (KEC 232.51.1)";
-  if (st.route === "insulated_wall") return `단열재 내부 매입 구간이므로 방열 저하를 반영하고, 비난연 CD관을 배제한 ${condName}을 적용하였습니다.`;
+  const isResinCond = ["HI_VE", "CD", "PF"].includes(st.conduit);
+  if (st.route === "insulated_wall") return `단열재 내부 매입 구간이므로 방열 저하를 반영하고, 비난연 CD관을 배제한 ${condName}${koJosa(condName, "을/를")} 적용하였습니다.`;
   if (ceilOn) return `이중 천장 은폐 구간이므로 합성수지관을 배제하고 금속관(${condName})을 적용하였습니다. (KEC 232.11.1)`;
-  if (Number(st.temp) >= 60) return `주위온도 ${st.temp}℃ 고온 구간이므로 열변형을 방지하는 금속관(${condName})을 적용하였습니다.`;
-  return `일반 벽체·슬래브 매입 구간이며 이중 천장 은폐나 60℃ 이상 고온 조건이 없습니다. 외압 보호와 추후 교체 입선이 가능한 ${condName}을 적용하였습니다. (KEC 232.11.1)`;
+  if (Number(st.temp) >= 60) {
+    if (isResinCond) return `주위온도 ${st.temp}℃ 고온 구간입니다. 선택한 합성수지관(${condName})은 열변형 우려가 있으므로 금속관(G·C·E관) 전환을 권장합니다.`;
+    return `주위온도 ${st.temp}℃ 고온 구간이므로 열변형을 방지하는 금속관(${condName})을 적용하였습니다.`;
+  }
+  return `일반 벽체·슬래브 매입 구간이며 이중 천장 은폐나 60℃ 이상 고온 조건이 없습니다. 외압 보호와 추후 교체 입선이 가능한 ${condName}${koJosa(condName, "을/를")} 적용하였습니다. (KEC 232.11.1)`;
 }
 function getCableMaterialReason() {
   const cabInfo = ALL_CABLES.find(x => x[0] === st.cable) || [st.cable, st.cable, st.cable];
@@ -8450,7 +8532,7 @@ function getCableMaterialReason() {
   if (st.route === "ladder_tray") return `트레이 개방 포설이므로 연소 확산 방지를 위해 난연 케이블(${cabName})을 적용하였습니다.`;
   if (st.cable === "HFIX") return `배관 내 옥내 고정 배선이므로, 화재 시 연기·유독가스 저감과 열적 여유 확보를 위해 국내 표준 난연 절연전선(${cabName})을 적용하였습니다.`;
   if (st.cable === "VVF_MULTI") return `단상 220V 주택용 고정 배선 구간이므로 평형 케이블(${cabName})을 적용하였습니다.`;
-  return `해당 포설 환경의 허용온도·절연·난연 요건을 충족하는 ${cabName}을 적용하였습니다.`;
+  return `해당 포설 환경의 허용온도·절연·난연 요건을 충족하는 ${cabName}${koJosa(cabName, "을/를")} 적용하였습니다.`;
 }
 
 function buildCausalReportHtml(mode) {
@@ -8533,7 +8615,10 @@ function buildCausalReportHtml(mode) {
   const peSz = (valid && res.pe) ? (res.pe.over300 ? `PE 300㎟ 초과 (다조 병렬 검토)` : `PE ${res.pe.std}㎟`) : "-";
   const gndSummary = `${peSz} (${st.sys})`;
 
-  const brkName = st.breaker === "mcb" ? `MCB(${st.curve}형)` : (st.breaker === "mccb_iec" ? "MCCB(IEC)" : "MCCB(KS)");
+  const elbOnEarly = (st.sys === "TT") || (st.sys === "TN" && st.rcd !== "0");
+  const brkDispRep = getBreakerDisplay(st.breaker, st.curve, valid ? res.In : 0, elbOnEarly, st.rcd, false);
+  const brkName = brkDispRep.name;
+  const isZctGfrRep = brkDispRep.isZctGfr;
   const brkMultTxt = st.breaker === "mcb" ? "1.45배" : "1.3배";
   const mcbCurveInfo = {
     B: { range: "3~5배 (3~5 I<sub>n</sub>)", usage: "난방·온수기 등 돌입전류가 적은 저항 부하용" },
@@ -8569,7 +8654,7 @@ function buildCausalReportHtml(mode) {
     : (valid ? `산출 불가 (허용 ${res.maxVdrop}%)` : "-");
 
   const peDetailTxt = (valid && res.pe)
-    ? `PE ${res.pe.over300 ? `300㎟ 초과 — PE 다조 병렬 등 별도 검토 (계산 최소 ${Math.ceil(res.pe.calcMin)}㎟)` : `${res.pe.std}㎟`}${peUnprotOn ? " (관 외 단독노출 최소 4㎟ 기준)" : ""} · ${st.sys === "TT" ? `TT 접지저항 Ra ≤ ${res.ttLimit}Ω (현장 100Ω 이하 권장)` : (st.sys === "IT" ? "IT 주접지 6㎟ 이상 · IMD 필수" : "TN 계통 보호도체 연동")}`
+    ? `PE ${res.pe.over300 ? `300㎟ 초과 — PE 다조 병렬 등 별도 검토 (계산 최소 ${Math.ceil(res.pe.calcMin)}㎟)` : `${res.pe.std}㎟`}${peUnprotOn ? " (관 외 단독노출 최소 4㎟ 기준)" : ""} · ${st.sys === "TT" ? `TT 접지저항 Ra ≤ ${res.ttLimit}Ω (시공 권장 100Ω 이하 · 비규정)` : (st.sys === "IT" ? "IT 주접지 6㎟ 이상(KEC 142.3.1) · IMD 권장 · R_A×I_d ≤ 50V" : "TN 계통 보호도체 연동")}`
     : "-";
   const pipeDetailTxt = !valid ? "-"
     : (st.route === "ladder_tray" ? `케이블 트레이 ${st.tiers === "6" ? "4~6" : st.tiers}단 (난연 케이블 전용)`
@@ -8600,7 +8685,7 @@ function buildCausalReportHtml(mode) {
   }
   if (ceilOn) checks.push({ t: "이중 천장 은폐 구간", b: "은폐 구간 내 합성수지관 미사용 및 금속관 시공 여부를 확인합니다.", r: "KEC 232.11.1" });
   if (parOn) checks.push({ t: "병렬 포설 균형", b: `${st.parallel}병렬 포설 시 동일 규격·동일 길이·동일 경로 시공 및 상 배치 균형을 확인합니다.`, r: "" });
-  if (st.sys === "TT") checks.push({ t: "TT 접지·누전 시험", b: `접지저항 실측(Ra ≤ ${valid ? res.ttLimit : 1666}Ω, 현장 100Ω 이하 권장) 및 누전차단기 동작 시험을 실시합니다.`, r: "KEC 211.2.6" });
+  if (st.sys === "TT") checks.push({ t: "TT 접지·누전 시험", b: `접지저항 실측(Ra ≤ ${valid ? res.ttLimit : 1666}Ω, 시공 권장 100Ω 이하·비규정) 및 누전차단기 동작 시험을 실시합니다.`, r: "KEC 211.2.6" });
   if (st.route === "ladder_tray") {
     checks.push({ t: "포설 전 트레이 점검", b: "피복 손상 방지를 위해 트레이 모서리·접합부를 정리하고 최소 굴곡반경을 준수합니다.", r: "" });
   } else if (st.route === "metal_duct") {
@@ -8637,21 +8722,25 @@ function buildCausalReportHtml(mode) {
     const tierTagS = st.route === "ladder_tray" && Number(st.tiers) > 1 ? ` · ${Number(st.tiers) === 6 ? "4~6단" : `${st.tiers}단`}` : "";
     const cktLine = effCircS <= 1
       ? (valid && res.gFactor < 0.999
-        ? `<strong>단독 1회로</strong> 포설이나 ${repLayoutLbl || rObj.label}${tierTagS} 배치 여건을 반영해 집합계수 ${fmtFactor(res.gFactor)}을 적용하였습니다.`
+        ? `<strong>단독 1회로</strong> 포설이나 ${repLayoutLbl || rObj.label}${tierTagS} 배치 여건을 반영해 집합계수 ${fmtFactor(res.gFactor)}${koJosa(fmtFactor(res.gFactor), "을/를")} 적용하였습니다.`
         : "<strong>단독 1회로</strong> 포설이므로 인접 회로의 상호 발열에 따른 전류 감소는 없습니다.")
-      : `동일 경로에 <strong>${effCircS}회로</strong>(${parOn && effCircS > Number(st.circuits) ? `${st.circuits}회로 · ${st.parallel}병렬 합산 · ` : ""}${st.cg === "separate" ? "관 분리" : "동일 관·경로 합입"}${repLayoutLbl ? ` · 배열 ${repLayoutLbl}` : ""}${tierTagS})가 지나가므로, 상호 발열을 고려해 집합계수 ${valid ? fmtFactor(res.gFactor) : "-"}을 반영하였습니다.`;
+      : `동일 경로에 <strong>${effCircS}회로</strong>(${parOn && effCircS > Number(st.circuits) ? `${st.circuits}회로 · ${st.parallel}병렬 합산 · ` : ""}${st.cg === "separate" ? "관 분리" : (rObj.conduit ? "동일 관·경로 합입" : "동일 경로 포설")}${repLayoutLbl ? ` · 배열 ${repLayoutLbl}` : ""}${tierTagS})가 지나가므로, 상호 발열을 고려해 집합계수 ${valid ? fmtFactor(res.gFactor) : "-"}${koJosa(valid ? fmtFactor(res.gFactor) : "-", "을/를")} 반영하였습니다.`;
 
     const sysDesc = st.sys === "TN"
       ? "지락 시 고장 전류가 전원 측 중성점으로 귀환하므로 과전류차단기의 신속한 차단이 가능합니다."
       : (st.sys === "TT"
         ? "대지를 통해 고장 전류가 흐르므로 감전 보호를 위해 누전차단기(ELB)와 접지저항 확보가 필요합니다."
-        : "비접지 계통이므로 1차 지락 감지를 위한 절연감시장치(IMD) 적용이 필요합니다.");
+        : "비접지 계통이므로 1차 지락 시 R<sub>A</sub>×I<sub>d</sub> ≤ 50V 확보 및 절연감시장치(IMD) 적용을 권장합니다.");
 
+    const elbDevDesc = isZctGfrRep
+      ? `지락보호 조합(<strong>${brkName}</strong>, 감도 <strong>${st.rcd}mA</strong>)`
+      : `누전차단기(<strong>${brkName}</strong>, 정격감도전류 <strong>${st.rcd}mA</strong>)`;
+    const elbSimpleRef = st.sys === "TT" ? "KEC 211.2.6" : "KEC 211.2.5 7 · 211.2.4";
     const elbSimpleLine = st.sys === "IT"
-      ? "IT 계통이므로 절연감시장치(IMD)를 적용하여 1차 지락을 상시 감시하는 구성입니다."
+      ? `IT 계통이므로 1차 지락 전압(R<sub>A</sub>×I<sub>d</sub> ≤ 50V) 확인 및 절연감시장치(IMD) 상시 감시를 권장합니다. <span class="rk-ref">(KEC 211.2.7)</span>`
       : (elbOn
-        ? `감전 보호를 위해 누전차단기(ELB, 정격감도전류 <strong>${st.rcd}mA</strong>)를 적용하였습니다. <span class="rk-ref">(KEC 211.2.6)</span>`
-        : `TN 계통이므로 별도 누전차단기(ELB) 없이 과전류차단기의 지락 차단 시간(32A 이하 분기 0.4초, 간선 5.0초 이내)으로 보호하는 구성입니다.${repTnZsVal != null ? ` 이때 지락 전류가 빠르게 흐르려면 고장경로 저항(Z<sub>s</sub>)이 <strong>${repTnZsVal} Ω 이하</strong>(U<sub>0</sub> ÷ I<sub>a</sub>)여야 합니다.` : ""} <span class="rk-ref">(KEC 211.2.5)</span>`);
+        ? `감전 보호를 위해 ${elbDevDesc}${koJosa(elbDevDesc, "을/를")} 적용하였습니다. <span class="rk-ref">(${elbSimpleRef})</span>`
+        : `TN 계통이므로 별도 누전차단기(ELB) 없이 과전류차단기의 지락 차단 시간(32A 이하 분기 ${repTnLoop && repTnLoop.U0 <= 120 ? "0.8" : "0.4"}초, 간선 5.0초 이내)으로 보호하는 구성입니다.${repTnZsVal != null ? ` 이때 지락 전류가 빠르게 흐르려면 고장경로 저항(Z<sub>s</sub>)이 <strong>${repTnZsVal} Ω 이하</strong>(U<sub>0</sub> ÷ I<sub>a</sub>)여야 합니다.` : ""} <span class="rk-ref">(KEC 211.2.5)</span>`);
 
     const simpleBrkCapSym = st.breaker === "mcb" ? "I<sub>cn</sub>" : "I<sub>cu</sub>";
     const scProtSimpleLine = !scOn
@@ -8669,16 +8758,21 @@ function buildCausalReportHtml(mode) {
     const brIBS = valid ? Number((res.IB * ydI2Scale).toFixed(1)) : 0;
     const brInS = valid ? Number((res.In * ydI2Scale).toFixed(1)) : 0;
     const izStrS = (sel && sel.IZ != null) ? Number(sel.IZ).toFixed(1) + "A" : "-";
-    const s1S = (valid && res.IB <= res.In + 1e-6) ? "≤" : ">";
+    const hasNeutralEff = Boolean(valid && res.effectiveIB > res.IB + 0.05);
+    const gateRefIB = hasNeutralEff ? res.effectiveIB : res.IB;
+    const s1S = (valid && gateRefIB <= res.In + 1e-6) ? "≤" : ">";
     const s2S = (valid && sel && sel.IZ != null && brInS <= Number(sel.IZ) + 1e-6) ? "≤" : ">";
     const co2SignS = co2Pass ? "≤" : ">";
     const vdSignS = vdPass ? "≤" : ">";
     const scSignS = scThermPass ? "≤" : ">";
+    const gateIbLabel = isYdBrS
+      ? `${brIBS}A`
+      : (hasNeutralEff ? `${res.IB.toFixed(1)}A(중성선 ${res.effectiveIB.toFixed(1)}A)` : `${res.IB.toFixed(1)}A`);
     const gateRows = (valid && sel) ? `
       <tr>
         <td>상시 보호협조</td>
-        <td>부하 ≤ 차단기 ≤ 전선 (I<sub>B</sub> ≤ I<sub>n</sub> ≤ I<sub>Z</sub>${isYdBrS ? ", Y-Δ 58%" : ""})</td>
-        <td>${isYdBrS ? brIBS : res.IB.toFixed(1)}A ${s1S} ${isYdBrS ? brInS : res.In}A ${s2S} ${izStrS}</td>
+        <td>부하 ≤ 차단기 ≤ 전선 (I<sub>B</sub> ≤ I<sub>n</sub> ≤ I<sub>Z</sub>${isYdBrS ? ", Y-Δ 58%" : (hasNeutralEff ? ", 중성선 기준" : "")})</td>
+        <td>${gateIbLabel} ${s1S} ${isYdBrS ? brInS : res.In}A ${s2S} ${izStrS}</td>
         <td class="${co1Pass ? "rep-pass-ok" : "rep-pass-no"}">${co1Pass ? "적합" : "부적합"}</td>
       </tr>
       <tr>
@@ -8790,8 +8884,8 @@ function buildCausalReportHtml(mode) {
         <p class="rep-lead">전선의 발열·방열 여건과 외부 충격·습기 조건에 따라 적용 자재와 굵기가 달라지므로, 배선 경로의 환경부터 먼저 확인하였습니다.</p>
         <ul class="rep-list">
           <li><span class="rep-item-t">설치 공간과 경로</span><span class="rep-item-b">${st.zone === "ug" ? (rObj.label.startsWith("지중") ? `<strong>${rObj.label}</strong>` : `지중 <strong>${rObj.label}</strong>`) : `기중(옥내) <strong>${rObj.label}</strong>`}${ceilOn ? " · 이중 천장 은폐" : ""} 구간입니다. ${routeEnvDesc}</span></li>
-          <li><span class="rep-item-t">주위온도와 발열 여건</span><span class="rep-item-b">${tempLine}${st.zone === "ug" ? " (지중 20℃ 원표 기준)" : ""} <span class="rk-ref">(KEC 232.2 · ${tempRefS})</span></span></li>
-          <li><span class="rep-item-t">동일 경로 회로 수</span><span class="rep-item-b">${cktLine} <span class="rk-ref">(KEC 232.2 · ${grpRefS})</span></span></li>
+          <li><span class="rep-item-t">주위온도와 발열 여건</span><span class="rep-item-b">${tempLine}${st.zone === "ug" ? " (지중 20℃ 원표 기준)" : ""} <span class="rk-ref">(KEC 232.5.2 · ${tempRefS})</span></span></li>
+          <li><span class="rep-item-t">동일 경로 회로 수</span><span class="rep-item-b">${cktLine} <span class="rk-ref">(KEC 232.5.3 · ${grpRefS})</span></span></li>
           <li><span class="rep-item-t">전선 길이(편도)</span><span class="rep-item-b">분전반에서 부하까지 <strong>${st.len}m</strong>이며, 전선 저항에 따른 끝단 전압 강하 검토 기준으로 적용하였습니다.${Number(st.len) > 100 ? " (100m 초과분 +0.005%/m, 최대 +0.5% 가산 적용)" : ""}</span></li>
         </ul>
       </div>
@@ -8802,7 +8896,7 @@ function buildCausalReportHtml(mode) {
         <ul class="rep-list">
           <li><span class="rep-item-t">배관 · 포설 방식 — ${condName}</span><span class="rep-item-b">${getRouteMaterialReason()}</span></li>
           <li><span class="rep-item-t">전선 · 케이블 종류 — ${cabInfo[1]}</span><span class="rep-item-b">${getCableMaterialReason()}</span></li>
-          <li><span class="rep-item-t">적용 공사방법</span><span class="rep-item-b">위 포설 방식과 전선 구조에 따라 <strong>${methodLblS}</strong>을 적용하였습니다. <span class="rk-ref">(KEC 232.2 표 232.2-3 · KEC핸드북 표 230-1-1)</span></span></li>
+          <li><span class="rep-item-t">적용 공사방법</span><span class="rep-item-b">위 포설 방식과 전선 구조에 따라 <strong>${methodLblS}</strong>${koJosa(methodLblS, "을/를")} 적용하였습니다. <span class="rk-ref">(KEC 232.2 표 232.2-3 · KEC핸드북 표 230-1-1)</span></span></li>
         </ul>
       </div>
 
@@ -8812,7 +8906,7 @@ function buildCausalReportHtml(mode) {
         <ul class="rep-list">
           <li><span class="rep-item-t">공급 전원</span><span class="rep-item-b">${st.supply === "HV" ? "고압수전 건물" : "저압수전 건물"}의 <strong>${phMap[st.phase]}</strong>, <strong>${st.sys} 계통</strong>입니다. ${sysDesc}</span></li>
           <li><span class="rep-item-t">접속 부하</span><span class="rep-item-b">${loadMap[st.load]} <strong>${st.cap}${unitMap[st.capMode] || "kW"}</strong> (역률 ${document.getElementById("selPf").value}, 효율 ${document.getElementById("selEff").value})이며, ${motorTxt}${harmAppliedS ? ` · 고조파 ${harmTxt}` : ""} 조건으로 반영하였습니다.${harmAppliedS ? ` <span class="rk-ref">(KEC 231.3.2 · KEC핸드북 표 H252-5-1)</span>` : ""}</span></li>
-          <li><span class="rep-item-t">설계전류 산출</span><span class="rep-item-b">위 전원·부하 조건에서 정상 통전되는 전류는 <strong>${valid ? res.IB.toFixed(1) + "A" : "-"} (설계전류 I<sub>B</sub>)</strong>로 산출되었으며, 이를 차단기 선정의 기준으로 삼았습니다.</span></li>
+          <li><span class="rep-item-t">설계전류 산출</span><span class="rep-item-b">위 전원·부하 조건에서 정상 통전되는 전류는 <strong>${valid ? res.IB.toFixed(1) + "A" : "-"} (설계전류 I<sub>B</sub>)</strong>${hasNeutralEff ? `이며, 제3고조파 33% 초과에 따른 중성선 등가전류 <strong>${res.effectiveIB.toFixed(1)}A</strong>(KEC 231.3.2 2.가의 1.45×I<sub>B</sub>보다 보수적인 표 H252-5-1 적용)를` : "로 산출되었으며, 이를"} 차단기 선정의 기준으로 삼았습니다.</span></li>
         </ul>
       </div>
 
@@ -8821,7 +8915,8 @@ function buildCausalReportHtml(mode) {
         <p class="rep-lead">과부하 시 차단기가 동작하기 전까지 흐르는 전류를 전선이 견뎌야 하므로, 전선 굵기보다 차단기를 먼저 선정하였습니다.</p>
         <ul class="rep-list">
           <li><span class="rep-item-t">과부하 보호 (차단기 정격)</span><span class="rep-item-b">${st.manualIn ? `사용자 수동 지정에 따라 설계전류 ${valid ? res.IB.toFixed(1) + "A" : "-"} 회로의 차단기 정격을 <strong>${brkName} ${valid && res.In ? res.In + "A" : "-"} (정격전류 I<sub>n</sub>)</strong>으로 적용하였습니다.` : ((valid && res.startInMin && res.startInMin > res.IB + 0.5) ? `설계전류(${res.IB.toFixed(1)}A)뿐 아니라 전동기 처음 기동 시 큰 전류로 차단기가 떨어지지 않도록 기동시간(t=${res.cfg.startSec}초 · 정상 회전까지 걸리는 시간), 기동배율(β=${res.cfg.beta}배 · 평소 전류 대비 기동전류 배수), 동작배율(δ=${res.cfg.delta}배 · 기동시간 동안 차단기가 버티는 정격 대비 배수)을 반영한 최소 기준(I<sub>B</sub>×β÷δ = <strong>${res.startInMin.toFixed(1)}A</strong>) 이상인 <strong>${brkName} ${res.In}A (정격전류 I<sub>n</sub>)</strong>를 선정하였습니다.` : (motorOn && st.motorMode === "yd" ? `Y-Δ 기동은 처음 돌 때 Y결선으로 전압을 낮춰 기동전류를 직입기동의 1/3 수준(약 2.5배)으로 줄여 주므로, 차단기를 억지로 키우지 않고 설계전류 ${valid ? res.IB.toFixed(1) + "A" : "-"} 기준의 <strong>${brkName} ${valid && res.In ? res.In + "A" : "-"} (정격전류 I<sub>n</sub>)</strong>를 선정하였습니다.${isYdBrS ? " (6선 분기 구간은 상전류의 58%만 흐르므로 아래 규약동작전류·전선 선정 시 58%를 반영합니다.)" : ""}` : (motorOn && st.motorMode === "vfd" ? `인버터(VFD)는 주파수와 전압을 서서히 올려 부드럽게 기동(소프트 스타트)하므로 직입기동 같은 6~7배 돌입전류가 생기지 않습니다. 따라서 기동 상향 보정 없이 설계전류 ${valid ? res.IB.toFixed(1) + "A" : "-"} 기준의 <strong>${brkName} ${valid && res.In ? res.In + "A" : "-"} (정격전류 I<sub>n</sub>)</strong>를 선정하였습니다. (내부 스위칭 고주파 누설전류로 일반 누전차단기가 오동작할 수 있으므로 인버터 대응형 ELB 및 출력측 차폐·리액터 확인)` : `설계전류 ${valid ? res.IB.toFixed(1) + "A" : "-"} 이상을 상시 통전할 수 있는 표준 정격으로 <strong>${brkName} ${valid && res.In ? res.In + "A" : "-"} (정격전류 I<sub>n</sub>)</strong>를 선정하였습니다.`)))}${mcbSimpleNote} <span class="rk-ref">(KEC 212.4.1)</span></span></li>
-          <li><span class="rep-item-t">규약동작전류</span><span class="rep-item-b">${brkName}는 정격의 ${brkMultTxt}에서 확실히 동작하므로 규약동작전류는 <strong>${valid ? rawI2Val + "A" : "-"} (I<sub>2</sub>)</strong>입니다.${isYdBrS ? ` (Y-Δ 6선 분기 58% 구간이므로 분기 전선은 상시 ${brInS}A와 차단 시점의 ${i2Val}A 열량을 견디도록 선정합니다.)` : ` 따라서 전선은 상시 ${valid && res.In ? res.In + "A" : "-"}와 차단 시점의 ${valid ? rawI2Val + "A" : "-"} 열량을 견디도록 선정합니다.`} <span class="rk-ref">(KEC 212.4.1)</span></span></li>
+          <li><span class="rep-item-t">규약동작전류</span><span class="rep-item-b">${brkName}${koJosa(brkName, "은/는")} 정격의 ${brkMultTxt}에서 확실히 동작하므로 규약동작전류는 <strong>${valid ? rawI2Val + "A" : "-"} (I<sub>2</sub>)</strong>입니다.${isYdBrS ? ` (Y-Δ 6선 분기 58% 구간이므로 분기 전선은 상시 ${brInS}A와 차단 시점의 ${i2Val}A 열량을 견디도록 선정합니다.)` : ` 따라서 전선은 상시 ${valid && res.In ? res.In + "A" : "-"}와 차단 시점의 ${valid ? rawI2Val + "A" : "-"} 열량을 견디도록 선정합니다.`} <span class="rk-ref">(KEC 212.4.1)</span></span></li>
+          ${motorOn ? `<li><span class="rep-item-t">전동기 과부하 보호 (EOCR)</span><span class="rep-item-b">차단기는 기동·단락 보호 역할이므로, 모터 소손 방지를 위해 정격전류(FLA <strong>${valid ? res.IB.toFixed(1) + "A" : "-"}</strong>) 기준의 별도 과부하계전기(<strong>EOCR</strong> · 열동계전기)를 조합 적용합니다. <span class="rk-ref">(KEC 212.6.3)</span></span></li>` : ""}
           <li><span class="rep-item-t">감전 보호 (누전·지락)</span><span class="rep-item-b">${elbSimpleLine}</span></li>
           <li><span class="rep-item-t">단락 보호 (차단용량)</span><span class="rep-item-b">${scProtSimpleLine}</span></li>
         </ul>
@@ -8831,14 +8926,14 @@ function buildCausalReportHtml(mode) {
         <div class="rep-sec-h">5. 전선 굵기 및 가닥수 결정 <span class="rsub">(환경 · 차단기 · 전선 길이 검증)</span></div>
         <p class="rep-lead">앞서 선정한 차단기(${valid && res.In ? res.In + "A" : "-"} / ${valid ? i2Val + "A" : "-"}), 환경에 따른 총 감소계수, 전선 길이(${st.len}m)의 ${scOn ? "네 가지" : "세 가지"} 기준을 모두 충족하는 최소 합리 규격으로 검토하였습니다.</p>
         <ul class="rep-list">
-          <li><span class="rep-item-t">총 감소계수 적용</span><span class="rep-item-b">${derateParts}입니다. ${valid && Math.abs((res.totalFactor || 1) - 1) < 0.001 ? "환경으로 인한 허용전류 감소는 없습니다." : "환경 여건을 반영하여 전선의 허용전류를 보정하였습니다."} <span class="rk-ref">(KEC 232.2)</span></span></li>
+          <li><span class="rep-item-t">총 감소계수 적용</span><span class="rep-item-b">${derateParts}입니다. ${valid && Math.abs((res.totalFactor || 1) - 1) < 0.001 ? "환경으로 인한 허용전류 감소는 없습니다." : "환경 여건을 반영하여 전선의 허용전류를 보정하였습니다."} <span class="rk-ref">(KEC 232.5.2 · 232.5.3)</span></span></li>
         </ul>
         <table class="rep-tbl gate">
           <thead><tr><th>검증 항목</th><th>판단 기준 (충족 요건)</th><th>계산 결과</th><th>판정</th></tr></thead>
           <tbody>${gateRows}</tbody>
         </table>
         <ul class="rep-list">
-          <li><span class="rep-item-t">최종 전선 규격 확정</span><span class="rep-item-b">${sel ? (res.calcPass ? `위 기준을 검토하여 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}으로 확정하였습니다. <span class="rk-ref">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>` : `현재 적용 규격은 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}이나, 일부 검증 기준에 미달하여 규격 또는 조건 조정이 필요합니다. <span class="rk-ref">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>`) : "현재 조건에서는 표준 규격 내 전선 선정이 어려워 조건 조정이 필요합니다. <span class=\"rk-ref\">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>"}</span></li>
+          <li><span class="rep-item-t">최종 전선 규격 확정</span><span class="rep-item-b">${sel ? (res.calcPass ? `위 기준을 검토하여 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}${koJosa(wireSpecOnly, "으로/로")} 확정하였습니다. <span class="rk-ref">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>` : `현재 적용 규격은 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}이나, 일부 검증 기준에 미달하여 규격 또는 조건 조정이 필요합니다. <span class="rk-ref">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>`) : "현재 조건에서는 표준 규격 내 전선 선정이 어려워 조건 조정이 필요합니다. <span class=\"rk-ref\">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>"}</span></li>
           ${!scOn ? `<li><span class="rep-item-t">단락 열적내량 검토</span><span class="rep-item-b">현재 조건에서는 <strong>미적용</strong> 상태입니다.<span class="rk-br">단락 검토를 적용할 경우, 단락 시 전선이 녹지 않는 최소 단면적(A ≥ I√t/k) 항목을 위 표에 포함하여 검토합니다. <span class="rk-ref">(KEC 212.5)</span></span></span></li>` : ""}
         </ul>
       </div>
@@ -8847,8 +8942,8 @@ function buildCausalReportHtml(mode) {
         <div class="rep-sec-h">6. 접지선(PE) 및 배관 규격 확정 <span class="rsub">(전선 확정 뒤 정해지는 치수)</span></div>
         <p class="rep-lead">접지선은 상도체 굵기에 따르고, 배관 호칭경은 상도체와 접지선의 총 단면적으로 결정되므로 전선 확정 후 산출하였습니다.</p>
         <ul class="rep-list">
-          <li><span class="rep-item-t">보호도체(PE) 굵기</span><span class="rep-item-b">확정된 상도체(${sel ? sel.size + "㎟" : "-"})와 ${st.sys} 계통 기준에 따라 <strong>${peDetailTxt}</strong>${st.sys === "IT" ? "로" : "으로"} 적용하였습니다. <span class="rk-ref">(KEC 142.3.2 표 142.3-1)</span></span></li>
-          <li><span class="rep-item-t">배관 규격 및 점유율</span><span class="rep-item-b">상도체와 접지선을 함께 수용할 수 있도록 <strong>${pipeDetailTxt}</strong>${mixTag}로 선정하였습니다.${valid && res.conduitRec && res.conduitRec.usesConduit ? ` (${st.cg === "separate" && (Number(st.circuits) >= 2 || parOn) ? `관 분리 적용 — 관 1본당 ${parOn ? "1병렬 세트" : "1회로"} 기준 · 총 ${parOn ? (Math.max(0, Number(st.circuits) - 1) + Number(st.parallel || 1)) : Number(st.circuits)}관` : (Number(st.circuits) >= 2 ? `1관 ${st.circuits}회로 합입 기준` : "단독 1관 기준")} · 점유율 33.3% 이하 안전 기준)` : (st.route === "metal_duct" ? ` (금속덕트 점유율 ${st.load === "ctrl" ? "제어회로 50%" : "일반 20%"} 이하 기준)` : "")} <span class="rk-ref">(${pipeRef})</span></span></li>
+          <li><span class="rep-item-t">보호도체(PE) 굵기</span><span class="rep-item-b">확정된 상도체(${sel ? sel.size + "㎟" : "-"})와 ${st.sys} 계통 기준에 따라 <strong>${peDetailTxt}</strong>${koJosa(peDetailTxt, "으로/로")} 적용하였습니다. <span class="rk-ref">(${st.sys === "TT" ? "KEC 142.3.2 표 142.3-1 · KEC 211.2.6 3.나" : (st.sys === "IT" ? "KEC 142.3.2 표 142.3-1 · KEC 142.3.1 · 211.2.7" : "KEC 142.3.2 표 142.3-1")})</span></span></li>
+          <li><span class="rep-item-t">배관 규격 및 점유율</span><span class="rep-item-b">상도체와 접지선을 함께 수용할 수 있도록 <strong>${pipeDetailTxt}</strong>${mixTag}${koJosa(pipeDetailTxt + mixTag, "으로/로")} 선정하였습니다.${valid && res.conduitRec && res.conduitRec.usesConduit ? ` (${st.cg === "separate" && (Number(st.circuits) >= 2 || parOn) ? `관 분리 적용 — 관 1본당 ${parOn ? "1병렬 세트" : "1회로"} 기준 · 총 ${parOn ? (Math.max(0, Number(st.circuits) - 1) + Number(st.parallel || 1)) : Number(st.circuits)}관` : (Number(st.circuits) >= 2 ? `1관 ${st.circuits}회로 합입 기준` : "단독 1관 기준")} · 점유율 33.3% 이하 안전 기준)` : (st.route === "metal_duct" ? ` (금속덕트 점유율 ${st.load === "ctrl" ? "제어회로 50%" : "일반 20%"} 이하 기준)` : "")} <span class="rk-ref">(${pipeRef})</span></span></li>
         </ul>
       </div>
 
@@ -8862,7 +8957,7 @@ function buildCausalReportHtml(mode) {
       <div class="rep-final-box is-${statusCls}">
         <div class="rep-final-h">종합 요약</div>
         <p>본 건은 <strong>${st.zone === "ug" ? (rObj.label.startsWith("지중") ? rObj.label : `지중 ${rObj.label}`) : `기중 ${rObj.label}`}(${st.temp}℃ · ${effCircS <= 1 ? "단독 1회로" : `${effCircS}회로${parOn && effCircS > Number(st.circuits) ? ` (${st.parallel}병렬 합산)` : ""}`} · ${st.len}m)</strong> 환경에서 <strong>${phMap[st.phase]} · ${st.cap}${unitMap[st.capMode] || "kW"}(설계전류 ${valid ? res.IB.toFixed(1) + "A" : "-"})</strong> 부하를 공급하기 위한 배선 검토입니다.</p>
-        <p>${scOn && valid && res.sc ? "과부하·단락 보호" : "과부하 보호"} 기준에 따라 <strong>${brkSummaryDispS}</strong>를 먼저 선정하고, 허용전류·보호협조${scOn && valid && res.sc ? "·단락 열적내량" : ""}·전압 강하(${valid && sel && sel.totalVdPct != null ? Number(sel.totalVdPct).toFixed(2) + "%" : "-"})를 검토하여 <strong>${wireSpecOnly}</strong>, 접지선 <strong>${peSz}</strong>, 배관 <strong>${sum.cond}</strong>${valid && res.calcPass ? `${josaRo(sum.cond)} 규격을 확정하였습니다.` : " 기준으로 검토하였으나 일부 기준 조정이 필요합니다."}</p>
+        <p>${scOn && valid && res.sc ? "과부하·단락 보호" : "과부하 보호"} 기준에 따라 <strong>${brkSummaryDispS}</strong>${koJosa(brkSummaryDispS, "을/를")} 먼저 선정하고, 허용전류·보호협조${scOn && valid && res.sc ? "·단락 열적내량" : ""}·전압 강하(${valid && sel && sel.totalVdPct != null ? Number(sel.totalVdPct).toFixed(2) + "%" : "-"})를 검토하여 <strong>${wireSpecOnly}</strong>, 접지선 <strong>${peSz}</strong>, 배관 <strong>${sum.cond}</strong>${valid && res.calcPass ? `${josaRo(sum.cond)} 규격을 확정하였습니다.` : " 기준으로 검토하였으나 일부 기준 조정이 필요합니다."}</p>
         <p>${finalCloseLine}</p>
       </div>
 
@@ -9047,7 +9142,7 @@ function buildCausalReportHtml(mode) {
     const grpMatchCol = activeKeys.find(c => c >= Math.max(1, effCircPdf)) ?? activeKeys[activeKeys.length - 1];
     const grpRowsDef = [
       { key: "bundled", label: "기중·벽면 묶음·매설·전선관 수납", data: KEC_DATA.groupFactor.bundled },
-      { key: "solidTray", label: "벽·막힘형 트레이 단일층", data: KEC_DATA.groupFactor.solidTray },
+      { key: "solidTray", label: "벽·막힘형 트레이 단일층 (KESC 표 240-9 1단)", data: KEC_DATA.groupFactor.solidTray },
       { key: "woodCeiling", label: "조영재·천장면 직접 고정", data: KEC_DATA.groupFactor.woodCeiling },
       { key: "ventTray", label: "환기형 트레이 단일층", data: KEC_DATA.groupFactor.ventTray },
       { key: "ladder", label: "사다리형 트레이 단일층", data: KEC_DATA.groupFactor.ladder }
@@ -9204,6 +9299,11 @@ function buildCausalReportHtml(mode) {
           <td><strong>${res.In} A</strong></td>
           <td class="${mPass ? "hi-cell" : "rep-pass-no"}">${mPass ? "적합" : "부족"}</td>
         </tr>
+        <tr>
+          <td><strong>과부하 보호</strong></td>
+          <td colspan="5" class="tl">별도 전동기 과부하계전기(<strong>EOCR</strong> · 열동계전기) 정격 설정 — 모터 정격전류(FLA <strong>${res.IB.toFixed(1)} A</strong>) 기준 (KEC 212.6.3)</td>
+          <td class="hi-col">별도 적용</td>
+        </tr>
       </tbody>
     </table>`;
   })() : (motorVfdActive ? `
@@ -9212,8 +9312,9 @@ function buildCausalReportHtml(mode) {
       <thead><tr><th style="width:22%;">검토 항목</th><th>적용 기준 및 이번 검토 내용</th><th class="hi-col" style="width:18%;">이번 적용</th></tr></thead>
       <tbody>
         <tr class="hi-row"><td><strong>기동전류 보정</strong></td><td class="tl">소프트 스타트로 돌입전류 억제 → 정상 설계전류(I<sub>B</sub> = ${res.IB.toFixed(1)} A) 기준 선정</td><td class="hi-cell">${res.In} A (보정 불필요)</td></tr>
-        <tr><td><strong>누전·고조파</strong></td><td class="tl">PWM 스위칭 고주파 누설전류로 일반 ELB 오동작 우려 → 인버터 대응형 ELB(고조파 억제형) 권장</td><td class="hi-col">${elbOn ? `ELB ${st.rcd}mA (대응형)` : "현장 확인"}</td></tr>
-        <tr><td><strong>출력 배선·노이즈</strong></td><td class="tl">인버터 출력측 배선 ${st.len}m 구간 노이즈·서지 억제용 차폐 케이블 및 ${Number(st.len) > 100 ? "출력 리액터(필터) 필수" : "접지·필터"} 확인</td><td class="hi-col">${Number(st.len) > 100 ? "리액터 권장" : "차폐·접지"}</td></tr>
+        <tr><td><strong>누전·고조파</strong></td><td class="tl">PWM 스위칭 고주파 누설전류로 일반 ELB 오동작 우려 → 인버터 대응형(고조파 억제형 · Type A/B 또는 IGR) 권장</td><td class="hi-col">${elbOn ? `${brkName} ${st.rcd}mA` : "현장 확인"}</td></tr>
+        <tr><td><strong>출력 배선·노이즈</strong></td><td class="tl">인버터 출력측 배선 장거리 구간 노이즈·서지 억제용 차폐 케이블 및 출력 리액터(필터)·접지 확인</td><td class="hi-col">차폐·필터 확인</td></tr>
+        <tr><td><strong>과부하 보호</strong></td><td class="tl">인버터 내장 전자식 열동보호 또는 별도 EOCR 정격(FLA ${res.IB.toFixed(1)} A 기준) 설정 확인 (KEC 212.6.3)</td><td class="hi-col">설정 확인</td></tr>
       </tbody>
     </table>` : "");
 
@@ -9262,12 +9363,15 @@ function buildCausalReportHtml(mode) {
   const sec4SysNo = motorAnyActive ? "4-4" : "4-3";
   const sec4ScNo  = motorAnyActive ? "4-5" : "4-4";
   const sysBodyHtml = st.sys === "TN"
-    ? `<div class="rep-eq-why">설비 외함에 전기가 새는 지락 사고가 나면 사람이 감전되기 전에 회로를 즉시 끊어야 합니다. <strong>TN 계통</strong>은 설비 외함이 전원 측 중성선과 연결되어 지락 시 큰 고장 전류가 흐르므로 과전류차단기가 빠르게 동작합니다.</div>
-       ${tnZsVal != null ? `<div class="rep-eq-line">⇒ 자동전원차단 조건(Z<sub>s</sub> × I<sub>a</sub> ≤ U<sub>0</sub>): 고장경로 저항 Z<sub>s</sub> ≤ ${frac("대지전압 U<sub>0</sub>", "순시동작전류 I<sub>a</sub>")} = ${frac(`${tnLoop.U0} V`, `${tnLoop.mult} × ${res.In} A (${tnLoop.Ia.toLocaleString()} A)`)} = <strong>${tnZsVal} Ω 이하</strong> (${tnLoop.typeLabel} · ${tnLoop.maxSec}초 이내 차단)</div>` : ""}`
+    ? (elbOn
+      ? `<div class="rep-eq-why"><strong>TN 계통</strong>에서 지락·감전 보호를 강화하기 위해 ${isZctGfrRep ? `지락보호 조합(<strong>${brkName}</strong>, 감도 ${st.rcd}mA)` : `과전류보호 겸용 누전차단기(<strong>${brkName}</strong>, 정격감도전류 ${st.rcd}mA)`}${koJosa(brkName, "을/를")} 적용하였습니다. (KEC 211.2.5 7 · 211.2.4)</div>
+         <div class="rep-eq-line">⇒ 고장보호 기준: 지락전류 감지 시 즉시 차단 (감도전류 I<sub>Δn</sub> = <strong>${st.rcd} mA</strong>)${tnZsVal != null ? ` &nbsp;·&nbsp; <span style="color:#475569;">(참고: 과전류차단기 단독 Z<sub>s</sub> 기준 ≤ ${tnZsVal} Ω · ${tnLoop.maxSec}초)</span>` : ""}</div>`
+      : `<div class="rep-eq-why">설비 외함에 전기가 새는 지락 사고가 나면 사람이 감전되기 전에 회로를 즉시 끊어야 합니다. <strong>TN 계통</strong>은 설비 외함이 전원 측 중성선과 연결되어 지락 시 큰 고장 전류가 흐르므로 과전류차단기가 빠르게 동작합니다.</div>
+         ${tnZsVal != null ? `<div class="rep-eq-line">⇒ 자동전원차단 조건(Z<sub>s</sub> × I<sub>a</sub> ≤ U<sub>0</sub>): 고장경로 저항 Z<sub>s</sub> ≤ ${frac("대지전압 U<sub>0</sub>", "순시동작전류 I<sub>a</sub>")} = ${frac(`${tnLoop.U0} V`, `${tnLoop.mult} × ${res.In} A (${tnLoop.Ia.toLocaleString()} A)`)} = <strong>${tnZsVal} Ω 이하</strong> (${tnLoop.typeLabel} · ${tnLoop.maxSec}초 이내 차단)</div>` : ""}`)
     : (st.sys === "TT"
-      ? `<div class="rep-eq-why"><strong>TT 계통</strong>은 설비 외함이 땅(독립 접지극)으로만 연결되어 지락 전류가 작기 때문에 과전류차단기만으로는 빠르게 끊기 어렵습니다. 따라서 누전차단기(ELB, 정격감도전류 ${st.rcd}mA)를 반드시 설치합니다.</div>
+      ? `<div class="rep-eq-why"><strong>TT 계통</strong>은 설비 외함이 땅(독립 접지극)으로만 연결되어 지락 전류가 작기 때문에 과전류차단기만으로는 빠르게 끊기 어렵습니다. 따라서 ${isZctGfrRep ? `지락보호 조합(<strong>${brkName}</strong>, 감도 ${st.rcd}mA)` : `누전차단기(<strong>${brkName}</strong>, 정격감도전류 ${st.rcd}mA)`}${koJosa(brkName, "을/를")} 반드시 설치합니다. (KEC 211.2.6)</div>
          <div class="rep-eq-line">⇒ 설비 외함 접촉 전압(접지저항 R<sub>a</sub> × 감도전류 I<sub>Δn</sub>) ≤ 인체 안전 한계 50 V → 접지저항(R<sub>a</sub>) ≤ <strong>${valid ? res.ttLimit : 1666} Ω</strong></div>`
-      : `<div class="rep-eq-why"><strong>IT 계통</strong>은 전원 측을 땅에 직접 연결하지 않아 첫 번째 지락이 생겨도 큰 고장 전류가 흐르지 않습니다. 대신 두 번째 지락이 나기 전에 이상을 바로 알 수 있도록 절연감시장치(IMD)로 상시 감시합니다.</div>`);
+      : `<div class="rep-eq-why"><strong>IT 계통</strong>은 전원 측을 땅에 직접 연결하지 않아 첫 번째 지락이 생겨도 큰 고장 전류가 흐르지 않습니다. 1차 지락 시 접촉전압 한계(R<sub>A</sub> × I<sub>d</sub> ≤ 50 V · KEC 211.2.7 2.)를 확보하고, 2차 지락 전에 이상을 알 수 있도록 절연감시장치(IMD) 적용을 권장합니다. (KEC 211.2.7 3.)</div>`);
 
   const sysPairHtml = pairBox(
     boxPart(`${sec4SysNo}. 접지 계통별 감전 보호 원리 및 적용 기준`, sysBodyHtml), `
@@ -9277,13 +9381,13 @@ function buildCausalReportHtml(mode) {
       <tbody>
         <tr class="${st.sys === "TN" ? "hi-row" : ""}">
           <td><strong>TN-C-S / TN-S</strong></td>
-          <td class="tl">전원측 접지와 계통 연결 · 고장 시 과전류차단기 신속 차단 (32A 이하 분기 0.4초, 간선 5.0초 이내 · KEC 211.2.5)</td>
-          <td class="${st.sys === "TN" ? "hi-cell" : "hi-col"}">${st.sys === "TN" ? (elbOn ? `TN + ELB ${st.rcd}mA` : (tnZsVal != null ? `TN · 고장경로 저항(Z<sub>s</sub>) ≤ ${tnZsVal} Ω` : "TN · 과전류차단기 차단")) : "—"}</td>
+          <td class="tl">전원측 접지와 계통 연결 · 고장 시 과전류차단기 신속 차단 (32A 이하 분기 ${tnLoop && tnLoop.U0 <= 120 ? "0.8초(110V)" : "0.4초"}, 간선 5.0초 이내 · KEC 211.2.5)</td>
+          <td class="${st.sys === "TN" ? "hi-cell" : "hi-col"}">${st.sys === "TN" ? (elbOn ? `TN + ${brkName} ${st.rcd}mA` : (tnZsVal != null ? `TN · 고장경로 저항(Z<sub>s</sub>) ≤ ${tnZsVal} Ω` : "TN · 과전류차단기 차단")) : "—"}</td>
         </tr>
         <tr class="${st.sys === "TT" ? "hi-row" : ""}">
           <td><strong>TT 계통</strong></td>
           <td class="tl">독립 접지극 사용 · 누전차단기(ELB) 필수 (접지저항 R<sub>a</sub> × 감도전류 I<sub>Δn</sub> ≤ 50 V · KEC 211.2.6)</td>
-          <td class="${st.sys === "TT" ? "hi-cell" : "hi-col"}">${st.sys === "TT" ? `ELB ${st.rcd}mA · 접지저항(R<sub>a</sub>) ≤ ${valid ? res.ttLimit : 1666} Ω` : "—"}</td>
+          <td class="${st.sys === "TT" ? "hi-cell" : "hi-col"}">${st.sys === "TT" ? `${brkName} ${st.rcd}mA · 접지저항(R<sub>a</sub>) ≤ ${valid ? res.ttLimit : 1666} Ω` : "—"}</td>
         </tr>
         <tr class="${st.sys === "IT" ? "hi-row" : ""}">
           <td><strong>IT 계통</strong></td>
@@ -9435,7 +9539,7 @@ function buildCausalReportHtml(mode) {
 
   const ampPairHtml = pairBox(
     boxPart("5-1. 허용전류 역산 — (1) 필요한 전선 기준 허용전류(I<sub>0</sub>) 계산",
-      `<div class="rep-eq-why">먼저 기호 뜻을 짚고 계산합니다. <strong>I<sub>0</sub></strong>는 표준 환경(${st.zone === "ug" ? "지중 20℃ · KESC 기준" : "기중 40℃"})에서 전선이 견디는 원래 허용전류, <strong>I<sub>Z</sub></strong>는 현장 조건을 반영해 ${valid && res.totalFactor > 1.0001 ? "보정된" : "줄어든"} 실제 허용전류입니다. 보정계수는 <strong>k<sub>t</sub></strong>(주위온도), <strong>k<sub>g</sub></strong>(다회로 집합)${st.zone === "ug" ? ", <strong>k<sub>s</sub></strong>(토양 열저항)" : ""}${harmActive ? ", <strong>k<sub>h</sub></strong>(제3고조파)" : ""}을 뜻합니다. ${fAdjWord} 전 허용전류(I<sub>0</sub>)에 이 계수들${parNVal > 1 ? `과 ${parNVal}병렬` : ""}을 곱한 값이 최소한 ${isYdBrPdf ? `Y-Δ 6선 분기(58%) 기준 차단기 정격(${effInNum} A)` : `차단기 정격전류(I<sub>n</sub> = ${valid && res.In ? res.In + " A" : "-"})`} 이상이어야 합니다.${valid && res.effectiveIB > res.IB + 0.05 ? `<br>• <strong>제3고조파 중성선 기준 병행</strong>: 중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>)에 표 H252-5-1 계수를 반영한 필요전류(${harmVal === "50" ? "THDi 75% → 2.25×I<sub>B</sub>" : "THDi 45% ÷ 0.86 → 1.57×I<sub>B</sub>"}) = <strong>${res.effectiveIB.toFixed(1)} A</strong>도 보정 허용전류(I<sub>Z</sub>)가 함께 충족해야 하므로, I<sub>n</sub>과 중성선 필요전류 중 더 큰 값을 기준으로 전선 굵기를 확정합니다.` : ""}</div>
+      `<div class="rep-eq-why">먼저 기호 뜻을 짚고 계산합니다. <strong>I<sub>0</sub></strong>는 표준 환경(${st.zone === "ug" ? "지중 20℃ · KESC 기준" : "기중 40℃"})에서 전선이 견디는 원래 허용전류, <strong>I<sub>Z</sub></strong>는 현장 조건을 반영해 ${valid && res.totalFactor > 1.0001 ? "보정된" : "줄어든"} 실제 허용전류입니다. 보정계수는 <strong>k<sub>t</sub></strong>(주위온도), <strong>k<sub>g</sub></strong>(다회로 집합)${st.zone === "ug" ? ", <strong>k<sub>s</sub></strong>(토양 열저항)" : ""}${harmActive ? ", <strong>k<sub>h</sub></strong>(제3고조파)를" : "을"} 뜻합니다. ${fAdjWord} 전 허용전류(I<sub>0</sub>)에 이 계수들${parNVal > 1 ? `과 ${parNVal}병렬` : ""}을 곱한 값이 최소한 ${isYdBrPdf ? `Y-Δ 6선 분기(58%) 기준 차단기 정격(${effInNum} A)` : `차단기 정격전류(I<sub>n</sub> = ${valid && res.In ? res.In + " A" : "-"})`} 이상이어야 합니다.${valid && res.effectiveIB > res.IB + 0.05 ? `<br>• <strong>제3고조파 중성선 기준 병행</strong>: 중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>)에 표 H252-5-1 계수를 반영한 필요전류(${harmVal === "50" ? "THDi 75% → 2.25×I<sub>B</sub>" : "THDi 45% ÷ 0.86 → 1.57×I<sub>B</sub>"}) = <strong>${res.effectiveIB.toFixed(1)} A</strong>도 보정 허용전류(I<sub>Z</sub>)가 함께 충족해야 하므로, I<sub>n</sub>과 중성선 필요전류 중 더 큰 값을 기준으로 전선 굵기를 확정합니다.` : ""}</div>
        <div class="rep-eq-line">적용 계수 ${fDetailList} → <strong>종합 ${fTotStr}</strong>${parNVal > 1 ? ` · <strong>${parNVal}병렬</strong>` : ""}</div>
        <div class="rep-eq-line">${isYdBrPdf ? "분기 차단기 정격(I<sub>n</sub>/√3)" : "차단기 정격전류(I<sub>n</sub>)"} ≤ ${fAdjWord} 전 허용전류(I<sub>0</sub>) × (${fSymDen})</div>
        <div class="rep-eq-why" style="margin-top:3px;">그러므로 ${parNVal > 1 ? "전선 1가닥당 " : ""}${fAdjWord} 전 필요한 허용전류(I<sub>0</sub>)는 다음과 같습니다.</div>
@@ -9668,7 +9772,7 @@ function buildCausalReportHtml(mode) {
         `<div class="rep-eq-why">선정된 굵기 바로 아래 규격이 왜 부족한지, 한 단계 위 규격과는 어떤 차이가 있는지 나란히 비교하여 확인합니다.</div>`
       ) +
       boxPart("5-4. 앞뒤 굵기 비교 — (2) 최종 전선 규격 확정",
-        `<div class="rep-eq-line">⇒ ${sel ? (res.calcPass ? `위 모든 관문을 충족한 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}으로 확정하였습니다. <span class="rk-ref">(KEC 212.4.1 · 232.3.9)</span>` : `현재 적용 규격은 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}이나, 일부 검증 기준에 미달하여 규격 또는 조건 조정이 필요합니다.`) : "현재 조건에서는 표준 규격 내 전선 선정이 어려워 조건 조정이 필요합니다."}</div>
+        `<div class="rep-eq-line">⇒ ${sel ? (res.calcPass ? `위 모든 관문을 충족한 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}${koJosa(wireSpecOnly, "으로/로")} 확정하였습니다. <span class="rk-ref">(KEC 212.4.1 · 232.3.9)</span>` : `현재 적용 규격은 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}이나, 일부 검증 기준에 미달하여 규격 또는 조건 조정이 필요합니다.`) : "현재 조건에서는 표준 규격 내 전선 선정이 어려워 조건 조정이 필요합니다."}</div>
          ${!scOn ? `<div class="rep-eq-why" style="margin-top:3px;">단락 열적내량 검토는 현재 조건에서 미적용 상태입니다.</div>` : ""}`
       ), `
       <div class="rep-ref-cap" style="margin-top:0;">앞뒤 굵기 비교표 <span>(왜 ${sel ? sel.size + "㎟" : "이 굵기"}를 선택했는가 · KEC 212.4.1 · 232.3.9)</span></div>
@@ -9677,14 +9781,14 @@ function buildCausalReportHtml(mode) {
         <tbody>${rows.map(c => {
           const isSel = sel && c.size === sel.size;
           const vdStr = c.totalVdPct != null ? Number(c.totalVdPct).toFixed(2) + "%" : "-";
-          const coOk = c.condCo1 !== false && c.condCo2 !== false;
+          const coOk = c.condAmpIB !== false && c.condCo1 !== false && c.condCo2 !== false;
           return `<tr class="${isSel ? "hi-row" : ""}">
             <td class="${isSel ? "hi-cell" : "hi-col"}"><strong>${c.size}㎟</strong></td>
             <td>${c.baseA != null ? c.baseA : "-"}</td>
             <td>${c.IZ != null ? Number(c.IZ).toFixed(1) : "-"}</td>
             <td>${coOk ? "충족" : "미달"}</td>
             <td>${vdStr}</td>
-            <td class="${isSel ? "hi-cell" : "hi-col"}">${isSel ? "선정" : (c.pass ? "가능 (상위 규격)" : (c.dropReason ? c.dropReason : "제외"))}</td>
+            <td class="${isSel ? "hi-cell" : "hi-col"}">${isSel ? (c.pass ? "선정" : "수동 지정(미달)") : (c.pass ? "가능 (상위 규격)" : (c.dropReason ? c.dropReason : "제외"))}</td>
           </tr>`;
         }).join("")}</tbody>
       </table>`);
@@ -10096,7 +10200,7 @@ function buildCausalReportHtml(mode) {
       <div class="rep-final-box is-${statusCls}" id="repSec8">
         <div class="rep-final-h">8. 종합 요약</div>
         <p>본 건은 <strong>${st.zone === "ug" ? (rObj.label.startsWith("지중") ? rObj.label : `지중 ${rObj.label}`) : `기중 ${rObj.label}`}(${st.temp}℃ · ${effCircPdf <= 1 ? "단독 1회로" : `${effCircPdf}회로${parOn && effCircPdf > curCirc ? ` (${st.parallel}병렬 합산)` : ""}`} · ${st.len}m · ${methodLbl})</strong> 환경에서 <strong>${phMap[st.phase]} · ${st.cap}${unitMap[st.capMode] || "kW"}(설계전류 ${valid ? res.IB.toFixed(1) + "A" : "-"})</strong> 부하를 공급하기 위한 배선 기술검토입니다.</p>
-        <p>${scOn && valid && res.sc ? "과부하·단락 보호" : "과부하 보호"} 기준에 따라 <strong>${brkSummaryDispP}</strong>를 먼저 선정하고, 허용전류 역산·과부하 보호협조${scOn && valid && res.sc ? "·단락 열적내량" : ""}·전압 강하(${vdPctStr}) 및 앞뒤 굵기 비교를 거쳐 <strong>${wireSpecOnly}</strong>, 접지선 <strong>${peSz}</strong>, 배관 <strong>${sum.cond}</strong>${josaRo(sum.cond)} 규격을 확정하였습니다.</p>
+        <p>${scOn && valid && res.sc ? "과부하·단락 보호" : "과부하 보호"} 기준에 따라 <strong>${brkSummaryDispP}</strong>${koJosa(brkSummaryDispP, "을/를")} 먼저 선정하고, 허용전류 역산·과부하 보호협조${scOn && valid && res.sc ? "·단락 열적내량" : ""}·전압 강하(${vdPctStr}) 및 앞뒤 굵기 비교를 거쳐 <strong>${wireSpecOnly}</strong>, 접지선 <strong>${peSz}</strong>, 배관 <strong>${sum.cond}</strong>${josaRo(sum.cond)} 규격을 확정하였습니다.</p>
         <p>${pdfFinalClose}</p>
       </div>
 
@@ -11258,8 +11362,8 @@ bindSeg("grpZone", v => {
   st.conduit = v === "ug" ? "ELP" : "HI_VE";
   const stEl = document.getElementById("selTemp");
   if (v === "ug") {
-    stEl.innerHTML = `<option value="15">15℃ (지중 저온)</option><option value="20">20℃ (안전공사 기준)</option><option value="25">25℃</option><option value="30" selected>30℃ (지중 기본)</option><option value="35">35℃</option><option value="40">40℃</option><option value="45">45℃</option><option value="50">50℃</option>`;
-    st.temp = "30";
+    stEl.innerHTML = `<option value="15">15℃ (지중 저온)</option><option value="20" selected>20℃ (기본·KESC 원표)</option><option value="25">25℃</option><option value="30">30℃ (현장 보수)</option><option value="35">35℃</option><option value="40">40℃</option><option value="45">45℃</option><option value="50">50℃</option>`;
+    st.temp = "20";
   } else {
     stEl.innerHTML = `<option value="30">30℃ (시원한 실내)</option><option value="35">35℃ (일반 실내)</option><option value="40" selected>40℃ (기본 기준)</option><option value="45">45℃ (기계실·옥외)</option><option value="50">50℃ (고온 구역)</option><option value="55">55℃ (열원 인접)</option><option value="60">60℃ (고열 구역)</option><option value="65">65℃ (XLPE 전용)</option>`;
     st.temp = "40";
@@ -11614,7 +11718,7 @@ bindExplain("selPf", "guide3", () => "역률: 설비가 전기를 받아 실제 
 bindExplain("selEff", "guide3", () => "효율: 모터처럼 기계 힘으로 바꾸는 설비의 출력 비율입니다. 일반 모터는 0.90(소형은 0.85), 히터·전열기·가전·콘센트처럼 소비전력(W)이 적힌 설비는 1.00을 선택합니다.", ["focus", "change"]);
 const HARM_GUIDE = {
   "0": "고조파 0~15% (일반): 일반 콘센트·히터·전열기 위주의 보통 현장입니다. 잘 모를 때 기본으로 선택하며, 추가 전선 저감을 하지 않습니다.",
-  "20": "고조파 15~33% (LED·PC): 사무실처럼 LED 조명·컴퓨터·프린터가 많이 물린 현장입니다. 중성선에 열이 쌓이므로 전선을 한 단계 더 굵게 잡습니다.",
+  "20": "고조파 15~33% (LED·PC·인버터): 사무실 LED 조명·PC·프린터나 인버터(VFD) 설비가 물린 현장입니다. 중성선에 열이 쌓이므로 전선을 한 단계 더 굵게 잡습니다.",
   "40": "고조파 33~45% (전산·인버터): 서버실·전산실·인버터 전용 간선 구간입니다. KEC핸드북 표 H252-5-1에 따라 구간 상한(THDi 45%) 중성선 전류에 저감계수 0.86을 반영(1.57×IB)해 전선 굵기를 잡습니다.",
   "50": "고조파 45% 초과 (고고조파): 비선형 단상 부하가 극도로 몰린 현장입니다. KEC핸드북 표 H252-5-1 중성선 전류(3×THDi×IB) 보수 기준(THDi 75% → 2.25×IB)으로 전선 굵기를 잡습니다."
 };
@@ -11925,7 +12029,7 @@ if (typeof window !== "undefined") {
         chkPeUnprot: "PE 단독노출: 배관 밖으로 접지선만 혼자 노출되어 밟히거나 다칠 위험이 있을 때만 켭니다. 일반 배관·케이블 공사는 끄는 게 정상입니다.",
         chkSc: "단락 검토: 변압기 직하 배전반이나 대형 분전반처럼 합선 전류가 큰 위치에서 씁니다. 합선 순간 전선이 녹지 않는 최소 굵기와 차단기가 끊을 수 있는 차단용량(kA)·프레임 등급을 함께 검토합니다.",
         chkMotor: "전동기 기동 검토: 모터는 켤 때 순간 전류가 크게 튀어 일반 차단기로는 떨어질 수 있습니다. 기동 방식(직입·Y-Δ·인버터)에 맞춰 차단기와 전선을 따로 검토합니다.",
-        chkUg20: "지중 온도를 보수적 현장 기준(30℃)에서 KEC 허용전류표·안전공사 대조 기준(20℃)으로 바꿔 비교할 때 켭니다.",
+        chkUg20: "지중 20℃ 원표(KESC Ⅰ 표 240-3) 단일 기준이 자동 적용됩니다.",
         chkParallel: `100A 이상 대형 간선처럼 전선이 너무 굵어 구부리거나 시공하기 힘들 때, 지금 계산하는 이 회로를 같은 굵기·같은 길이의 전선 ${st.parallel}가닥으로 나눠 까는 방식입니다. 전류가 나뉘어 전선 굵기와 전압 강하가 줄어듭니다. 주의: 소형 회로(100A 미만)는 전류 불균형 우려로 단독 포설을 권장합니다.`,
         chkCeil: "천장 마감재 위쪽의 닫힌 공간(반자 속)을 지나는 배선입니다. 공기가 정체돼 방열이 불리하며, 규정상 합성수지관 전체(HI-VE·CD·PF·FEP)는 쓸 수 없어 금속관·금속제 가요전선관이나 케이블을 사용해야 합니다.",
         chkMixed: "전선관 1개 안에 지금 계산하는 전선과 다른 굵기의 전선(예: 제어선·소형 회로선)을 함께 넣어 시공할 때 켭니다. 관 내부가 꽉 차지 않도록 추가 전선의 굵기와 가닥 수를 반영해 관 내부 1/3(33.3%) 권고 기준(동일·혼합 공통)으로 선정합니다."
