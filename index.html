@@ -5965,8 +5965,17 @@ const _SPRING_GH_PIPE = "https://yonggook.github.io/kec-calculator/spring/pipe/"
 const _SPRING_GH_WIRE = "https://yonggook.github.io/kec-calculator/spring/wire/";
 const _SPRING_BLOG_BRK = "https://unicyberdog.blogspot.com/2026/12/blog-post_23.html#";
 const _SPRING_GH_BRK = "https://yonggook.github.io/kec-calculator/spring/breaker/";
+const _SPRING_BLOG_ROUTE = "https://unicyberdog.blogspot.com/2026/12/kec-a1f-7.html#";
+const _SPRING_GH_ROUTE = "https://yonggook.github.io/kec-calculator/spring/route/";
 const _SPRING_GH_THUMB = "https://yonggook.github.io/kec-calculator/spring/thumbnail/";
 const _SPRING_IMG = {
+  r1: [_SPRING_GH_THUMB + "r1.webp", _SPRING_GH_ROUTE + "route-01_insulated_wall_web.webp"],
+  r2: [_SPRING_GH_THUMB + "r2.webp", _SPRING_GH_ROUTE + "route-02_wall_conduit_web.webp"],
+  r3: [_SPRING_GH_THUMB + "r3.webp", _SPRING_GH_ROUTE + "route-03_metal_duct_web.webp"],
+  r4: [_SPRING_GH_THUMB + "r4.webp", _SPRING_GH_ROUTE + "route-04_surface_clip_web.webp"],
+  r5: [_SPRING_GH_THUMB + "r5.webp", _SPRING_GH_ROUTE + "route-05_ladder_tray_web.webp"],
+  r6: [_SPRING_GH_THUMB + "r6.webp", _SPRING_GH_ROUTE + "route-06_ground_duct_web.webp"],
+  r7: [_SPRING_GH_THUMB + "r7.webp", _SPRING_GH_ROUTE + "route-07_ground_direct_web.webp"],
   p1: [_SPRING_GH_THUMB + "p1.webp", _SPRING_GH_PIPE + "01_g_rigid_steel_conduit.png"],
   p2: [_SPRING_GH_THUMB + "p2.webp", _SPRING_GH_PIPE + "02_c_thin_steel_conduit.png"],
   p3: [_SPRING_GH_THUMB + "p3.webp", _SPRING_GH_PIPE + "03_e_screwless_conduit.png"],
@@ -6005,9 +6014,13 @@ const GUIDE_MEDIA = {
   FLEX1: { img: _SPRING_IMG.p7, url: _SPRING_BLOG_PIPE + "pipe-07", alt: "후렉시블 (1종)" },
   FLEX2: { img: _SPRING_IMG.p8, url: _SPRING_BLOG_PIPE + "pipe-08", alt: "방수 후렉시블 (2종)" },
   ELP: { img: _SPRING_IMG.p9, url: _SPRING_BLOG_PIPE + "pipe-09", alt: "ELP관" },
-  ground_duct: { img: _SPRING_IMG.p9, url: _SPRING_BLOG_PIPE + "pipe-09", alt: "ELP관" },
-  ladder_tray: { img: _SPRING_IMG.p10, url: _SPRING_BLOG_PIPE + "pipe-10", alt: "케이블 트레이" },
-  metal_duct: { img: _SPRING_IMG.p11, url: _SPRING_BLOG_PIPE + "pipe-11", alt: "금속덕트" },
+  insulated_wall: { img: _SPRING_IMG.r1, url: _SPRING_BLOG_ROUTE + "route-01", alt: "단열재 속 (A1·A2)" },
+  wall_conduit: { img: _SPRING_IMG.r2, url: _SPRING_BLOG_ROUTE + "route-02", alt: "일반 배관 (B1·B2)" },
+  metal_duct: { img: _SPRING_IMG.r3, url: _SPRING_BLOG_ROUTE + "route-03", alt: "금속덕트 (B1·B2)" },
+  surface_clip: { img: _SPRING_IMG.r4, url: _SPRING_BLOG_ROUTE + "route-04", alt: "직접고정 (C)" },
+  ladder_tray: { img: _SPRING_IMG.r5, url: _SPRING_BLOG_ROUTE + "route-05", alt: "트레이 (E·F)" },
+  ground_duct: { img: _SPRING_IMG.r6, url: _SPRING_BLOG_ROUTE + "route-06", alt: "지중 관로 (D1)" },
+  ground_direct: { img: _SPRING_IMG.r7, url: _SPRING_BLOG_ROUTE + "route-07", alt: "지중 직접 매설 (D2)" },
   HFIX: { img: _SPRING_IMG.w1, url: _SPRING_BLOG_WIRE + "wire-01", alt: "HFIX" },
   PVC_WIRE: { img: _SPRING_IMG.w1, url: _SPRING_BLOG_WIRE + "wire-02", alt: "비닐절연전선 (IV)" },
   KIV: { img: _SPRING_IMG.w2, url: _SPRING_BLOG_WIRE + "wire-03", alt: "KIV" },
@@ -6606,7 +6619,7 @@ function getActiveAlerts() {
     let safe = filterSafeFixes(cands);
     if (!safe.length) {
       const specCur = getWireSpec(st.cable);
-      const isLimitedCable = ctrlCabSet.has(st.cable) || Boolean(specCur && specCur.block_from_sq != null);
+      const isLimitedCable = ctrlCabSet.has(st.cable) || pvc70Set.has(st.cable) || Boolean(specCur && specCur.block_from_sq != null);
       if (isLimitedCable && st.cable !== "FCV_MULTI") {
         const fcvBase = { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") };
         const compCands = [];
@@ -7244,13 +7257,15 @@ function getActiveAlerts() {
     alerts.push(ruleAlert("P-08", null, { fixes: filterSafeFixes(cdCands) }));
   }
   if (st.zone === "air" && tempVal >= 60 && (st.route === "wall_conduit" || st.route === "insulated_wall") && (st.conduit === "HI_VE" || st.conduit === "CD" || st.conduit === "PF")) {
+    const p09Raw = [
+      { label: "C관 변경", fix: () => { clearManualLocks(); st.conduit = "C"; syncUI(); }, dry: { conduit: "C" } },
+      { label: "G관 변경", fix: () => { clearManualLocks(); st.conduit = "G"; syncUI(); }, dry: { conduit: "G" } },
+      { label: "E관 변경", fix: () => { clearManualLocks(); st.conduit = "E"; syncUI(); }, dry: { conduit: "E" } }
+    ];
+    const p09Safe = filterSafeFixes(p09Raw);
     alerts.push(ruleAlert("P-09", { tempVal }, {
       type: tempVal >= 65 ? "err" : "check",
-      fixes: filterSafeFixes([
-        { label: "C관 변경", fix: () => { clearManualLocks(); st.conduit = "C"; syncUI(); }, dry: { conduit: "C" } },
-        { label: "G관 변경", fix: () => { clearManualLocks(); st.conduit = "G"; syncUI(); }, dry: { conduit: "G" } },
-        { label: "E관 변경", fix: () => { clearManualLocks(); st.conduit = "E"; syncUI(); }, dry: { conduit: "E" } }
-      ])
+      fixes: p09Safe.length ? p09Safe : p09Raw.map(({ label, fix }) => ({ label, fix, title: "", isPrimary: false }))
     }));
   }
   if (upVdVal >= vdLim) {
@@ -12000,8 +12015,17 @@ if (typeof window !== "undefined") {
 
 // ===== [#26-UX4] 배관(selConduit)·전선(selCable) 그림+설명+외부링크 시각 선택창 (PC·모바일 공통, 기존 <select> 유지) =====
 (function initVisualSelectPicker() {
-  const TARGET_IDS = new Set(["selConduit", "selCable"]);
-  const TITLES = { selConduit: "배관 선택", selCable: "전선 케이블 선택" };
+  const TARGET_IDS = new Set(["selRoute", "selConduit", "selCable"]);
+  const TITLES = { selRoute: "공사 방법 선택", selConduit: "배관 선택", selCable: "전선 케이블 선택" };
+  const ROUTE_SHORT_DESC = {
+    insulated_wall: "KEC A1·A2 · 단열재 벽·천장 속 배관. 방열이 가장 불리해 전선이 가장 굵게 선정됩니다.",
+    wall_conduit: "KEC B1·B2 · 콘크리트 매입·벽면 노출 전선관. 단심·다심 모두 쓰며 방열은 보통입니다.",
+    metal_duct: "KEC B1·B2 · 레이스웨이·사각 금속덕트. 방열은 배관급이며 내부 점유율 20%(제어 50%) 이하.",
+    surface_clip: "KEC C · 관 없이 벽·천장에 새들로 직접 고정. 공기 노출로 방열이 유리한 케이블 전용.",
+    ladder_tray: "KEC E·F · 천장 사다리형·유공형 트레이. 방열이 가장 유리한 난연 케이블 전용(단심 25㎟~).",
+    ground_duct: "KEC D1 · 땅속 ELP(FEP) 관로 포설. 케이블 교체·외상 보호에 유리한 지중 표준 공법.",
+    ground_direct: "KEC D2 · 관 없이 흙·모래에 직접 매설. 방열은 유리하나 매설 깊이(1.0m/0.6m)·보호판 필수."
+  };
   let _activeSel = null;
   let _bg = null;
 
@@ -12039,7 +12063,9 @@ if (typeof window !== "undefined") {
 
   function getOptionMeta(selId, val, label) {
     let rawDesc = "";
-    if (selId === "selConduit" && typeof CONDUIT_GUIDE !== "undefined") {
+    if (selId === "selRoute") {
+      rawDesc = ROUTE_SHORT_DESC[val] || "";
+    } else if (selId === "selConduit" && typeof CONDUIT_GUIDE !== "undefined") {
       rawDesc = CONDUIT_GUIDE[val] || "";
     } else if (selId === "selCable" && typeof CABLE_GUIDE !== "undefined") {
       rawDesc = CABLE_GUIDE[val] || "";
@@ -12100,6 +12126,10 @@ if (typeof window !== "undefined") {
       );
     }
 
+    if (sel.id === "selRoute") {
+      const zLbl = (typeof st !== "undefined" && st.zone === "ug") ? "지중 배선 (토양 방열)" : "기중 배선 (공기 방열)";
+      parts.push(`<div class="vp-grp">${escHtml(zLbl)}</div>`);
+    }
     const children = sel.children || [];
     for (let i = 0; i < children.length; i++) {
       const ch = children[i];
