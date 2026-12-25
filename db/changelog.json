@@ -1,12 +1,20 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-25 21:43",
+  "updated_at": "2026-12-25 22:46",
   "updated_short": "26.12.25",
   "law_basis": "KEC · KS C IEC · KCSC",
   "law_checked_at": "2026-12-24",
   "db_summary": "전선 21종 · 배관 11종",
   "db_checked_at": "2026-12-24",
   "entries": [
+    {
+      "date": "2026-12-25 22:46",
+      "cat": "ux",
+      "title": "전원 패널 누전차단을 차단기 아래로 재배치하고 ELB·RCBO 표기 연동",
+      "before": "누전 선택이 접지 아래에 있어 계통 누설전류로 오해하기 쉬웠고, 감도 선택지가 '누전 30mA'처럼만 표시됨",
+      "after": "누전차단을 차단기 아래로 옮기고 감도 선택지에 용도를 함께 표시(15mA 욕실·물기, 30mA 표준·감전보호 등), 누전 선택 시 차단기 버튼이 ELB(KS)·ELB(IEC)·RCBO로 자동 전환",
+      "basis": ""
+    },
     {
       "date": "2026-12-25 21:43",
       "cat": "ux",

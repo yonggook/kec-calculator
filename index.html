@@ -2057,19 +2057,6 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           </div>
         </div>
 
-        <div class="q-row cond show" id="rcdRow" style="gap:8px;">
-          <span class="q-k">누전</span>
-          <select id="selRcd" class="sel-inline route-ctrl" style="text-align:center;font-size:.82rem;padding:0 26px 0 8px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;">
-              <option value="0" selected>누전 없음</option>
-              <option value="15">누전 15mA</option>
-              <option value="30">누전 30mA</option>
-              <option value="50">누전 50mA</option>
-              <option value="100">누전 100mA</option>
-              <option value="300">누전 300mA</option>
-              <option value="500">누전 500mA</option>
-          </select>
-        </div>
-
         <div class="q-row">
           <span class="q-k">PE 노출</span>
           <label class="sw-row"><input type="checkbox" id="chkPeUnprot"></label>
@@ -2093,6 +2080,19 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
             <button class="opt on" data-val="C" type="button" style="flex:1;">C형</button>
             <button class="opt" data-val="D" type="button" style="flex:1;">D형</button>
           </div>
+        </div>
+
+        <div class="q-row cond show" id="rcdRow" style="gap:8px;">
+          <span class="q-k">누전차단</span>
+          <select id="selRcd" class="sel-inline route-ctrl" style="text-align:center;font-size:.82rem;padding:0 26px 0 8px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;">
+              <option value="0" selected>없음 (배선용만)</option>
+              <option value="15">15mA (욕실·물기)</option>
+              <option value="30">30mA (표준·감전보호)</option>
+              <option value="50">50mA (설비 누전)</option>
+              <option value="100">100mA (간선·화재)</option>
+              <option value="300">300mA (주간선·화재)</option>
+              <option value="500">500mA (대형 동력)</option>
+          </select>
         </div>
 
         <div class="q-row">
@@ -7868,10 +7868,17 @@ function syncUI() {
   if (showRcd) {
     if (st.sys === "TT" && st.rcd === "0") st.rcd = "30";
     const rcdOpts = st.sys === "TN"
-      ? [["0", "누전 없음"], ["15", "누전 15mA"], ["30", "누전 30mA"], ["50", "누전 50mA"], ["100", "누전 100mA"], ["300", "누전 300mA"], ["500", "누전 500mA"]]
-      : [["15", "누전 15mA"], ["30", "누전 30mA"], ["50", "누전 50mA"], ["100", "누전 100mA"], ["300", "누전 300mA"], ["500", "누전 500mA"]];
+      ? [["0", "없음 (배선용만)"], ["15", "15mA (욕실·물기)"], ["30", "30mA (표준·감전보호)"], ["50", "50mA (설비 누전)"], ["100", "100mA (간선·화재)"], ["300", "300mA (주간선·화재)"], ["500", "500mA (대형 동력)"]]
+      : [["15", "15mA (욕실·물기)"], ["30", "30mA (표준·감전보호)"], ["50", "50mA (설비 누전)"], ["100", "100mA (간선·화재)"], ["300", "300mA (주간선·화재)"], ["500", "500mA (대형 동력)"]];
     selRcdEl.innerHTML = rcdOpts.map(([v, lbl]) => `<option value="${v}"${v === String(st.rcd) ? " selected" : ""}>${lbl}</option>`).join("");
   }
+  const rcdActive = showRcd && String(st.rcd) !== "0";
+  const brkLabels = rcdActive
+    ? { mccb_ks: "ELB(KS)", mccb_iec: "ELB(IEC)", mcb: "RCBO" }
+    : { mccb_ks: "MCCB(KS)", mccb_iec: "MCCB(IEC)", mcb: "MCB" };
+  document.querySelectorAll("#grpBreaker .opt").forEach(x => {
+    if (brkLabels[x.dataset.val]) x.textContent = brkLabels[x.dataset.val];
+  });
   const scOn = document.getElementById("chkSc").checked;
   const motorOn = document.getElementById("chkMotor").checked;
   const peOn = document.getElementById("chkPeUnprot").checked;
