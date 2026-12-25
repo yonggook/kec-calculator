@@ -2058,7 +2058,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
         </div>
 
         <div class="q-row">
-          <span class="q-k">PE 노출</span>
+          <span class="q-k">PE선 단독노출</span>
           <label class="sw-row"><input type="checkbox" id="chkPeUnprot"></label>
         </div>
 
@@ -2123,33 +2123,6 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           </div>
         </div>
 
-        <div class="q-row">
-          <span class="q-k">전동기</span>
-          <label class="sw-row"><input type="checkbox" id="chkMotor"></label>
-        </div>
-        <div class="cond-blk sub-card" id="motorWrap">
-          <div class="sub-card-title">전동기 기동</div>
-          <div class="seg" id="grpMotorMode" style="width:100%;margin-bottom:8px;flex-wrap:wrap;">
-            <button class="opt on" data-val="dol" type="button" style="flex:1;">직입</button>
-            <button class="opt" data-val="yd" type="button" style="flex:1;">Y-Δ 기동</button>
-            <button class="opt" data-val="vfd" type="button" style="flex:1;">인버터</button>
-          </div>
-          <div class="q-row cond show" id="dolDutyRow" style="padding:2px 0 0;">
-            <span class="q-k" style="font-size:.82rem;color:var(--secondary);font-weight:700;">기동 부하</span>
-            <div class="seg" id="grpDolDuty" style="flex-wrap:wrap;">
-              <button class="opt on" data-val="normal" type="button" style="padding:5px 10px;">일반 3초</button>
-              <button class="opt" data-val="heavy" type="button" style="padding:5px 10px;">중부하 10초</button>
-            </div>
-          </div>
-          <div class="q-row cond" id="ydSecRow" style="padding:2px 0 0;">
-            <span class="q-k" style="font-size:.82rem;color:var(--secondary);font-weight:700;">Y-Δ 구간</span>
-            <div class="seg" id="grpYdSec">
-              <button class="opt on" data-val="main" type="button" style="padding:5px 10px;">주회로 (100%)</button>
-              <button class="opt" data-val="branch" type="button" style="padding:5px 10px;">6선 구간 (58%)</button>
-            </div>
-          </div>
-        </div>
-
         <div class="next-row"><button class="next-btn" data-close-card type="button">닫기</button></div>
       </div></div>
     </section>
@@ -2168,10 +2141,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
             <button class="opt" data-val="ug" type="button" style="flex:1;">지중</button>
           </div>
         </div>
-        <div class="q-row cond" id="ug20Row">
-          <span class="q-k" style="font-size:.82rem;color:var(--secondary);">안전공사 대조 (지중 20℃)</span>
-          <label class="sw-row"><input type="checkbox" id="chkUg20"></label>
-        </div>
+        <div id="ug20Row" style="display:none" aria-hidden="true"><input type="checkbox" id="chkUg20" tabindex="-1"></div>
 
         <div class="q-row" style="gap:8px;">
           <span class="q-k">공사 방법</span>
@@ -2323,6 +2293,33 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
             <button class="opt on" data-val="power" type="button" style="flex:1;">전력</button>
             <button class="opt" data-val="light" type="button" style="flex:1;">조명</button>
             <button class="opt" data-val="ctrl" type="button" style="flex:1;">제어</button>
+          </div>
+        </div>
+
+        <div class="q-row">
+          <span class="q-k">전동기</span>
+          <label class="sw-row"><input type="checkbox" id="chkMotor"></label>
+        </div>
+        <div class="cond-blk sub-card" id="motorWrap">
+          <div class="sub-card-title">전동기 기동</div>
+          <div class="seg" id="grpMotorMode" style="width:100%;margin-bottom:8px;flex-wrap:wrap;">
+            <button class="opt on" data-val="dol" type="button" style="flex:1;">직입</button>
+            <button class="opt" data-val="yd" type="button" style="flex:1;">Y-Δ 기동</button>
+            <button class="opt" data-val="vfd" type="button" style="flex:1;">인버터</button>
+          </div>
+          <div class="q-row cond show" id="dolDutyRow" style="padding:2px 0 0;">
+            <span class="q-k" style="font-size:.82rem;color:var(--secondary);font-weight:700;">기동 부하</span>
+            <div class="seg" id="grpDolDuty" style="flex-wrap:wrap;">
+              <button class="opt on" data-val="normal" type="button" style="padding:5px 10px;">일반 3초</button>
+              <button class="opt" data-val="heavy" type="button" style="padding:5px 10px;">중부하 10초</button>
+            </div>
+          </div>
+          <div class="q-row cond" id="ydSecRow" style="padding:2px 0 0;">
+            <span class="q-k" style="font-size:.82rem;color:var(--secondary);font-weight:700;">Y-Δ 구간</span>
+            <div class="seg" id="grpYdSec">
+              <button class="opt on" data-val="main" type="button" style="padding:5px 10px;">주회로 (100%)</button>
+              <button class="opt" data-val="branch" type="button" style="padding:5px 10px;">6선 구간 (58%)</button>
+            </div>
           </div>
         </div>
 
@@ -5610,7 +5607,7 @@ function buildCfgFromUI() {
     mixedSize: Number(document.getElementById("selMixedSize").value) || 4,
     mixedCount: Number(document.getElementById("inpMixedCount").value) || 2,
     soilRes: mapSoilToEngine(st.soil),
-    ug20Mode: isUg && ug20On,
+    ug20Mode: isUg,
     supply: st.supply,
     length: Math.max(1, Number(st.len) || 1),
     upVdrop: Math.max(0, Number(document.getElementById("inpUpVd").value) || 0),
@@ -7927,7 +7924,7 @@ function syncUI() {
   if (layLbl) layLbl.textContent = st.route === "ground_direct" ? "케이블 간격" : (st.route === "ground_duct" ? "관로 간격" : "배치 형태");
 
   document.getElementById("soilRow").classList.toggle("show", st.zone === "ug");
-  document.getElementById("ug20Row").classList.toggle("show", st.zone === "ug");
+  document.getElementById("ug20Row").style.display = "none";
   const allowMixed = (st.route === "wall_conduit" || st.route === "insulated_wall") && nCkt >= 2 && st.cg === "shared";
   if (!r.ceil) document.getElementById("chkCeil").checked = false;
   document.getElementById("ceilRow").classList.toggle("show", r.ceil);
@@ -8110,9 +8107,7 @@ function syncUI() {
 
   const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const setH = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
-  setT("basisSub", (st.zone === "ug" && Boolean(document.getElementById("chkUg20")?.checked))
-    ? "구리 · 지중 20℃ 검사기준"
-    : "구리");
+  setT("basisSub", "구리");
 
   const liveAlerts = getActiveAlerts();
   const manNotes = [];
@@ -8493,7 +8488,7 @@ function buildCausalReportHtml(mode) {
   const parOn = document.getElementById("chkParallel").checked;
   const ceilOn = document.getElementById("chkCeil").checked;
   const mixOn = Boolean(document.getElementById("chkMixed")?.checked);
-  const ug20On = Boolean(document.getElementById("chkUg20")?.checked);
+  const ug20On = st.zone === "ug";
   const peUnprotOn = document.getElementById("chkPeUnprot").checked;
   const mixTag = mixOn ? ` · 혼합배선(${document.getElementById("selMixedSize")?.value || "4"}㎟×${document.getElementById("inpMixedCount")?.value || "2"}가닥 합산)` : "";
   const isSharedUgFallback = Boolean(res && !res.error && res.grpInfo && res.grpInfo.isSharedGroundDuctFallback);
@@ -8783,7 +8778,7 @@ function buildCausalReportHtml(mode) {
         <p class="rep-lead">전선의 발열·방열 여건과 외부 충격·습기 조건에 따라 적용 자재와 굵기가 달라지므로, 배선 경로의 환경부터 먼저 확인하였습니다.</p>
         <ul class="rep-list">
           <li><span class="rep-item-t">설치 공간과 경로</span><span class="rep-item-b">${st.zone === "ug" ? (rObj.label.startsWith("지중") ? `<strong>${rObj.label}</strong>` : `지중 <strong>${rObj.label}</strong>`) : `기중(옥내) <strong>${rObj.label}</strong>`}${ceilOn ? " · 이중 천장 은폐" : ""} 구간입니다. ${routeEnvDesc}</span></li>
-          <li><span class="rep-item-t">주위온도와 발열 여건</span><span class="rep-item-b">${tempLine}${st.zone === "ug" && ug20On ? " (안전공사 지중 20℃ 대조 적용)" : ""} <span class="rk-ref">(KEC 232.2 · ${tempRefS})</span></span></li>
+          <li><span class="rep-item-t">주위온도와 발열 여건</span><span class="rep-item-b">${tempLine}${st.zone === "ug" ? " (지중 20℃ 원표 기준)" : ""} <span class="rk-ref">(KEC 232.2 · ${tempRefS})</span></span></li>
           <li><span class="rep-item-t">동일 경로 회로 수</span><span class="rep-item-b">${cktLine} <span class="rk-ref">(KEC 232.2 · ${grpRefS})</span></span></li>
           <li><span class="rep-item-t">전선 길이(편도)</span><span class="rep-item-b">분전반에서 부하까지 <strong>${st.len}m</strong>이며, 전선 저항에 따른 끝단 전압 강하 검토 기준으로 적용하였습니다.${Number(st.len) > 100 ? " (100m 초과분 +0.005%/m, 최대 +0.5% 가산 적용)" : ""}</span></li>
         </ul>
@@ -8914,7 +8909,7 @@ function buildCausalReportHtml(mode) {
         ? `표준 허용전류의 <strong>${fmtFactor(res.tFactor)} (${tFacPct}%)</strong>로 상향 적용합니다.`
         : (!valid || Math.abs((res.tFactor || 1) - 1) < 0.001
           ? `감소 없이 표준 허용전류의 <strong>1.00 (100%)</strong>를 그대로 적용합니다.`
-          : `표준 허용전류의 <strong>${fmtFactor(res.tFactor)} (${tFacPct}%)</strong>가 남습니다.`)}</div>${st.zone === "ug" && ug20On ? `<div class="rep-eq-next">※ 지중 20℃ 대조 적용: KEC 표준 기준온도(지중 30℃)와 한국전기안전공사 사용전검사 기준(지중 20℃)의 온도 보정 차이를 함께 대조하여 검토하였습니다.</div>` : ""}`
+          : `표준 허용전류의 <strong>${fmtFactor(res.tFactor)} (${tFacPct}%)</strong>가 남습니다.`)}</div>${st.zone === "ug" ? `<div class="rep-eq-next">※ 지중 배선은 국제표준(KS C IEC 60364-5-52) 및 한국전기안전공사 검사기준(KESC Ⅰ 표 240-3)의 지중 20℃ 원표에 현장 지중 온도 보정계수를 적용하여 계산합니다.</div>` : ""}`
     ), `
     <div class="rep-ref-cap" style="margin-top:0;">주위온도계수 기준표 <span>(${tempRefTitle})</span></div>
     <table class="rep-tbl ref">
@@ -9421,14 +9416,14 @@ function buildCausalReportHtml(mode) {
 
   const ampMethods = ["A1", "A2", "B1", "B2", "C", "D1", "D2", "E", "F"];
   const ampMatrix = (KEC_DATA.ampacity[curCond] && KEC_DATA.ampacity[curCond][curInsul]) ? KEC_DATA.ampacity[curCond][curInsul] : KEC_DATA.ampacity[3].XLPE;
-  const ampBaseTempLbl = st.zone === "ug" ? (ug20On ? "기중 40℃(A1~C·E·F) · 지중 20℃ 환산(D1·D2, KESC 대조)" : "기중 40℃(A1~C·E·F) · 지중 30℃(D1·D2)") : "기중 40℃ 기준";
+  const ampBaseTempLbl = st.zone === "ug" ? "기중 40℃(A1~C·E·F) · 지중 20℃ 원표(D1·D2, KESC 기준)" : "기중 40℃ 기준";
   const ampRefTitle = (valid && res.ampTable && res.ampTable.citation) ? `${res.ampTable.citation} · ${ampBaseTempLbl}` : `KEC핸드북 표 230-1-2-4 · 부록 230-2 · 구리 · ${curInsul} · ${curCond}도체 · ${ampBaseTempLbl}`;
   const ampUg20ConvDiv = KEC_DATA.ug20BaseDiv[curInsul] || 0.93;
-  const ampUg20NoteHtml = (st.zone === "ug" && ug20On) ? `<div class="rep-note" style="margin-top:4px;font-size:10.5px;color:#475569;">※ 안전공사 대조(지중 20℃) 적용으로 D1·D2 열은 지중 30℃ 원표값을 ÷${ampUg20ConvDiv}(${curInsul}) 환산하여 표시하였습니다.</div>` : "";
+  const ampUg20NoteHtml = st.zone === "ug" ? `<div class="rep-note" style="margin-top:4px;font-size:10.5px;color:#475569;">※ 지중 20℃ 원표(KESC Ⅰ 표 240-3) 기준으로 D1·D2 열을 표시하였습니다.</div>` : "";
 
   const ampPairHtml = pairBox(
     boxPart("5-1. 허용전류 역산 — (1) 필요한 전선 기준 허용전류(I<sub>0</sub>) 계산",
-      `<div class="rep-eq-why">먼저 기호 뜻을 짚고 계산합니다. <strong>I<sub>0</sub></strong>는 표준 환경(${st.zone === "ug" ? (ug20On ? "지중 20℃ · 안전공사 대조" : "지중 30℃") : "기중 40℃"})에서 전선이 견디는 원래 허용전류, <strong>I<sub>Z</sub></strong>는 현장 조건을 반영해 ${valid && res.totalFactor > 1.0001 ? "보정된" : "줄어든"} 실제 허용전류입니다. 보정계수는 <strong>k<sub>t</sub></strong>(주위온도), <strong>k<sub>g</sub></strong>(다회로 집합)${st.zone === "ug" ? ", <strong>k<sub>s</sub></strong>(토양 열저항)" : ""}${harmActive ? ", <strong>k<sub>h</sub></strong>(제3고조파)" : ""}을 뜻합니다. ${fAdjWord} 전 허용전류(I<sub>0</sub>)에 이 계수들${parNVal > 1 ? `과 ${parNVal}병렬` : ""}을 곱한 값이 최소한 ${isYdBrPdf ? `Y-Δ 6선 분기(58%) 기준 차단기 정격(${effInNum} A)` : `차단기 정격전류(I<sub>n</sub> = ${valid && res.In ? res.In + " A" : "-"})`} 이상이어야 합니다.${valid && res.effectiveIB > res.IB + 0.05 ? `<br>• <strong>제3고조파 중성선 기준 병행</strong>: 중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>)에 표 H252-5-1 계수를 반영한 필요전류(${harmVal === "50" ? "THDi 75% → 2.25×I<sub>B</sub>" : "THDi 45% ÷ 0.86 → 1.57×I<sub>B</sub>"}) = <strong>${res.effectiveIB.toFixed(1)} A</strong>도 보정 허용전류(I<sub>Z</sub>)가 함께 충족해야 하므로, I<sub>n</sub>과 중성선 필요전류 중 더 큰 값을 기준으로 전선 굵기를 확정합니다.` : ""}</div>
+      `<div class="rep-eq-why">먼저 기호 뜻을 짚고 계산합니다. <strong>I<sub>0</sub></strong>는 표준 환경(${st.zone === "ug" ? "지중 20℃ · KESC 기준" : "기중 40℃"})에서 전선이 견디는 원래 허용전류, <strong>I<sub>Z</sub></strong>는 현장 조건을 반영해 ${valid && res.totalFactor > 1.0001 ? "보정된" : "줄어든"} 실제 허용전류입니다. 보정계수는 <strong>k<sub>t</sub></strong>(주위온도), <strong>k<sub>g</sub></strong>(다회로 집합)${st.zone === "ug" ? ", <strong>k<sub>s</sub></strong>(토양 열저항)" : ""}${harmActive ? ", <strong>k<sub>h</sub></strong>(제3고조파)" : ""}을 뜻합니다. ${fAdjWord} 전 허용전류(I<sub>0</sub>)에 이 계수들${parNVal > 1 ? `과 ${parNVal}병렬` : ""}을 곱한 값이 최소한 ${isYdBrPdf ? `Y-Δ 6선 분기(58%) 기준 차단기 정격(${effInNum} A)` : `차단기 정격전류(I<sub>n</sub> = ${valid && res.In ? res.In + " A" : "-"})`} 이상이어야 합니다.${valid && res.effectiveIB > res.IB + 0.05 ? `<br>• <strong>제3고조파 중성선 기준 병행</strong>: 중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>)에 표 H252-5-1 계수를 반영한 필요전류(${harmVal === "50" ? "THDi 75% → 2.25×I<sub>B</sub>" : "THDi 45% ÷ 0.86 → 1.57×I<sub>B</sub>"}) = <strong>${res.effectiveIB.toFixed(1)} A</strong>도 보정 허용전류(I<sub>Z</sub>)가 함께 충족해야 하므로, I<sub>n</sub>과 중성선 필요전류 중 더 큰 값을 기준으로 전선 굵기를 확정합니다.` : ""}</div>
        <div class="rep-eq-line">적용 계수 ${fDetailList} → <strong>종합 ${fTotStr}</strong>${parNVal > 1 ? ` · <strong>${parNVal}병렬</strong>` : ""}</div>
        <div class="rep-eq-line">${isYdBrPdf ? "분기 차단기 정격(I<sub>n</sub>/√3)" : "차단기 정격전류(I<sub>n</sub>)"} ≤ ${fAdjWord} 전 허용전류(I<sub>0</sub>) × (${fSymDen})</div>
        <div class="rep-eq-why" style="margin-top:3px;">그러므로 ${parNVal > 1 ? "전선 1가닥당 " : ""}${fAdjWord} 전 필요한 허용전류(I<sub>0</sub>)는 다음과 같습니다.</div>
@@ -11203,31 +11198,31 @@ bindSeg("grpMotorMode", v => {
   const isThreePhNow = st.phase === "three4w" || st.phase === "three3w";
   if (v === "yd" && !isThreePhNow) {
     showToast("Y-Δ 기동은 3상 배전에서만 사용할 수 있습니다");
-    setGuide("guide1", "Y-Δ 기동은 3상 전용입니다. 단상 배전에서는 직입(DOL) 또는 인버터(VFD)를 선택하세요.");
+    setGuide("guide3", "Y-Δ 기동은 3상 전용입니다. 단상 배전에서는 직입(DOL) 또는 인버터(VFD)를 선택하세요.");
     return;
   }
   st.motorMode = v;
   if (v === "dol") {
-    setGuide("guide1", "스위치를 켜는 순간 전기가 그대로 들어가 처음 몇 초간 전류가 확 튑니다. 차단기가 떨어지지 않게 넉넉히 잡으며, 모터 과부하 보호는 차단기가 아닌 별도의 EOCR이 맡습니다.", "motor_dol");
+    setGuide("guide3", "스위치를 켜는 순간 전기가 그대로 들어가 처음 몇 초간 전류가 확 튑니다. 차단기가 떨어지지 않게 넉넉히 잡으며, 모터 과부하 보호는 차단기가 아닌 별도의 EOCR이 맡습니다.", "motor_dol");
   } else if (v === "yd") {
-    setGuide("guide1", "처음엔 약하게 출발했다가 속도가 붙으면 제 힘으로 돌리는 방식입니다. 시동 전류가 줄어 차단기 부담이 적고 구간별로 전선 굵기가 달라지며, 모터 과부하 보호는 별도의 EOCR이 맡습니다.", "motor_yd");
+    setGuide("guide3", "처음엔 약하게 출발했다가 속도가 붙으면 제 힘으로 돌리는 방식입니다. 시동 전류가 줄어 차단기 부담이 적고 구간별로 전선 굵기가 달라지며, 모터 과부하 보호는 별도의 EOCR이 맡습니다.", "motor_yd");
   } else {
     if (st.phase === "three4w" && document.getElementById("selHarm").value === "0") {
       document.getElementById("selHarm").value = "20";
       showToast("인버터 고조파(15~33%) 기준 자동 반영");
     }
-    setGuide("guide1", "인버터가 전기를 천천히 올려 부드럽게 출발하므로 시동 때문에 차단기를 키울 필요가 없습니다. 대신 고조파를 챙겨야 하며, 누전차단기를 쓸 때는 인버터용(고주파 대응) 사양을 써야 합니다.", "motor_vfd");
+    setGuide("guide3", "인버터가 전기를 천천히 올려 부드럽게 출발하므로 시동 때문에 차단기를 키울 필요가 없습니다. 대신 고조파를 챙겨야 하며, 누전차단기를 쓸 때는 인버터용(고주파 대응) 사양을 써야 합니다.", "motor_vfd");
   }
 });
 bindSeg("grpDolDuty", v => {
   st.dolDuty = v;
-  setGuide("guide1", v === "normal"
+  setGuide("guide3", v === "normal"
     ? "펌프나 소형 팬처럼 켜자마자 몇 초 안에 금방 속도가 붙는 모터입니다."
     : "대형 송풍기나 컨베이어처럼 무거워서 속도가 붙는 데 10초 가까이 걸리는 모터입니다. 큰 전류가 오래 흐르므로 차단기를 더 넉넉히 잡습니다.", "motor_dol");
 });
 bindSeg("grpYdSec", v => {
   st.ydSec = v;
-  setGuide("guide1", v === "main"
+  setGuide("guide3", v === "main"
     ? "차단기에서 제어반(접촉기)까지 구간입니다. 모터로 가는 전기 전체가 3가닥에 그대로 흐르므로 100% 기준으로 전선을 잡습니다."
     : "제어반(접촉기)에서 모터까지 6가닥으로 나눠 가는 구간입니다. 전류가 반 조금 넘게(58%) 나뉘어 흐르므로 전선을 더 가늘게 쓸 수 있습니다.", "motor_yd_sec");
 });
@@ -11251,7 +11246,7 @@ bindSeg("grpZone", v => {
   st.conduit = v === "ug" ? "ELP" : "HI_VE";
   const stEl = document.getElementById("selTemp");
   if (v === "ug") {
-    stEl.innerHTML = `<option value="15">15℃ (지중 저온)</option><option value="20">20℃ (검사기준)</option><option value="25">25℃</option><option value="30" selected>30℃ (지중 기본)</option><option value="35">35℃</option><option value="40">40℃</option><option value="45">45℃</option><option value="50">50℃</option>`;
+    stEl.innerHTML = `<option value="15">15℃ (지중 저온)</option><option value="20">20℃ (안전공사 기준)</option><option value="25">25℃</option><option value="30" selected>30℃ (지중 기본)</option><option value="35">35℃</option><option value="40">40℃</option><option value="45">45℃</option><option value="50">50℃</option>`;
     st.temp = "30";
   } else {
     stEl.innerHTML = `<option value="30">30℃ (시원한 실내)</option><option value="35">35℃ (일반 실내)</option><option value="40" selected>40℃ (기본 기준)</option><option value="45">45℃ (기계실·옥외)</option><option value="50">50℃ (고온 구역)</option><option value="55">55℃ (열원 인접)</option><option value="60">60℃ (고열 구역)</option><option value="65">65℃ (XLPE 전용)</option>`;
@@ -11417,7 +11412,7 @@ document.getElementById("chkMotor").addEventListener("change", e => {
     document.getElementById("selEff").value = "0.90";
     showToast("전동기 기동 선택으로 부하 종류를 전력으로 전환했습니다");
   }
-  setGuide("guide1", e.target.checked
+  setGuide("guide3", e.target.checked
     ? "전동기 기동 검토: 모터는 켤 때 순간 전류가 크게 튀어 일반 차단기로는 떨어질 수 있습니다. 기동 방식(직입·Y-Δ·인버터)에 맞춰 차단기와 전선을 따로 검토합니다."
     : "전동기 기동 해제: 일반 연속 부하 기준으로 차단기와 전선을 선정합니다.", "motor_compare");
   syncUI();
@@ -11460,7 +11455,6 @@ bindExplain("inpScTime", "guide1", el => ({ html: `단락 차단시간 (${el.val
 // Step 2: 모든 드롭박스·토글·숫자 입력 설명 연결
 document.getElementById("selTemp").addEventListener("change", e => {
   st.temp = e.target.value;
-  if (st.zone === "ug") document.getElementById("chkUg20").checked = (e.target.value === "20");
   syncUI();
 });
 [["inpLen", 1, 1000, 30, v => { st.len = String(v); }], ["inpUpVd", 0, 10, 0, null], ["inpMixedCount", 1, 30, 2, null]].forEach(([id, mn, mx, def, syncFn]) => {
@@ -11483,21 +11477,7 @@ bindExplain("inpLen", "guide2", el => `전선 길이 (${el.value || 0} m): 분�
 document.getElementById("inpUpVd").addEventListener("input", () => { syncUI(); });
 bindExplain("inpUpVd", "guide2", el => `전단 전압 강하 (${el.value || 0}%): 변압기에서 지금 분전반까지 앞단 간선을 지나오며 이미 떨어진 전압 강하(%)입니다. 예를 들어 앞단에서 2% 떨어졌다면 전체 허용 한도에서 2%를 뺀 나머지 범위 안에서 이 회로를 계산합니다. 변압기 바로 뒤 첫 간선이라면 0%를 그대로 둡니다.`);
 
-document.getElementById("chkUg20").addEventListener("change", e => {
-  const selT = document.getElementById("selTemp");
-  if (e.target.checked) {
-    st.temp = "20";
-    if (selT) selT.value = "20";
-    setGuide("guide2", "지중 온도를 보수적 현장 기준(30℃)에서 KEC 허용전류표·안전공사 대조 기준(20℃)으로 바꿔 비교할 때 켭니다.");
-    showToast("안전공사 대조(지중 20℃) 적용");
-  } else {
-    st.temp = "30";
-    if (selT) selT.value = "30";
-    setGuide("guide2", "안전공사 대조 해제: KEC 기본 지중 기준온도 30℃로 자동 복원됩니다.");
-    showToast("KEC 기본 기준(지중 30℃) 복원");
-  }
-  syncUI();
-});
+document.getElementById("chkUg20").addEventListener("change", () => { syncUI(); });
 
 const CONDUIT_GUIDE = {
   G: "후강 전선관(G): 두꺼운 금속 강관으로 기계적 강도가 가장 높아 노출·매입·충격 우려 구역에 쓰입니다.",
