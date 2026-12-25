@@ -1462,6 +1462,8 @@ body.th-dark .live-bar{ --hud-sh:0 1px 2px rgba(0,0,0,.55), inset 0 1px 0 rgba(2
 .live-top .mob-hud-r1 .m-top-eq .m-sc-ka.val-sc-fail{ color:#b91c1c; }
 body.th-dark .live-top .mob-hud-r1 .m-top-eq .m-sc-ka.val-sc-fail{ color:#fca5a5; }
 .live-top .mob-hud-r1.err .m-top-eq, .live-top .mob-hud-r1.err .m-top-eq .m-cur{ color:#dc2626; }
+.live-top .mob-hud-r1 .m-len-top.val-err{ color:#dc2626; font-weight:800; }
+body.th-dark .live-top .mob-hud-r1 .m-len-top.val-err{ color:#f87171; }
 body.th-dark .live-top .mob-hud-r1.err .m-top-eq, body.th-dark .live-top .mob-hud-r1.err .m-top-eq .m-cur{ color:#f87171; }
 .mob-hud{ padding:0; }
 .mob-hud-r2{ border-top:0; padding:5px 10px 5px 12px; gap:6px; align-items:center; }
@@ -5680,7 +5682,9 @@ function getCalcFailHint(res) {
   if (res.failCause === "breaker_low") {
     return st.breaker === "mcb" ? "MCB 정격 초과 → MCCB(KS) 변경" : "차단기 최대 정격 초과 → 회로 분할";
   }
-  if (res.failCause === "vdrop_only") return "300㎟ 전압 강하 초과 → 전선 길이 단축·병렬 포설";
+  const _upVdH = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
+  if (res.maxVdrop != null && _upVdH >= Number(res.maxVdrop)) return "전단 전압 강하가 허용 한도 이상 → 전단 강하 0% 확인";
+  if (res.failCause === "vdrop_only") return "300㎟ 전압 강하 초과 → 전선 길이 단축·3상/병렬 검토";
   if (res.failCause === "sc_only") return "300㎟ 단락내열 부족 → 차단시간 단축·병렬";
   if (!res.calcPass) {
     const parOn = document.getElementById("chkParallel").checked;
@@ -6296,7 +6300,13 @@ function getActiveAlerts() {
     const before = getBaseErrCats();
     const after = evalPatchErrCats(patch);
     if (before.has("invalid")) {
-      return !after.has("invalid") && !after.has("wire_blocked") && !after.has("pvc_65");
+      const noNewBad = (!after.has("wire_blocked") || before.has("wire_blocked"))
+        && (!after.has("pvc_65") || before.has("pvc_65"));
+      if (!after.has("invalid") && noNewBad) return true;
+      for (const c of after) {
+        if (!before.has(c)) return false;
+      }
+      return after.size < before.size;
     }
     if (strictWireAlt) {
       if (after.has("invalid") || after.has("wire_blocked") || after.has("calc_fail")) return false;
@@ -6386,10 +6396,46 @@ function getActiveAlerts() {
           dry: makeCapDryPatch(maxSafe)
         });
       }
-    } else {
-      out.push({ label: "용량 ½ 분할", fix: halveCapSafe, dry: dryHalveCapPatch() });
     }
     return out;
+  };
+  const setLenExactSafe = (val, toastMsg) => {
+    clearManualLocks();
+    const clean = Math.max(1, Math.floor(Number(val) || 1));
+    st.len = String(clean);
+    const inp = document.getElementById("inpLen");
+    if (inp) inp.value = st.len;
+    syncUI();
+    _toastTriggered = true;
+    showToast(`✓ ${toastMsg || ("전선 길이를 " + clean + "m로 조정했습니다")}`);
+  };
+  let _maxSafeLenCache = undefined;
+  const findMaxSafeLen = () => {
+    if (_maxSafeLenCache !== undefined) return _maxSafeLenCache;
+    const curLen = Math.max(1, Math.floor(Number(st.len) || 0));
+    if (curLen <= 2) { _maxSafeLenCache = null; return null; }
+    if (evalPatchErrCats({ length: 1 }).size > 0) {
+      _maxSafeLenCache = null;
+      return null;
+    }
+    let lo = 1, hi = curLen;
+    for (let i = 0; i < 14; i++) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (mid <= lo) break;
+      if (evalPatchErrCats({ length: mid }).size === 0) lo = mid;
+      else hi = mid;
+    }
+    let cand = Math.floor(lo);
+    if (cand < 1 || cand >= curLen) { _maxSafeLenCache = null; return null; }
+    if (evalPatchErrCats({ length: cand }).size > 0) {
+      cand -= 1;
+      if (cand < 1 || evalPatchErrCats({ length: cand }).size > 0) {
+        _maxSafeLenCache = null;
+        return null;
+      }
+    }
+    _maxSafeLenCache = cand;
+    return cand;
   };
 
   const switchToTraySafe = () => {
@@ -6666,10 +6712,20 @@ function getActiveAlerts() {
         if (!isFixCfgSafe(item.dry, { strictWireAlt: true })) continue;
         passed.push({ item, after: evalPatchErrCats(item.dry) });
       }
-      const zeroErr = passed.filter(x => x.after.size === 0);
+      let pool = passed;
+      if (!pool.length) {
+        for (const item of list) {
+          if (!item.dry) continue;
+          const aft = evalPatchErrCats(item.dry);
+          if (!aft.has("invalid") && !aft.has("wire_blocked")) {
+            pool.push({ item, after: aft });
+          }
+        }
+      }
+      const zeroErr = pool.filter(x => x.after.size === 0);
       const chosen = zeroErr.length
         ? zeroErr
-        : (passed.filter(x => !x.after.has("conduit_over")).length ? passed.filter(x => !x.after.has("conduit_over")) : passed);
+        : (pool.filter(x => !x.after.has("conduit_over")).length ? pool.filter(x => !x.after.has("conduit_over")) : pool);
       return chosen.slice(0, 3).map(({ item: { label, fix, title, isPrimary } }) => ({ label, fix, title: title || "", isPrimary: Boolean(isPrimary) }));
     };
     const wireDocUrl = (typeof GUIDE_MEDIA !== "undefined" && GUIDE_MEDIA[st.cable] && /^https?:\/\//i.test(GUIDE_MEDIA[st.cable].url || ""))
@@ -6690,7 +6746,53 @@ function getActiveAlerts() {
         if (LAST_RES.selected && LAST_RES.selected.dropReason) {
           alerts.push({ type: "err", msg: `계산 부적합: ${LAST_RES.selected.dropReason}`, ...calcFix });
         } else if (LAST_RES.failCause === "vdrop_only") {
-          alerts.push(ruleAlert("W-04", null, calcFix));
+          const _upVdNow = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
+          const _vdLimNow = Number(LAST_RES.maxVdrop || (st.supply === "HV" ? 8 : 5));
+          let vdFix = {};
+          if (_upVdNow < _vdLimNow) {
+            if (st.manualSize) {
+              vdFix = { fixLabel: "전선 자동 복원", fix: () => { st.manualSize = ""; syncUI(); } };
+            } else {
+              const vdCands = [];
+              const specVd = getWireSpec(st.cable);
+              if (st.cable !== "FCV_MULTI" && (ctrlCabSet.has(st.cable) || Boolean(specVd && specVd.block_from_sq != null))) {
+                vdCands.push({
+                  label: "F-CV 변경",
+                  fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); },
+                  dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") }
+                });
+              }
+              if (!(st.phase === "three4w" || st.phase === "three3w")) {
+                vdCands.push({
+                  label: "3상 4선 변경",
+                  fix: () => switchPhaseSafe("three4w"),
+                  dry: { ...dryPhasePatch("three4w"), _strictWireAlt: true }
+                });
+              }
+              const parOnVd = document.getElementById("chkParallel").checked;
+              const curParVd = Number(st.parallel) || 2;
+              if (!parOnVd) {
+                vdCands.push({ label: parFixLabel(2), fix: () => enableParallelN(2), dry: { ...dryParallelPatch(2), _strictWireAlt: true } });
+              } else if (curParVd < 4) {
+                const nxtN = curParVd + 1;
+                vdCands.push({ label: `${nxtN}병렬 전환`, fix: () => enableParallelN(nxtN), dry: { ...dryParallelPatch(nxtN), _strictWireAlt: true } });
+              }
+              const maxSafeLen = findMaxSafeLen();
+              if (maxSafeLen != null) {
+                vdCands.push({
+                  label: `최대 ${maxSafeLen}m로 조정`,
+                  fix: () => setLenExactSafe(maxSafeLen, `전압강하 허용 범위 내 최대 길이(${maxSafeLen}m)로 조정했습니다`),
+                  dry: { length: maxSafeLen, _strictWireAlt: true }
+                });
+              }
+              if (Number(st.cap) >= 0.4) {
+                vdCands.push(...buildCapSolveCands().map(x => ({ ...x, dry: { ...x.dry, _strictWireAlt: true } })));
+              }
+              const vdSafe = filterSafeFixes(vdCands);
+              vdFix = vdSafe.length ? { fixes: vdSafe } : {};
+            }
+          }
+          alerts.push(ruleAlert("W-04", null, vdFix));
         } else if (LAST_RES.failCause === "breaker_low") {
           if (st.breaker !== "mccb_ks") {
             calcFix = { fixLabel: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; if (Number(document.getElementById("inpScIcu").value) <= 10) document.getElementById("inpScIcu").value = "25"; syncUI(); } };
@@ -6704,7 +6806,15 @@ function getActiveAlerts() {
           }
           alerts.push(ruleAlert("W-05", null, calcFix));
         } else if (LAST_RES.failCause === "sc_only") {
-          alerts.push(ruleAlert("W-06", null, calcFix));
+          const scTNow = Number(document.getElementById("inpScTime")?.value) || 0.1;
+          const scCands = [];
+          if (scTNow > 0.1) scCands.push({ label: "차단시간 0.1초", fix: () => { document.getElementById("inpScTime").value = "0.1"; syncUI(); }, dry: { scTime: 0.1 } });
+          if (scTNow > 0.02) scCands.push({ label: "차단시간 0.02초", fix: () => { document.getElementById("inpScTime").value = "0.02"; syncUI(); }, dry: { scTime: 0.02 } });
+          const scSafe = filterSafeFixes(scCands);
+          const mergedScFix = (calcFix && calcFix.fixes)
+            ? { fixes: [...calcFix.fixes, ...scSafe].slice(0, 3) }
+            : (scSafe.length ? { fixes: scSafe } : calcFix);
+          alerts.push(ruleAlert("W-06", null, mergedScFix));
         } else {
           alerts.push(ruleAlert("W-07", null, calcFix));
         }
@@ -6765,7 +6875,16 @@ function getActiveAlerts() {
       }));
     }
     if (LAST_RES.sc && LAST_RES.sc.enable && !LAST_RES.sc.thermalPass) {
-      alerts.push(ruleAlert("W-08", { minSize: LAST_RES.sc.minSize || "-" }, wireAutoOrParFix()));
+      const w08Base = wireAutoOrParFix();
+      const scT8 = Number(document.getElementById("inpScTime")?.value) || 0.1;
+      const scT8Cands = [];
+      if (scT8 > 0.1) scT8Cands.push({ label: "차단시간 0.1초", fix: () => { document.getElementById("inpScTime").value = "0.1"; syncUI(); }, dry: { scTime: 0.1 } });
+      if (scT8 > 0.02) scT8Cands.push({ label: "차단시간 0.02초", fix: () => { document.getElementById("inpScTime").value = "0.02"; syncUI(); }, dry: { scTime: 0.02 } });
+      const scT8Safe = filterSafeFixes(scT8Cands);
+      const w08Fix = (w08Base && w08Base.fixes)
+        ? { fixes: [...w08Base.fixes, ...scT8Safe].slice(0, 3) }
+        : (scT8Safe.length ? { fixes: scT8Safe } : w08Base);
+      alerts.push(ruleAlert("W-08", { minSize: LAST_RES.sc.minSize || "-" }, w08Fix));
     }
     if (LAST_RES.selected && LAST_RES.selected.condVd === false) {
       alerts.push(ruleAlert("W-09", { vdPct: Number(LAST_RES.selected.totalVdPct || LAST_RES.selected.ePct).toFixed(2), maxVdrop: LAST_RES.maxVdrop }, wireAutoOrParFix()));
@@ -7095,8 +7214,10 @@ function getActiveAlerts() {
   const parChecked = document.getElementById("chkParallel").checked;
 
   if (st.zone === "air" && pvc70Set.has(st.cable) && tempVal >= 65) {
+    const p04Btn = { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } };
+    const p04Safe = filterSafeFixes([p04Btn]);
     alerts.push(ruleAlert("P-04", null, {
-      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
+      fixes: p04Safe.length ? p04Safe : [{ label: p04Btn.label, fix: p04Btn.fix, title: "", isPrimary: true }]
     }));
   } else if (st.zone === "air" && pvc70Set.has(st.cable) && tempVal === 60) {
     alerts.push(ruleAlert("P-05", null, {
@@ -7133,7 +7254,16 @@ function getActiveAlerts() {
     }));
   }
   if (upVdVal >= vdLim) {
-    alerts.push(ruleAlert("P-10", { upVdVal, vdLim }));
+    alerts.push(ruleAlert("P-10", { upVdVal, vdLim }, {
+      fixLabel: "전단 강하 0% 초기화",
+      fix: () => {
+        const el = document.getElementById("inpUpVd");
+        if (el) el.value = "0";
+        syncUI();
+        _toastTriggered = true;
+        showToast("✓ 전단 전압 강하를 0%로 초기화했습니다");
+      }
+    }));
   } else if (upVdVal >= vdLim * 0.6) {
     alerts.push(ruleAlert("P-11", { upVdVal }));
   }
@@ -7328,7 +7458,11 @@ function getActiveAlerts() {
   }
   // D-03: If invalid and no UI err alert already explains it, add engine reason once
   if (LAST_RES && !LAST_RES.valid && !alerts.some(a => a.type === "err")) {
-    alerts.unshift({ type: "err", msg: LAST_RES.reason || "입력한 조건 조합에서는 계산할 수 없습니다. 온도·전선·경로 조건을 확인하세요." });
+    const invMsg = LAST_RES.reason || "입력한 조건 조합에서는 계산할 수 없습니다. 온도·전선·경로 조건을 확인하세요.";
+    const invExtra = (invMsg.includes("PVC") || invMsg.includes("XLPE") || invMsg.includes("65℃")) && st.cable !== "FCV_MULTI"
+      ? { fixLabel: "F-CV(90℃) 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); } }
+      : {};
+    alerts.unshift({ type: "err", msg: invMsg, ...invExtra });
   }
   // D-02 & D-04: Merge engine warnings (err/warn) with dedup & safe fix button mapping
   if (LAST_RES && LAST_RES.valid && Array.isArray(LAST_RES.warnings)) {
@@ -7863,23 +7997,50 @@ function syncUI() {
       const inV = Number(calcRes.In || 0);
       const scTag = (calcRes.sc && calcRes.sc.enable) ? `<span class="m-sc-ka${calcRes.sc.icuPass ? "" : " val-sc-fail"}">(${calcRes.sc.icu}kA)</span>` : "";
       const izInt = hasSel && calcRes.selected.IZ != null ? Math.floor(Number(calcRes.selected.IZ)) : null;
-      const coErr = !calcRes.calcPass || (st.manualIn && Number(st.manualIn) < calcRes.IB);
+      const upVdHud = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
+      const vdLimHud = Number(calcRes.maxVdrop || (st.supply === "HV" ? 8 : 5));
+      const isUpVdOverHud = upVdHud >= vdLimHud;
+      const manualInLowHud = Boolean(st.manualIn && Number(st.manualIn) < calcRes.IB);
+      const isVdCauseHud = !calcRes.calcPass && !manualInLowHud && (isUpVdOverHud || calcRes.failCause === "vdrop_only");
+      const isScCauseHud = !calcRes.calcPass && !manualInLowHud && !isUpVdOverHud && calcRes.failCause === "sc_only";
+      const coErr = (!calcRes.calcPass && !isVdCauseHud && !isScCauseHud) || manualInLowHud;
       mobR1.className = `mob-hud-r1${coErr ? " err" : ""}`;
       const capNum = Number(st.cap || calcRes.kwInput || 0);
       const capV = Number.isInteger(capNum) ? String(capNum) : capNum.toFixed(1).replace(/\.0$/, "");
       const capUnit = st.capMode === "amp" ? "A" : (st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : "kW"));
       const lenVal = Number(st.len || 0);
-      const lenTopHtml = lenVal > 0 ? `<span class="m-len-top">${lenVal} m</span>` : "";
+      let lenTopHtml = lenVal > 0 ? `<span class="m-len-top">${lenVal} m</span>` : "";
+      if (isUpVdOverHud && !calcRes.calcPass) {
+        lenTopHtml = `<span class="m-len-top val-err">전단강하 초과</span>`;
+      } else if (isVdCauseHud) {
+        lenTopHtml = `<span class="m-len-top val-err">${lenVal > 0 ? `${lenVal}m 강하초과` : "전압강하 초과"}</span>`;
+      } else if (isScCauseHud) {
+        lenTopHtml = `<span class="m-len-top val-err">단락내량 미달</span>`;
+      }
       const brkChip = `<span class="m-brk-chip">${inV}${scTag}</span>`;
       const ineqLine = izInt !== null
         ? `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"><span class="op">≤</span>${izInt}</span>`
-        : `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"> · 불가</span>`;
+        : ((isVdCauseHud || isScCauseHud)
+          ? `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}`
+          : `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"> · 불가</span>`);
       mobR1.innerHTML = `<strong class="m-top-kw">${capV} ${capUnit}</strong><span class="m-top-eq">${ineqLine}</span>${lenTopHtml}`;
     }
   }
   if (mobWireEl) {
     const mobWireTxt = pePart ? `${wireCoreTxt.replace(/㎟/g, "")}${pePart.replace(/㎟/g, " ㎟")}${ydBranchPlain}` : wirePlain;
-    mobWireEl.textContent = (isCalcValid && !calcRes.calcPass) ? `선정 불가 · ${getCalcFailHint(calcRes)}` : mobWireTxt;
+    let shortFailLbl = "허용전류 초과";
+    if (isCalcValid && !calcRes.calcPass) {
+      const upVdW = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
+      const vdLimW = Number(calcRes.maxVdrop || (st.supply === "HV" ? 8 : 5));
+      if (st.manualIn && Number(st.manualIn) < calcRes.IB) shortFailLbl = "차단기 정격 부족";
+      else if (upVdW >= vdLimW) shortFailLbl = "전단강하 초과";
+      else if (calcRes.failCause === "wire_blocked" || calcRes.wireBlocked) shortFailLbl = "미시판 규격";
+      else if (st.manualSize) shortFailLbl = "수동 전선 부족";
+      else if (calcRes.failCause === "breaker_low") shortFailLbl = "차단기 정격 초과";
+      else if (calcRes.failCause === "vdrop_only") shortFailLbl = "전압강하 초과";
+      else if (calcRes.failCause === "sc_only") shortFailLbl = "단락내량 미달";
+    }
+    mobWireEl.textContent = (isCalcValid && !calcRes.calcPass) ? shortFailLbl : mobWireTxt;
     refreshMobWireMarquee();
   }
   if (mobPipeEl) mobPipeEl.textContent = condLbl;
