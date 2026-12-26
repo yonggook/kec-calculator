@@ -6086,6 +6086,7 @@ const _SPRING_GH_SUPPLY = "https://yonggook.github.io/kec-calculator/spring/supp
 const _SPRING_BLOG_GND = "https://unicyberdog.blogspot.com/2026/12/kec-tnttit-tt.html#";
 const _SPRING_GH_GND = "https://yonggook.github.io/kec-calculator/spring/grounding/";
 const _SPRING_BLOG_SC = "https://unicyberdog.blogspot.com/2026/12/kec.html#";
+const _SPRING_BLOG_SC2 = "https://unicyberdog.blogspot.com/2026/12/2-500-kva-top-down.html";
 const _SPRING_GH_SC = "https://yonggook.github.io/kec-calculator/spring/sc/";
 const _SPRING_BLOG_MOTOR = "https://unicyberdog.blogspot.com/2026/12/3-y-vfd.html#";
 const _SPRING_GH_MOTOR = "https://yonggook.github.io/kec-calculator/spring/motor/";
@@ -6199,7 +6200,7 @@ const GUIDE_MEDIA = {
   pe_unprot: { img: _SPRING_IMG.g_pe, url: _SPRING_BLOG_GND + "pe-exposed", alt: "PE 단독노출 (보호도체)" },
   sc_what: { img: _SPRING_IMG.sc_vector, url: _SPRING_BLOG_SC + "sc-what", alt: "KEC 단락 검토" },
   sc_tr: { img: _SPRING_IMG.sc_topdown, url: _SPRING_BLOG_SC + "sc-tr", alt: "변압기 직하 단락전류 계산" },
-  sc_decay: { img: _SPRING_IMG.sc_3p1p, url: _SPRING_BLOG_SC + "sc-decay", alt: "단락전류 감쇠 · 직접입력" },
+  sc_decay: { img: _SPRING_IMG.sc_3p1p, url: _SPRING_BLOG_SC2, alt: "단락전류 감쇠 · 3단계 계산(2부)" },
   sc_why: { img: null, url: _SPRING_BLOG_SC + "sc-why", alt: "차단용량(Icu) 선정" },
   sc_solution: { img: null, url: _SPRING_BLOG_SC + "sc-solution", alt: "단락 차단시간 · 후비보호" },
   motor_compare: { img: null, url: _SPRING_BLOG_MOTOR + "compare", alt: "전동기 기동방식 3종 비교" },
@@ -11385,7 +11386,7 @@ bindSeg("grpScMode", v => {
   st.scMode = v;
   setGuide("guide1", v === "tr"
     ? "변압기 자동계산: 변압기 바로 뒤 메인 배전반 기준으로 변압기 용량과 %Z에서 최대 예상 단락전류를 자동 계산합니다."
-    : "단락전류 직접입력: 중간·말단 분전반처럼 변압기에서 거리가 떨어져 있어 별도로 계산한 단락전류(kA)가 있을 때 직접 입력합니다.", v === "tr" ? "sc_tr" : "sc_decay");
+    : "단락전류 직접입력: 변압기에서 떨어진 분전반·말단 단락전류를 3단계 거리 감쇄로 직접 구해 입력합니다.", v === "tr" ? "sc_tr" : "sc_decay");
 });
 bindSeg("grpScTime", v => {
   document.getElementById("inpScTime").value = v;
@@ -12202,7 +12203,7 @@ if (typeof window !== "undefined") {
         return {
           html: v === "tr"
             ? "변압기 자동계산: 변압기 바로 뒤 메인 배전반 기준으로 변압기 용량과 %Z에서 최대 예상 단락전류를 자동 계산합니다."
-            : "단락전류 직접입력: 중간·말단 분전반처럼 변압기에서 거리가 떨어져 있어 별도로 계산한 단락전류(kA)가 있을 때 직접 입력합니다.",
+            : "단락전류 직접입력: 변압기에서 떨어진 분전반·말단 단락전류를 3단계 거리 감쇄로 직접 구해 입력합니다.",
           media: v === "tr" ? "sc_tr" : "sc_decay"
         };
       }
