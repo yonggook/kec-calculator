@@ -1059,6 +1059,64 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   }
   body.th-dark .sub-card-title{ color:#7dd3fc; }
   body.th-dark .sub-card .seg{ background:rgba(15,23,42,.85); border-color:rgba(148,163,184,.24); }
+  /* [sc_upstream_feeder] 3-step monochrome navy rail UI */
+  #scWrap{ padding:0; overflow:hidden; }
+  .sc-head-bar{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:#eaf0f8; border-bottom:1px solid #d5e0ef; }
+  .sc-head-bar .sub-card-title{ margin:0; }
+  .sc-guide-lnk{ font-size:.72rem; font-weight:700; color:#1b3b6f; text-decoration:none; padding:2px 8px; border-radius:6px; background:#ffffff; border:1px solid #c5d4e8; white-space:nowrap; }
+  .sc-guide-lnk:hover{ background:#f4f7fc; }
+  .sc-rail{ padding:10px 12px 12px; }
+  .sc-rail-step{ display:grid; grid-template-columns:20px 1fr; gap:9px; position:relative; padding-bottom:11px; }
+  .sc-rail-step:last-child{ padding-bottom:0; }
+  .sc-rail-step:not(:last-child)::before{ content:""; position:absolute; left:9px; top:22px; bottom:0; width:2px; background:#cbd8e8; }
+  .sc-rail-dot{ width:20px; height:20px; border-radius:6px; background:#1b3b6f; color:#ffffff; font-size:.68rem; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; position:relative; z-index:1; }
+  .sc-rail-dot.inactive{ background:#94a3b8; }
+  .sc-rail-head{ display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; flex-wrap:wrap; }
+  .sc-rail-lbl{ display:inline-flex; align-items:center; gap:6px; font-size:.78rem; font-weight:800; color:#0f2342; }
+  .sc-ka-pill{ font-size:.72rem; font-weight:800; padding:1px 7px; border-radius:999px; background:#eaf0f8; color:#1b3b6f; }
+  #grpScMode.sc-mini-seg{ width:auto !important; margin-bottom:0 !important; padding:2px; border-radius:7px; gap:2px; }
+  #grpScMode.sc-mini-seg .opt{ flex:0 0 auto !important; font-size:.72rem; padding:3px 9px; border-radius:5px; }
+  #grpScTime.sc-time-chips{ background:transparent; border:none; padding:0; gap:5px; margin-top:7px !important; }
+  #grpScTime.sc-time-chips .opt{ background:#ffffff; border:1px solid #cbd5e1; color:#475569; font-size:.74rem; padding:5px 4px !important; border-radius:7px; }
+  #grpScTime.sc-time-chips .opt.on{ background:#eaf0f8; border-color:#1b3b6f; color:#1b3b6f; box-shadow:none; }
+  .sc-up-add{ width:100%; padding:6px 10px; border-radius:8px; border:1px dashed #cbd5e1; background:transparent; color:#64748b; font-size:.74rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:color .15s ease, border-color .15s ease; }
+  .sc-up-add:hover{ color:#1b3b6f; border-color:#94a3b8; }
+  .sc-up-wrap{ display:none; }
+  .sc-up-wrap.open{ display:block; }
+  .sc-up-warn{ font-size:.71rem; font-weight:600; color:#334155; background:#eaf0f8; border:1px solid #d5e0ef; border-radius:7px; padding:5px 8px; margin-bottom:6px; line-height:1.38; }
+  .sc-up-size-warn{ display:none; font-size:.71rem; font-weight:600; color:#334155; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:7px; padding:5px 8px; margin-bottom:6px; line-height:1.38; }
+  .sc-up-size-warn.show{ display:block; }
+  .sc-up-row{ background:#ffffff; border:1px solid #d5e0ef; border-radius:8px; padding:7px 8px; margin-bottom:6px; }
+  .sc-up-row-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; }
+  .sc-up-row-title{ display:inline-flex; align-items:center; gap:6px; font-size:.74rem; font-weight:800; color:#0f2342; }
+  .sc-up-del{ border:none; background:#f1f5f9; color:#64748b; width:22px; height:22px; border-radius:5px; font-size:.78rem; font-weight:700; cursor:pointer; }
+  .sc-up-del:hover{ background:#e2e8f0; color:#1b3b6f; }
+  .sc-up-inputs{ display:grid; grid-template-columns:0.88fr 1.15fr 0.78fr 1fr; gap:5px; }
+  @media (max-width:520px){ .sc-up-inputs{ grid-template-columns:1fr 1fr; gap:6px; } }
+  .sc-up-inputs select, .sc-up-inputs input{ width:100%; padding:5px 6px; font-size:.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; min-height:32px; }
+  .sc-up-len-wrap{ position:relative; display:flex; align-items:center; }
+  .sc-up-len-wrap input{ padding-right:22px; }
+  .sc-up-len-unit{ position:absolute; right:7px; font-size:.7rem; font-weight:700; color:#64748b; pointer-events:none; }
+  .sc-up-actions{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px; }
+  .sc-up-mini-add{ border:1px solid #c5d4e8; background:#eaf0f8; color:#1b3b6f; font-size:.71rem; font-weight:700; padding:4px 9px; border-radius:6px; cursor:pointer; }
+  .sc-up-mini-add:disabled{ opacity:.45; cursor:not-allowed; }
+  .sc-up-mini-close{ border:none; background:transparent; color:#64748b; font-size:.71rem; font-weight:700; cursor:pointer; text-decoration:underline; }
+  body.th-dark .sc-head-bar{ background:rgba(30,41,59,.9); border-bottom-color:rgba(148,163,184,.2); }
+  body.th-dark .sc-guide-lnk{ background:#0f172a; color:#93c5fd; border-color:rgba(148,163,184,.3); }
+  body.th-dark .sc-rail-step:not(:last-child)::before{ background:rgba(148,163,184,.3); }
+  body.th-dark .sc-rail-dot{ background:#60a5fa; color:#0b1120; }
+  body.th-dark .sc-rail-dot.inactive{ background:#475569; color:#cbd5e1; }
+  body.th-dark .sc-rail-lbl, body.th-dark .sc-up-row-title{ color:#e2e8f0; }
+  body.th-dark .sc-ka-pill{ background:rgba(96,165,250,.18); color:#93c5fd; }
+  body.th-dark #grpScTime.sc-time-chips .opt{ background:#0f172a; border-color:#3b4d6b; color:#cbd5e1; }
+  body.th-dark #grpScTime.sc-time-chips .opt.on{ background:rgba(96,165,250,.2); border-color:#60a5fa; color:#93c5fd; }
+  body.th-dark .sc-up-add{ border-color:#475569; color:#94a3b8; }
+  body.th-dark .sc-up-add:hover{ color:#e2e8f0; border-color:#94a3b8; }
+  body.th-dark .sc-up-warn, body.th-dark .sc-up-size-warn{ background:rgba(30,41,59,.85); border-color:rgba(148,163,184,.25); color:#cbd5e1; }
+  body.th-dark .sc-up-row{ background:#0f172a; border-color:#334155; }
+  body.th-dark .sc-up-inputs select, body.th-dark .sc-up-inputs input{ background:#132036; border-color:#3b4d6b; color:#f8fafc; }
+  body.th-dark .sc-up-del{ background:#1e293b; color:#cbd5e1; }
+  body.th-dark .sc-up-mini-add{ background:rgba(96,165,250,.18); border-color:rgba(96,165,250,.35); color:#93c5fd; }
   body.th-dark .sub-card .fld input, body.th-dark .sub-card .fld select{
     background:#0b1120; border-color:rgba(148,163,184,.28); color:#f8fafc;
   }
@@ -2138,26 +2196,68 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           <label class="sw-row"><input type="checkbox" id="chkSc"></label>
         </div>
         <div class="cond-blk sub-card" id="scWrap">
-          <div class="sub-card-title">단락 검토</div>
-          <div class="seg" id="grpScMode" style="width:100%;margin-bottom:8px;">
-            <button class="opt on" data-val="tr" type="button" style="flex:1;">변압기 계산</button>
-            <button class="opt" data-val="direct" type="button" style="flex:1;">직접 입력</button>
+          <div class="sc-head-bar">
+            <div class="sub-card-title">단락 검토</div>
+            <a id="scGuideLnk" class="sc-guide-lnk" href="https://unicyberdog.blogspot.com/2026/12/kec.html#sc-tr" target="_blank" rel="noopener">계산 설명서 ↗</a>
           </div>
-          <div class="sel-row" id="scTrRow">
-            <div class="fld"><label for="inpTrKva">변압기 [kVA]</label><div class="num-wrap"><input id="inpTrKva" type="number" inputmode="numeric" enterkeyhint="done" min="10" max="10000" value="500"><button class="num-clr has-val" type="button" data-clr-for="inpTrKva" aria-label="변압기 용량 지우기">×</button></div></div>
-            <div class="fld"><label for="inpTrZ">%Z [%]</label><div class="num-wrap"><input id="inpTrZ" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="1.0" max="20" value="4.0"><button class="num-clr has-val" type="button" data-clr-for="inpTrZ" aria-label="%Z 지우기">×</button></div></div>
-          </div>
-          <div class="fld cond-blk" id="scIscWrap">
-            <label for="inpIsc">예상 단락전류 [kA]</label><div class="num-wrap"><input id="inpIsc" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.5" max="200" value="10"><button class="num-clr has-val" type="button" data-clr-for="inpIsc" aria-label="예상 단락전류 지우기">×</button></div>
-          </div>
-          <div class="sel-row" style="margin-top:8px;">
-            <div class="fld"><label for="inpScIcu">차단용량 [kA]</label><div class="num-wrap"><input id="inpScIcu" type="number" inputmode="decimal" enterkeyhint="done" min="1.5" max="200" value="25"><button class="num-clr has-val" type="button" data-clr-for="inpScIcu" aria-label="차단용량 지우기">×</button></div></div>
-            <div class="fld"><label for="inpScTime">차단시간 [초]</label><div class="num-wrap"><input id="inpScTime" type="number" inputmode="decimal" enterkeyhint="done" step="0.01" min="0.01" max="5" value="0.1"><button class="num-clr has-val" type="button" data-clr-for="inpScTime" aria-label="차단시간 지우기">×</button></div></div>
-          </div>
-          <div class="seg" id="grpScTime" style="width:100%;margin-top:8px;">
-            <button class="opt" data-val="0.01" type="button" style="flex:1;padding:5px;">0.01초</button>
-            <button class="opt" data-val="0.02" type="button" style="flex:1;padding:5px;">0.02초</button>
-            <button class="opt on" data-val="0.1" type="button" style="flex:1;padding:5px;">0.1초</button>
+          <div class="sc-rail">
+            <div class="sc-rail-step">
+              <div class="sc-rail-dot">1</div>
+              <div>
+                <div class="sc-rail-head">
+                  <span class="sc-rail-lbl">출발점 <span class="sc-ka-pill" id="scStartKa">19.0 kA</span></span>
+                  <div class="seg sc-mini-seg" id="grpScMode">
+                    <button class="opt on" data-val="tr" type="button">변압기</button>
+                    <button class="opt" data-val="direct" type="button">직접 입력</button>
+                  </div>
+                </div>
+                <div class="sel-row" id="scTrRow">
+                  <div class="fld"><label for="inpTrKva">변압기 [kVA]</label><div class="num-wrap"><input id="inpTrKva" type="number" inputmode="numeric" enterkeyhint="done" min="10" max="10000" value="500"><button class="num-clr has-val" type="button" data-clr-for="inpTrKva" aria-label="변압기 용량 지우기">×</button></div></div>
+                  <div class="fld"><label for="inpTrZ">%Z [%]</label><div class="num-wrap"><input id="inpTrZ" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="1.0" max="20" value="4.0"><button class="num-clr has-val" type="button" data-clr-for="inpTrZ" aria-label="%Z 지우기">×</button></div></div>
+                </div>
+                <div class="fld cond-blk" id="scIscWrap">
+                  <label for="inpIsc">예상 단락전류 [kA]</label><div class="num-wrap"><input id="inpIsc" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.5" max="200" value="10"><button class="num-clr has-val" type="button" data-clr-for="inpIsc" aria-label="예상 단락전류 지우기">×</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="sc-rail-step">
+              <div class="sc-rail-dot inactive" id="scDotMid">2</div>
+              <div>
+                <div id="scUpCollapsed">
+                  <button type="button" class="sc-up-add" id="btnScUpToggle">
+                    <span>+ 2·3차 앞쪽 간선 추가 (분전반용)</span>
+                    <span>선택</span>
+                  </button>
+                </div>
+                <div class="sc-up-wrap" id="scUpWrap">
+                  <div class="sc-up-warn">현재 경로 전선은 빼고, <strong>차단기 앞쪽 간선</strong>만 입력하세요.</div>
+                  <div class="sc-up-size-warn" id="scUpSizeWarn"></div>
+                  <div id="scUpList"></div>
+                  <div class="sc-up-actions">
+                    <button type="button" class="sc-up-mini-add" id="btnScUpAdd">+ 3차 추가</button>
+                    <button type="button" class="sc-up-mini-close" id="btnScUpCollapse">접기</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="sc-rail-step">
+              <div class="sc-rail-dot">✓</div>
+              <div>
+                <div class="sc-rail-head">
+                  <span class="sc-rail-lbl">내 차단기 기준</span>
+                  <span class="sc-ka-pill" id="scFinalKa">최종 19.0 kA</span>
+                </div>
+                <div class="sel-row">
+                  <div class="fld"><label for="inpScIcu">차단용량 [kA]</label><div class="num-wrap"><input id="inpScIcu" type="number" inputmode="decimal" enterkeyhint="done" min="1.5" max="200" value="25"><button class="num-clr has-val" type="button" data-clr-for="inpScIcu" aria-label="차단용량 지우기">×</button></div></div>
+                  <div class="fld"><label for="inpScTime">차단시간 [초]</label><div class="num-wrap"><input id="inpScTime" type="number" inputmode="decimal" enterkeyhint="done" step="0.01" min="0.01" max="5" value="0.1"><button class="num-clr has-val" type="button" data-clr-for="inpScTime" aria-label="차단시간 지우기">×</button></div></div>
+                </div>
+                <div class="seg sc-time-chips" id="grpScTime" style="width:100%;">
+                  <button class="opt" data-val="0.01" type="button" style="flex:1;padding:5px;">0.01초</button>
+                  <button class="opt" data-val="0.02" type="button" style="flex:1;padding:5px;">0.02초</button>
+                  <button class="opt on" data-val="0.1" type="button" style="flex:1;padding:5px;">0.1초</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -2658,7 +2758,7 @@ const LAYOUT_OPTS = {
 
 const DEFAULT_ST = {
   bldg: "biz", supply: "HV", phase: "three4w", sys: "TN", rcd: "0",
-  breaker: "mccb_ks", curve: "C", scMode: "tr", motorMode: "dol", dolDuty: "normal", ydSec: "main",
+  breaker: "mccb_ks", curve: "C", scMode: "tr", scUpOpen: false, scUpFeeders: [{ phase: "3p", sq: 50, runs: 1, len: 30 }], motorMode: "dol", dolDuty: "normal", ydSec: "main",
   zone: "air", route: "ladder_tray", conduit: "HI_VE", cable: "FCV_MULTI",
   bundle: "single", circuits: "1", parallel: "2", cg: "shared", layout: "ladder", tiers: "1",
   temp: "40", soil: "normal", len: "30", vdMode: "simple",
@@ -5613,6 +5713,69 @@ function mapCableToEngine(cab) {
   return (KEC_DATA && KEC_DATA.cables && KEC_DATA.cables[cab]) ? cab : "FCV_MULTI";
 }
 
+const _SC_UP_X_KM = 0.096; // 한국 60Hz 저압 케이블 공통 리액턴스 (0.08 × 60/50)
+const _SC_UP_SIZES = [2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300];
+function calcScUpstream(phase, scMode, trKva, trZ, directIsc, upOpen, feeders) {
+  const is1pMain = isSinglePhase(phase);
+  const is3p3w = phase === "three3w";
+  const trObj = scMode === "tr" ? calcTransformerSc(trKva, trZ, phase) : null;
+  const startKa = trObj ? trObj.iscKA : Math.max(0.5, Number(directIsc) || 10);
+  const validFeeders = (upOpen && Array.isArray(feeders) && feeders.length > 0) ? feeders.slice(0, 2) : [];
+  if (!validFeeders.length) {
+    return { active: false, startKa, finalKa: startKa, rawFinalKa: startKa, stepKas: [], used1p: false, segs: [], startMode: scMode };
+  }
+  const vp = is1pMain ? 220 : (380 / Math.sqrt(3));
+  const z0 = (vp / (startKa * 1000)) * 1000; // mOhm
+  const r0 = z0 / Math.sqrt(17); // X/R = 4
+  const x0 = r0 * 4;
+  let rAcc = r0, xAcc = x0;
+  let locked1p = is1pMain;
+  let used1p = false;
+  const stepKas = [];
+  const segs = [];
+  for (let i = 0; i < validFeeders.length; i++) {
+    const f = validFeeders[i] || {};
+    const segPhase = is3p3w ? "3p" : ((locked1p || f.phase === "1p") ? "1p" : "3p");
+    if (segPhase === "1p") { locked1p = true; used1p = true; }
+    const sq = KEC_DATA.wireR20[Number(f.sq)] ? Number(f.sq) : 50;
+    const runs = Math.min(4, Math.max(1, Math.round(Number(f.runs) || 1)));
+    const len = Math.min(500, Math.max(0, Number(f.len) || 0));
+    const mult = segPhase === "1p" ? 2 : 1;
+    const rKm = KEC_DATA.wireR20[sq] || 0.387;
+    const rPrev = rAcc, xPrev = xAcc;
+    const dR = (rKm / runs) * len * mult;
+    const dX = (_SC_UP_X_KM / runs) * len * mult;
+    rAcc += dR;
+    xAcc += dX;
+    const zAcc = Math.hypot(rAcc, xAcc);
+    const ka = zAcc > 0 ? (vp / zAcc) : startKa;
+    const kaRound = Number(ka.toFixed(2));
+    stepKas.push(kaRound);
+    segs.push({
+      idx: i + 2, phase: segPhase, sq, runs, len, mult, rKm,
+      rPrev, xPrev, dR, dX, rAcc, xAcc, zAcc, ka: kaRound
+    });
+  }
+  const rawFinalKa = stepKas.length ? stepKas[stepKas.length - 1] : startKa;
+  const finalKa = Number(Math.max(0.5, rawFinalKa).toFixed(2));
+  return {
+    active: true, is1pMain, is3p3w, vp, trObj,
+    startKa, startA: Math.round(startKa * 1000),
+    z0, r0, x0,
+    finalKa, rawFinalKa, stepKas, used1p, segs, startMode: scMode
+  };
+}
+function getCurrentScUpstream() {
+  const scOn = Boolean(document.getElementById("chkSc") && document.getElementById("chkSc").checked);
+  const trKva = Number(document.getElementById("inpTrKva")?.value) || 500;
+  const trZ = Number(document.getElementById("inpTrZ")?.value) || 4.0;
+  const directIsc = Number(document.getElementById("inpIsc")?.value) || 10;
+  return calcScUpstream(st.phase, st.scMode, trKva, trZ, directIsc, scOn && Boolean(st.scUpOpen), st.scUpFeeders);
+}
+function fmtScKaLabel(v) {
+  return (v < 1 ? v.toFixed(2) : v.toFixed(1)) + " kA";
+}
+
 function buildCfgFromUI() {
   const isUg = st.zone === "ug";
   const motorOn = st.load === "motor";
@@ -5689,8 +5852,8 @@ function buildCfgFromUI() {
     peUnprot: peOn,
     manualSize: st.manualSize ? Number(st.manualSize) : "",
     scEnable: scOn,
-    scMode: st.scMode === "direct" ? "direct" : "tr",
-    scIsc: Number(document.getElementById("inpIsc").value) || 10,
+    scMode: (scOn && getCurrentScUpstream().active) ? "direct" : (st.scMode === "direct" ? "direct" : "tr"),
+    scIsc: (scOn && getCurrentScUpstream().active) ? getCurrentScUpstream().finalKa : (Number(document.getElementById("inpIsc").value) || 10),
     scIcu: Number(document.getElementById("inpScIcu").value) || 25,
     scTime: Number(document.getElementById("inpScTime").value) || 0.1,
     trKva: Number(document.getElementById("inpTrKva").value) || 500,
@@ -7309,9 +7472,12 @@ function getActiveAlerts() {
     const scTimeVal = Number(document.getElementById("inpScTime").value) || 0.1;
     const trKva = Number(document.getElementById("inpTrKva").value) || 500;
     const trZ = Number(document.getElementById("inpTrZ").value) || 4.0;
-    const estIsc = st.scMode === "tr"
-      ? calcPhaseIsc(st.phase, trKva, trZ)
-      : (Number(document.getElementById("inpIsc").value) || 0);
+    const _scUpNow = getCurrentScUpstream();
+    const estIsc = _scUpNow.active
+      ? _scUpNow.finalKa
+      : (st.scMode === "tr"
+        ? calcPhaseIsc(st.phase, trKva, trZ)
+        : (Number(document.getElementById("inpIsc").value) || 0));
     if (estIsc > icuVal && icuVal > 0) {
       const nextIcu = stdIcus.find(x => x >= estIsc);
       if (!nextIcu) {
@@ -8014,6 +8180,7 @@ function syncUI() {
   document.getElementById("scWrap").classList.toggle("show", scOn);
   document.getElementById("scTrRow").style.display = st.scMode === "tr" ? "grid" : "none";
   document.getElementById("scIscWrap").classList.toggle("show", st.scMode === "direct");
+  if (typeof syncScUpstreamUI === "function") syncScUpstreamUI(scOn);
   document.getElementById("motorWrap").classList.toggle("show", motorOn);
   const mlNote = document.getElementById("motorLargeNote");
   if (mlNote) mlNote.style.display = isLargeMotorYdFallback() ? "block" : "none";
@@ -8679,7 +8846,10 @@ function buildCausalReportHtml(mode) {
     }
     return /[036]$/.test(t) ? "으로" : "로";
   };
-  const trScTag = (scOn && st.scMode === "tr") ? ` (변압기 ${document.getElementById("inpTrKva")?.value || 500}kVA · %Z ${document.getElementById("inpTrZ")?.value || 4}% 기준)` : "";
+  const _smsUp = getCurrentScUpstream();
+  const trScTag = (scOn && _smsUp.active)
+    ? ` (전단 간선 ${_smsUp.segs.length}단 감쇄 · 현재 차단기 설치 지점 최대 단락전류)`
+    : ((scOn && st.scMode === "tr") ? ` (변압기 ${document.getElementById("inpTrKva")?.value || 500}kVA · %Z ${document.getElementById("inpTrZ")?.value || 4}% 기준)` : "");
   const ydBranchOn = Boolean(motorOn && st.motorMode === "yd" && st.ydSec === "branch");
 
   const valid = Boolean(res && res.valid);
@@ -9485,12 +9655,38 @@ function buildCausalReportHtml(mode) {
           const scCap = isMcb ? "I<sub>cn</sub>" : "I<sub>cu</sub>";
           const tr = sc.tr;
           const scIscA = (tr && tr.iscA ? tr.iscA : Math.round(sc.isc * 1000)).toLocaleString();
-          const step1Html = tr
-            ? `<div class="rep-eq-why">회로가 합선(단락)되었을 때 변압기 2차 측에 순간적으로 흐르는 최대 고장전류(예상 단락전류)를 변압기 용량과 임피던스(%Z)로 산출합니다.</div>
-               <div class="rep-eq-line">• 변압기 정격전류(I<sub>T</sub>) = ${tr.isSingle ? frac(`${tr.kva.toLocaleString()} × 1,000`, "220 V") : frac(`${tr.kva.toLocaleString()} × 1,000`, "√3 × 380 V")} = <strong>${tr.itA.toLocaleString()} A</strong> (${tr.isSingle ? "단상 220V" : "3상 380V"})</div>
-               <div class="rep-eq-line">⇒ 예상 단락전류(I<sub>단락</sub>) = ${frac("100", "%Z")} × I<sub>T</sub> = ${frac("100", String(tr.zPct))} × ${tr.itA.toLocaleString()} A = <strong>${scIscA} A (${sc.isc} kA)</strong> · 단락용량 P<sub>s</sub> = ${sc.ps} MVA</div>`
-            : `<div class="rep-eq-why">설치점의 예상 단락전류 직접 입력값을 기준으로 차단기 차단 능력을 검토합니다.</div>
-               <div class="rep-eq-line">⇒ 예상 단락전류(I<sub>단락</sub>) = <strong>${sc.isc} kA (${scIscA} A)</strong> · 단락용량 P<sub>s</sub> = ${sc.ps} MVA</div>`;
+          const _repUp = getCurrentScUpstream();
+          const step1Html = _repUp.active
+            ? (() => {
+                const vpDisp = _repUp.is1pMain ? "220 V" : `${_repUp.vp.toFixed(1)} V (380 V ÷ √3)`;
+                const vpNum = _repUp.vp.toFixed(1);
+                const f2 = v => Number(v).toFixed(2);
+                const startIntro = _repUp.startMode === "tr" && _repUp.trObj
+                  ? `변압기(${_repUp.trObj.kva.toLocaleString()} kVA, %Z ${_repUp.trObj.zPct}%) 2차측 단락전류 ${_repUp.startKa} kA (${_repUp.startA.toLocaleString()} A)`
+                  : `출발 지점 직접 입력 단락전류 ${_repUp.startKa} kA (${_repUp.startA.toLocaleString()} A)`;
+                const segLines = _repUp.segs.map(sg => {
+                  const runExpr = sg.runs > 1 ? ` ÷ ${sg.runs}조` : "";
+                  const multExpr = sg.mult === 2 ? " × 2(단상 왕복)" : " × 1(3상 편도)";
+                  return `<div class="rep-eq-why" style="margin-top:6px;"><strong>[단계 ${sg.idx}] ${sg.idx}차 앞쪽 간선 (${sg.phase === "1p" ? "단상 2선 왕복" : "3상 편도"} · ${sg.sq} mm²${sg.runs > 1 ? ` × ${sg.runs}조` : ""} · ${sg.len} m) 임피던스 누적</strong> — 전선 1 km당 저항·리액턴스(Ω/km)에 거리(m)를 곱하면 m/km = 10<sup>-3</sup>이 약분되어 곧바로 mΩ 단위가 됩니다.</div>`
+                    + `<div class="rep-eq-line">• 간선 저항(ΔR<sub>${sg.idx}</sub>) = ${sg.rKm} Ω/km${runExpr} × ${sg.len} m${multExpr} = <strong>${f2(sg.dR)} mΩ</strong> · 누적 R<sub>${sg.idx}</sub> = ${f2(sg.rPrev)} + ${f2(sg.dR)} = <strong>${f2(sg.rAcc)} mΩ</strong></div>`
+                    + `<div class="rep-eq-line">• 간선 리액턴스(ΔX<sub>${sg.idx}</sub>) = 0.096 Ω/km${runExpr} × ${sg.len} m${multExpr} = <strong>${f2(sg.dX)} mΩ</strong> · 누적 X<sub>${sg.idx}</sub> = ${f2(sg.xPrev)} + ${f2(sg.dX)} = <strong>${f2(sg.xAcc)} mΩ</strong></div>`
+                    + `<div class="rep-eq-line">• 합성 임피던스(Z<sub>${sg.idx}</sub>) = √(${f2(sg.rAcc)}² + ${f2(sg.xAcc)}²) = <strong>${f2(sg.zAcc)} mΩ</strong> ⇒ 구간 단락전류(I<sub>${sg.idx}</sub>) = ${frac(`${vpNum} V`, `${f2(sg.zAcc)} mΩ`)} = <strong>${sg.ka} kA</strong> <span style="font-size:.76rem;color:#64748b;">(V ÷ mΩ = kA)</span></div>`;
+                }).join("");
+                const floorNote = _repUp.rawFinalKa < 0.5 ? ` <span style="font-size:.76rem;color:#64748b;">(산출값 ${_repUp.rawFinalKa} kA → 보수 하한 0.50 kA 적용)</span>` : "";
+                return `<div class="rep-eq-why"><strong>목적 — 현재 차단기 설치 지점의 최대 단락전류 산정</strong>: 차단기가 전원에서 떨어져 있을수록 앞쪽 간선의 저항(R)과 리액턴스(X)가 단락전류를 줄여 줍니다. 반대로 현재 설계 중인 부하측 전선까지 넣으면 차단용량이 과소 선정되므로, <strong>내 차단기 앞쪽 간선만</strong> 위에서 아래로(Top-Down) 벡터 누적해 설치 지점의 최대 고장전류를 증명합니다.</div>`
+                  + `<div class="rep-eq-why" style="margin-top:6px;"><strong>[단계 1] 1차 출발 임피던스(Z<sub>0</sub>) 산출 및 R<sub>0</sub>·X<sub>0</sub> 분해</strong> — ${startIntro}와 상전압 ${vpDisp}로부터 전류를 막는 출발 임피던스를 구한 뒤, X/R = 4 기준으로 가로(저항)와 세로(리액턴스)로 나눕니다.</div>`
+                  + `<div class="rep-eq-line">• 출발 임피던스(Z<sub>0</sub>) = ${frac(`${vpNum} V`, `${_repUp.startKa} kA`)} = <strong>${f2(_repUp.z0)} mΩ</strong> <span style="font-size:.76rem;color:#64748b;">(V ÷ kA = mΩ)</span></div>`
+                  + `<div class="rep-eq-line">• 성분 분해(X/R = 4): R<sub>0</sub> = ${frac(`${f2(_repUp.z0)} mΩ`, "√(1² + 4²)")} = <strong>${f2(_repUp.r0)} mΩ</strong> · X<sub>0</sub> = 4 × ${f2(_repUp.r0)} mΩ = <strong>${f2(_repUp.x0)} mΩ</strong></div>`
+                  + segLines
+                  + `<div class="rep-eq-line" style="margin-top:6px;">⇒ <strong>현재 차단기 설치 지점 예상 단락전류(I<sub>단락</sub>) = ${sc.isc} kA (${scIscA} A)</strong>${floorNote} · 단락용량 P<sub>s</sub> = ${sc.ps} MVA</div>`
+                  + `<div class="rep-eq-why" style="margin-top:4px;font-size:.76rem;color:#64748b;">※ 적용 기준 및 한계: 구리 도체 20℃ 최소 저항(KS C IEC 60228, 최대 단락전류 보수 기준) · 저압 케이블 공통 리액턴스 X = 0.096 Ω/km(한국 60Hz 환산)${_repUp.used1p ? " · 단상 왕복(×2) 반영" : ""}${_repUp.is3p3w ? " · 3상3선(중성선 없음)은 3상 간선 고정" : ""} · ${_repUp.startMode === "direct" ? "출발점 X/R=4 가정(대용량 변압기 직근은 약 3~5% 여유 권장)" : "변압기 X/R=4 기준"} · 무한대 모선 가정 · 전동기 기여전류 미포함 · 말단 최소 단락전류 트립 검토 별도</div>`;
+              })()
+            : (tr
+              ? `<div class="rep-eq-why">회로가 합선(단락)되었을 때 변압기 2차 측에 순간적으로 흐르는 최대 고장전류(예상 단락전류)를 변압기 용량과 임피던스(%Z)로 산출합니다.</div>
+                 <div class="rep-eq-line">• 변압기 정격전류(I<sub>T</sub>) = ${tr.isSingle ? frac(`${tr.kva.toLocaleString()} × 1,000`, "220 V") : frac(`${tr.kva.toLocaleString()} × 1,000`, "√3 × 380 V")} = <strong>${tr.itA.toLocaleString()} A</strong> (${tr.isSingle ? "단상 220V" : "3상 380V"})</div>
+                 <div class="rep-eq-line">⇒ 예상 단락전류(I<sub>단락</sub>) = ${frac("100", "%Z")} × I<sub>T</sub> = ${frac("100", String(tr.zPct))} × ${tr.itA.toLocaleString()} A = <strong>${scIscA} A (${sc.isc} kA)</strong> · 단락용량 P<sub>s</sub> = ${sc.ps} MVA</div>`
+              : `<div class="rep-eq-why">설치점의 예상 단락전류 직접 입력값을 기준으로 차단기 차단 능력을 검토합니다.</div>
+                 <div class="rep-eq-line">⇒ 예상 단락전류(I<sub>단락</sub>) = <strong>${sc.isc} kA (${scIscA} A)</strong> · 단락용량 P<sub>s</sub> = ${sc.ps} MVA</div>`);
           const step2Html = `<div class="rep-eq-why">차단기가 단락 사고 시 파손 없이 고장전류를 안전하게 끊으려면, 차단기 정격 차단용량(${scCap})이 예상 단락전류(I<sub>단락</sub>) 이상이어야 합니다.</div>
                <div class="rep-eq-line">⇒ 예상 단락전류(<strong>${sc.isc} kA</strong>) ${sc.icuPass ? "≤" : "&gt;"} 차단기 정격 ${scCap}(<strong>${sc.icu} kA</strong>) → <strong style="color:${sc.icuPass ? "#0f5132" : "#991b1c"};">${sc.icuPass ? "적합" : "부적합 (차단용량 상향 또는 백업 보호 필요)"}</strong></div>`;
           const trActiveIdx = tr ? KEC_DATA.trZTable.findIndex(r => tr.kva <= r.maxKva) : -1;
@@ -11305,6 +11501,8 @@ bindSeg("grpBldg", v => {
   st.parallel = "2"; st.tiers = "1"; st.layout = "ladder";
   st.motorMode = "dol"; st.dolDuty = "normal"; st.ydSec = "main";
   st.scMode = "tr";
+  st.scUpOpen = false;
+  st.scUpFeeders = [{ phase: "3p", sq: 50, runs: 1, len: 30 }];
   document.getElementById("chkSc").checked = false;
   document.getElementById("chkPeUnprot").checked = false;
   document.getElementById("chkParallel").checked = false;
@@ -11388,6 +11586,132 @@ bindSeg("grpScMode", v => {
     ? "변압기 자동계산: 변압기 바로 뒤 메인 배전반 기준으로 변압기 용량과 %Z에서 최대 예상 단락전류를 자동 계산합니다."
     : "단락전류 직접입력: 변압기에서 떨어진 분전반·말단 단락전류를 3단계 거리 감쇄로 직접 구해 입력합니다.", v === "tr" ? "sc_tr" : "sc_decay");
 });
+function syncScUpstreamUI(scOn) {
+  const up = getCurrentScUpstream();
+  const startEl = document.getElementById("scStartKa");
+  const finalEl = document.getElementById("scFinalKa");
+  const dotMid = document.getElementById("scDotMid");
+  const colBox = document.getElementById("scUpCollapsed");
+  const wrapBox = document.getElementById("scUpWrap");
+  const gLnk = document.getElementById("scGuideLnk");
+  if (startEl) startEl.textContent = fmtScKaLabel(up.startKa);
+  if (finalEl) finalEl.textContent = "최종 " + fmtScKaLabel(up.finalKa);
+  const isOpen = Boolean(scOn && st.scUpOpen);
+  if (dotMid) dotMid.classList.toggle("inactive", !isOpen);
+  if (colBox) colBox.style.display = isOpen ? "none" : "block";
+  if (wrapBox) wrapBox.classList.toggle("open", isOpen);
+  if (gLnk) {
+    if (st.scMode === "direct" || isOpen) {
+      gLnk.href = _SPRING_BLOG_SC2;
+      gLnk.textContent = "3단계 계산 설명서 ↗";
+    } else {
+      gLnk.href = _SPRING_BLOG_SC + "sc-tr";
+      gLnk.textContent = "계산 설명서 ↗";
+    }
+  }
+  if (!isOpen) return;
+  const list = document.getElementById("scUpList");
+  const addBtn = document.getElementById("btnScUpAdd");
+  const sizeWarn = document.getElementById("scUpSizeWarn");
+  if (!list) return;
+  if (!Array.isArray(st.scUpFeeders) || !st.scUpFeeders.length) {
+    st.scUpFeeders = [{ phase: isSinglePhase(st.phase) ? "1p" : "3p", sq: 50, runs: 1, len: 30 }];
+  }
+  const is1pMain = isSinglePhase(st.phase);
+  const is3p3w = st.phase === "three3w";
+  let locked1p = is1pMain;
+  list.innerHTML = "";
+  st.scUpFeeders.slice(0, 2).forEach((f, idx) => {
+    if (is3p3w) f.phase = "3p";
+    else {
+      if (locked1p) f.phase = "1p";
+      if (f.phase === "1p") locked1p = true;
+    }
+    const kaVal = up.stepKas[idx];
+    const kaTxt = kaVal != null ? ("→ " + fmtScKaLabel(kaVal)) : "";
+    const p3Dis = !is3p3w && ((idx > 0 && st.scUpFeeders[idx - 1].phase === "1p") || is1pMain);
+    const p1Dis = is3p3w;
+    const sqOpts = _SC_UP_SIZES.map(sz => `<option value="${sz}"${Number(f.sq) === sz ? " selected" : ""}>${sz}mm²</option>`).join("");
+    const runOpts = [1, 2, 3, 4].map(n => `<option value="${n}"${Number(f.runs) === n ? " selected" : ""}>×${n}조</option>`).join("");
+    const row = document.createElement("div");
+    row.className = "sc-up-row";
+    row.innerHTML = `<div class="sc-up-row-top"><span class="sc-up-row-title">${idx + 2}차 <span class="sc-ka-pill">${kaTxt}</span></span><button type="button" class="sc-up-del" data-scup-del="${idx}" aria-label="${idx + 2}차 간선 삭제">×</button></div>`
+      + `<div class="sc-up-inputs">`
+      + `<select data-scup-idx="${idx}" data-scup-k="phase" aria-label="상수"><option value="3p"${f.phase === "3p" ? " selected" : ""}${p3Dis ? " disabled" : ""}>3상</option><option value="1p"${f.phase === "1p" ? " selected" : ""}${p1Dis ? " disabled" : ""}>단상</option></select>`
+      + `<select data-scup-idx="${idx}" data-scup-k="sq" aria-label="전선 굵기">${sqOpts}</select>`
+      + `<select data-scup-idx="${idx}" data-scup-k="runs" aria-label="병렬 조수">${runOpts}</select>`
+      + `<div class="sc-up-len-wrap"><input type="number" inputmode="numeric" data-scup-idx="${idx}" data-scup-k="len" value="${f.len}" min="0" max="500" step="5" aria-label="거리 미터"><span class="sc-up-len-unit">m</span></div>`
+      + `</div>`;
+    list.appendChild(row);
+  });
+  if (addBtn) {
+    addBtn.disabled = st.scUpFeeders.length >= 2;
+    addBtn.textContent = st.scUpFeeders.length >= 2 ? "최대 3차까지 입력됨" : "+ 3차 추가";
+  }
+  // Guardrail 2: cross-section inversion check (2nd vs 3rd + upstream vs current route wire) & 3p3w lock note
+  if (sizeWarn) {
+    const warns = [];
+    const segs = st.scUpFeeders.slice(0, 2);
+    if (segs.length === 2 && (segs[0].sq * segs[0].runs) < (segs[1].sq * segs[1].runs)) {
+      warns.push(`참고: 2차 간선(${segs[0].sq}mm²×${segs[0].runs}조)이 3차 간선(${segs[1].sq}mm²×${segs[1].runs}조)보다 가늘게 입력되어 있습니다.`);
+    }
+    const lastSeg = segs.length ? segs[segs.length - 1] : null;
+    const curRecSize = (typeof LAST_RES !== "undefined" && LAST_RES) ? Number(LAST_RES.recSize || (LAST_RES.selected && LAST_RES.selected.size) || 0) : 0;
+    const curRuns = document.getElementById("chkParallel")?.checked ? Math.max(2, Number(st.parallel) || 2) : 1;
+    if (lastSeg && curRecSize > 0 && (lastSeg.sq * lastSeg.runs) < (curRecSize * curRuns)) {
+      warns.push(`참고: 앞쪽 간선(${lastSeg.sq}mm²×${lastSeg.runs}조)이 현재 설계 중인 부하측 전선(${curRecSize}mm²×${curRuns}조)보다 가늘게 입력되어 있습니다.`);
+    }
+    if (is3p3w) {
+      warns.push("안내: 3상3선은 중성선이 없어 앞쪽 간선이 3상으로 고정됩니다.");
+    }
+    const invMsg = warns.join(" ");
+    sizeWarn.textContent = invMsg;
+    sizeWarn.classList.toggle("show", Boolean(invMsg));
+  }
+}
+document.getElementById("btnScUpToggle")?.addEventListener("click", () => {
+  st.scUpOpen = true;
+  if (!Array.isArray(st.scUpFeeders) || !st.scUpFeeders.length) {
+    st.scUpFeeders = [{ phase: isSinglePhase(st.phase) ? "1p" : "3p", sq: 50, runs: 1, len: 30 }];
+  }
+  syncUI();
+});
+document.getElementById("btnScUpCollapse")?.addEventListener("click", () => {
+  st.scUpOpen = false;
+  syncUI();
+});
+document.getElementById("btnScUpAdd")?.addEventListener("click", () => {
+  if (!Array.isArray(st.scUpFeeders)) st.scUpFeeders = [];
+  if (st.scUpFeeders.length >= 2) return;
+  const _is3p3wAdd = st.phase === "three3w";
+  st.scUpFeeders.push({ phase: _is3p3wAdd ? "3p" : "1p", sq: _is3p3wAdd ? 16 : 2.5, runs: 1, len: 20 });
+  syncUI();
+});
+document.getElementById("scUpList")?.addEventListener("change", e => {
+  const el = e.target;
+  if (!el || el.dataset.scupIdx == null) return;
+  const idx = Number(el.dataset.scupIdx);
+  const k = el.dataset.scupK;
+  if (!st.scUpFeeders[idx]) return;
+  if (k === "phase") {
+    st.scUpFeeders[idx].phase = st.phase === "three3w" ? "3p" : (el.value === "1p" ? "1p" : "3p");
+  } else {
+    let v = Number(el.value);
+    if (k === "len") v = Math.min(500, Math.max(0, isNaN(v) ? 0 : v));
+    if (k === "runs") v = Math.min(4, Math.max(1, Math.round(isNaN(v) ? 1 : v)));
+    st.scUpFeeders[idx][k] = v;
+  }
+  syncUI();
+});
+document.getElementById("scUpList")?.addEventListener("click", e => {
+  const btn = e.target.closest ? e.target.closest("[data-scup-del]") : null;
+  if (!btn) return;
+  const idx = Number(btn.dataset.scupDel);
+  st.scUpFeeders.splice(idx, 1);
+  if (!st.scUpFeeders.length) st.scUpOpen = false;
+  syncUI();
+});
+
 bindSeg("grpScTime", v => {
   document.getElementById("inpScTime").value = v;
   setGuide("guide1", `단락 차단시간 (${v}초): 합선 시 차단기가 회로를 완전히 끊는 데 걸리는 시간입니다. 일반 배선용차단기는 0.1초가 기본이며, 한류형 고속 차단기 성적서가 있을 때만 0.01~0.02초를 선택합니다.`, "sc_solution");
