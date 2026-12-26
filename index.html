@@ -1331,6 +1331,34 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .sheet-head h2{ margin:0; font-size:1.02rem; font-weight:700; }
   .sheet-close{ width:30px; height:30px; border-radius:50%; border:0; background:var(--bg); color:var(--secondary); font-size:1rem; cursor:pointer; }
   .sheet-submit{ width:100%; margin-top:12px; border:0; border-radius:12px; background:var(--accent); color:#fff; font:inherit; font-size:.88rem; font-weight:700; padding:12px; cursor:pointer; }
+  /* Load 4-way & Extensible Motor Standard Table Sheet */
+  .mstd-btn{flex:0 0 auto;height:40px;padding:0 11px;border-radius:10px;border:1.5px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s;}
+  .mstd-btn:hover{background:#dbeafe;}
+  .mstd-btn:active{transform:scale(.97);}
+  body.th-dark .mstd-btn, body.dark .mstd-btn{background:rgba(59,130,246,.18);border-color:#60a5fa;color:#93c5fd;}
+  .mstd-large-note{margin-top:8px;padding:7px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:.77rem;font-weight:600;line-height:1.45;}
+  body.th-dark .mstd-large-note, body.dark .mstd-large-note{background:rgba(245,158,11,.14);border-color:rgba(251,191,36,.35);color:#fcd34d;}
+  #motorStdSheetBg{overflow-y:auto;align-items:center;}
+  #motorStdSheetBg .sheet{max-width:560px;max-height:calc(100dvh - 32px);overflow-y:auto;margin:auto;}
+  .mstd-sub{font-size:.8rem;color:var(--secondary);margin:-4px 0 10px;line-height:1.45;}
+  .mstd-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border,#d5e0ef);border-radius:12px;}
+  .mstd-tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+  .mstd-tbl th{background:var(--sub,#f8fafc);color:var(--secondary);font-weight:800;text-align:left;padding:8px 10px;border-bottom:1px solid var(--border,#d5e0ef);white-space:nowrap;}
+  .mstd-tbl td{padding:9px 10px;border-bottom:1px solid var(--border,#d5e0ef);vertical-align:top;line-height:1.4;}
+  .mstd-tbl tr:last-child td{border-bottom:none;}
+  .mstd-tier{font-weight:800;color:var(--ink);white-space:nowrap;}
+  .mstd-chips{display:flex;flex-wrap:wrap;gap:5px;}
+  .mstd-chip{min-width:44px;padding:5px 8px;border-radius:8px;border:1px solid var(--border,#d5e0ef);background:var(--surface);color:var(--ink);font-size:.81rem;font-weight:700;cursor:pointer;text-align:center;transition:background .12s,border-color .12s,color .12s;}
+  .mstd-chip:hover{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;}
+  .mstd-chip.on{background:#1e3a8a;border-color:#1e3a8a;color:#fff;}
+  body.th-dark .mstd-chip.on, body.dark .mstd-chip.on{background:#2563eb;border-color:#60a5fa;color:#fff;}
+  .mstd-rec{font-size:.77rem;color:var(--secondary);font-weight:600;min-width:96px;}
+  .mstd-note{margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--sub,#f8fafc);border:1px solid var(--border,#d5e0ef);font-size:.76rem;color:var(--secondary);line-height:1.5;}
+  @media (max-width:411px){
+    .cap-ctrl{flex-wrap:wrap;}
+    .cap-ctrl #btnMotorStd{order:3;flex:1 0 100%;height:34px;font-size:.78rem;}
+    .cap-ctrl #capNumWrap{min-width:84px;}
+  }
 
 /* === v2.75 Dual Gate & Physical-Distance Observation Window === */
 .gate-row{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
@@ -2300,24 +2328,21 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
         <div class="q-row" style="gap:8px;">
           <span class="q-k">종류</span>
           <div class="seg route-ctrl" id="grpLoad" style="display:flex;">
-            <button class="opt on" data-val="power" type="button" style="flex:1;">전력</button>
-            <button class="opt" data-val="light" type="button" style="flex:1;">조명</button>
-            <button class="opt" data-val="ctrl" type="button" style="flex:1;">제어</button>
+            <button class="opt on" data-val="power" type="button" style="flex:1;padding:6px 4px;">전력</button>
+            <button class="opt" data-val="motor" type="button" style="flex:1;padding:6px 4px;">전동기</button>
+            <button class="opt" data-val="light" type="button" style="flex:1;padding:6px 4px;">조명</button>
+            <button class="opt" data-val="ctrl" type="button" style="flex:1;padding:6px 4px;">제어</button>
           </div>
-        </div>
-
-        <div class="q-row cond show" id="motorRow">
-          <span class="q-k">전동기</span>
-          <label class="sw-row"><input type="checkbox" id="chkMotor"></label>
+          <input type="checkbox" id="chkMotor" style="display:none;" aria-hidden="true" tabindex="-1">
         </div>
 
         <div class="q-row" style="gap:8px;">
           <span class="q-k" id="capLbl">용량</span>
-          <div class="route-ctrl" style="display:flex;align-items:center;gap:6px;">
+          <div class="route-ctrl cap-ctrl" style="display:flex;align-items:center;gap:6px;">
+            <button id="btnMotorStd" class="mstd-btn" type="button" style="display:none;" aria-label="전동기 표준 용량표 열기">표준표</button>
             <div class="num-wrap" id="capNumWrap" style="flex:1 1 0;min-width:0;">
               <input id="inpCap" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
             </div>
-            <select id="selMotorCap" class="sel-inline" aria-label="전동기 표준 용량" style="display:none;flex:1 1 0;min-width:0;text-align:right;font-size:.9rem;font-weight:700;padding:0 26px 0 10px;"></select>
             <select id="selCapMode" class="sel-inline" aria-label="부하 단위" style="flex:0 0 82px;width:82px;text-align:center;font-size:.84rem;padding:0 22px 0 8px;">
               <option value="kw" selected>kW</option>
               <option value="hp">HP</option>
@@ -2347,6 +2372,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
               <button class="opt" data-val="branch" type="button" style="padding:5px 10px;">6선 구간 (58%)</button>
             </div>
           </div>
+          <div id="motorLargeNote" class="mstd-large-note" style="display:none;">※ 현재 Y-Δ 기준 산정 (리액터·기동보상기·소프트스타터 추후 지원 · 저압 380/440V 기준)</div>
         </div>
 
         <!-- Unified 1-line rows for 역률 · 효율 · 고조파 -->
@@ -2356,8 +2382,8 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
             <span class="q-k">역률</span>
             <select id="selPf" class="sel-inline route-ctrl" aria-label="역률">
               <option value="0.80">0.80</option>
-              <option value="0.85" selected>0.85 (동력)</option>
-              <option value="0.90">0.90 (일반)</option>
+              <option value="0.85">0.85 (동력)</option>
+              <option value="0.90" selected>0.90 (일반)</option>
               <option value="0.95">0.95 (조명)</option>
               <option value="1.00">1.00 (히터·전열)</option>
             </select>
@@ -2367,9 +2393,9 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
             <select id="selEff" class="sel-inline route-ctrl" aria-label="효율">
               <option value="0.80">0.80</option>
               <option value="0.85">0.85</option>
-              <option value="0.90" selected>0.90 (전동기)</option>
-              <option value="0.95">0.95</option>
-              <option value="1.00">1.00 (일반·전열)</option>
+              <option value="0.90">0.90 (전동기)</option>
+              <option value="0.95">0.95 (UPS·정류기)</option>
+              <option value="1.00" selected>1.00 (일반·전열)</option>
             </select>
           </div>
           <div class="q-row cond show" id="harmWrap" style="gap:8px;">
@@ -2498,6 +2524,30 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
         <button class="sheet-close" id="btnCloseSpec" type="button" aria-label="닫기">×</button>
       </div>
       <div class="spec-grid" id="specGrid"></div>
+    </div>
+  </div>
+
+  <!-- Extensible Motor Standard Capacity Table Sheet -->
+  <div class="sheet-bg" id="motorStdSheetBg" role="dialog" aria-modal="true" aria-label="전동기 표준 용량 선택">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="motorStdTitle">전동기 표준 용량 선택</h2>
+        <button class="sheet-close" id="btnCloseMotorStd" type="button" aria-label="닫기">×</button>
+      </div>
+      <div class="mstd-sub" id="motorStdSub">저압(380/440V) 전동기 기준 · 용량을 누르면 권장 기동이 자동 반영됩니다.</div>
+      <div class="mstd-tbl-wrap">
+        <table class="mstd-tbl">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th id="motorStdUnitHdr">표준 용량 (kW)</th>
+              <th>실무 권장 기동 (결선)</th>
+            </tr>
+          </thead>
+          <tbody id="motorStdTbody"></tbody>
+        </table>
+      </div>
+      <div class="mstd-note" id="motorStdNote">※ 저압(380/440V) 전동기 기준입니다(160kW 이상 현장은 고압 3.3·6.6kV 전동기 여부도 확인하세요). 리액터·기동보상기·소프트스타터 기동 수식은 추후 확장 예정이며, 현재는 Y-Δ 또는 인버터 기준으로 산정됩니다.</div>
     </div>
   </div>
 
@@ -5565,7 +5615,7 @@ function mapCableToEngine(cab) {
 
 function buildCfgFromUI() {
   const isUg = st.zone === "ug";
-  const motorOn = document.getElementById("chkMotor").checked;
+  const motorOn = st.load === "motor";
   const scOn = document.getElementById("chkSc").checked;
   const peOn = document.getElementById("chkPeUnprot").checked;
   const parOn = document.getElementById("chkParallel").checked;
@@ -5624,7 +5674,7 @@ function buildCfgFromUI() {
     upVdrop: Math.max(0, Number(document.getElementById("inpUpVd").value) || 0),
     vdropMode: st.vdMode === "impedance" ? "impedance" : "simple",
     pf: Number(document.getElementById("selPf").value) || 0.85,
-    eff: (st.load === "power" && (st.capMode === "kw" || st.capMode === "hp")) ? (Number(document.getElementById("selEff").value) || 0.90) : 1.00,
+    eff: ((st.load === "power" || st.load === "motor") && (st.capMode === "kw" || st.capMode === "hp")) ? (Number(document.getElementById("selEff").value) || (st.load === "motor" ? 0.90 : 1.00)) : 1.00,
     breakerType: st.breaker,
     manualIn: st.manualIn ? Number(st.manualIn) : "",
     mcbCurve: st.curve || "C",
@@ -5807,10 +5857,11 @@ function buildObservationHtmlV275(res, alerts) {
   if (res.sc && res.sc.enable) {
     protParts.push(`<strong class="${res.sc.icuPass ? "" : "val-sc-fail"}" style="font-weight:800;">단락 ${res.sc.icu}kA${res.sc.icuPass ? "" : " (초과)"}</strong>`);
   }
-  const motorOn = document.getElementById("chkMotor").checked;
+  const motorOn = st.load === "motor";
   if (motorOn) {
     const mName = st.motorMode === "yd" ? (st.ydSec === "branch" ? "전동기 Y-Δ · 6선 구간(58%)" : "전동기 Y-Δ · 주회로(100%)") : (st.motorMode === "vfd" ? "전동기 인버터" : (st.dolDuty === "heavy" ? "전동기 직입(중부하)" : "전동기 직입"));
     protParts.push(mName);
+    if (isLargeMotorYdFallback()) protParts.push("※ 현재 Y-Δ 기준 산정 (리액터·기동보상기·소프트스타터 추후 지원 · 저압 380/440V 기준)");
   }
   const protTxt = protParts.length ? protParts.join(" · ") : "&nbsp;";
 
@@ -5840,7 +5891,7 @@ function buildObservationHtmlV275(res, alerts) {
       : st.capMode === "kva"
         ? Number(st.cap || 0) * pfVal
         : (Number(res.IB || 0) * (is3p ? Math.sqrt(3) : 1) * nomV * pfVal) / 1000;
-  const loadMeta = st.load === "power"
+  const loadMeta = (st.load === "power" || st.load === "motor")
     ? `역률 ${pfVal.toFixed(2)} · 효율 ${effVal.toFixed(2)}`
     : `역률 ${pfVal.toFixed(2)}`;
   const loadTxt = `<strong style="font-weight:800;">${activeKw.toFixed(1)} kW</strong>`;
@@ -5999,9 +6050,10 @@ const GUIDE = {
   len: "<b>전선 길이:</b> 분전반에서 부하까지 편도 길이입니다.",
   vd: { simple: "간략식: 일반 분기회로와 중소형 간선에서 널리 쓰는 표준 전압 강하 계산 방식입니다.", impedance: "일반식: 70㎟ 이상 굵은 간선이나 장거리·대용량 회로에서 교류 저항과 리액턴스를 함께 반영하는 정밀 계산 방식입니다." },
   load: {
-    power: "전력: 모터·콘센트·전열기·공조기 등 일반 동력·전열 부하에 선택합니다. 전선의 허용 전압 강하에 일반(기타) 한도가 적용됩니다.",
-    light: "조명: LED·형광등 등 전등 회로에 선택하며, 더 엄격한 조명 전압 강하 한도와 역률 0.95가 자동 적용됩니다. (전선 공급 10VA ─(역률)→ 조명 입력 8W(명판값) ─(효율)→ 빛 6W + 열 2W : 명판이 이미 8W 입력값이라 역률만 반영합니다.)",
-    ctrl: "제어: 계측·신호·조작 회로에 선택합니다. 역률 0.90 · 효율 1.00이 자동 설정됩니다."
+    power: "전력: 콘센트·전열기·분전반 간선·MCC 메인 간선·UPS 등 일반 전력 부하에 선택합니다. 역률 0.90 · 효율 1.00이 기본 적용되며, UPS나 모터 합산 간선은 효율을 직접 조정할 수 있습니다.",
+    motor: "전동기: 펌프·팬·콤프레서 등 단독 모터 분기회로에 선택합니다. 역률 0.85 · 효율 0.90과 기동방식(직입·Y-Δ·인버터) 검토가 자동 활성화되며, 표준표 버튼으로 저압 표준 용량을 바로 고를 수 있습니다.",
+    light: "조명: LED·형광등 등 전등 회로에 선택하며, 더 엄격한 조명 전압 강하 한도(저압 3%·고압 6%)와 역률 0.95 · 효율 1.00(고정)이 자동 적용됩니다.",
+    ctrl: "제어: 계측·신호·조작 회로에 선택합니다. 역률 0.90 · 효율 1.00(고정), 최소 단면적 1.5㎟, 제어회로 금속덕트 전용 50% 이하(일반 전선관 점유율과 별개) 기준이 적용됩니다."
   },
   capMode: {
     kw: "kW (유효전력): 설비의 소비전력(kW)을 입력할 때 선택합니다. 부하 전류 산정에 전압·역률·효율을 모두 반영합니다. (1,000W = 1kW, 예: 3,000W는 3으로 입력)",
@@ -7027,12 +7079,12 @@ function getActiveAlerts() {
   }
 
   const elbOn = (st.sys === "TT") || (st.sys === "TN" && st.rcd !== "0");
-  const motorOn = document.getElementById("chkMotor").checked;
+  const motorOn = st.load === "motor";
   const scOn = document.getElementById("chkSc").checked;
   const peOn = document.getElementById("chkPeUnprot").checked;
   const capVal = Number(st.cap) || 0;
   const pfVal = Number(document.getElementById("selPf").value) || 0.85;
-  const effVal = (st.load === "power" && (st.capMode === "kw" || st.capMode === "hp")) ? (Number(document.getElementById("selEff").value) || 0.90) : 1.00;
+  const effVal = ((st.load === "power" || st.load === "motor") && (st.capMode === "kw" || st.capMode === "hp")) ? (Number(document.getElementById("selEff").value) || (st.load === "motor" ? 0.90 : 1.00)) : 1.00;
   const is3p = (st.phase === "three4w" || st.phase === "three3w");
   const nomV = is3p ? 380 : 220;
   const kwFromInput = st.capMode === "hp" ? capVal * 0.746 : capVal;
@@ -7411,7 +7463,7 @@ function getActiveAlerts() {
       fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
     }));
   }
-  if ((st.load === "power" || st.load === "light") && ctrlCabSet.has(st.cable)) {
+  if ((st.load === "power" || st.load === "motor" || st.load === "light") && ctrlCabSet.has(st.cable)) {
     alerts.push(ruleAlert("P-15", null, {
       fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
     }));
@@ -7526,7 +7578,7 @@ function getActiveAlerts() {
       fixes: filterSafeFixes([{ label: "효율 1.00 변경", fix: () => { clearManualLocks(); document.getElementById("selEff").value = "1.00"; syncUI(); }, dry: { eff: 1.0 } }])
     }));
   }
-  if (isMotorCtx && st.load === "power" && (st.capMode === "kw" || st.capMode === "hp") && effVal >= 1) {
+  if (isMotorCtx && (st.load === "motor" || st.load === "power") && (st.capMode === "kw" || st.capMode === "hp") && effVal >= 1) {
     alerts.push(ruleAlert("I-04", null, {
       fixes: filterSafeFixes([{ label: "효율 0.90 변경", fix: () => { clearManualLocks(); document.getElementById("selEff").value = "0.90"; syncUI(); }, dry: { eff: 0.9 } }])
     }));
@@ -7534,8 +7586,8 @@ function getActiveAlerts() {
   if (st.capMode === "hp" && !motorOn) {
     alerts.push(ruleAlert("I-05", null, {
       fixes: filterSafeFixes([{
-        label: "전동기 켜기",
-        fix: () => { clearManualLocks(); document.getElementById("chkMotor").checked = true; syncUI(); },
+        label: "전동기로 변경",
+        fix: () => { clearManualLocks(); st.load = "motor"; syncUI(); },
         dry: {
           motorEnable: true,
           startSec: st.motorMode === "dol" ? (st.dolDuty === "heavy" ? 10 : 3) : (st.motorMode === "yd" ? 3 : 0),
@@ -7556,7 +7608,7 @@ function getActiveAlerts() {
         fix: () => { clearManualLocks(); st.load = "power"; syncUI(); },
         dry: {
           load: mapLoadToEngine("power"),
-          eff: (st.capMode === "kw" || st.capMode === "hp") ? (Number(document.getElementById("selEff").value) || 0.90) : 1.00,
+          eff: (st.capMode === "kw" || st.capMode === "hp") ? (Number(document.getElementById("selEff").value) || 1.00) : 1.00,
           harmonics: (st.phase === "three4w" && !(pfVal === 1) && !(motorOn && (st.motorMode === "dol" || st.motorMode === "yd")))
             ? (Number(document.getElementById("selHarm").value) || 0) : 0
         }
@@ -7950,16 +8002,16 @@ function syncUI() {
     if (brkLabels[x.dataset.val]) x.textContent = brkLabels[x.dataset.val];
   });
   const scOn = document.getElementById("chkSc").checked;
-  const allowMotor = st.load === "power";
-  if (!allowMotor) document.getElementById("chkMotor").checked = false;
-  const motorOn = allowMotor && document.getElementById("chkMotor").checked;
+  const motorOn = st.load === "motor";
+  const _chkMot = document.getElementById("chkMotor");
+  if (_chkMot) _chkMot.checked = motorOn;
   const peOn = document.getElementById("chkPeUnprot").checked;
   document.getElementById("scWrap").classList.toggle("show", scOn);
   document.getElementById("scTrRow").style.display = st.scMode === "tr" ? "grid" : "none";
   document.getElementById("scIscWrap").classList.toggle("show", st.scMode === "direct");
-  const motorRowEl = document.getElementById("motorRow");
-  if (motorRowEl) motorRowEl.classList.toggle("show", allowMotor);
   document.getElementById("motorWrap").classList.toggle("show", motorOn);
+  const mlNote = document.getElementById("motorLargeNote");
+  if (mlNote) mlNote.style.display = isLargeMotorYdFallback() ? "block" : "none";
 
   document.getElementById("conduitFldWrap").classList.toggle("show", r.conduit);
   const nCkt = Number(st.circuits);
@@ -8010,8 +8062,14 @@ function syncUI() {
   const mixOn = allowMixed && document.getElementById("chkMixed").checked;
   document.getElementById("mixedDetailWrap").classList.toggle("show", mixOn);
 
-  const allowHp = st.load === "power";
-  if (!allowHp && st.capMode === "hp") st.capMode = "kw";
+  const allowHp = st.load === "motor";
+  if (!allowHp && st.capMode === "hp") {
+    const convKw = convertHpToKw(st.cap);
+    st.capMode = "kw";
+    st.cap = String(convKw);
+    const inpC = document.getElementById("inpCap");
+    if (inpC) inpC.value = st.cap;
+  }
   const capModeSel = document.getElementById("selCapMode");
   if (capModeSel) {
     const hpOpt = capModeSel.querySelector('option[value="hp"]');
@@ -8027,7 +8085,7 @@ function syncUI() {
   if (eff100Opt) eff100Opt.disabled = motorOn;
   if (motorOn && document.getElementById("selEff").value === "1.00") document.getElementById("selEff").value = "0.90";
   const showPf = (st.capMode === "kw" || st.capMode === "hp") || st.vdMode === "impedance";
-  const showEff = st.load === "power" && (st.capMode === "kw" || st.capMode === "hp");
+  const showEff = (st.load === "power" || st.load === "motor") && (st.capMode === "kw" || st.capMode === "hp");
   const isLinearMotorOrHeater = (motorOn && (st.motorMode === "dol" || st.motorMode === "yd")) || (st.load === "power" && document.getElementById("selPf").value === "1.00");
   const showHarm = st.phase === "three4w" && st.load !== "ctrl" && !isLinearMotorOrHeater;
   document.getElementById("pfWrap").classList.toggle("show", showPf);
@@ -8080,7 +8138,7 @@ function syncUI() {
   if (Number(document.getElementById("inpUpVd").value) > 0) s2.push(`전단${document.getElementById("inpUpVd").value}%`);
   _setSum("sum2", s2);
 
-  const loadMap = { power: "전력", light: "조명", ctrl: "제어" };
+  const loadMap = { power: "전력", motor: "전동기", light: "조명", ctrl: "제어" };
   const s3 = [loadMap[st.load]];
   if (motorOn) {
     const mLbl = st.motorMode === "yd" ? (st.ydSec === "branch" ? "Y-Δ(6선)" : "Y-Δ(주회로)") : (st.motorMode === "vfd" ? "인버터" : (st.dolDuty === "heavy" ? "직입(중부하)" : "직입기동"));
@@ -8136,9 +8194,9 @@ function syncUI() {
     : st.route === "ladder_tray" ? `트레이 ${st.tiers === "6" ? "4~6" : st.tiers}단`
     : st.route === "ground_direct" ? "직접 매설"
     : `${calcRes.conduitRec && calcRes.conduitRec.spec ? calcRes.conduitRec.spec : "-"}`;
-  const ydBranchPlain = (document.getElementById("chkMotor").checked && st.motorMode === "yd" && st.ydSec === "branch") ? " (6선 전용)" : "";
+  const ydBranchPlain = (st.load === "motor" && st.motorMode === "yd" && st.ydSec === "branch") ? " (6선 전용)" : "";
   const pePart = (hasSel && calcRes.pe) ? (calcRes.pe.over300 ? " + PE 300㎟ 초과(다조 병렬 검토)" : (peSz != null ? ` + PE ${peSz}㎟` : "")) : "";
-  const ydBranchOn = Boolean(document.getElementById("chkMotor").checked && st.motorMode === "yd" && st.ydSec === "branch");
+  const ydBranchOn = Boolean(st.load === "motor" && st.motorMode === "yd" && st.ydSec === "branch");
   const wireCoreTxt = hasSel
     ? formatWireSpec(st.cable, cabShortLive, selSz, st.phase, document.getElementById("chkParallel").checked, st.parallel, ydBranchOn)
     : "";
@@ -8346,7 +8404,7 @@ function buildSmsReportText() {
   const smsElbOn = (st.sys === "TT" || (st.sys === "TN" && Number(st.rcd || 0) > 0));
   const smsBrkDisp = getBreakerDisplay(st.breaker, st.curve || "C", valid ? res.In : 0, smsElbOn, st.rcd || 30, false);
   const brkName = smsBrkDisp.name;
-  const motorOn = document.getElementById("chkMotor").checked;
+  const motorOn = st.load === "motor";
   const scOn = document.getElementById("chkSc").checked;
   const parOn = document.getElementById("chkParallel").checked;
   const ceilOn = document.getElementById("chkCeil").checked;
@@ -8589,10 +8647,10 @@ function buildCausalReportHtml(mode) {
   const condName = rObj.conduit ? ((ALL_CONDUITS.find(x => x[0] === st.conduit) || ["", st.conduit])[1]) : rObj.label;
   const cabInfo = ALL_CABLES.find(x => x[0] === st.cable) || [st.cable, st.cable, st.cable];
   const phMap = { single2w: "단상 2선식 (220V)", single3w: "단상 3선식 (110/220V)", three4w: "3상 4선식 (380/220V)", three3w: "3상 3선식 (380V)" };
-  const loadMap = { power: "일반 전력 부하", light: "조명 부하", ctrl: "제어 부하" };
+  const loadMap = { power: "일반 전력 부하", motor: "전동기 부하", light: "조명 부하", ctrl: "제어 부하" };
   const soilMap = { wet: "습윤 (1.5 K·m/W)", normal: "보통 (2.5 K·m/W)", dry: "건조 (3.0 K·m/W)" };
   const unitMap = { kw: "kW", hp: "HP", kva: "kVA", amp: "A" };
-  const motorOn = document.getElementById("chkMotor").checked;
+  const motorOn = st.load === "motor";
   const scOn = document.getElementById("chkSc").checked;
   const parOn = document.getElementById("chkParallel").checked;
   const ceilOn = document.getElementById("chkCeil").checked;
@@ -8644,9 +8702,10 @@ function buildCausalReportHtml(mode) {
     ? ` 세대용(주택용) MCB는 125A 이하 주택·소형 분전반용 차단기이며, 선택한 <strong>${st.curve || "C"}형</strong>은 순간 돌입전류가 정격의 <strong>${mcbCurveInfo.range}</strong>를 넘을 때 즉시 차단되는 특성(${mcbCurveInfo.usage})입니다.`
     : "";
   const elbOn = (st.sys === "TT") || (st.sys === "TN" && st.rcd !== "0");
+  const largeMotorYdTag = isLargeMotorYdFallback() ? " ※ 현재 Y-Δ 기준 산정 (리액터·기동보상기·소프트스타터 추후 지원 · 저압 380/440V 기준)" : "";
   const motorTxt = !motorOn ? "전동기 기동 미적용"
     : (st.motorMode === "vfd" ? "전동기 · 인버터(VFD) 기동"
-      : (st.motorMode === "yd" ? `전동기 · Y-Δ 기동 (${ydBranchOn ? "6선 분기구간 58%" : "주회로 100%"})`
+      : (st.motorMode === "yd" ? `전동기 · Y-Δ 기동 (${ydBranchOn ? "6선 분기구간 58%" : "주회로 100%"})${largeMotorYdTag}`
         : `전동기 · 직입(DOL) 기동 (${st.dolDuty === "heavy" ? "중부하 10초" : "일반 3초"})`));
   const harmActive = Boolean(document.getElementById("harmWrap")?.classList.contains("show"));
   const harmVal = harmActive ? document.getElementById("selHarm").value : "0";
@@ -8686,7 +8745,7 @@ function buildCausalReportHtml(mode) {
   } else if (st.route === "ladder_tray") {
     checks.push({ t: "트레이 지지·자재", b: "케이블 트레이 수평·수직 고정 상태와 난연 케이블 반입 여부를 확인합니다.", r: "KEC 232.41" });
   } else if (st.route === "metal_duct") {
-    checks.push({ t: "금속덕트 시공", b: "지지 간격 3m 이하, 전선 단면적 점유율 20% 이하(제어 50% 이하) 및 접지 연속성을 확인합니다.", r: "KEC 232.31" });
+    checks.push({ t: "금속덕트 시공", b: "지지 간격 3m 이하, 전선 단면적 점유율 20% 이하(제어회로 금속덕트 전용 50% 이하 · 일반 전선관 점유율과 별개) 및 접지 연속성을 확인합니다.", r: "KEC 232.31" });
   } else if (st.route === "surface_clip") {
     checks.push({ t: "직접고정 지지 간격", b: "조영재를 따라 2m 이하, 수직 구간 6m 이하 간격으로 고정 시공합니다.", r: "KEC 232.51.1" });
   } else {
@@ -9984,7 +10043,7 @@ function buildCausalReportHtml(mode) {
       </table>` : "";
     pipeBoxHtml = pairBox(
       boxPart("금속덕트 단면적 합산 · 점유율 계산 및 규격 확정",
-        `<div class="rep-eq-why">덕트 내부에 전선이 과밀하게 들어가지 않도록 <strong>${st.load === "ctrl" ? "제어회로 50% 이하" : "일반 배선 20% 이하"}</strong>(KEC 232.31) 기준을 확인합니다. <strong>외경(d)</strong>으로 각 전선의 원 면적 π×(d÷2)²을 구해 합산한 뒤 덕트 내단면적으로 나눕니다.</div>
+        `<div class="rep-eq-why">덕트 내부에 전선이 과밀하게 들어가지 않도록 <strong>${st.load === "ctrl" ? "제어회로 금속덕트 전용 50% 이하(일반 전선관 점유율과 별개)" : "일반 배선 20% 이하"}</strong>(KEC 232.31) 기준을 확인합니다. <strong>외경(d)</strong>으로 각 전선의 원 면적 π×(d÷2)²을 구해 합산한 뒤 덕트 내단면적으로 나눕니다.</div>
          ${ductBdTblHtml}
          ${(res.conduitRec.pipeArea > 0 && res.conduitRec.fillPct != null)
            ? `<div class="rep-eq-line" style="margin-top:8px;">⇒ 점유율 = ${frac("전선 총단면적 (A<sub>전선</sub>)", "덕트 내단면적 (A<sub>덕트</sub>)")} × 100 = ${frac(`${wireAreaVal} ㎟`, `${res.conduitRec.pipeArea} ㎟`)} × 100 = <strong>${res.conduitRec.fillPct}%</strong> (${ductLim}% 이하)</div>
@@ -10001,7 +10060,7 @@ function buildCausalReportHtml(mode) {
     const routeTblRows = isMetalDuctFallback ? `
       <tr class="hi-row"><td><strong>포설 공법</strong></td><td class="tl">${pipeDetailTxt} · ${methodLbl}</td></tr>
       <tr><td><strong>수용 대상 · 외경</strong></td><td class="tl">${valid && res.conduitRec && res.conduitRec.wireDesc ? res.conduitRec.wireDesc : wireSpecOnly}</td></tr>
-      <tr><td><strong>점유율 기준</strong></td><td class="tl">전력 배선 20% 이하 · 제어 및 전광표시 전용 50% 이하 (KEC 232.31.1)</td></tr>
+      <tr><td><strong>점유율 기준</strong></td><td class="tl">전력 배선 20% 이하 · 제어회로 금속덕트 전용 50% 이하(일반 전선관과 별개, KEC 232.31.1)</td></tr>
       <tr><td><strong>접지 · 본딩</strong></td><td class="tl">금속제 덕트 등전위 본딩 및 접지 연속성 확보 (KEC 143)</td></tr>
     ` : (isTray ? `
       <tr class="hi-row"><td><strong>포설 공법</strong></td><td class="tl">${pipeDetailTxt} · ${methodLbl} (전선관 미사용)</td></tr>
@@ -10352,7 +10411,7 @@ document.getElementById("reportPrintArea")?.addEventListener("keydown", e => {
   if (item) { e.preventDefault(); jumpReportSection(item.getAttribute("data-toc-target")); }
 });
 document.getElementById("reportPreviewBg")?.addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("open"); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") ["reportPreviewBg","glossarySheetBg","specSheetBg"].forEach(id => document.getElementById(id)?.classList.remove("open")); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") ["reportPreviewBg","glossarySheetBg","specSheetBg","motorStdSheetBg"].forEach(id => document.getElementById(id)?.classList.remove("open")); });
 const HTML2PDF_CDN = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js";
 function loadExternalScript(src) {
   return new Promise((resolve, reject) => {
@@ -11228,7 +11287,7 @@ function getCardStateSnapshot() {
     st.load, st.cap, st.capMode, st.motorMode, st.dolDuty, st.ydSec,
     g("chkSc"), g("inpTrKva"), g("inpTrZ"), g("inpIsc"), g("inpScTime"), g("inpScIcu"),
     g("chkPeUnprot"), g("chkParallel"), g("chkMixed"), g("selMixedSize"), g("inpMixedCount"),
-    g("chkCeil"), g("chkUg20"), g("inpUpVd"), g("selPf"), g("selEff"), g("selHarm"), g("chkMotor")
+    g("chkCeil"), g("chkUg20"), g("inpUpVd"), g("selPf"), g("selEff"), g("selHarm")
   ]);
 }
 let _capturingPreset = false;
@@ -11256,41 +11315,37 @@ bindSeg("grpBldg", v => {
   const _tk = document.getElementById("inpTrKva"); if (_tk) _tk.value = "500";
   const _tz = document.getElementById("inpTrZ"); if (_tz) _tz.value = "4.0";
   trZManual = false;
-  motorCapCustom = false;
   document.querySelectorAll(".card.open").forEach(c => c.classList.remove("open"));
   const icuEl = document.getElementById("inpScIcu");
   const capEl = document.getElementById("inpCap");
   const lenEl = document.getElementById("inpLen");
   if (v === "home") {
     st.supply = "LV"; st.phase = "single2w"; st.breaker = "mccb_ks"; st.rcd = "30";
-    st.route = "wall_conduit"; st.conduit = "CD"; st.cable = "HFIX";
+    st.route = "wall_conduit"; st.conduit = "PF"; st.cable = "HFIX";
     st.bundle = "single"; st.circuits = "1"; st.cg = "shared";
-    st.temp = "30"; st.len = "20"; st.load = "power"; st.cap = "3.5";
+    st.temp = "30"; st.len = "20"; st.load = "power"; st.capMode = "kw"; st.cap = "3.5";
     icuEl.value = "10"; capEl.value = "3.5"; lenEl.value = "20";
     document.getElementById("selPf").value = "0.95";
     document.getElementById("selEff").value = "1.00";
-    document.getElementById("chkMotor").checked = false;
     showToast("주택 표준 샘플 적용");
   } else if (v === "motor") {
     st.supply = "HV"; st.phase = "three3w"; st.breaker = "mccb_ks"; st.rcd = "0";
     st.route = "wall_conduit"; st.conduit = "C"; st.cable = "FCV_MULTI";
     st.bundle = "single"; st.circuits = "1"; st.cg = "shared";
-    st.temp = "40"; st.len = "30"; st.load = "power"; st.cap = "7.5";
+    st.temp = "40"; st.len = "30"; st.load = "motor"; st.capMode = "kw"; st.cap = "7.5";
     st.motorMode = "dol"; st.dolDuty = "normal"; st.ydSec = "main";
     icuEl.value = "25"; capEl.value = "7.5"; lenEl.value = "30";
     document.getElementById("selPf").value = "0.85";
     document.getElementById("selEff").value = "0.90";
-    document.getElementById("chkMotor").checked = true;
     showToast("전동기 표준 샘플 적용");
   } else {
     st.supply = "HV"; st.phase = "three4w"; st.breaker = "mccb_ks";
     st.route = "ladder_tray"; st.conduit = "HI_VE"; st.cable = "FCV_MULTI";
     st.bundle = "single"; st.circuits = "1"; st.cg = "shared";
-    st.temp = "40"; st.len = "30"; st.load = "power"; st.cap = "22";
+    st.temp = "40"; st.len = "30"; st.load = "power"; st.capMode = "kw"; st.cap = "22";
     icuEl.value = "25"; capEl.value = "22"; lenEl.value = "30";
-    document.getElementById("selPf").value = "0.85";
-    document.getElementById("selEff").value = "0.90";
-    document.getElementById("chkMotor").checked = false;
+    document.getElementById("selPf").value = "0.90";
+    document.getElementById("selEff").value = "1.00";
     showToast("빌딩·공장 표준 샘플 적용");
   }
   renderRoutes();
@@ -11488,33 +11543,45 @@ function updateGroupingGuide() {
 bindSeg("grpSoil", v => { st.soil = v; setGuide("guide2", GUIDE.soil[v]); });
 bindSeg("grpVdMode", v => { st.vdMode = v; setGuide("guide2", GUIDE.vd[v]); });
 bindSeg("grpLoad", v => {
+  const prevCapMode = st.capMode;
+  let hpConverted = false;
+  if (v !== "motor" && prevCapMode === "hp") {
+    const convKw = convertHpToKw(st.cap);
+    st.capMode = "kw";
+    st.cap = String(convKw);
+    const inpC = document.getElementById("inpCap");
+    if (inpC) inpC.value = st.cap;
+    hpConverted = true;
+  }
   st.load = v;
   const pfEl = document.getElementById("selPf");
   const effEl = document.getElementById("selEff");
-  const motChk = document.getElementById("chkMotor");
-  if (v === "light") {
+  const capSuffix = hpConverted ? " · HP→kW 환산" : " · 용량 유지";
+  if (v === "motor") {
+    pfEl.value = "0.85"; effEl.value = "0.90";
+    autoSyncMotorMode();
+    showToast(`전동기 기준(역률 0.85 · 효율 0.90) 적용${capSuffix}`);
+  } else if (v === "light") {
     pfEl.value = "0.95"; effEl.value = "1.00";
-    if (motChk.checked) { motChk.checked = false; showToast("조명 회로로 전환되어 전동기 기동을 해제했습니다"); }
-    else showToast("조명 기준(역률 0.95 · 효율 1.00) 자동 적용");
+    showToast(`조명 기준(역률 0.95 · 효율 1.00) 적용${capSuffix}`);
   } else if (v === "ctrl") {
     pfEl.value = "0.90"; effEl.value = "1.00";
-    if (motChk.checked) { motChk.checked = false; showToast("제어 회로로 전환되어 전동기 기동을 해제했습니다"); }
-    else showToast("제어 기준(역률 0.90 · 효율 1.00) 자동 적용");
+    showToast(`제어 기준(역률 0.90 · 효율 1.00) 적용${capSuffix}`);
   } else {
-    pfEl.value = "0.85"; effEl.value = "0.90";
+    pfEl.value = "0.90"; effEl.value = "1.00";
+    showToast(`전력 기준(역률 0.90 · 효율 1.00) 적용${capSuffix}`);
   }
-  setGuide("guide3", GUIDE.load[v]);
+  setGuide("guide3", GUIDE.load[v], v === "motor" ? "motor_compare" : undefined);
 });
 document.getElementById("selCapMode").addEventListener("change", e => {
   const v = e.target.value;
-  if (v === "hp" && st.load !== "power") {
+  if (v === "hp" && st.load !== "motor") {
     e.target.value = st.capMode;
-    showToast("HP(마력)는 전력(모터) 부하에서만 사용할 수 있습니다");
-    setGuide("guide3", "HP(마력)는 모터 등 전력 부하 전용 단위입니다. 조명·제어 회로는 kW·kVA·A를 선택하세요.");
+    showToast("HP(마력)는 전동기 부하에서만 사용할 수 있습니다");
+    setGuide("guide3", "HP(마력)는 전동기 부하 전용 단위입니다. 전력·조명·제어 회로는 kW·kVA·A를 선택하세요.");
     return;
   }
   st.capMode = v;
-  motorCapCustom = false;
   autoSyncMotorMode();
   setGuide("guide3", GUIDE.capMode[v]);
   syncUI();
@@ -11545,34 +11612,21 @@ document.getElementById("chkSc").addEventListener("change", e => {
     : "단락 검토 해제: 과부하·허용전류·전압 강하 기준으로만 차단기와 전선을 선정합니다.", "sc_what");
   syncUI();
 });
-document.getElementById("chkMotor").addEventListener("change", e => {
-  st.bldg = "";
-  motorCapCustom = false;
-  if (e.target.checked && st.load !== "power") {
-    st.load = "power";
-    document.getElementById("selPf").value = "0.85";
-    document.getElementById("selEff").value = "0.90";
-    showToast("전동기 기동 선택으로 부하 종류를 전력으로 전환했습니다");
-  }
-  setGuide("guide3", e.target.checked
-    ? "전동기 기동 검토: 모터는 켤 때 순간 전류가 크게 튀어 일반 차단기로는 떨어질 수 있습니다. 기동 방식(직입·Y-Δ·인버터)에 맞춰 차단기와 전선을 따로 검토합니다."
-    : "전동기 기동 해제: 일반 연속 부하 기준으로 차단기와 전선을 선정합니다.", "motor_compare");
-  autoSyncMotorMode();
-  syncUI();
-});
-
 let trZManual = false;
-let motorCapCustom = false;
-const MOTOR_STD_KW_3P = [0.4, 0.75, 1.5, 2.2, 3.7, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200, 250, 315];
-const MOTOR_STD_KW_1P = [0.4, 0.75, 1.5, 2.2, 3.7];
-const MOTOR_STD_HP_3P = [0.5, 1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 175, 215, 270, 335, 420];
-const MOTOR_STD_HP_1P = [0.5, 1, 2, 3, 5];
+const MOTOR_STD_TIERS_3P = [
+  { tier: "소형", kw: [0.4, 0.75, 1.5, 2.2, 3.7, 5.5, 7.5], hp: [0.5, 1, 2, 3, 5, 7.5, 10], rec: "직입 (DOL)", mode: "dol" },
+  { tier: "중형", kw: [11, 15, 18.5, 22, 30, 37, 45, 55], hp: [15, 20, 25, 30, 40, 50, 60, 75], rec: "Y-Δ · 인버터", mode: "yd" },
+  { tier: "대형", kw: [75, 90, 110, 132], hp: [100, 125, 150, 175], rec: "Y-Δ · 리액터 · 소프트스타터 · 인버터", mode: "yd" },
+  { tier: "초대형", kw: [160, 200, 250, 315], hp: [215, 270, 335, 420], rec: "기동보상기 · 리액터 · 소프트스타터 · 인버터", mode: "yd" }
+];
+const MOTOR_STD_TIERS_1P = [
+  { tier: "소형 (단상)", kw: [0.4, 0.75, 1.5, 2.2, 3.7], hp: [0.5, 1, 2, 3, 5], rec: "직입 (DOL)", mode: "dol" }
+];
 
-function getMotorStdList() {
-  const is3p = st.phase === "three4w" || st.phase === "three3w";
-  if (st.capMode === "kw") return is3p ? MOTOR_STD_KW_3P : MOTOR_STD_KW_1P;
-  if (st.capMode === "hp") return is3p ? MOTOR_STD_HP_3P : MOTOR_STD_HP_1P;
-  return null;
+function convertHpToKw(hpVal) {
+  const n = Number(hpVal);
+  if (!Number.isFinite(n) || n <= 0) return 0.1;
+  return Math.max(0.1, Number((n * 0.746).toFixed(2)));
 }
 
 function getEquivMotorKw() {
@@ -11590,10 +11644,14 @@ function getEquivMotorKw() {
   return (is3p ? Math.sqrt(3) * V * v : V * v) * pf * eff / 1000;
 }
 
+function isLargeMotorYdFallback() {
+  if (st.load !== "motor" || st.motorMode !== "yd") return false;
+  const is3p = st.phase === "three4w" || st.phase === "three3w";
+  return is3p && getEquivMotorKw() >= 155;
+}
+
 function autoSyncMotorMode() {
-  const motChk = document.getElementById("chkMotor");
-  const motorOn = Boolean(st.load === "power" && motChk && motChk.checked);
-  if (!motorOn) return;
+  if (st.load !== "motor") return;
   const is3p = st.phase === "three4w" || st.phase === "three3w";
   if (!is3p) {
     if (st.motorMode === "yd") {
@@ -11613,32 +11671,85 @@ function autoSyncMotorMode() {
 }
 
 function syncMotorCapControl() {
-  const sel = document.getElementById("selMotorCap");
-  const numWrap = document.getElementById("capNumWrap");
-  const motChk = document.getElementById("chkMotor");
-  if (!sel || !numWrap) return;
-  const motorOn = Boolean(st.load === "power" && motChk && motChk.checked);
-  const list = motorOn ? getMotorStdList() : null;
-  const curVal = Number(st.cap);
-  const inList = Boolean(list && list.some(x => Math.abs(x - curVal) < 1e-6));
-  const useSel = Boolean(motorOn && list && !motorCapCustom && inList);
-  if (useSel) {
-    const unitTag = st.capMode === "hp" ? "HP" : "kW";
-    const key = `${st.phase === "three4w" || st.phase === "three3w" ? "3p" : "1p"}_${st.capMode}`;
-    if (sel.dataset.listKey !== key) {
-      sel.innerHTML = list.map(x => `<option value="${x}">${x} ${unitTag}</option>`).join("")
-        + `<option value="__custom__">직접 입력…</option>`;
-      sel.dataset.listKey = key;
-    }
-    const matched = list.find(x => Math.abs(x - curVal) < 1e-6);
-    sel.value = String(matched);
-    sel.style.display = "";
-    numWrap.style.display = "none";
-  } else {
-    sel.style.display = "none";
-    numWrap.style.display = "";
-  }
+  const btn = document.getElementById("btnMotorStd");
+  if (!btn) return;
+  const showBtn = st.load === "motor" && (st.capMode === "kw" || st.capMode === "hp");
+  btn.style.display = showBtn ? "" : "none";
 }
+
+function openMotorStdSheet() {
+  const bg = document.getElementById("motorStdSheetBg");
+  const tbody = document.getElementById("motorStdTbody");
+  const unitHdr = document.getElementById("motorStdUnitHdr");
+  const sub = document.getElementById("motorStdSub");
+  const note = document.getElementById("motorStdNote");
+  if (!bg || !tbody) return;
+  const is3p = st.phase === "three4w" || st.phase === "three3w";
+  const isHp = st.capMode === "hp";
+  const unitKey = isHp ? "hp" : "kw";
+  const unitLbl = isHp ? "HP" : "kW";
+  const tiers = is3p ? MOTOR_STD_TIERS_3P : MOTOR_STD_TIERS_1P;
+  const curVal = Number(st.cap);
+  if (unitHdr) unitHdr.textContent = `표준 용량 (${unitLbl})`;
+  if (sub) sub.textContent = is3p
+    ? `저압(380/440V) 3상 전동기 기준 · 용량을 누르면 권장 기동이 자동 반영됩니다.`
+    : `단상 220V 전동기 기준(0.4~3.7kW) · 용량을 누르면 직입 기동이 적용됩니다.`;
+  if (note) note.textContent = is3p
+    ? `※ 저압(380/440V) 전동기 기준입니다(160kW 이상 현장은 고압 3.3·6.6kV 전동기 여부도 확인하세요). 리액터·기동보상기·소프트스타터 기동 수식은 추후 확장 예정이며, 현재는 Y-Δ 또는 인버터 기준으로 산정됩니다.`
+    : `※ 단상 220V 소형 전동기 기준입니다. 단상 전동기는 직입 기동(또는 단상 인버터)을 적용합니다.`;
+  tbody.innerHTML = tiers.map(t => {
+    const chips = t[unitKey].map(val => {
+      const isCur = Math.abs(val - curVal) < 1e-6;
+      return `<button type="button" class="mstd-chip${isCur ? " on" : ""}" data-mval="${val}">${val}</button>`;
+    }).join("");
+    return `<tr><td class="mstd-tier">${t.tier}</td><td><div class="mstd-chips">${chips}</div></td><td class="mstd-rec">${t.rec}</td></tr>`;
+  }).join("");
+  tbody.querySelectorAll(".mstd-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const val = chip.dataset.mval;
+      st.bldg = "";
+      st.cap = String(val);
+      const inp = document.getElementById("inpCap");
+      if (inp) inp.value = st.cap;
+      autoSyncMotorMode();
+      bg.classList.remove("open");
+      syncUI();
+      const mLbl = st.motorMode === "vfd" ? "인버터 유지" : (st.motorMode === "yd" ? "Y-Δ 기동 자동 선택" : "직입 기동 자동 선택");
+      showToast(`전동기 ${val} ${unitLbl} 적용 · ${mLbl}`);
+    });
+  });
+  bg.classList.add("open");
+  bg.scrollTop = 0;
+  const shEl = bg.querySelector(".sheet");
+  if (shEl) shEl.scrollTop = 0;
+}
+
+document.getElementById("chkMotor")?.addEventListener("change", e => {
+  if (e.target.checked && st.load !== "motor") {
+    st.load = "motor";
+    document.getElementById("selPf").value = "0.85";
+    document.getElementById("selEff").value = "0.90";
+    autoSyncMotorMode();
+  } else if (!e.target.checked && st.load === "motor") {
+    if (st.capMode === "hp") {
+      st.cap = String(convertHpToKw(st.cap));
+      st.capMode = "kw";
+      const inpC = document.getElementById("inpCap");
+      if (inpC) inpC.value = st.cap;
+    }
+    st.load = "power";
+    document.getElementById("selPf").value = "0.90";
+    document.getElementById("selEff").value = "1.00";
+  }
+  syncUI();
+});
+document.getElementById("btnMotorStd")?.addEventListener("click", openMotorStdSheet);
+document.getElementById("btnCloseMotorStd")?.addEventListener("click", () => {
+  document.getElementById("motorStdSheetBg")?.classList.remove("open");
+});
+document.getElementById("motorStdSheetBg")?.addEventListener("click", e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+});
 function getStdTrZ(kva) {
   if (kva <= 630) return "4.0";
   if (kva <= 1250) return "5.0";
@@ -11801,23 +11912,6 @@ bindExplain("inpMixedCount", "guide2", el => `혼합 입선 추가 가닥 수 ($
 
 // Step 3: 모든 드롭박스·숫자 입력 설명 연결
 document.getElementById("inpCap").addEventListener("input", e => { const v = Number(e.target.value); st.cap = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; autoSyncMotorMode(); syncUI(); });
-document.getElementById("selMotorCap").addEventListener("change", e => {
-  const v = e.target.value;
-  if (v === "__custom__") {
-    motorCapCustom = true;
-    syncMotorCapControl();
-    const inp = document.getElementById("inpCap");
-    if (inp) { inp.focus(); inp.select(); }
-    return;
-  }
-  motorCapCustom = false;
-  st.bldg = "";
-  st.cap = String(v);
-  const inp = document.getElementById("inpCap");
-  if (inp) inp.value = st.cap;
-  autoSyncMotorMode();
-  syncUI();
-});
 document.getElementById("inpCap").addEventListener("blur", e => {
   const v = parseFloat(e.target.value);
   const fixed = (!Number.isFinite(v) || v < 0.1) ? 0.1 : (v > 10000 ? 10000 : v);
@@ -11948,7 +12042,7 @@ const discEl = document.getElementById("disclaimerFooter");
 if (discEl && KEC_DATA && KEC_DATA.meta) {
   discEl.innerHTML =
     `<div>${KEC_DATA.meta.disclaimer}</div>` +
-    `<div class="copy-notice">${KEC_DATA.meta.copyright}</div>` +
+    `<div class="copy-notice"><a href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">${KEC_DATA.meta.copyright}</a></div>` +
     `<div style="margin-top:2px;">${KEC_DATA.meta.usage}</div>`;
 }
 
@@ -12286,7 +12380,7 @@ if (typeof window !== "undefined") {
   const ROUTE_SHORT_DESC = {
     insulated_wall: "KEC A1·A2 · 단열재 벽·천장 속 배관. 방열이 가장 불리해 전선이 가장 굵게 선정됩니다.",
     wall_conduit: "KEC B1·B2 · 콘크리트 매입·벽면 노출 전선관. 단심·다심 모두 쓰며 방열은 보통입니다.",
-    metal_duct: "KEC B1·B2 · 레이스웨이·사각 금속덕트. 방열은 배관급이며 내부 점유율 20%(제어 50%) 이하.",
+    metal_duct: "KEC B1·B2 · 레이스웨이·사각 금속덕트. 방열은 배관급이며 내부 점유율 20%(제어회로 금속덕트 전용 50%) 이하.",
     surface_clip: "KEC C · 관 없이 벽·천장에 새들로 직접 고정. 공기 노출로 방열이 유리한 케이블 전용.",
     ladder_tray: "KEC E·F · 천장 사다리형·유공형 트레이. 방열이 가장 유리한 난연 케이블 전용(단심 25㎟~).",
     ground_duct: "KEC D1 · 땅속 ELP(FEP) 관로 포설. 케이블 교체·외상 보호에 유리한 지중 표준 공법.",
@@ -12754,7 +12848,7 @@ if (typeof window !== "undefined") {
   }
   syncCardAria();
 
-  var DIALOG_IDS = ["reportSheetBg", "specSheetBg", "reportPreviewBg", "glossarySheetBg"];
+  var DIALOG_IDS = ["reportSheetBg", "specSheetBg", "motorStdSheetBg", "reportPreviewBg", "glossarySheetBg"];
   var _prevFocus = null;
   function getFocusables(dlg) {
     if (!dlg || !dlg.querySelectorAll) return [];
