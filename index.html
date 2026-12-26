@@ -6086,6 +6086,7 @@ const _SPRING_GH_SUPPLY = "https://yonggook.github.io/kec-calculator/spring/supp
 const _SPRING_BLOG_GND = "https://unicyberdog.blogspot.com/2026/12/kec-tnttit-tt.html#";
 const _SPRING_GH_GND = "https://yonggook.github.io/kec-calculator/spring/grounding/";
 const _SPRING_BLOG_SC = "https://unicyberdog.blogspot.com/2026/12/kec.html#";
+const _SPRING_GH_SC = "https://yonggook.github.io/kec-calculator/spring/sc/";
 const _SPRING_BLOG_MOTOR = "https://unicyberdog.blogspot.com/2026/12/3-y-vfd.html#";
 const _SPRING_GH_MOTOR = "https://yonggook.github.io/kec-calculator/spring/motor/";
 const _SPRING_GH_THUMB = "https://yonggook.github.io/kec-calculator/spring/thumbnail/";
@@ -6100,6 +6101,9 @@ const _SPRING_IMG = {
   g_tt: [_SPRING_GH_THUMB + "g_tt.webp", _SPRING_GH_GND + "grounding-02_tt_web.webp"],
   g_it: [_SPRING_GH_THUMB + "g_it.webp", _SPRING_GH_GND + "grounding-03_it_web.webp"],
   g_pe: [_SPRING_GH_THUMB + "g_pe.webp", _SPRING_GH_GND + "grounding-04_pe_exposed_web.webp"],
+  sc_vector: [_SPRING_GH_THUMB + "sc_vector.webp", _SPRING_GH_SC + "sc_vector_web.webp"],
+  sc_topdown: [_SPRING_GH_THUMB + "sc_topdown.webp", _SPRING_GH_SC + "sc_topdown_web.webp"],
+  sc_3p1p: [_SPRING_GH_THUMB + "sc_3p1p.webp", _SPRING_GH_SC + "sc_3p1p_web.webp"],
   m_dol: [_SPRING_GH_THUMB + "m_dol.webp", _SPRING_GH_MOTOR + "motor-01_dol_web.webp"],
   m_yd: [_SPRING_GH_THUMB + "m_yd.webp", _SPRING_GH_MOTOR + "motor-02_yd_web.webp"],
   m_vfd: [_SPRING_GH_THUMB + "m_vfd.webp", _SPRING_GH_MOTOR + "motor-04_vfd_web.webp"],
@@ -6193,9 +6197,9 @@ const GUIDE_MEDIA = {
   sys_TT: { img: _SPRING_IMG.g_tt, url: _SPRING_BLOG_GND + "tt", alt: "TT 접지 계통" },
   sys_IT: { img: _SPRING_IMG.g_it, url: _SPRING_BLOG_GND + "it", alt: "IT 접지 계통" },
   pe_unprot: { img: _SPRING_IMG.g_pe, url: _SPRING_BLOG_GND + "pe-exposed", alt: "PE 단독노출 (보호도체)" },
-  sc_what: { img: null, url: _SPRING_BLOG_SC + "sc-what", alt: "KEC 단락 검토" },
-  sc_tr: { img: null, url: _SPRING_BLOG_SC + "sc-tr", alt: "변압기 직하 단락전류 계산" },
-  sc_decay: { img: null, url: _SPRING_BLOG_SC + "sc-decay", alt: "단락전류 감쇠 · 직접입력" },
+  sc_what: { img: _SPRING_IMG.sc_vector, url: _SPRING_BLOG_SC + "sc-what", alt: "KEC 단락 검토" },
+  sc_tr: { img: _SPRING_IMG.sc_topdown, url: _SPRING_BLOG_SC + "sc-tr", alt: "변압기 직하 단락전류 계산" },
+  sc_decay: { img: _SPRING_IMG.sc_3p1p, url: _SPRING_BLOG_SC + "sc-decay", alt: "단락전류 감쇠 · 직접입력" },
   sc_why: { img: null, url: _SPRING_BLOG_SC + "sc-why", alt: "차단용량(Icu) 선정" },
   sc_solution: { img: null, url: _SPRING_BLOG_SC + "sc-solution", alt: "단락 차단시간 · 후비보호" },
   motor_compare: { img: null, url: _SPRING_BLOG_MOTOR + "compare", alt: "전동기 기동방식 3종 비교" },
