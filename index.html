@@ -644,6 +644,8 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .alert-row{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
   .alert-row + .alert-row{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(15,35,66,.08); }
   body.th-dark .alert-row + .alert-row{ border-top-color:rgba(148,163,184,.16); }
+  .alert-why{ margin-top:4px; font-size:.76rem; line-height:1.4; color:var(--muted); font-weight:500; }
+  body.th-dark .alert-why{ color:#cbd5e1; }
   .alert-msg{ font-size:.87rem; line-height:1.48; color:var(--ink); flex:1 1 auto; }
   .alert-tag{ display:inline-block; font-size:.68rem; font-weight:800; padding:2px 7px; border-radius:6px; margin-right:5px; vertical-align:1px; }
   .alert-tag.check{ background:#fef3c7; color:#92400e; border:1px solid rgba(217,119,6,.28); }
@@ -1079,6 +1081,14 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   #grpScTime.sc-time-chips{ background:transparent; border:none; padding:0; gap:5px; margin-top:7px !important; }
   #grpScTime.sc-time-chips .opt{ background:#ffffff; border:1px solid #cbd5e1; color:#475569; font-size:.74rem; padding:5px 4px !important; border-radius:7px; }
   #grpScTime.sc-time-chips .opt.on{ background:#eaf0f8; border-color:#1b3b6f; color:#1b3b6f; box-shadow:none; }
+  .sc-icu-wrap{ margin-top:7px; min-width:0; max-width:100%; }
+  .sc-icu-meta{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 6px; font-size:.70rem; color:var(--tertiary); font-weight:700; margin-bottom:4px; min-width:0; }
+  .sc-icu-meta .sc-icu-sym{ color:#1b3b6f; font-weight:800; flex-shrink:0; }
+  #grpScIcu.sc-time-chips{ background:transparent; border:none; padding:0; gap:5px; margin-top:0 !important; display:flex; flex-wrap:wrap; width:100%; max-width:100%; }
+  #grpScIcu.sc-time-chips .opt{ background:#ffffff; border:1px solid #cbd5e1; color:#475569; font-size:.74rem; padding:5px 4px !important; border-radius:8px; flex:1 1 0; min-width:0; white-space:nowrap; }
+  #grpScIcu.sc-time-chips .opt.on{ background:#eaf0f8; border-color:#1b3b6f; color:#1b3b6f; box-shadow:none; font-weight:800; }
+  .sc-icu-note{ display:none; margin-top:5px; padding:5px 8px; border-radius:7px; font-size:.71rem; line-height:1.45; color:#9a3412; background:#fff7ed; border:1px solid #fed7aa; font-weight:600; word-break:keep-all; overflow-wrap:anywhere; }
+  .sc-icu-note.show{ display:block; }
   .sc-up-add{ width:100%; padding:6px 10px; border-radius:8px; border:1px dashed #cbd5e1; background:transparent; color:#64748b; font-size:.74rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; transition:color .15s ease, border-color .15s ease; }
   .sc-up-add:hover{ color:#1b3b6f; border-color:#94a3b8; }
   .sc-up-wrap{ display:none; }
@@ -1110,6 +1120,10 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   body.th-dark .sc-ka-pill{ background:rgba(96,165,250,.18); color:#93c5fd; }
   body.th-dark #grpScTime.sc-time-chips .opt{ background:#0f172a; border-color:#3b4d6b; color:#cbd5e1; }
   body.th-dark #grpScTime.sc-time-chips .opt.on{ background:rgba(96,165,250,.2); border-color:#60a5fa; color:#93c5fd; }
+  body.th-dark .sc-icu-meta .sc-icu-sym{ color:#93c5fd; }
+  body.th-dark #grpScIcu.sc-time-chips .opt{ background:#0f172a; border-color:#3b4d6b; color:#cbd5e1; }
+  body.th-dark #grpScIcu.sc-time-chips .opt.on{ background:rgba(96,165,250,.2); border-color:#60a5fa; color:#93c5fd; }
+  body.th-dark .sc-icu-note{ color:#fed7aa; background:rgba(154,52,18,.22); border-color:rgba(251,146,60,.4); }
   body.th-dark .sc-up-add{ border-color:#475569; color:#94a3b8; }
   body.th-dark .sc-up-add:hover{ color:#e2e8f0; border-color:#94a3b8; }
   body.th-dark .sc-up-warn, body.th-dark .sc-up-size-warn{ background:rgba(30,41,59,.85); border-color:rgba(148,163,184,.25); color:#cbd5e1; }
@@ -2250,6 +2264,11 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
                 <div class="sel-row">
                   <div class="fld"><label for="inpScIcu">차단용량 [kA]</label><div class="num-wrap"><input id="inpScIcu" type="number" inputmode="decimal" enterkeyhint="done" min="1.5" max="200" value="25"><button class="num-clr has-val" type="button" data-clr-for="inpScIcu" aria-label="차단용량 지우기">×</button></div></div>
                   <div class="fld"><label for="inpScTime">차단시간 [초]</label><div class="num-wrap"><input id="inpScTime" type="number" inputmode="decimal" enterkeyhint="done" step="0.01" min="0.01" max="5" value="0.1"><button class="num-clr has-val" type="button" data-clr-for="inpScTime" aria-label="차단시간 지우기">×</button></div></div>
+                </div>
+                <div class="sc-icu-wrap" id="scIcuChipsWrap">
+                  <div class="sc-icu-meta"><span id="scIcuMetaLbl">시판 차단용량 추천</span><span class="sc-icu-sym" id="scIcuSymBadge">Icu</span></div>
+                  <div class="seg sc-time-chips" id="grpScIcu" style="width:100%;"></div>
+                  <div class="sc-icu-note" id="scIcuLimitNote"></div>
                 </div>
                 <div class="seg sc-time-chips" id="grpScTime" style="width:100%;">
                   <button class="opt" data-val="0.01" type="button" style="flex:1;padding:5px;">0.01초</button>
@@ -6550,6 +6569,164 @@ document.getElementById("selRoute").addEventListener("focus", () => {
   if (found) setGuide("guide2", found.desc, found.val);
 });
 
+// Synced with db/breaker.json v1.2 (I-16 월초 점검 동시 대조 대상)
+// 공식 카탈로그 원문 기준: LS ELECTRIC Metasol MCCB/ELCB 기종일람표 PDF (220/250V · 415/460V), 분전반용 ELB, BKN/RKJ-b MCB/RCBO
+const SC_ICU_CATALOG = Object.freeze({
+  version: "1.2",
+  mcb_rcbo: { sym: "Icn", maxIn: 63, maxKa: 10, v220: [3, 4.5, 6, 10], v380: [3, 4.5, 6, 10] },
+  elb_panel_220: { sym: "Icu", maxIn: 50, maxKa: 10, v220: [2.5, 5, 10] },
+  elb_ind: [
+    { af: 30,  v220: [30],              v220LowIn: [25], v380: [14],            v380LowIn: [10] },
+    { af: 50,  v220: [30, 35, 100],     v380: [14, 18, 50] },
+    { af: 60,  v220: [30, 35],          v380: [14, 18] },
+    { af: 100, v220: [35],              v380: [18] },
+    { af: 125, v220: [85, 100],         v380: [37, 50] },
+    { af: 250, v220: [65, 85, 100],     v380: [26, 37, 50] },
+    { af: 400, v220: [50, 75, 85, 125], v380: [37, 50, 65, 85] },
+    { af: 630, v220: [50, 85, 125],     v380: [37, 65, 85], threePoleOnly: true },
+    { af: 800, v220: [50, 85, 125],     v380: [37, 65, 85], threePoleOnly: true },
+    { af: 1200,v220: [125],             v380: [85],         threePoleOnly: true }
+  ],
+  mccb_ks: [
+    { af: 30,  v220: [30],              v220LowIn: [25], v380: [14],            v380LowIn: [10] },
+    { af: 50,  v220: [30, 35, 100],     v380: [14, 18, 50] },
+    { af: 60,  v220: [30, 35],          v380: [14, 18] },
+    { af: 100, v220: [35, 50, 65],      v380: [18, 26, 31] },
+    { af: 125, v220: [85, 100, 125],    v380: [37, 50, 60] },
+    { af: 250, v220: [65, 85, 100, 125],v380: [26, 37, 50, 60] },
+    { af: 400, v220: [50, 75, 85, 125], v380: [37, 50, 65, 85] },
+    { af: 630, v220: [50, 85, 125],     v380: [37, 65, 85] },
+    { af: 800, v220: [50, 85, 125],     v380: [37, 65, 85] },
+    { af: 1200,v220: [100, 125],        v380: [65, 85] }
+  ],
+  mccb_iec: [
+    { af: 250, v220: [85, 100, 150],    v380: [50, 85, 150] },
+    { af: 630, v220: [85, 100, 150],    v380: [65, 85, 150] },
+    { af: 800, v220: [85, 100, 150],    v380: [65, 100, 150] },
+    { af: 1600,v220: [85, 100, 150],    v380: [50, 70, 150] }
+  ]
+});
+
+function getScIcuCatalogPlan(stObj, resObj, iscKa) {
+  const brk = (stObj && stObj.breaker) || "mccb_ks";
+  const elbOn = Boolean(stObj && ((stObj.sys === "TT") || (stObj.sys === "TN" && String(stObj.rcd || "0") !== "0")));
+  const ph = (stObj && stObj.phase) || "three4w";
+  const is220 = (ph === "single2w" || ph === "single3w");
+  const vKey = is220 ? "v220" : "v380";
+  const voltLabel = is220 ? "220V" : "380V(460V보수)";
+  const curIn = Math.max(1, Number((resObj && (resObj.In || (resObj.selected && resObj.selected.In))) || (stObj && stObj.manualIn) || 50));
+  const isc = Math.max(0, Number(iscKa) || 0);
+
+  const pickFrame = (arr, inA) => arr.find(f => inA <= f.af) || arr[arr.length - 1];
+  const getStepsForFrame = (fr, inA) => {
+    if (fr.af === 30 && inA <= 10) {
+      return is220 ? (fr.v220LowIn || fr.v220) : (fr.v380LowIn || fr.v380);
+    }
+    return fr[vKey] || fr.v380;
+  };
+
+  // 1) MCB / RCBO (Icn: 3, 4.5, 6, 10 kA)
+  if (brk === "mcb") {
+    const steps = SC_ICU_CATALOG.mcb_rcbo[vKey];
+    const valid = steps.filter(x => x >= Math.max(4.5, isc));
+    const kindLbl = (elbOn && curIn <= 63) ? "RCBO" : "MCB";
+    if (valid.length) {
+      return {
+        sym: "Icn", voltLabel, typeLabel: `${kindLbl} · ${voltLabel}`,
+        af: 63, allSteps: steps, chips: valid.slice(0, 3), minStep: valid[0],
+        needMccb: false, limitNote: ""
+      };
+    }
+    // Over 10 kA -> suggest MCCB(KS) switch
+    const mFr = pickFrame(SC_ICU_CATALOG.mccb_ks, curIn);
+    const mSteps = getStepsForFrame(mFr, curIn);
+    let mMin = mSteps.find(x => x >= isc) || null;
+    let mAf = mFr.af;
+    if (!mMin) {
+      for (const f of SC_ICU_CATALOG.mccb_ks) {
+        if (f.af < mFr.af) continue;
+        const found = getStepsForFrame(f, curIn).find(x => x >= isc);
+        if (found) { mMin = found; mAf = f.af; break; }
+      }
+    }
+    return {
+      sym: "Icn", voltLabel, typeLabel: `${kindLbl} · ${voltLabel}`,
+      af: 63, allSteps: steps, chips: [], minStep: mMin,
+      needMccb: true,
+      limitNote: `${kindLbl} 시판 상한(Icn 10 kA) 초과 → 산업용 MCCB·ELB(${mMin ? `${mAf}AF · Icu ${mMin} kA 이상` : "고차단형"}) 전환 필요`
+    };
+  }
+
+  // 2) Single-phase 220V ELB (In <= 50A): small panel ELB (<=10kA) vs industrial ELB (>10kA)
+  if (elbOn && is220 && curIn <= 50 && brk !== "mccb_iec") {
+    const pSteps = SC_ICU_CATALOG.elb_panel_220.v220;
+    const pValid = pSteps.filter(x => x >= isc);
+    if (pValid.length) {
+      return {
+        sym: "Icu", voltLabel, typeLabel: `분전반용 소형 ELB · 220V`,
+        af: curIn <= 30 ? 30 : 50, allSteps: pSteps, chips: pValid.slice(0, 3), minStep: pValid[0],
+        needMccb: false, limitNote: ""
+      };
+    }
+    // Over 10 kA on 220V -> pivot to industrial ELB
+    const iFr = pickFrame(SC_ICU_CATALOG.elb_ind, curIn);
+    const iSteps = getStepsForFrame(iFr, curIn);
+    const iValid = iSteps.filter(x => x >= isc);
+    if (iValid.length) {
+      return {
+        sym: "Icu", voltLabel, typeLabel: `산업용 ELB ${iFr.af}AF · 220V`,
+        af: iFr.af, allSteps: iSteps, chips: iValid.slice(0, 3), minStep: iValid[0],
+        needMccb: false,
+        limitNote: `분전반용 소형 ELB 상한(10 kA) 초과 → 산업용 ELB(${iFr.af}AF · ${iValid[0]} kA 이상) 규격`
+      };
+    }
+  }
+
+  // 3) Industrial ELB (In <= 400A for 4P, or 3P) vs MCCB(KS) vs MCCB(IEC)
+  const useElbTable = elbOn && brk !== "mccb_iec" && !(ph === "three4w" && curIn > 400);
+  const tableKey = brk === "mccb_iec" ? "mccb_iec" : (useElbTable ? "elb_ind" : "mccb_ks");
+  const table = SC_ICU_CATALOG[tableKey];
+  const baseName = tableKey === "mccb_iec" ? "MCCB(IEC)" : (tableKey === "elb_ind" ? "산업용 ELB" : "MCCB(KS)");
+  const fr = pickFrame(table, curIn);
+  const steps = getStepsForFrame(fr, curIn);
+  const valid = steps.filter(x => x >= isc);
+  if (valid.length) {
+    return {
+      sym: "Icu", voltLabel, typeLabel: `${baseName} ${fr.af}AF · ${voltLabel}`,
+      af: fr.af, allSteps: steps, chips: valid.slice(0, 3), minStep: valid[0],
+      needMccb: false, limitNote: ""
+    };
+  }
+  // Exceeds current frame's max -> check larger frame in same table
+  for (const up of table) {
+    if (up.af <= fr.af) continue;
+    if (useElbTable && ph === "three4w" && up.threePoleOnly) continue;
+    const upValid = getStepsForFrame(up, curIn).filter(x => x >= isc);
+    if (upValid.length) {
+      const curMax = steps[steps.length - 1];
+      return {
+        sym: "Icu", voltLabel, typeLabel: `${baseName} ${fr.af}AF · ${voltLabel}`,
+        af: fr.af, allSteps: steps, chips: upValid.slice(0, 3), minStep: upValid[0],
+        needMccb: false, frameUpAf: up.af,
+        limitNote: `${baseName} ${fr.af}AF 시판 상한(${curMax} kA) 초과 → ${up.af}AF 이상(${upValid[0]} kA) 프레임 업 필요`
+      };
+    }
+  }
+  // Exceeds entire table -> recommend IEC high-breaking or MCCB+ZCT/ACB
+  const curMax = steps[steps.length - 1];
+  const iecFr = pickFrame(SC_ICU_CATALOG.mccb_iec, curIn);
+  const iecMin = (iecFr[vKey] || iecFr.v380).find(x => x >= isc) || null;
+  const fallbackNote = useElbTable
+    ? `산업용 ELB 시판 상한(${curMax} kA) 초과 → MCCB(IEC) + ZCT·GFR 조합 검토 필요`
+    : (iecMin ? `${baseName} 시판 상한(${curMax} kA) 초과 → MCCB(IEC) 고차단형(${iecMin} kA) 검토 필요` : `일반 MCCB 시판 상한(${curMax} kA) 초과 → ACB 또는 후비보호 검토 필요`);
+  return {
+    sym: "Icu", voltLabel, typeLabel: `${baseName} ${fr.af}AF · ${voltLabel}`,
+    af: fr.af, allSteps: steps, chips: [], minStep: iecMin,
+    needMccb: false, needIec: Boolean(iecMin && tableKey !== "mccb_iec"),
+    limitNote: fallbackNote
+  };
+}
+
 // ===== [07] KEC_ALERTS: 경고·알림·자동해결 규칙 (향후 js/kec-alerts.js) =====
 function getActiveAlerts() {
   const alerts = [];
@@ -7479,23 +7656,36 @@ function getActiveAlerts() {
         ? calcPhaseIsc(st.phase, trKva, trZ)
         : (Number(document.getElementById("inpIsc").value) || 0));
     if (estIsc > icuVal && icuVal > 0) {
-      const nextIcu = stdIcus.find(x => x >= estIsc);
+      const _icuPlan = getScIcuCatalogPlan(st, LAST_RES, estIsc);
+      const nextIcu = _icuPlan.minStep || stdIcus.find(x => x >= estIsc);
       if (!nextIcu) {
         alerts.push(ruleAlert("B-10", { estIsc: estIsc.toFixed(1) }));
       } else {
-        const needMccb = st.breaker === "mcb" && nextIcu > 15;
-        alerts.push(ruleAlert("B-11", { estIsc: estIsc.toFixed(1), icuVal }, {
+        const needMccb = Boolean(_icuPlan.needMccb || (st.breaker === "mcb" && nextIcu > 10));
+        const needIec = Boolean(_icuPlan.needIec);
+        const fixTargetBrk = needMccb ? "mccb_ks" : (needIec ? "mccb_iec" : null);
+        const fixLbl = needMccb
+          ? `MCCB(KS) ${nextIcu}kA 적용`
+          : (needIec
+            ? `MCCB(IEC) ${nextIcu}kA 적용`
+            : (_icuPlan.frameUpAf ? `${_icuPlan.frameUpAf}AF급 ${nextIcu}kA 적용` : `시판 ${nextIcu}kA 적용`));
+        const b11Al = ruleAlert("B-11", { estIsc: estIsc.toFixed(1), icuVal }, {
           fixes: filterSafeFixes([{
-            label: needMccb ? `MCCB(KS) ${nextIcu}kA` : `${nextIcu}kA 상향`,
+            label: fixLbl,
             fix: () => {
               clearManualLocks();
-              if (needMccb) st.breaker = "mccb_ks";
+              if (fixTargetBrk) st.breaker = fixTargetBrk;
               document.getElementById("inpScIcu").value = String(nextIcu);
               syncUI();
             },
-            dry: { ...(needMccb ? { breakerType: "mccb_ks" } : {}), scIcu: nextIcu }
+            dry: { ...(fixTargetBrk ? { breakerType: fixTargetBrk } : {}), scIcu: nextIcu }
           }])
-        }));
+        });
+        const extraHint = _icuPlan.limitNote
+          ? `${_icuPlan.limitNote} · 신규 선정 적용 · 기존 설비는 차단기 교체 필요`
+          : `신규 선정 적용 · 기존 설비는 차단기 교체 필요`;
+        b11Al.why = b11Al.why ? `${b11Al.why} · ${extraHint}` : extraHint;
+        alerts.push(b11Al);
       }
     }
     if (st.breaker === "mcb" && icuVal < 4.5) {
@@ -7514,7 +7704,7 @@ function getActiveAlerts() {
       }));
     } else if (icuVal > 150) {
       alerts.push(ruleAlert("B-14"));
-    } else if (icuVal < 6 && st.breaker !== "mcb") {
+    } else if (icuVal < 6 && st.breaker !== "mcb" && !(elbOn && isSinglePhase(st.phase) && branchRefA <= 50)) {
       alerts.push(ruleAlert("B-15"));
     }
     const scTimeFixes = filterSafeFixes([
@@ -7884,14 +8074,17 @@ function getActiveAlerts() {
       }
       if (fixKey === "raise_icu" && LAST_RES && LAST_RES.sc && LAST_RES.sc.enable) {
         const est = Number(LAST_RES.sc.isc || 0);
-        const nxt = stdIcus.find(x => x >= est);
+        const _p = getScIcuCatalogPlan(st, LAST_RES, est);
+        const nxt = _p.minStep || stdIcus.find(x => x >= est);
         if (!nxt) return null;
-        const needMccb = st.breaker === "mcb" && nxt > 15;
-        const patch = { ...(needMccb ? { breakerType: "mccb_ks" } : {}), scIcu: nxt };
+        const needMccb = Boolean(_p.needMccb || (st.breaker === "mcb" && nxt > 10));
+        const needIec = Boolean(_p.needIec);
+        const targetBrk = needMccb ? "mccb_ks" : (needIec ? "mccb_iec" : null);
+        const patch = { ...(targetBrk ? { breakerType: targetBrk } : {}), scIcu: nxt };
         if (!isFixCfgSafe(patch)) return null;
         return {
-          label: needMccb ? `MCCB(KS) ${nxt}kA` : `${nxt}kA 상향`,
-          fix: () => { clearManualLocks(); if (needMccb) st.breaker = "mccb_ks"; document.getElementById("inpScIcu").value = String(nxt); syncUI(); }
+          label: needMccb ? `MCCB(KS) ${nxt}kA 적용` : (needIec ? `MCCB(IEC) ${nxt}kA 적용` : `시판 ${nxt}kA 적용`),
+          fix: () => { clearManualLocks(); if (targetBrk) st.breaker = targetBrk; document.getElementById("inpScIcu").value = String(nxt); syncUI(); }
         };
       }
       if (fixKey === "raise_in_neutral") {
@@ -8081,9 +8274,10 @@ function renderTopAlerts() {
       showToast(stillFail ? `✓ ${lbl} 적용됨 — 추가 조건 조정이 필요합니다` : `✓ ${lbl} 적용되었습니다`);
     }
   };
+  const renderAlertWhy = (a) => a.why ? `<div class="alert-why">${a.why}</div>` : "";
   sideAl.innerHTML = alerts.map((a, i) => {
     const m = alertMeta(a.type);
-    return `<div class="alert-row is-${m.cls}"><div class="alert-msg"><span class="alert-tag ${m.cls}">${m.lbl}</span>${a.msg}${renderDocLnk(a)}${renderFixBtns(a, i, "data-sfix")}</div></div>`;
+    return `<div class="alert-row is-${m.cls}"><div class="alert-msg"><span class="alert-tag ${m.cls}">${m.lbl}</span>${a.msg}${renderDocLnk(a)}${renderAlertWhy(a)}${renderFixBtns(a, i, "data-sfix")}</div></div>`;
   }).join("");
   sideAl.querySelectorAll(".alert-fix").forEach(b => b.addEventListener("click", () => runFix(b.dataset.sfix)));
 
@@ -8093,7 +8287,7 @@ function renderTopAlerts() {
     const m = alertMeta(a.type);
     return `<div class="alert-row is-${m.cls}">
       <div class="alert-head">
-        <div class="alert-msg"><span class="alert-tag ${m.cls}">${m.lbl}</span>${a.msg}${renderDocLnk(a)}</div>
+        <div class="alert-msg"><span class="alert-tag ${m.cls}">${m.lbl}</span>${a.msg}${renderDocLnk(a)}${renderAlertWhy(a)}</div>
         ${i === 0 ? `<button class="alert-x" id="btnCloseAlert" type="button" aria-label="접기">×</button>` : ""}
       </div>
       ${renderFixBtns(a, i, "data-fix")}
@@ -8330,6 +8524,7 @@ function syncUI() {
   try {
     calcRes = calculateKEC(buildCfgFromUI());
     LAST_RES = calcRes;
+    if (typeof syncScIcuChipsUI === "function") syncScIcuChipsUI(scOn);
   } catch (e) {
     console.error("calculateKEC error:", e);
     LAST_RES = null;
@@ -11586,6 +11781,33 @@ bindSeg("grpScMode", v => {
     ? "변압기 자동계산: 변압기 바로 뒤 메인 배전반 기준으로 변압기 용량과 %Z에서 최대 예상 단락전류를 자동 계산합니다."
     : "단락전류 직접입력: 변압기에서 떨어진 분전반·말단 단락전류를 3단계 거리 감쇄로 직접 구해 입력합니다.", v === "tr" ? "sc_tr" : "sc_decay");
 });
+function syncScIcuChipsUI(scOn) {
+  const icuChipsEl = document.getElementById("grpScIcu");
+  const icuMetaEl = document.getElementById("scIcuMetaLbl");
+  const icuSymEl = document.getElementById("scIcuSymBadge");
+  const icuNoteEl = document.getElementById("scIcuLimitNote");
+  if (!icuChipsEl || typeof getScIcuCatalogPlan !== "function") return;
+  const up = getCurrentScUpstream();
+  const plan = getScIcuCatalogPlan(st, typeof LAST_RES !== "undefined" ? LAST_RES : null, up.finalKa);
+  if (icuMetaEl) icuMetaEl.textContent = `시판 추천 · ${plan.typeLabel}`;
+  if (icuSymEl) icuSymEl.textContent = plan.sym;
+  const curIcuVal = Number(document.getElementById("inpScIcu")?.value || 0);
+  if (plan.chips && plan.chips.length) {
+    icuChipsEl.style.display = "flex";
+    icuChipsEl.innerHTML = plan.chips.map((ka, idx) => {
+      const isOn = Math.abs(curIcuVal - ka) < 0.05;
+      const tag = idx === 0 ? "최소 " : "";
+      return `<button class="opt${isOn ? " on" : ""}" data-scicu-val="${ka}" type="button">${tag}${ka}kA</button>`;
+    }).join("");
+  } else {
+    icuChipsEl.style.display = "none";
+    icuChipsEl.innerHTML = "";
+  }
+  if (icuNoteEl) {
+    icuNoteEl.textContent = plan.limitNote || "";
+    icuNoteEl.classList.toggle("show", Boolean(plan.limitNote));
+  }
+}
 function syncScUpstreamUI(scOn) {
   const up = getCurrentScUpstream();
   const startEl = document.getElementById("scStartKa");
@@ -11656,7 +11878,7 @@ function syncScUpstreamUI(scOn) {
       warns.push(`참고: 2차 간선(${segs[0].sq}mm²×${segs[0].runs}조)이 3차 간선(${segs[1].sq}mm²×${segs[1].runs}조)보다 가늘게 입력되어 있습니다.`);
     }
     const lastSeg = segs.length ? segs[segs.length - 1] : null;
-    const curRecSize = (typeof LAST_RES !== "undefined" && LAST_RES) ? Number(LAST_RES.recSize || (LAST_RES.selected && LAST_RES.selected.size) || 0) : 0;
+    const curRecSize = (typeof LAST_RES !== "undefined" && LAST_RES && LAST_RES.selected) ? Number(LAST_RES.selected.size || 0) : 0;
     const curRuns = document.getElementById("chkParallel")?.checked ? Math.max(2, Number(st.parallel) || 2) : 1;
     if (lastSeg && curRecSize > 0 && (lastSeg.sq * lastSeg.runs) < (curRecSize * curRuns)) {
       warns.push(`참고: 앞쪽 간선(${lastSeg.sq}mm²×${lastSeg.runs}조)이 현재 설계 중인 부하측 전선(${curRecSize}mm²×${curRuns}조)보다 가늘게 입력되어 있습니다.`);
@@ -11712,6 +11934,19 @@ document.getElementById("scUpList")?.addEventListener("click", e => {
   syncUI();
 });
 
+document.getElementById("grpScIcu")?.addEventListener("click", e => {
+  const btn = e.target.closest ? e.target.closest("[data-scicu-val]") : null;
+  if (!btn) return;
+  const v = btn.dataset.scicuVal;
+  const el = document.getElementById("inpScIcu");
+  if (el) {
+    el.value = String(v);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  const sym = document.getElementById("scIcuSymBadge")?.textContent || "Icu";
+  setGuide("guide1", `차단용량 (${sym} ${v} kA): 현재 전압·프레임에서 시판되는 규격으로 반영했습니다. 기존 설비 검토 시에는 현장 차단기 명판 값과 대조하세요.`, "sc_why");
+  showToast(`✓ ${sym} ${v}kA 반영 · 기존 설비는 현장 차단기 명판 값과 대조하세요`);
+});
 bindSeg("grpScTime", v => {
   document.getElementById("inpScTime").value = v;
   setGuide("guide1", `단락 차단시간 (${v}초): 합선 시 차단기가 회로를 완전히 끊는 데 걸리는 시간입니다. 일반 배선용차단기는 0.1초가 기본이며, 한류형 고속 차단기 성적서가 있을 때만 0.01~0.02초를 선택합니다.`, "sc_solution");
