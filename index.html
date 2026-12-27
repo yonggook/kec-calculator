@@ -25,7 +25,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>🌱 배선 설계 v2.75 | KEC 저압 전선·차단기·전압강하·단락 계산기</title>
+<title>KEC 저압 배선 계산기 — 전선 굵기·차단기·전압강하·단락전류</title>
 <meta name="description" content="KEC 한국전기설비규정 기반 저압 배선 설계 무료 계산기. 허용전류·보정계수·전압강하·차단기(MCCB/ELB/MCB)·전선관·트레이·단락전류 검토와 3종 PDF 보고서를 한 번에 산출합니다.">
 <meta name="keywords" content="KEC 계산기, 전선 굵기 계산기, 허용전류 계산, 전압강하 계산기, 차단기 선정, 단락전류 계산, 전선관 규격, 배선 설계, 한국전기설비규정">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -37,24 +37,24 @@
 <link rel="apple-touch-icon" sizes="192x192" href="spring/og/kec_icon_192.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:site_name" content="Spring KEC 배선 설계">
+<meta property="og:site_name" content="Spring KEC 저압 배선">
 <meta property="og:url" content="https://yonggook.github.io/kec-calculator/">
-<meta property="og:title" content="🌱 KEC 저압 배선 설계 계산기 v2.75 (전선·차단기·전압강하·단락)">
+<meta property="og:title" content="KEC 저압 배선 계산기 — 전선 굵기·차단기·전압강하·단락전류">
 <meta property="og:description" content="허용전류·보정계수·전압강하·차단기·전선관·단락전류 검토와 간편·정식 PDF 보고서까지. 현장 전기기술자를 위한 무료·무광고 KEC 배선 계산기.">
 <meta property="og:image" content="https://yonggook.github.io/kec-calculator/spring/og/kec_og_card_1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="KEC 저압 배선 설계 계산기 — 허용전류·전압강하·차단기·전선관·단락전류·3종 PDF 보고서">
+<meta property="og:image:alt" content="KEC 저압 배선 계산기 — 허용전류·전압강하·차단기·전선관·단락전류·3종 PDF 보고서">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🌱 KEC 저압 배선 설계 계산기 v2.75 (전선·차단기·전압강하·단락)">
+<meta name="twitter:title" content="KEC 저압 배선 계산기 — 전선 굵기·차단기·전압강하·단락전류">
 <meta name="twitter:description" content="허용전류·보정계수·전압강하·차단기·전선관·단락전류 검토와 3종 PDF 보고서를 한 번에 산출하는 무료 KEC 배선 계산기.">
 <meta name="twitter:image" content="https://yonggook.github.io/kec-calculator/spring/og/kec_og_card_1200x630.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "KEC 저압 배선 설계 계산기 (Spring 배선 설계 v2.75)",
-  "alternateName": "KEC 배선 설계 계산기",
+  "name": "KEC 저압 배선 계산기",
+  "alternateName": "KEC 저압 배선",
   "url": "https://yonggook.github.io/kec-calculator/",
   "description": "한국전기설비규정(KEC) 및 KESC 기준에 따라 저압 전선 굵기, 허용전류, 보정계수, 전압강하, 차단기(MCCB·ELB·MCB·RCBO), 전선관·트레이·금속덕트, 단락전류·열적내량을 검토하고 3종 보고서를 생성하는 무료 웹 계산기.",
   "applicationCategory": "UtilitiesApplication",
@@ -2134,6 +2134,12 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
   .hero-left{ gap:6px; }
   .hero-ver{ font-size:.66rem; padding:1.5px 6px; }
 }
+@media (max-width:359px){
+  .hero-left{ gap:4px; }
+  .hero-title{ gap:3px 5px; }
+  .hero h1{ font-size:1.30rem; }
+  .hero-ver{ font-size:.62rem; padding:1.5px 5px; }
+}
 </style>
 </head>
 <body>
@@ -2174,10 +2180,10 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
     <div class="hero">
       <div class="hero-left">
         <a class="hero-title" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
-          <h1>🌱 배선 설계</h1>
+          <h1>🌱 KEC 저압 배선</h1>
           <p id="basisSub">구리</p>
         </a>
-        <a class="hero-ver" id="btnChangelog" href="changelog.html" title="업데이트 이력 보기" aria-label="업데이트 이력 보기">26.12.25</a>
+        <a class="hero-ver" id="btnChangelog" href="changelog.html" title="업데이트 이력 보기" aria-label="업데이트 이력 보기">v 26.12.28</a>
       </div>
       <div class="hero-actions">
         <a class="reset-btn" id="btnQuickCheck" href="https://yonggook.github.io/kec-calculator/color.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;" title="KEC 현장 확인사항 열기" aria-label="KEC 현장 확인사항 열기">✅ 확인</a>
@@ -13280,7 +13286,7 @@ if (typeof window !== "undefined") {
     .then(r => r.ok ? r.json() : null)
     .then(d => {
       if (d && typeof d.updated_short === "string" && /^\d{2}\.\d{2}\.\d{2}$/.test(d.updated_short)) {
-        el.textContent = d.updated_short;
+        el.textContent = "v " + d.updated_short;
       }
     })
     .catch(() => {})
