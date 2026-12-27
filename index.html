@@ -1426,11 +1426,36 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   body.th-dark .mstd-chip.on, body.dark .mstd-chip.on{background:#2563eb;border-color:#60a5fa;color:#fff;}
   .mstd-rec{font-size:.77rem;color:var(--secondary);font-weight:600;min-width:96px;}
   .mstd-note{margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--sub,#f8fafc);border:1px solid var(--border,#d5e0ef);font-size:.76rem;color:var(--secondary);line-height:1.5;}
-  @media (max-width:411px){
-    .cap-ctrl{flex-wrap:wrap;}
-    .cap-ctrl #btnMotorStd{order:3;flex:1 0 100%;height:34px;font-size:.78rem;}
-    .cap-ctrl #capNumWrap{min-width:84px;}
+  /* [ux_scroll_layout_v3] #2 부하4분할·#sum3 1줄고정 · #3 표준 1줄+포커스폭 · #4 PC패널안정 · #5 팝업 배경잠금 */
+  #grpLoad{ display:grid !important; grid-template-columns:repeat(4, minmax(0, 1fr)); overflow:visible; }
+  #grpLoad .opt{
+    min-width:0; width:100%; padding:6px 2px !important;
+    font-size:clamp(11.5px, 3.1vw, .86rem); line-height:1.15;
+    height:38px; min-height:38px;
+    display:inline-flex; align-items:center; justify-content:center;
+    white-space:nowrap; overflow:hidden; text-overflow:clip;
   }
+  @media (max-width:440px){
+    .card[data-step="3"] .card-head{ flex-wrap:nowrap; }
+    .card[data-step="3"] #sum3{ flex:1 1 auto; min-width:0; max-width:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  }
+  .cap-ctrl{ flex-wrap:nowrap; }
+  @media (max-width:420px){
+    .cap-ctrl{ gap:4px !important; }
+    .cap-ctrl #btnMotorStd{ flex:0 0 auto; padding:0 6px; height:38px; font-size:.75rem; }
+    .cap-ctrl #capNumWrap{ position:relative; flex:1 1 0; min-width:60px; padding:0 6px; gap:0; }
+    .cap-ctrl #capNumWrap input{ padding:0 2px; font-size:.88rem; }
+    .cap-ctrl #capNumWrap:focus-within input{ padding-right:20px; }
+    .cap-ctrl #capNumWrap .num-clr{ position:absolute; right:4px; top:50%; transform:translateY(-50%); width:18px; height:18px; margin:0; font-size:12px; }
+    .cap-ctrl #selCapMode{ flex:0 0 54px !important; width:54px !important; font-size:.78rem !important; padding:0 16px 0 5px !important; }
+  }
+  @media (min-width:880px){
+    .side-panel{ min-height:520px; }
+  }
+  html.kec-scroll-lock, body.kec-scroll-lock{ overflow:hidden !important; overscroll-behavior:none !important; }
+  .sheet-bg, .rep-preview-bg, #visPickerBg, .sheet, .vp-list{ overscroll-behavior:contain; }
+  .rep-body{ overscroll-behavior-x:contain; overscroll-behavior-y:auto; }
+  html.in-iframe .sheet{ overscroll-behavior-y:auto; }
 
 /* === v2.75 Dual Gate & Physical-Distance Observation Window === */
 .gate-row{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
@@ -2458,7 +2483,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
         <div class="q-row" style="gap:8px;">
           <span class="q-k" id="capLbl">용량</span>
           <div class="route-ctrl cap-ctrl" style="display:flex;align-items:center;gap:6px;">
-            <button id="btnMotorStd" class="mstd-btn" type="button" style="display:none;" aria-label="전동기 표준 용량표 열기">표준표</button>
+            <button id="btnMotorStd" class="mstd-btn" type="button" style="display:none;" aria-label="전동기 표준 용량표 열기" title="전동기 표준 용량표">표준</button>
             <div class="num-wrap" id="capNumWrap" style="flex:1 1 0;min-width:0;">
               <input id="inpCap" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
             </div>
@@ -11490,7 +11515,7 @@ function showMobFloatGuide(html, anchor, fixedMs, mediaKey, keepSpeedPop, isDesk
     }
   } catch (_) {}
   const placeGuide = () => {
-    const bw = box.offsetWidth || 260;
+    const bw = Math.ceil(Math.max(box.offsetWidth || 0, box.getBoundingClientRect ? box.getBoundingClientRect().width : 0)) || 260;
     const bh = box.offsetHeight || 64;
     const vw = window.innerWidth || 360;
     const vh = window.innerHeight || 740;
@@ -11541,6 +11566,7 @@ function showMobFloatGuide(html, anchor, fixedMs, mediaKey, keepSpeedPop, isDesk
   placeGuide();
   void box.offsetWidth;
   box.classList.add("show");
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(placeGuide);
   const syncPos = () => {
     if (window._mfgToken === myToken && box.classList.contains("show")) placeGuide();
   };
@@ -11761,7 +11787,7 @@ bindSeg("grpBldg", v => {
   document.getElementById("selCapMode").value = st.capMode;
   window._defSumSets = null;
   setGuide("guide1", GUIDE.bldg[v]);
-  scrollToCollapsedTop();
+  if ((window.innerWidth || 999) < 880) scrollToCollapsedTop();
 });
 bindSeg("grpSupply", v => { st.supply = v; st.bldg = ""; if (v === "LV") st.scMode = "direct"; setGuide("guide1", GUIDE.supply[v], "supply_" + v); });
 bindSeg("grpPhase", v => { st.phase = v; st.bldg = ""; autoSyncMotorMode(); setGuide("guide1", GUIDE.phase[v], "phase_" + v); });
@@ -13456,6 +13482,100 @@ if (typeof window !== "undefined") {
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
+
+  // [ux_scroll_layout_v3] #5 모든 팝업·선택창 바깥 배경 스크롤 완전 잠금 (오버레이 자체 스크롤 컨테이너 포함)
+  var _lockPadPrev = "";
+  var _visObsAttached = false;
+  function getActivePopupOverlay() {
+    var vp = document.getElementById("visPickerBg");
+    if (vp && vp.classList && vp.classList.contains("show")) return vp;
+    for (var i = DIALOG_IDS.length - 1; i >= 0; i--) {
+      var d = document.getElementById(DIALOG_IDS[i]);
+      if (d && d.classList && d.classList.contains("open")) return d;
+    }
+    return null;
+  }
+  function syncModalScrollLock() {
+    var active = getActivePopupOverlay();
+    var root = document.documentElement;
+    var body = document.body;
+    if (!root || !body) return;
+    var locked = root.classList.contains("kec-scroll-lock");
+    if (active && !locked) {
+      var sbw = (window.innerWidth || 0) - root.clientWidth;
+      _lockPadPrev = body.style.paddingRight || "";
+      if (sbw > 0) body.style.paddingRight = sbw + "px";
+      root.classList.add("kec-scroll-lock");
+      body.classList.add("kec-scroll-lock");
+    } else if (!active && locked) {
+      root.classList.remove("kec-scroll-lock");
+      body.classList.remove("kec-scroll-lock");
+      body.style.paddingRight = _lockPadPrev;
+    }
+  }
+  function canElementScrollY(el, deltaY) {
+    if (!el || el.nodeType !== 1 || el.scrollHeight <= el.clientHeight + 1) return false;
+    var cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    var oy = cs ? cs.overflowY : "";
+    if (oy !== "auto" && oy !== "scroll" && oy !== "overlay") return false;
+    if (typeof deltaY === "number" && deltaY !== 0) {
+      var atTop = el.scrollTop <= 0;
+      var atBot = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+      if ((deltaY < 0 && atTop) || (deltaY > 0 && atBot)) return false;
+    }
+    return true;
+  }
+  function isScrollableInOverlay(target, boundaryEl, deltaY) {
+    var el = target;
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (canElementScrollY(el, deltaY)) return true;
+      if (el === boundaryEl) break;
+      el = el.parentNode;
+    }
+    return false;
+  }
+  function guardPopupScroll(e) {
+    if (!document.documentElement || !document.documentElement.classList.contains("kec-scroll-lock")) return;
+    var active = getActivePopupOverlay();
+    if (!active) { syncModalScrollLock(); return; }
+    var dy = e.type === "wheel" ? (e.deltaY || 0) : 0;
+    var overlayScrolls = canElementScrollY(active, 0);
+    if (overlayScrolls) {
+      if (!isScrollableInOverlay(e.target, active, dy)) {
+        if (e.cancelable) e.preventDefault();
+      }
+      return;
+    }
+    var panel = active.querySelector("#visPickerPanel, .rep-shell, .sheet");
+    if (!panel || !panel.contains(e.target)) {
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (!isScrollableInOverlay(e.target, panel, dy)) {
+      if (e.cancelable) e.preventDefault();
+    }
+  }
+  document.addEventListener("wheel", guardPopupScroll, { passive: false });
+  document.addEventListener("touchmove", guardPopupScroll, { passive: false });
+  if (typeof MutationObserver !== "undefined") {
+    DIALOG_IDS.forEach(function (id) {
+      var dlg = document.getElementById(id);
+      if (!dlg) return;
+      new MutationObserver(syncModalScrollLock).observe(dlg, { attributes: true, attributeFilter: ["class"] });
+    });
+    function attachVisPickerObserver() {
+      if (_visObsAttached) return;
+      var vp = document.getElementById("visPickerBg");
+      if (!vp) return;
+      _visObsAttached = true;
+      new MutationObserver(syncModalScrollLock).observe(vp, { attributes: true, attributeFilter: ["class"] });
+      syncModalScrollLock();
+    }
+    attachVisPickerObserver();
+    if (document.body) {
+      new MutationObserver(attachVisPickerObserver).observe(document.body, { childList: true });
+    }
+  }
 })();
 </script>
 </body>
