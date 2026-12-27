@@ -1447,7 +1447,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
     .cap-ctrl #capNumWrap input{ padding:0 2px; font-size:.88rem; }
     .cap-ctrl #capNumWrap:focus-within input{ padding-right:20px; }
     .cap-ctrl #capNumWrap .num-clr{ position:absolute; right:4px; top:50%; transform:translateY(-50%); width:18px; height:18px; margin:0; font-size:12px; }
-    .cap-ctrl #selCapMode{ flex:0 0 54px !important; width:54px !important; font-size:.78rem !important; padding:0 16px 0 5px !important; }
+    .cap-ctrl #selCapMode{ flex:0 0 66px !important; width:66px !important; font-size:.78rem !important; padding:0 15px 0 5px !important; }
   }
   @media (min-width:880px){
     .side-panel{ min-height:520px; }
@@ -2120,7 +2120,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           <h1>🌱 배선 설계</h1>
           <p id="basisSub">구리</p>
         </a>
-        <a class="hero-ver" id="btnChangelog" href="changelog.html" target="_blank" rel="noopener noreferrer" title="업데이트 이력 보기" aria-label="업데이트 이력 보기">26.12.25</a>
+        <a class="hero-ver" id="btnChangelog" href="changelog.html" title="업데이트 이력 보기" aria-label="업데이트 이력 보기">26.12.25</a>
       </div>
       <div class="hero-actions">
         <a class="reset-btn" id="btnQuickCheck" href="https://yonggook.github.io/kec-calculator/color.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;" title="KEC 현장 확인사항 열기" aria-label="KEC 현장 확인사항 열기">✅ 확인</a>
@@ -13568,13 +13568,231 @@ if (typeof window !== "undefined") {
       var vp = document.getElementById("visPickerBg");
       if (!vp) return;
       _visObsAttached = true;
-      new MutationObserver(syncModalScrollLock).observe(vp, { attributes: true, attributeFilter: ["class"] });
+      new MutationObserver(function () {
+        syncModalScrollLock();
+        syncBackGuardState();
+      }).observe(vp, { attributes: true, attributeFilter: ["class"] });
       syncModalScrollLock();
+      syncBackGuardState();
     }
     attachVisPickerObserver();
     if (document.body) {
       new MutationObserver(attachVisPickerObserver).observe(document.body, { childList: true });
     }
+  }
+
+  // [ux_history_back_v2] #6 업데이트 이력 같은 창 이동 시 입력 상태 스냅샷 저장·복원 (iframe 및 비-bfcache 환경 포함)
+  var SNAP_KEY = "kec_changelog_snap_v1";
+  var SNAP_FIELD_IDS = [
+    "inpCap", "inpLen", "inpScIcu", "inpScTime", "inpScDist", "inpScLen", "inpScLen2",
+    "selPf", "selEff", "selCircuits", "selCapMode", "selTemp", "selRoute", "selConduit",
+    "selCable", "selLayout", "selTiers", "selRcd", "selScTrKva", "selScTrZ", "selScUpWire",
+    "selScUpWire2", "selScUpMat", "selScUpMat2", "selScUpRuns", "selScUpRuns2"
+  ];
+  function saveNavSnapshot() {
+    if (typeof sessionStorage === "undefined" || typeof st === "undefined") return false;
+    try {
+      var fields = {};
+      SNAP_FIELD_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && "value" in el) fields[id] = String(el.value);
+      });
+      var payload = JSON.stringify({ ts: Date.now(), st: Object.assign({}, st), fields: fields });
+      sessionStorage.setItem(SNAP_KEY, payload);
+      return sessionStorage.getItem(SNAP_KEY) === payload;
+    } catch (_) {
+      return false;
+    }
+  }
+  function restoreNavSnapshot() {
+    if (typeof sessionStorage === "undefined" || typeof st === "undefined") return false;
+    try {
+      var rawSnap = sessionStorage.getItem(SNAP_KEY);
+      if (!rawSnap) return false;
+      sessionStorage.removeItem(SNAP_KEY);
+      var snap = JSON.parse(rawSnap);
+      if (!snap || !snap.st || (Date.now() - Number(snap.ts || 0)) > 1800000) return false;
+      Object.assign(st, snap.st);
+      if (typeof renderRoutes === "function") renderRoutes();
+      if (typeof syncLayoutOptions === "function") syncLayoutOptions();
+      if (snap.fields) {
+        Object.keys(snap.fields).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && "value" in el) el.value = snap.fields[id];
+        });
+      }
+      if (typeof syncUI === "function") syncUI();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  var chgBtn = document.getElementById("btnChangelog");
+  if (chgBtn) {
+    chgBtn.addEventListener("click", function () {
+      var saved = saveNavSnapshot();
+      var inFrame = false;
+      try { inFrame = window.self !== window.top; } catch (_) { inFrame = true; }
+      if (inFrame && !saved) {
+        chgBtn.setAttribute("target", "_blank");
+        chgBtn.setAttribute("rel", "noopener noreferrer");
+      } else {
+        chgBtn.removeAttribute("target");
+        chgBtn.removeAttribute("rel");
+      }
+    });
+  }
+  restoreNavSnapshot();
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("pageshow", function (e) {
+      if (e && e.persisted) {
+        try { if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(SNAP_KEY); } catch (_) {}
+      } else {
+        restoreNavSnapshot();
+      }
+    });
+  }
+
+  // [ux_history_back_v2] #1 뒤로가기(popstate) 시 열려 있는 모달·시트·팝업·말풍선·입력 카드 순차 닫기 (1-slot sentinel)
+  var _guardPushed = false;
+  var _inPopHandler = false;
+  var _ignoreNextPop = false;
+  var _ignorePopTimer = null;
+  var BACK_LAYERS = [
+    { id: "visPickerBg", cls: "show", closeBtn: "vpClose" },
+    { id: "reportPreviewBg", cls: "open" },
+    { id: "mobGuideSpeedPop", cls: "show" },
+    { id: "motorStdSheetBg", cls: "open" },
+    { id: "specSheetBg", cls: "open" },
+    { id: "reportSheetBg", cls: "open" },
+    { id: "glossarySheetBg", cls: "open" },
+    {
+      id: "mobFloatGuide",
+      cls: "show",
+      isActive: function (el) { return !el.classList.contains("is-desk-hover"); },
+      closeFn: function (el) {
+        if (typeof hideMobFloatGuide === "function") hideMobFloatGuide();
+        else el.classList.remove("show");
+      }
+    },
+    {
+      id: "alertDrop",
+      cls: "open",
+      closeFn: function (el) {
+        var btn = document.getElementById("btnCloseAlert");
+        if (btn && typeof btn.click === "function") { btn.click(); return; }
+        if (typeof alertCollapsed !== "undefined") alertCollapsed = true;
+        if (typeof renderTopAlerts === "function") renderTopAlerts();
+        else el.classList.remove("open");
+      }
+    },
+    {
+      id: "mobileWhyBox",
+      cls: "open",
+      closeFn: function (el) {
+        if (typeof toggleWhy === "function") {
+          if (el.classList.contains("open")) toggleWhy();
+        } else {
+          el.classList.remove("open");
+        }
+      }
+    }
+  ];
+  function findTopOpenLayer() {
+    for (var i = 0; i < BACK_LAYERS.length; i++) {
+      var spec = BACK_LAYERS[i];
+      var el = document.getElementById(spec.id);
+      if (el && el.classList && el.classList.contains(spec.cls)) {
+        if (spec.isActive && !spec.isActive(el)) continue;
+        return { type: "el", el: el, spec: spec };
+      }
+    }
+    var openCards = document.querySelectorAll ? document.querySelectorAll(".card.open") : [];
+    if (openCards && openCards.length) return { type: "card", el: openCards[openCards.length - 1] };
+    return null;
+  }
+  function pushBackSentinel() {
+    if (typeof history === "undefined" || typeof history.pushState !== "function") return;
+    try {
+      history.pushState({ kecBackGuard: 1 }, "");
+      _guardPushed = true;
+    } catch (_) {}
+  }
+  function syncBackGuardState() {
+    if (_inPopHandler) return;
+    var hasOpen = Boolean(findTopOpenLayer());
+    if (hasOpen && !_guardPushed) {
+      pushBackSentinel();
+    } else if (!hasOpen && _guardPushed) {
+      _guardPushed = false;
+      if (typeof history !== "undefined" && typeof history.back === "function" && history.state && history.state.kecBackGuard === 1) {
+        _ignoreNextPop = true;
+        clearTimeout(_ignorePopTimer);
+        _ignorePopTimer = setTimeout(function () { _ignoreNextPop = false; }, 200);
+        try { history.back(); } catch (_) { _ignoreNextPop = false; }
+      }
+    }
+  }
+  function closeTopLayerForBack() {
+    var top = findTopOpenLayer();
+    if (!top) return false;
+    if (top.type === "el") {
+      if (typeof top.spec.closeFn === "function") {
+        top.spec.closeFn(top.el);
+        return true;
+      }
+      if (top.spec.closeBtn) {
+        var btn = document.getElementById(top.spec.closeBtn);
+        if (btn && typeof btn.click === "function") { btn.click(); return true; }
+      }
+      top.el.classList.remove(top.spec.cls);
+      return true;
+    }
+    if (top.type === "card") {
+      top.el.classList.remove("open");
+      if (typeof syncCardAria === "function") syncCardAria();
+      return true;
+    }
+    return false;
+  }
+  if (typeof MutationObserver !== "undefined") {
+    var backObs = new MutationObserver(syncBackGuardState);
+    BACK_LAYERS.forEach(function (spec) {
+      if (spec.id === "visPickerBg") return;
+      var el = document.getElementById(spec.id);
+      if (el) backObs.observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+    if (document.querySelectorAll) {
+      document.querySelectorAll(".card").forEach(function (c) {
+        backObs.observe(c, { attributes: true, attributeFilter: ["class"] });
+      });
+    }
+  }
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("popstate", function () {
+      if (_ignoreNextPop) {
+        _ignoreNextPop = false;
+        clearTimeout(_ignorePopTimer);
+        return;
+      }
+      var hadOpen = Boolean(findTopOpenLayer());
+      if (!hadOpen) {
+        _guardPushed = false;
+        return;
+      }
+      _inPopHandler = true;
+      try {
+        closeTopLayerForBack();
+        syncModalScrollLock();
+      } finally {
+        _inPopHandler = false;
+      }
+      if (findTopOpenLayer()) {
+        pushBackSentinel();
+      } else {
+        _guardPushed = false;
+      }
+    });
   }
 })();
 </script>
