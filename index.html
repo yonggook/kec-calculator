@@ -2636,7 +2636,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
     </section>
 
         <div class="action-bar" role="group" aria-label="결과 공유 및 보고서">
-          <button class="act-btn" id="btnSideCopy" type="button" title="문자 복사" aria-label="문자 복사">
+          <button class="act-btn" id="btnSideCopy" type="button" aria-label="문자 복사">
             <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 14.5a2 2 0 0 1-2 2H8l-4 3.5V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
               <line x1="8.5" y1="8.8" x2="15.5" y2="8.8" stroke="#0369a1" stroke-width="1.8"/>
@@ -2644,7 +2644,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
             </svg>
             <span>문자 복사</span>
           </button>
-          <button class="act-btn" id="btnSideSimpleReport" type="button" title="간편 보고서 (1부 요약)" aria-label="간편 보고서">
+          <button class="act-btn" id="btnSideSimpleReport" type="button" aria-label="간편 보고서">
             <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
               <polyline points="14 2.5 14 8 19.5 8" fill="#99f6e4" stroke="#0f766e" stroke-width="1.8"/>
@@ -2652,7 +2652,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
             </svg>
             <span>간편 보고서</span>
           </button>
-          <button class="act-btn" id="btnSideReport" type="button" title="정식 보고서 (2부 설계사무소 양식)" aria-label="PDF 보고서">
+          <button class="act-btn" id="btnSideReport" type="button" aria-label="PDF 보고서">
             <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/>
               <polyline points="14 2.5 14 8 19.5 8" fill="#93c5fd" stroke="#1e40af" stroke-width="1.8"/>
@@ -6293,9 +6293,9 @@ document.getElementById("selCircuits").innerHTML =
 
 const GUIDE = {
   bldg: {
-    biz: "샘플 입력입니다. 기본값 입력 후 항목을 변경하면 선택 해제됩니다.",
-    motor: "샘플 입력입니다. 기본값 입력 후 항목을 변경하면 선택 해제됩니다.",
-    home: "샘플 입력입니다. 기본값 입력 후 항목을 변경하면 선택 해제됩니다."
+    biz: "빌딩·공장 대표 조건이 처음 한 번 기본값으로 설정됩니다. 아래 항목은 자유롭게 바꿔 쓰실 수 있습니다.",
+    motor: "전동기 대표 조건이 처음 한 번 기본값으로 설정됩니다. 아래 항목은 자유롭게 바꿔 쓰실 수 있습니다.",
+    home: "주택 대표 조건이 처음 한 번 기본값으로 설정됩니다. 아래 항목은 자유롭게 바꿔 쓰실 수 있습니다."
   },
   supply: {
     HV: "고압 회로를 계산하는 항목이 아니라 건물에 자체 변압기가 있는지 묻는 선택입니다. 전압 강하 허용 기준에만 적용됩니다.",
@@ -9095,20 +9095,21 @@ function isOutputBlocked() {
   if (getActiveAlerts().some(a => a.type === "err")) return true;
   return false;
 }
+const ACTION_BTN_GUIDE = {
+  btnSideCopy: "계산 핵심 결과를 짧은 문자로 복사합니다. 카톡·문자 공유나 현장 메모에 바로 붙여넣어 쓰세요.",
+  btnSideSimpleReport: "현장 확인·협의용 요약 보고서입니다. 핵심 결과와 근거를 보기 쉽게 정리해 PDF로 저장·인쇄할 수 있습니다.",
+  btnSideReport: "설계·감리·검사 제출용 정식 계산서입니다. KEC 조항·계산식·전 규격 비교표까지 담아 PDF로 출력합니다."
+};
+const ACTION_BTN_BLOCKED_GUIDE = "부적합 항목을 먼저 해결하면 출력할 수 있습니다.";
 function syncActionButtonsState() {
   const blocked = isOutputBlocked();
-  const reason = "부적합 항목을 먼저 해결하면 출력할 수 있습니다";
-  const specs = [
-    ["btnSideCopy", "문자 복사"],
-    ["btnSideSimpleReport", "간편 보고서 (1부 요약)"],
-    ["btnSideReport", "정식 보고서 (2부 설계사무소 양식)"]
-  ];
-  for (const [id, defTitle] of specs) {
+  for (const id of Object.keys(ACTION_BTN_GUIDE)) {
     const btn = document.getElementById(id);
     if (!btn) continue;
     btn.classList.toggle("is-blocked", blocked);
     btn.setAttribute("aria-disabled", String(blocked));
-    btn.title = blocked ? reason : defTitle;
+    btn.removeAttribute("title");
+    btn.dataset.guideMsg = blocked ? ACTION_BTN_BLOCKED_GUIDE : ACTION_BTN_GUIDE[id];
   }
 }
 document.getElementById("btnSideCopy").addEventListener("click", () => {
@@ -11894,14 +11895,14 @@ bindSeg("grpBldg", v => {
   const capEl = document.getElementById("inpCap");
   const lenEl = document.getElementById("inpLen");
   if (v === "home") {
-    st.supply = "LV"; st.phase = "single2w"; st.breaker = "mccb_ks"; st.rcd = "30";
+    st.supply = "LV"; st.scMode = "direct"; st.phase = "single2w"; st.breaker = "mccb_ks"; st.rcd = "30";
     st.route = "wall_conduit"; st.conduit = "PF"; st.cable = "HFIX";
     st.bundle = "single"; st.circuits = "1"; st.cg = "shared";
     st.temp = "30"; st.len = "20"; st.load = "power"; st.capMode = "kw"; st.cap = "3.5";
     icuEl.value = "10"; capEl.value = "3.5"; lenEl.value = "20";
     document.getElementById("selPf").value = "0.95";
     document.getElementById("selEff").value = "1.00";
-    showToast("주택 표준 샘플 적용");
+    showToast("주택 기본값 적용");
   } else if (v === "motor") {
     st.supply = "HV"; st.phase = "three3w"; st.breaker = "mccb_ks"; st.rcd = "0";
     st.route = "wall_conduit"; st.conduit = "C"; st.cable = "FCV_MULTI";
@@ -11911,7 +11912,7 @@ bindSeg("grpBldg", v => {
     icuEl.value = "25"; capEl.value = "7.5"; lenEl.value = "30";
     document.getElementById("selPf").value = "0.85";
     document.getElementById("selEff").value = "0.90";
-    showToast("전동기 표준 샘플 적용");
+    showToast("전동기 기본값 적용");
   } else {
     st.supply = "HV"; st.phase = "three4w"; st.breaker = "mccb_ks";
     st.route = "ladder_tray"; st.conduit = "HI_VE"; st.cable = "FCV_MULTI";
@@ -11920,7 +11921,7 @@ bindSeg("grpBldg", v => {
     icuEl.value = "25"; capEl.value = "22"; lenEl.value = "30";
     document.getElementById("selPf").value = "0.90";
     document.getElementById("selEff").value = "1.00";
-    showToast("빌딩·공장 표준 샘플 적용");
+    showToast("빌딩·공장 기본값 적용");
   }
   renderRoutes();
   syncLayoutOptions();
@@ -12851,7 +12852,7 @@ if (typeof window !== "undefined") {
 (function initDeskHoverGuide() {
   const DESK_HOVER_OPEN_MS = 250;
   const DESK_HOVER_CLOSE_MS = 150;
-  const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val], label.sw-row, .num-wrap";
+  const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val], #btnSideCopy, #btnSideSimpleReport, #btnSideReport, label.sw-row, .num-wrap";
 
   function resolveDeskHoverGuide(el) {
     if (!el) return null;
@@ -12980,6 +12981,10 @@ if (typeof window !== "undefined") {
       if (gid === "grpParN") {
         return { html: `이 회로 ${v}병렬: 전류를 ${v}개로 나눠 흘려 전선 굵기와 전압 강하(1/${v})를 줄입니다.`, media: "route_parallel" };
       }
+    }
+    if (el.tagName === "BUTTON" && typeof ACTION_BTN_GUIDE !== "undefined" && ACTION_BTN_GUIDE[id]) {
+      const blocked = (typeof isOutputBlocked === "function" && isOutputBlocked()) || (el.classList && el.classList.contains("is-blocked"));
+      return { html: blocked ? ACTION_BTN_BLOCKED_GUIDE : ACTION_BTN_GUIDE[id], media: null };
     }
     if (el.tagName === "LABEL" && el.classList && el.classList.contains("sw-row")) {
       const chk = el.querySelector ? el.querySelector("input[type='checkbox']") : null;
