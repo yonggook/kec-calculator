@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yonggook.github.io/kec-calculator/sitemap.xml

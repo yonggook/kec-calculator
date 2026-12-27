@@ -25,7 +25,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>🌱 배선 설계 v2.75</title>
+<title>🌱 배선 설계 v2.75 | KEC 저압 전선·차단기·전압강하·단락 계산기</title>
+<meta name="description" content="KEC 한국전기설비규정 기반 저압 배선 설계 무료 계산기. 허용전류·보정계수·전압강하·차단기(MCCB/ELB/MCB)·전선관·트레이·단락전류 검토와 3종 PDF 보고서를 한 번에 산출합니다.">
+<meta name="keywords" content="KEC 계산기, 전선 굵기 계산기, 허용전류 계산, 전압강하 계산기, 차단기 선정, 단락전류 계산, 전선관 규격, 배선 설계, 한국전기설비규정">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#1b3b6f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070c17" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://yonggook.github.io/kec-calculator/">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b3b6f'/%3E%3Ccircle cx='25' cy='21' r='7' fill='%2334d399'/%3E%3Ccircle cx='39' cy='19' r='7' fill='%23a7f3d0'/%3E%3Crect x='30' y='21' width='4' height='10' rx='2' fill='%2334d399'/%3E%3Ctext x='32' y='52' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='19' fill='%23ffffff'%3EKEC%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="192x192" href="spring/og/kec_icon_192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="Spring KEC 배선 설계">
+<meta property="og:url" content="https://yonggook.github.io/kec-calculator/">
+<meta property="og:title" content="🌱 KEC 저압 배선 설계 계산기 v2.75 (전선·차단기·전압강하·단락)">
+<meta property="og:description" content="허용전류·보정계수·전압강하·차단기·전선관·단락전류 검토와 간편·정식 PDF 보고서까지. 현장 전기기술자를 위한 무료·무광고 KEC 배선 계산기.">
+<meta property="og:image" content="https://yonggook.github.io/kec-calculator/spring/og/kec_og_card_1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KEC 저압 배선 설계 계산기 — 허용전류·전압강하·차단기·전선관·단락전류·3종 PDF 보고서">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🌱 KEC 저압 배선 설계 계산기 v2.75 (전선·차단기·전압강하·단락)">
+<meta name="twitter:description" content="허용전류·보정계수·전압강하·차단기·전선관·단락전류 검토와 3종 PDF 보고서를 한 번에 산출하는 무료 KEC 배선 계산기.">
+<meta name="twitter:image" content="https://yonggook.github.io/kec-calculator/spring/og/kec_og_card_1200x630.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "KEC 저압 배선 설계 계산기 (Spring 배선 설계 v2.75)",
+  "alternateName": "KEC 배선 설계 계산기",
+  "url": "https://yonggook.github.io/kec-calculator/",
+  "description": "한국전기설비규정(KEC) 및 KESC 기준에 따라 저압 전선 굵기, 허용전류, 보정계수, 전압강하, 차단기(MCCB·ELB·MCB·RCBO), 전선관·트레이·금속덕트, 단락전류·열적내량을 검토하고 3종 보고서를 생성하는 무료 웹 계산기.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  },
+  "image": "https://yonggook.github.io/kec-calculator/spring/og/kec_og_card_1200x630.png",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Spring 전기 실무 블로그",
+    "url": "https://unicyberdog.blogspot.com/p/kec.html"
+  },
+  "featureList": [
+    "KEC·KESC 허용전류 및 온도·집합·고조파 보정계수 자동 산출",
+    "단상·3상 R·X 벡터 전압강하 검토 (KEC 232.3.11)",
+    "MCCB·ELB·MCB·RCBO 차단기 선정 및 전동기 기동 보호협조",
+    "전선관·사다리형 트레이·금속덕트 점유율 계산",
+    "변압기·앞쪽 간선 단락전류 감쇄 및 단락 열적내량 검토",
+    "문자 복사 · 간편 3쪽 PDF · 정식 9~10쪽 PDF 3종 보고서 출력"
+  ]
+}
+</script>
 <style>
 /* ===== [01] STYLES: 화면 CSS · 보고서 CSS · @media print ===== */
   :root{
@@ -2600,7 +2657,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
         <div class="side-alerts" id="sideAlerts"></div>
       </aside>
     </div>
-    <div class="blog-q-bar"><a href="https://unicyberdog.blogspot.com/p/questions.html" target="_blank" rel="noopener noreferrer">현장 의견 &amp; 오류 제보</a></div>
+    <div class="blog-q-bar"><a href="https://unicyberdog.blogspot.com/p/questions.html" target="_blank" rel="noopener noreferrer">질문과 의견남기기</a></div>
     <footer class="disclaimer" id="disclaimerFooter"></footer>
   </main>
 
@@ -13396,7 +13453,7 @@ if (typeof window !== "undefined") {
     var ver = (typeof KEC_DATA !== "undefined" && KEC_DATA.meta && KEC_DATA.meta.version) ? KEC_DATA.meta.version : "2.75";
     window.APP_VER = ver;
     if (typeof document !== "undefined" && document.title && document.title.indexOf("배선 설계") !== -1) {
-      document.title = "🌱 배선 설계 v" + ver;
+      document.title = document.title.replace(/🌱 배선 설계 v[\d.]+/, "🌱 배선 설계 v" + ver);
     }
     window.KEC_DATA = typeof KEC_DATA !== "undefined" ? KEC_DATA : null;
     window.KEC_ENGINE = {
@@ -13796,5 +13853,12 @@ if (typeof window !== "undefined") {
   }
 })();
 </script>
+<noscript>
+  <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
+    <h2>🌱 KEC 저압 배선 설계 계산기 (v2.75)</h2>
+    <p>한국전기설비규정(KEC) 기반 저압 전선 굵기, 허용전류, 보정계수, 전압강하, 차단기(MCCB·ELB·MCB·RCBO), 전선관·트레이·금속덕트, 단락전류 및 단락 열적내량 검토와 3종 PDF 보고서 출력을 지원하는 무료·무광고 계산기입니다.</p>
+    <p>계산기를 사용하려면 브라우저에서 JavaScript를 활성화해 주세요. 관련 KEC 실무 도감과 사용법은 <a href="https://unicyberdog.blogspot.com/p/kec.html">Spring KEC 학습 허브</a>에서 확인할 수 있습니다.</p>
+  </div>
+</noscript>
 </body>
 </html>
