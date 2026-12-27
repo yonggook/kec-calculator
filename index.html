@@ -8796,12 +8796,45 @@ function snapToMobileRestTop() {
   const y = getRestTopY(true);
   if (typeof y === "number" && y > 0) window.scrollTo(0, y);
 }
+let _collapseSettleT1 = 0, _collapseSettleT2 = 0, _collapseCancelUser = null;
+function clearCollapseSettle() {
+  if (_collapseSettleT1) { clearTimeout(_collapseSettleT1); _collapseSettleT1 = 0; }
+  if (_collapseSettleT2) { clearTimeout(_collapseSettleT2); _collapseSettleT2 = 0; }
+  if (_collapseCancelUser && typeof window !== "undefined") {
+    window.removeEventListener("wheel", _collapseCancelUser);
+    window.removeEventListener("touchmove", _collapseCancelUser);
+    _collapseCancelUser = null;
+  }
+}
+function settleCollapsedTop() {
+  if (typeof window === "undefined" || typeof window.scrollTo !== "function") return;
+  if (document.querySelector(".card.open")) return;
+  const y = getRestTopY(false);
+  if (typeof y === "number") {
+    const cur = window.scrollY || window.pageYOffset || 0;
+    if (Math.abs(cur - y) > 1) window.scrollTo(0, y);
+  }
+}
 function scrollToCollapsedTop() {
   if (typeof window === "undefined") return;
+  clearCollapseSettle();
   smoothScrollFollow(() => {
     if (document.querySelector(".card.open")) return null;
     return getRestTopY(false);
-  }, 450, 100);
+  }, 450, 60);
+  const onUserScroll = () => { clearCollapseSettle(); };
+  _collapseCancelUser = onUserScroll;
+  window.addEventListener("wheel", onUserScroll, { passive: true, once: true });
+  window.addEventListener("touchmove", onUserScroll, { passive: true, once: true });
+  _collapseSettleT1 = setTimeout(() => {
+    _collapseSettleT1 = 0;
+    settleCollapsedTop();
+  }, 530);
+  _collapseSettleT2 = setTimeout(() => {
+    _collapseSettleT2 = 0;
+    clearCollapseSettle();
+    settleCollapsedTop();
+  }, 650);
 }
 document.querySelectorAll(".card-head").forEach(h => h.addEventListener("click", () => {
   const card = h.closest(".card");
@@ -13808,6 +13841,12 @@ if (typeof window !== "undefined") {
     if (top.type === "card") {
       top.el.classList.remove("open");
       if (typeof syncCardAria === "function") syncCardAria();
+      if (!document.querySelector(".card.open")) {
+        if (typeof setGuide === "function" && typeof GUIDE_OVERVIEW !== "undefined") {
+          setGuide("guide1", GUIDE_OVERVIEW);
+        }
+        if (typeof scrollToCollapsedTop === "function") scrollToCollapsedTop();
+      }
       return true;
     }
     return false;
