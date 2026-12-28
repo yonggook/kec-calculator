@@ -6097,6 +6097,15 @@ function koJosa(text, pair) {
   }
   return noB;
 }
+function getTraySpecLabel(fmt) {
+  if (st.layout === "bundled") return fmt === "full" ? "케이블 트레이 묶음 (난연 케이블 전용)" : (fmt === "sms" ? "트레이(묶음)" : "트레이 묶음");
+  const m = { ladder: "사다리형", ventTray: "환기형", solidTray: "막힘형" };
+  const tp = m[st.layout] || "사다리형";
+  const t = st.tiers === "6" ? "4~6" : st.tiers;
+  if (fmt === "full") return `${tp} 케이블 트레이 ${t}단 (난연 케이블 전용)`;
+  if (fmt === "sms") return `${tp} 트레이${Number(st.tiers) > 1 ? `(${t}단)` : ""}`;
+  return `${tp} 트레이 ${t}단`;
+}
 function buildObservationHtmlV275(res, alerts) {
   if (!res || !res.valid) {
     const errCntInv = Math.max(1, alerts.filter(a => a.type === "err").length);
@@ -6217,7 +6226,7 @@ function buildObservationHtmlV275(res, alerts) {
       pipeCls = "err";
     }
   } else if (st.route === "ladder_tray") {
-    pipeMain = `트레이 ${st.tiers === "6" ? "4~6" : st.tiers}단`;
+    pipeMain = getTraySpecLabel("short");
     pipeSub = "난연 케이블 전용";
   } else if (st.route === "surface_clip") {
     pipeMain = "직접고정";
@@ -6678,6 +6687,7 @@ document.getElementById("selRoute").addEventListener("change", e => {
   const isCondNow = (st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "ground_duct");
   const wasCondPrev = (prevRoute === "wall_conduit" || prevRoute === "insulated_wall" || prevRoute === "ground_duct");
   if (st.route === "ground_duct") st.conduit = "ELP";
+  if (!isCondNow) st.cg = "shared";
   if (isCondNow && (!wasCondPrev || st.route === "ground_duct") && (Number(st.circuits) >= 2 || document.getElementById("chkParallel")?.checked)) {
     st.cg = "separate";
   }
@@ -8530,6 +8540,8 @@ function syncUI() {
   const totalRuns = (nCkt - 1) + myPar;
   const isMulti = totalRuns >= 2;
   st.bundle = isMulti ? "multi" : "single";
+  if (!(st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "ground_duct") && st.cg === "separate") st.cg = "shared";
+  if (st.route === "ladder_tray" && st.layout === "bundled" && st.tiers !== "1") st.tiers = "1";
   const showCg = (st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "ground_duct") && (nCkt >= 2 || (parOn && myPar >= 2));
   const showLayout = isMulti && Boolean(LAYOUT_OPTS[st.route]) && !(st.route === "ground_duct" && st.cg === "shared");
   const isTrayLayout = st.route === "ladder_tray" && (st.layout === "ventTray" || st.layout === "ladder" || st.layout === "solidTray");
@@ -8624,8 +8636,11 @@ function syncUI() {
   s2.push(nCkt <= 1 ? "단독" : `${nCkt}회로`);
   if (nCkt >= 2) {
     const sepPipes = parOn ? (nCkt - 1 + myPar) : nCkt;
-    const cgTxt = showCg ? (st.cg === "shared" ? "1관" : `${sepPipes}관`) : (showTier ? (st.tiers === "6" ? "4~6단" : `${st.tiers}단`) : "");
+    const trayS2 = st.route === "ladder_tray" ? (st.layout === "bundled" ? "묶음" : `${({ladder:"사다리형",ventTray:"환기형",solidTray:"막힘형"}[st.layout]||"사다리형")} ${st.tiers === "6" ? "4~6" : st.tiers}단`) : "";
+    const cgTxt = showCg ? (st.cg === "shared" ? "1관" : `${sepPipes}관`) : trayS2;
     if (cgTxt) s2.push(cgTxt);
+  } else if (st.route === "ladder_tray" && st.layout !== "ladder") {
+    s2.push(st.layout === "bundled" ? "묶음" : ({ventTray:"환기형",solidTray:"막힘형"}[st.layout]||""));
   }
   if (st.zone === "ug" && st.soil !== "normal") s2.push(soilMap[st.soil]);
   if (parOn) s2.push(`${myPar}병렬`);
@@ -8690,7 +8705,7 @@ function syncUI() {
   const condLbl = !isCalcValid ? "-"
     : st.route === "surface_clip" ? "직접고정"
     : st.route === "metal_duct" ? (calcRes.conduitRec && calcRes.conduitRec.shortSpec ? calcRes.conduitRec.shortSpec : "금속덕트")
-    : st.route === "ladder_tray" ? `트레이 ${st.tiers === "6" ? "4~6" : st.tiers}단`
+    : st.route === "ladder_tray" ? getTraySpecLabel("short")
     : st.route === "ground_direct" ? "직접 매설"
     : `${calcRes.conduitRec && calcRes.conduitRec.spec ? calcRes.conduitRec.spec : "-"}`;
   const ydBranchPlain = (st.load === "motor" && st.motorMode === "yd" && st.ydSec === "branch") ? " (6선 전용)" : "";
@@ -8994,7 +9009,7 @@ function buildSmsReportText() {
     ? `PE ${res.pe.over300 ? `300㎟초과(최소 ${Math.ceil(res.pe.calcMin)}㎟)` : `${res.pe.std}㎟`}${peUnprotOn ? "(단독노출)" : ""}`
     : "PE -";
   const pipeShort = !valid ? "-"
-    : (st.route === "ladder_tray" ? `사다리형 트레이${Number(st.tiers) > 1 ? `(${st.tiers === "6" ? "4~6" : st.tiers}단)` : ""}`
+    : (st.route === "ladder_tray" ? getTraySpecLabel("sms")
       : (st.route === "surface_clip" ? "직접고정"
         : (st.route === "ground_direct" ? "지중직매"
           : (st.route === "metal_duct"
@@ -9142,12 +9157,14 @@ function getRouteMaterialReason() {
   if (st.route === "surface_clip") return "노출 벽면·천장 구간이므로 케이블 직접고정(새들·클립 지지) 방식을 적용하였습니다. (KEC 232.51.1)";
   const isResinCond = ["HI_VE", "CD", "PF"].includes(st.conduit);
   if (st.route === "insulated_wall") return `단열재 내부 매입 구간이므로 방열 저하를 반영하고, 비난연 CD관을 배제한 ${condName}${koJosa(condName, "을/를")} 적용하였습니다.`;
-  if (ceilOn) return `이중 천장 은폐 구간이므로 합성수지관을 배제하고 금속관(${condName})을 적용하였습니다. (KEC 232.11.1)`;
+  const cObjR = KEC_DATA.conduits[st.conduit];
+  const condKecRef = cObjR ? (cObjR.group === "steel" ? "KEC 232.12" : (cObjR.group === "flex" ? "KEC 232.13" : "KEC 232.11")) : "KEC 232.11";
+  if (ceilOn) return `이중 천장 은폐 구간이므로 합성수지관을 배제하고 금속관(${condName})을 적용하였습니다. (${condKecRef})`;
   if (Number(st.temp) >= 60) {
     if (isResinCond) return `주위온도 ${st.temp}℃ 고온 구간입니다. 선택한 합성수지관(${condName})은 열변형 우려가 있으므로 금속관(G·C·E관) 전환을 권장합니다.`;
-    return `주위온도 ${st.temp}℃ 고온 구간이므로 열변형을 방지하는 금속관(${condName})을 적용하였습니다.`;
+    return `주위온도 ${st.temp}℃ 고온 구간이므로 열변형을 방지하는 금속관(${condName})을 적용하였습니다. (${condKecRef})`;
   }
-  return `일반 벽체·슬래브 매입 구간이며 이중 천장 은폐나 60℃ 이상 고온 조건이 없습니다. 외압 보호와 추후 교체 입선이 가능한 ${condName}${koJosa(condName, "을/를")} 적용하였습니다. (KEC 232.11.1)`;
+  return `일반 벽체·슬래브 매입 구간이며 이중 천장 은폐나 60℃ 이상 고온 조건이 없습니다. 외압 보호와 추후 교체 입선이 가능한 ${condName}${koJosa(condName, "을/를")} 적용하였습니다. (${condKecRef})`;
 }
 function getCableMaterialReason() {
   const cabInfo = ALL_CABLES.find(x => x[0] === st.cable) || [st.cable, st.cable, st.cable];
@@ -9155,7 +9172,14 @@ function getCableMaterialReason() {
   if (st.cable === "TFR8_MULTI" || st.cable === "NFR8_MULTI" || st.cable === "TFR3_MULTI") {
     return `소방·비상전원 내화 구간이므로 화재 시 전원 유지를 위해 내화 케이블(${cabName})을 적용하였습니다.`;
   }
-  if (st.zone === "ug") return `지중 습기·토압 환경이므로 절연전선(HFIX 등)을 배제하고 지중용 난연 XLPE 90℃ 케이블(${cabName})을 적용하였습니다.`;
+  if (st.zone === "ug") {
+    const cMeta = KEC_DATA.cables[st.cable] || {};
+    const isXlpe = cMeta.insulation === "XLPE" || cMeta.insulation === "EPR";
+    const isFr = Boolean(cabInfo[4]);
+    const specTxt = isXlpe ? (isFr ? "지중용 난연 XLPE 90℃" : "XLPE 90℃ 전력") : (isFr ? "난연 PVC 70℃" : "PVC 70℃");
+    const recTxt = isXlpe ? "" : " (직매·고부하 구간은 XLPE 90℃ 케이블 권장)";
+    return `지중 습기·토압 환경이므로 절연전선(HFIX 등)을 배제하고 ${specTxt} 케이블(${cabName})을 적용하였습니다.${recTxt}`;
+  }
   if (st.route === "ladder_tray") return `트레이 개방 포설이므로 연소 확산 방지를 위해 난연 케이블(${cabName})을 적용하였습니다.`;
   if (st.cable === "HFIX") return `배관 내 옥내 고정 배선이므로, 화재 시 연기·유독가스 저감과 열적 여유 확보를 위해 국내 표준 난연 절연전선(${cabName})을 적용하였습니다.`;
   if (st.cable === "VVF_MULTI") return `단상 220V 주택용 고정 배선 구간이므로 평형 케이블(${cabName})을 적용하였습니다.`;
@@ -9215,8 +9239,8 @@ function buildCausalReportHtml(mode) {
   const isSharedUgFallback = Boolean(res && !res.error && res.grpInfo && res.grpInfo.isSharedGroundDuctFallback);
   const _rawRepLay = isSharedUgFallback
     ? "1관 다회로 묶음"
-    : ((Number(st.circuits) >= 2 && LAYOUT_OPTS[st.route]) ? ((LAYOUT_OPTS[st.route].find(x => x[0] === st.layout) || ["", ""])[1]) : "");
-  const repLayoutLbl = (st.route === "ladder_tray" && Number(st.tiers) > 1) ? _rawRepLay.replace(/\s*단일층/g, "") : _rawRepLay;
+    : (LAYOUT_OPTS[st.route] ? ((LAYOUT_OPTS[st.route].find(x => x[0] === st.layout) || ["", ""])[1]) : "");
+  const repLayoutLbl = (st.route === "ladder_tray" && (st.layout === "bundled" || Number(st.tiers) > 1)) ? _rawRepLay.replace(/\s*단일층/g, "") : _rawRepLay;
   const josaRo = s => {
     const t = String(s || "").replace(/\s*\([^)]*\)\s*$/g, "").trim();
     if (!t) return "로";
@@ -9288,11 +9312,11 @@ function buildCausalReportHtml(mode) {
     ? `PE ${res.pe.over300 ? `300㎟ 초과 — PE 다조 병렬 등 별도 검토 (계산 최소 ${Math.ceil(res.pe.calcMin)}㎟)` : `${res.pe.std}㎟`}${peUnprotOn ? " (관 외 단독노출 최소 4㎟ 기준)" : ""} · ${st.sys === "TT" ? `TT 접지저항 Ra ≤ ${res.ttLimit}Ω (시공 권장 100Ω 이하 · 비규정)` : (st.sys === "IT" ? "IT 주접지 6㎟ 이상(KEC 142.3.1) · IMD 권장 · R_A×I_d ≤ 50V" : "TN 계통 보호도체 연동")}`
     : "-";
   const pipeDetailTxt = !valid ? "-"
-    : (st.route === "ladder_tray" ? `케이블 트레이 ${st.tiers === "6" ? "4~6" : st.tiers}단 (난연 케이블 전용)`
+    : (st.route === "ladder_tray" ? getTraySpecLabel("full")
       : (st.route === "surface_clip" ? "직접고정 포설 (별도 전선관 없음)"
         : (st.route === "ground_direct" ? "지중 직접 매설 (보호 트로프·덮개 병행)"
           : (res.conduitRec && res.conduitRec.spec
-            ? `${res.conduitRec.spec}${parOn && st.cg === "separate" ? ` ×${st.parallel}관` : ""}${res.conduitRec.fillPct != null ? ` (점유율 ${res.conduitRec.fillPct}%)` : ""}`
+            ? `${res.conduitRec.spec}${res.conduitRec.usesConduit && parOn && st.cg === "separate" ? ` ×${st.parallel}관` : ""}${res.conduitRec.fillPct != null ? ` (점유율 ${res.conduitRec.fillPct}%)` : ""}`
             : "표준 규격 초과"))));
 
   const checks = [];
@@ -9350,12 +9374,12 @@ function buildCausalReportHtml(mode) {
       : `주위온도는 <strong>${st.temp}℃</strong>${st.zone === "ug" ? ` · 토양 열저항 <strong>${soilMap[st.soil]}</strong>` : ""} 조건이며, 기준온도(${baseTemp}℃) 대비 방열 여건을 반영해 온도계수 ${valid ? fmtFactor(res.tFactor) : "-"}${valid && res.isUnderground ? ` · 토양계수 ${fmtFactor(res.sFactor)}` : ""}을 적용하였습니다.`;
 
     const effCircS = (valid && res.cfg && res.cfg.circuits) ? Number(res.cfg.circuits) : Number(st.circuits);
-    const tierTagS = st.route === "ladder_tray" && Number(st.tiers) > 1 ? ` · ${Number(st.tiers) === 6 ? "4~6단" : `${st.tiers}단`}` : "";
+    const tierTagS = (st.route === "ladder_tray" && st.layout !== "bundled" && Number(st.tiers) > 1) ? ` · ${Number(st.tiers) === 6 ? "4~6단" : `${st.tiers}단`}` : "";
     const cktLine = effCircS <= 1
       ? (valid && res.gFactor < 0.999
         ? `<strong>단독 1회로</strong> 포설이나 ${repLayoutLbl || rObj.label}${tierTagS} 배치 여건을 반영해 집합계수 ${fmtFactor(res.gFactor)}${koJosa(fmtFactor(res.gFactor), "을/를")} 적용하였습니다.`
         : "<strong>단독 1회로</strong> 포설이므로 인접 회로의 상호 발열에 따른 전류 감소는 없습니다.")
-      : `동일 경로에 <strong>${effCircS}회로</strong>(${parOn && effCircS > Number(st.circuits) ? `${st.circuits}회로 · ${st.parallel}병렬 합산 · ` : ""}${st.cg === "separate" ? "관 분리" : (rObj.conduit ? "동일 관·경로 합입" : "동일 경로 포설")}${repLayoutLbl ? ` · 배열 ${repLayoutLbl}` : ""}${tierTagS})가 지나가므로, 상호 발열을 고려해 집합계수 ${valid ? fmtFactor(res.gFactor) : "-"}${koJosa(valid ? fmtFactor(res.gFactor) : "-", "을/를")} 반영하였습니다.`;
+      : `동일 경로에 <strong>${effCircS}회로</strong>(${parOn && effCircS > Number(st.circuits) ? `${st.circuits}회로 · ${st.parallel}병렬 합산 · ` : ""}${(rObj.conduit && st.cg === "separate") ? "관 분리" : (rObj.conduit ? "동일 관·경로 합입" : "동일 경로 포설")}${repLayoutLbl ? ` · 배열 ${repLayoutLbl}` : ""}${tierTagS})가 지나가므로, 상호 발열을 고려해 집합계수 ${valid ? fmtFactor(res.gFactor) : "-"}${koJosa(valid ? fmtFactor(res.gFactor) : "-", "을/를")} 반영하였습니다.`;
 
     const sysDesc = st.sys === "TN"
       ? "지락 시 고장 전류가 전원 측 중성점으로 귀환하므로 과전류차단기의 신속한 차단이 가능합니다."
@@ -9681,11 +9705,12 @@ function buildCausalReportHtml(mode) {
 
   // 1-3. 회로 수 박스 -> 집합감소계수 기준표 (병렬 합산 회로수 + 다단 트레이 KESC 240-9·240-10 분기)
   const effCircPdf = (valid && res.cfg && res.cfg.circuits) ? Number(res.cfg.circuits) : curCirc;
-  const grpTierNum = Number(st.tiers) || 1;
+  const isTrayBundled = st.route === "ladder_tray" && st.layout === "bundled";
+  const grpTierNum = isTrayBundled ? 1 : (Number(st.tiers) || 1);
   const grpTierLbl = grpTierNum === 6 ? "4~6단" : `${grpTierNum}단`;
   const grpCircDisp = effCircPdf <= 1
-    ? `단독 1회로${st.route === "ladder_tray" && grpTierNum > 1 ? ` · ${grpTierLbl}` : ""}${valid && res.gFactor < 0.999 && repLayoutLbl ? ` (${repLayoutLbl})` : ""}`
-    : `${effCircPdf}회로${parOn && effCircPdf > curCirc ? ` (${curCirc}회로 · ${st.parallel}병렬 합산)` : ""}${st.route === "ladder_tray" ? ` · ${grpTierNum > 1 ? grpTierLbl : "단일층(1단)"}` : ""}${repLayoutLbl ? ` (${repLayoutLbl})` : ""}`;
+    ? `단독 1회로${st.route === "ladder_tray" && !isTrayBundled && grpTierNum > 1 ? ` · ${grpTierLbl}` : ""}${valid && res.gFactor < 0.999 && repLayoutLbl ? ` (${repLayoutLbl})` : ""}`
+    : `${effCircPdf}회로${parOn && effCircPdf > curCirc ? ` (${curCirc}회로 · ${st.parallel}병렬 합산)` : ""}${st.route === "ladder_tray" && !isTrayBundled ? ` · ${grpTierNum > 1 ? grpTierLbl : "단일층(1단)"}` : ""}${repLayoutLbl ? ` (${repLayoutLbl})` : ""}`;
   const grpKeyEff = (valid && res.grpInfo && res.grpInfo.key) ? res.grpInfo.key : (st.route === "ladder_tray" ? "ladder" : (st.route === "surface_clip" ? "woodCeiling" : "bundled"));
   const isSingleOut = Boolean(valid && res.grpInfo && res.grpInfo.singleTrayOutOfRange);
   const isSingleTrayTbl = Boolean(st.route === "ladder_tray" && curCoreType === "single_cable" && KEC_DATA.traySingleTables[grpKeyEff] && !isSingleOut);
@@ -10581,14 +10606,15 @@ function buildCausalReportHtml(mode) {
     const ductLim = st.load === "ctrl" ? 50 : 20;
     const wireAreaVal = Number(res.conduitRec.wireArea || 0);
     const ductList = [
-      { label: "100×50", area: 5000 }, { label: "100×100", area: 10000 },
-      { label: "150×100", area: 15000 }, { label: "200×100", area: 20000 },
-      { label: "300×100", area: 30000 }, { label: "400×100", area: 40000 }
+      { label: "100×50", area: 4646 }, { label: "100×100", area: 9526 },
+      { label: "150×100", area: 14406 }, { label: "200×100", area: 19050 },
+      { label: "300×100", area: 28730 }, { label: "400×100", area: 38016 },
+      { label: "500×100", area: 47616 }, { label: "600×100", area: 56801 }
     ];
     const ductTblHtml = `
-      <div class="rep-ref-cap" style="margin-top:0;">금속덕트 표준 규격 및 점유율 기준표 <span>(KEC 232.31 · 점유율 ${ductLim}% 이하)</span></div>
+      <div class="rep-ref-cap" style="margin-top:0;">금속덕트 표준 규격 및 점유율 기준표 <span>(KEC 232.31 · 유효 내단면적 기준 · 점유율 ${ductLim}% 이하)</span></div>
       <table class="rep-tbl ref">
-        <thead><tr><th>덕트 규격 (mm)</th><th>내단면적 (㎟)</th><th>예상 점유율 (%)</th><th class="hi-col">검토 결과</th></tr></thead>
+        <thead><tr><th>덕트 규격 (mm)</th><th>유효 내단면적 (㎟)</th><th>예상 점유율 (%)</th><th class="hi-col">검토 결과</th></tr></thead>
         <tbody>${ductList.map(dl => {
           const pct = ((wireAreaVal / dl.area) * 100).toFixed(1);
           const isPick = Boolean(res.conduitRec.spec && res.conduitRec.spec.includes(dl.label));
@@ -12278,7 +12304,7 @@ function getGroupingSentence() {
       ladder: `사다리형 트레이 ${t}단에 ${subj}${josa} 한 층씩 나란히 깔아 포설합니다.`,
       ventTray: `환기형 트레이 ${t}단에 ${subj}${josa} 한 층씩 나란히 깔아 포설합니다.`,
       solidTray: `막힘형 트레이 ${t}단에 ${subj}${josa} 한 층씩 나란히 깔아 포설합니다.`,
-      bundled: `트레이 ${t}단에 ${subj}${josa} 한 다발로 묶어 포설합니다.`
+      bundled: `트레이에 ${subj}${josa} 한 다발로 묶어 포설합니다.`
     };
     return mode[st.layout] || `트레이 ${t}단에 ${subj}${josa} 포설합니다.`;
   }
@@ -12653,7 +12679,7 @@ function updateTiersGuide() {
     ? "트레이 1단: 트레이를 1층 단독으로 설치하는 기본 방식입니다. (수직 중첩에 의한 추가 열 저감 없음)"
     : `트레이 ${t}단: 천장 아래에 트레이를 수직으로 ${t}층 겹쳐 설치하는 방식입니다. 아래 단의 열기가 위 단으로 올라와 단 수가 많을수록 허용전류가 추가로 줄어듭니다.`, "route_tray");
 }
-document.getElementById("selLayout").addEventListener("change", e => { st.layout = e.target.value; updateLayoutGuide(); syncUI(); });
+document.getElementById("selLayout").addEventListener("change", e => { st.layout = e.target.value; if (st.route === "ladder_tray" && st.layout === "bundled") st.tiers = "1"; updateLayoutGuide(); syncUI(); });
 document.getElementById("selLayout").addEventListener("focus", updateLayoutGuide);
 
 document.getElementById("selTiers").addEventListener("change", e => { st.tiers = e.target.value; updateTiersGuide(); syncUI(); });
