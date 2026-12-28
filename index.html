@@ -6214,7 +6214,12 @@ function buildObservationHtmlV275(res, alerts) {
   let pipeMain = "-";
   let pipeSub = "";
   let pipeCls = "";
-  if (st.route === "metal_duct") {
+  const ugLayLbl = (st.zone === "ug" && (Number(st.circuits) >= 2 || parOn) && !(st.route === "ground_duct" && st.cg === "shared") && LAYOUT_OPTS[st.route])
+    ? ((LAYOUT_OPTS[st.route].find(x => x[0] === st.layout) || ["", ""])[1]) : "";
+  if (!res.selected && (st.route === "metal_duct" || st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "ground_duct")) {
+    pipeMain = "-";
+    pipeSub = "전선 선정 후 산정";
+  } else if (st.route === "metal_duct") {
     const cr = res.conduitRec || {};
     const overDuct = !cr.spec || cr.fillPct === null || cr.fillPct === undefined || cr.spec.includes("초과") || cr.spec.includes("트레이 검토");
     if (!overDuct) {
@@ -6233,7 +6238,7 @@ function buildObservationHtmlV275(res, alerts) {
     pipeSub = "지지 2m 이하 &nbsp; 수직 6m 이하";
   } else if (st.route === "ground_direct") {
     pipeMain = "지중 직접 매설";
-    pipeSub = "깊이 1.0m/0.6m &nbsp; 트로프 방호";
+    pipeSub = `${ugLayLbl ? `${ugLayLbl} &nbsp; ` : ""}깊이 1.0m/0.6m &nbsp; 트로프 방호`;
     pipeCls = "check";
   } else if (res.conduitRec && res.conduitRec.spec) {
     const overPipe = res.conduitRec.spec.includes("초과");
@@ -6247,6 +6252,7 @@ function buildObservationHtmlV275(res, alerts) {
       const emb = res.conduitRec.embedCheck;
       const subParts = [];
       if (res.conduitRec.fillPct != null) subParts.push(`점유 ${res.conduitRec.fillPct}%`);
+      if (ugLayLbl) subParts.push(ugLayLbl);
       if (st.route === "ground_duct") subParts.push("깊이 1.0m/0.6m");
       else if (["HI_VE", "CD", "PF"].includes(st.conduit)) subParts.push("1.5m 지지");
       else subParts.push("2m 지지");
@@ -6260,8 +6266,8 @@ function buildObservationHtmlV275(res, alerts) {
       pipeSub = subParts.join(" &nbsp; ");
     }
   } else {
-    pipeMain = "관경 산정 범위 초과";
-    pipeCls = "err";
+    pipeMain = "-";
+    pipeSub = "전선 선정 후 산정";
   }
 
   // 접지
@@ -6519,7 +6525,8 @@ const GUIDE_MEDIA = {
   route_pipe_air: { img: _SPRING_IMG.rt2, url: _SPRING_BLOG_ROUTE2, alt: "지상 배선 — 1관 합입 vs 관 분리 (2편·지상)" },
   route_ceil: { img: _SPRING_IMG.rt2, url: _SPRING_BLOG_ROUTE2, alt: "이중 천장 · 합성수지관 제한 (2편·지상)" },
   route_tray: { img: _SPRING_IMG.rt2, url: _SPRING_BLOG_ROUTE2, alt: "트레이 배치 형태 · 단수 방열 순서 (2편·지상)" },
-  route_ug_space: { img: _SPRING_IMG.rt3, url: _SPRING_BLOG_ROUTE3 + "#route3-elp", alt: "지중 관로 · 직매 간격과 방열 (3편·지중)" },
+  route_ug_space: { img: _SPRING_IMG.rt3, url: _SPRING_BLOG_ROUTE3 + "#route3-elp", alt: "지중 관로 간격과 방열 (3편·지중)" },
+  route_ug_direct: { img: _SPRING_IMG.rt3, url: _SPRING_BLOG_ROUTE3 + "#route3-soil", alt: "지중 직매 케이블 간격과 방열 (3편·지중)" },
   route_ug_soil: { img: _SPRING_IMG.rt3, url: _SPRING_BLOG_ROUTE3 + "#route3-soil", alt: "지중 토양 상태별 방열 보정 (3편·지중)" }
 };
 const GUIDE_OVERVIEW = "";
@@ -8639,8 +8646,13 @@ function syncUI() {
     const trayS2 = st.route === "ladder_tray" ? (st.layout === "bundled" ? "묶음" : `${({ladder:"사다리형",ventTray:"환기형",solidTray:"막힘형"}[st.layout]||"사다리형")} ${st.tiers === "6" ? "4~6" : st.tiers}단`) : "";
     const cgTxt = showCg ? (st.cg === "shared" ? "1관" : `${sepPipes}관`) : trayS2;
     if (cgTxt) s2.push(cgTxt);
-  } else if (st.route === "ladder_tray" && st.layout !== "ladder") {
-    s2.push(st.layout === "bundled" ? "묶음" : ({ventTray:"환기형",solidTray:"막힘형"}[st.layout]||""));
+  } else {
+    if (showCg && parOn) s2.push(st.cg === "shared" ? "1관" : `${myPar}관`);
+    if (st.route === "ladder_tray" && st.layout !== "ladder") s2.push(st.layout === "bundled" ? "묶음" : ({ventTray:"환기형",solidTray:"막힘형"}[st.layout]||""));
+  }
+  if (st.zone === "ug" && (nCkt >= 2 || parOn) && !(st.route === "ground_duct" && st.cg === "shared") && LAYOUT_OPTS[st.route]) {
+    const ugS2 = (LAYOUT_OPTS[st.route].find(x => x[0] === st.layout) || ["", ""])[1];
+    if (ugS2) s2.push(ugS2);
   }
   if (st.zone === "ug" && st.soil !== "normal") s2.push(soilMap[st.soil]);
   if (parOn) s2.push(`${myPar}병렬`);
@@ -8990,8 +9002,15 @@ function buildSmsReportText() {
   const routeShort = rObj.label.replace(/\s+/g, "");
   const methodTag = (valid && res.method) ? `(${res.method})` : "";
   const circBase = Number(st.circuits) <= 1 ? "단독" : `${st.circuits}회로`;
-  const deratePart = (valid && res.totalFactor < 0.999) ? `(×${res.totalFactor.toFixed(2)})` : "";
+  const deratePart = (valid && Math.abs((res.totalFactor || 1) - 1) >= 0.005) ? `(×${res.totalFactor.toFixed(2)})` : "";
   const condExtras = [];
+  if (st.zone === "ug") {
+    if (st.soil !== "normal") condExtras.push(st.soil === "wet" ? "습윤토양" : "건조토양");
+    if ((Number(st.circuits) >= 2 || parOn) && !(st.route === "ground_duct" && st.cg === "shared") && LAYOUT_OPTS[st.route]) {
+      const ugLaySms = (LAYOUT_OPTS[st.route].find(x => x[0] === st.layout) || ["", ""])[1];
+      if (ugLaySms) condExtras.push(ugLaySms);
+    }
+  }
   if (ceilOn && st.zone === "air") condExtras.push("이중천장");
   if (mixOn) condExtras.push("혼합배선");
   if (motorOn) condExtras.push(st.motorMode === "vfd" ? "인버터" : (st.motorMode === "yd" ? (ydBranchOn ? "Y-Δ분기" : "Y-Δ") : "직입"));
@@ -9008,14 +9027,24 @@ function buildSmsReportText() {
   const peTxt = (valid && res.pe)
     ? `PE ${res.pe.over300 ? `300㎟초과(최소 ${Math.ceil(res.pe.calcMin)}㎟)` : `${res.pe.std}㎟`}${peUnprotOn ? "(단독노출)" : ""}`
     : "PE -";
+  const _smsPipeCnt = (() => {
+    if (st.cg !== "separate") return "";
+    const nC = Number(st.circuits) || 1;
+    if (parOn) {
+      const pN = Number(st.parallel) || 2;
+      const totP = Math.max(0, nC - 1) + pN;
+      return totP > pN ? `×${pN}관(총 ${totP}관)` : `×${pN}관`;
+    }
+    return nC >= 2 ? `×${nC}관` : "";
+  })();
   const pipeShort = !valid ? "-"
     : (st.route === "ladder_tray" ? getTraySpecLabel("sms")
       : (st.route === "surface_clip" ? "직접고정"
         : (st.route === "ground_direct" ? "지중직매"
           : (st.route === "metal_duct"
-            ? (res.conduitRec && res.conduitRec.spec ? `금속덕트 ${res.conduitRec.spec}${res.conduitRec.fillPct != null ? `(점유 ${res.conduitRec.fillPct}%)` : ""}` : "금속덕트 규격초과")
+            ? (res.conduitRec && res.conduitRec.spec ? `${res.conduitRec.spec}${res.conduitRec.fillPct != null ? `(점유 ${res.conduitRec.fillPct}%)` : ""}` : "금속덕트 규격초과")
             : (res.conduitRec && res.conduitRec.spec
-              ? `${String(res.conduitRec.spec).replace(/\s*\([^)]*\)/g, "").trim()}${parOn && st.cg === "separate" ? `×${st.parallel}관` : ""}${res.conduitRec.fillPct != null ? `(점유 ${res.conduitRec.fillPct}%)` : ""}`
+              ? `${String(res.conduitRec.spec).replace(/\s*\([^)]*\)/g, "").trim()}${_smsPipeCnt}${res.conduitRec.fillPct != null ? `(점유 ${res.conduitRec.fillPct}%)` : ""}`
               : "관경 규격초과")))));
   const lineSpec = `■ 규격: ${brkTxt} / ${wireSpec}${izTxt} + ${peTxt} / ${pipeShort}`;
 
@@ -9338,7 +9367,7 @@ function buildCausalReportHtml(mode) {
       checks.push({ t: "콘크리트 매입 두께", b: `${res.conduitRec.spec} 매입 시 슬래브·벽체 최소 ${res.conduitRec.embedCheck.minThick}mm 이상을 확보합니다.`, r: "" });
     }
   }
-  if (ceilOn) checks.push({ t: "이중 천장 은폐 구간", b: "은폐 구간 내 합성수지관 미사용 및 금속관 시공 여부를 확인합니다.", r: "KEC 232.11.1" });
+  if (ceilOn) checks.push({ t: "이중 천장 은폐 구간", b: "은폐 구간 내 합성수지관 미사용 및 금속관 시공 여부를 확인합니다.", r: "KEC 시공 가이드북 7.1(2)⑤(2022.01.01 시행)" });
   if (parOn) checks.push({ t: "병렬 포설 균형", b: `${st.parallel}병렬 포설 시 동일 규격·동일 길이·동일 경로 시공 및 상 배치 균형을 확인합니다.`, r: "" });
   if (st.sys === "TT") checks.push({ t: "TT 접지·누전 시험", b: `접지저항 실측(Ra ≤ ${valid ? res.ttLimit : 1666}Ω, 시공 권장 100Ω 이하·비규정) 및 누전차단기 동작 시험을 실시합니다.`, r: "KEC 211.2.6" });
   if (st.route === "ladder_tray") {
@@ -9599,7 +9628,7 @@ function buildCausalReportHtml(mode) {
         <div class="rep-sec-h">6. 접지선(PE) 및 배관 규격 확정 <span class="rsub">(전선 확정 뒤 정해지는 치수)</span></div>
         <p class="rep-lead">접지선은 상도체 굵기에 따르고, 배관 호칭경은 상도체와 접지선의 총 단면적으로 결정되므로 전선 확정 후 산출하였습니다.</p>
         <ul class="rep-list">
-          <li><span class="rep-item-t">보호도체(PE) 굵기</span><span class="rep-item-b">확정된 상도체(${sel ? sel.size + "㎟" : "-"})와 ${st.sys} 계통 기준에 따라 <strong>${peDetailTxt}</strong>${koJosa(peDetailTxt, "으로/로")} 적용하였습니다. <span class="rk-ref">(${st.sys === "TT" ? "KEC 142.3.2 표 142.3-1 · KEC 211.2.6 3.나" : (st.sys === "IT" ? "KEC 142.3.2 표 142.3-1 · KEC 142.3.1 · 211.2.7" : "KEC 142.3.2 표 142.3-1")})</span></span></li>
+          <li><span class="rep-item-t">보호도체(PE) 굵기</span><span class="rep-item-b">확정된 상도체(${sel ? (parOn ? `${sel.size}㎟ · ${st.parallel}병렬 합산 ${sel.size * Number(st.parallel || 1)}㎟ → 표준 규격 ${res.pe && res.pe.std ? res.pe.std + "㎟" : "-"}` : `${sel.size}㎟`) : "-"})와 ${st.sys} 계통 기준에 따라 <strong>${peDetailTxt}</strong>${koJosa(peDetailTxt, "으로/로")} 적용하였습니다. <span class="rk-ref">(${st.sys === "TT" ? "KEC 142.3.2 표 142.3-1 · KEC 211.2.6 3.나" : (st.sys === "IT" ? "KEC 142.3.2 표 142.3-1 · KEC 142.3.1 · 211.2.7" : "KEC 142.3.2 표 142.3-1")})</span></span></li>
           <li><span class="rep-item-t">배관 규격 및 점유율</span><span class="rep-item-b">상도체와 접지선을 함께 수용할 수 있도록 <strong>${pipeDetailTxt}</strong>${mixTag}${koJosa(pipeDetailTxt + mixTag, "으로/로")} 선정하였습니다.${valid && res.conduitRec && res.conduitRec.usesConduit ? ` (${st.cg === "separate" && (Number(st.circuits) >= 2 || parOn) ? `관 분리 적용 — 관 1본당 ${parOn ? "1병렬 세트" : "1회로"} 기준 · 총 ${parOn ? (Math.max(0, Number(st.circuits) - 1) + Number(st.parallel || 1)) : Number(st.circuits)}관` : (Number(st.circuits) >= 2 ? `1관 ${st.circuits}회로 합입 기준` : "단독 1관 기준")} · 점유율 33.3% 이하 안전 기준)` : (st.route === "metal_duct" ? ` (금속덕트 점유율 ${st.load === "ctrl" ? "제어회로 50%" : "일반 20%"} 이하 기준)` : "")} <span class="rk-ref">(${pipeRef})</span></span></li>
         </ul>
       </div>
@@ -10480,19 +10509,22 @@ function buildCausalReportHtml(mode) {
 
   // 6-1. 보호도체(PE) 박스 -> PE 기준표
   const selSzNum = sel ? Number(sel.size) : 0;
-  const peBand = selSzNum <= 16 ? 1 : (selSzNum <= 35 ? 2 : 3);
+  const peEffS = parOn ? selSzNum * Number(st.parallel || 1) : selSzNum;
+  const peBand = peEffS <= 16 ? 1 : (peEffS <= 35 ? 2 : 3);
+  const peSrcTxt = sel ? (parOn ? `상도체 ${sel.size}㎟ (${st.parallel}병렬 합산 ${peEffS}㎟)` : `상도체 ${sel.size}㎟`) : "상도체 -";
+  const peRowTxt = sel ? (parOn ? `${st.parallel}×${sel.size}=${peEffS}㎟ 합산 → ${peSz}` : `상도체 ${sel.size}㎟ → ${peSz}`) : "—";
   const pePairHtml = pairBox(
     boxPart("상도체 굵기에 따른 보호도체(PE) 단면적 결정",
-      `<div class="rep-eq-why">지락 사고 시 고장 전류가 안전하게 흐를 수 있도록, 확정된 상도체 굵기(<strong>${sel ? sel.size + "㎟" : "-"}</strong>)에 맞춰 보호도체(PE) 최소 단면적을 정합니다.</div>
-       <div class="rep-eq-line">⇒ 상도체 ${sel ? sel.size + "㎟" : "-"} 기준 → <strong>${peSz}</strong> 적용${peUnprotOn ? " (관 외 단독노출 최소 4㎟ 기준 반영)" : ""}</div>`
+      `<div class="rep-eq-why">지락 사고 시 고장 전류가 안전하게 흐를 수 있도록, 확정된 상도체 굵기(<strong>${sel ? (parOn ? `${sel.size}㎟ × ${st.parallel}병렬 = 합산 ${peEffS}㎟` : `${sel.size}㎟`) : "-"}</strong>)에 맞춰 보호도체(PE) 최소 단면적을 정합니다.</div>
+       <div class="rep-eq-line">⇒ ${peSrcTxt} 기준 → <strong>${peSz}</strong> 적용${peUnprotOn ? " (관 외 단독노출 최소 4㎟ 기준 반영)" : ""}</div>`
     ), `
     <div class="rep-ref-cap" style="margin-top:0;">보호도체(PE) 최소 단면적 기준표 <span>(KEC 142.3.2 표 142.3-1)</span></div>
     <table class="rep-tbl ref">
       <thead><tr><th>상도체 단면적 (S)</th><th>보호도체(PE) 최소 기준</th><th class="hi-col">이번 적용</th></tr></thead>
       <tbody>
-        <tr class="${peBand === 1 ? "hi-row" : ""}"><td>S ≤ 16 ㎟</td><td>상도체와 같은 굵기 (S)</td><td class="${peBand === 1 ? "hi-cell" : "hi-col"}">${peBand === 1 && sel ? `상도체 ${sel.size}㎟ → ${peSz}` : "—"}</td></tr>
-        <tr class="${peBand === 2 ? "hi-row" : ""}"><td>16 &lt; S ≤ 35 ㎟</td><td>16 ㎟</td><td class="${peBand === 2 ? "hi-cell" : "hi-col"}">${peBand === 2 && sel ? `상도체 ${sel.size}㎟ → ${peSz}` : "—"}</td></tr>
-        <tr class="${peBand === 3 ? "hi-row" : ""}"><td>35 ㎟ &lt; S</td><td>상도체 절반 (S ÷ 2 · 표준 규격 올림)</td><td class="${peBand === 3 ? "hi-cell" : "hi-col"}">${peBand === 3 && sel ? `상도체 ${sel.size}㎟ → ${peSz}` : "—"}</td></tr>
+        <tr class="${peBand === 1 ? "hi-row" : ""}"><td>S ≤ 16 ㎟</td><td>상도체와 같은 굵기 (S)</td><td class="${peBand === 1 ? "hi-cell" : "hi-col"}">${peBand === 1 && sel ? peRowTxt : "—"}</td></tr>
+        <tr class="${peBand === 2 ? "hi-row" : ""}"><td>16 &lt; S ≤ 35 ㎟</td><td>16 ㎟</td><td class="${peBand === 2 ? "hi-cell" : "hi-col"}">${peBand === 2 && sel ? peRowTxt : "—"}</td></tr>
+        <tr class="${peBand === 3 ? "hi-row" : ""}"><td>35 ㎟ &lt; S</td><td>상도체 절반 (S ÷ 2 · 표준 규격 올림)</td><td class="${peBand === 3 ? "hi-cell" : "hi-col"}">${peBand === 3 && sel ? peRowTxt : "—"}</td></tr>
       </tbody>
     </table>`);
 
@@ -10514,7 +10546,8 @@ function buildCausalReportHtml(mode) {
       if (pickIdx === -1) return idx < 6;
       return idx >= Math.max(0, pickIdx - 2) && idx <= Math.min(cSizes.length - 1, pickIdx + 2);
     });
-    const guideInfo = (KEC_DATA.conduitGuideTables && KEC_DATA.conduitGuideTables[activeCondKey]) ? KEC_DATA.conduitGuideTables[activeCondKey].tableName : "";
+    const _gTblKey = activeCondKey === "FLEX1" ? "FLEX2" : activeCondKey;
+    const guideInfo = (KEC_DATA.conduitGuideTables && KEC_DATA.conduitGuideTables[_gTblKey]) ? KEC_DATA.conduitGuideTables[_gTblKey].tableName : "";
     const kecPipeCode = cObj.group === "steel" ? "KEC 232.12" : (cObj.group === "resin" ? "KEC 232.11" : (cObj.group === "flex" ? "KEC 232.13" : "KEC 334.1"));
     const stdRefCode = [cObj.standard, kecPipeCode].filter(Boolean).join(" · ");
     const fillLimNum = Number(res.conduitRec.fillLimitPct) || 33.3;
@@ -12324,6 +12357,7 @@ function getGroupingSentence() {
   return `금속덕트 안에 ${n}회로를 함께 넣어 포설합니다.`;
 }
 function getGroupingGuideMedia() {
+  if (st.route === "ground_direct") return "route_ug_direct";
   if (st.zone === "ug") return "route_ug_space";
   if (st.zone === "air") return "route_pipe_air";
   return "route_pipe_common";
@@ -12959,7 +12993,11 @@ if (typeof window !== "undefined") {
         return { html: `<b>혼합 입선 추가 전선 (${val}㎟):</b> 같은 배관 안에 함께 들어가는 다른 전선의 굵기입니다.`, media: null };
       }
       if (id === "selTemp") {
-        return { html: `주위 온도 ${val}℃: 온도 보정계수를 적용해 허용전류를 산정합니다.`, media: null };
+        const isUg = st.zone === "ug";
+        const baseT = isUg ? 20 : 40;
+        const tLbl = isUg ? "지중 온도" : "주위 온도";
+        const note = Number(val) === baseT ? `기준 온도(${baseT}℃)로 온도 보정 없이(×1.00) 산정합니다.` : "온도 보정계수를 적용해 허용전류를 산정합니다.";
+        return { html: `${tLbl} ${val}℃: ${note}`, media: null };
       }
       if (id === "selCapMode" && GUIDE.capMode && GUIDE.capMode[val]) {
         return { html: GUIDE.capMode[val], media: null };
