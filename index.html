@@ -6518,12 +6518,13 @@ const GUIDE_MEDIA = {
   add("route_par_toggle_ug", "route_par_toggle", 8, "지중 병렬 포설 (내 회로 분할)");
   [1,2,3].forEach(c => [2,3,4].forEach(p => add(`route_par_c${c}_${p}`, `route_par_c${c}_${p}`, 1, `${c===1?"단독 1회로":(c===2?"2회로":"3회로 이상")} · 내 회로 ${p}병렬`)));
   [["ladder","사다리형"],["vent","환기형"],["solid","막힘형"]].forEach(([t,l]) => [1,2,3,4].forEach(n => add(`route_tray_${t}_${n}`, `route_tray_${t}_${n}`, 3, `${l} 트레이 ${n===4?"4~6":n}단`)));
+  [1,2,3].forEach(c => [1,2,3,4].forEach(p => { if (c === 1 && p === 1) return; const cl = c === 1 ? "1회로 단독" : (c === 2 ? "2회로" : "3회로 이상"); const pl = p === 1 ? "" : ` · ${p}병렬`; add(`route_pipe_c${c}_p${p}_sep`, `route_pipe_c${c}_p${p}_sep`, 4, `${cl}${pl} · 관 분리`); if (c === 1 || p === 1) add(`route_pipe_c${c}_p${p}_shared`, `route_pipe_c${c}_p${p}_shared`, 2, `${cl}${pl} · 1관 합입`); }));
 })();
 function getRouteZoneMedia(v) { return v === "ug" ? "route_zone_ug" : "route_zone_air"; }
 function getRouteCircMedia(n) { const k = Number(n) || 1; return k <= 1 ? "route_circ_1" : (k === 2 ? "route_circ_2" : "route_circ_3p"); }
 function getRouteParToggleMedia() { return st.zone === "ug" ? "route_par_toggle_ug" : "route_par_toggle"; }
 function getRouteParMedia(p) { const c = Math.min(3, Math.max(1, Number(st.circuits) || 1)); const pn = Math.min(4, Math.max(2, Number(p || st.parallel) || 2)); return `route_par_c${c}_${pn}`; }
-function getRoutePipeMedia(cg) { const m = cg || st.cg; const n = Number(st.circuits) || 1; const par = !!document.getElementById("chkParallel")?.checked; if (par) return m === "shared" ? "route_pipe_par1_shared" : (n >= 2 ? "route_pipe_par_multi_sep" : "route_pipe_par1_sep"); return m === "shared" ? "route_pipe_multi_shared" : "route_pipe_multi_sep"; }
+function getRoutePipeMedia(cg) { const m = cg || st.cg; const c = Math.min(3, Math.max(1, Number(st.circuits) || 1)); const par = !!document.getElementById("chkParallel")?.checked; const p = par ? Math.min(4, Math.max(2, Number(st.parallel) || 2)) : 1; if (c === 1 && p === 1) return m === "shared" ? "route_pipe_multi_shared" : "route_pipe_multi_sep"; if (m === "shared") return (c === 1 || p === 1) ? `route_pipe_c${c}_p${p}_shared` : "route_pipe_multi_shared"; return `route_pipe_c${c}_p${p}_sep`; }
 function getRouteTrayMedia(lay, tiers) { const l = lay || st.layout; if (l === "bundled") return "route_tray_bundled"; const tp = l === "ventTray" ? "vent" : (l === "solidTray" ? "solid" : "ladder"); const tn = Math.min(4, Math.max(1, Number(tiers || st.tiers) || 1)); return `route_tray_${tp}_${tn}`; }
 function getRouteUgLayoutMedia(lay) { const l = lay || st.layout; if (st.route === "ground_direct") return l === "d2_touch" ? "route_ug_dir_touch" : "route_ug_dir_space"; if (st.route === "ground_duct") return l === "d1_touch" ? "route_ug_duct_touch" : "route_ug_duct_space"; return null; }
 function getRouteSoilMedia(v) { return (v === "wet" || v === "dry") ? `route_ug_soil_${v}` : "route_ug_soil_normal"; }
