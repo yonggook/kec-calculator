@@ -8251,6 +8251,15 @@ function getActiveAlerts() {
       alerts.push({ type: w.type === "err" ? "err" : "check", msg, ...mapEngineFix(w) });
     }
   }
+  if (LAST_RES && LAST_RES.valid && LAST_RES.selected && !st.manualSize && LAST_RES.minFloor >= 2.5 && LAST_RES.selected.size === LAST_RES.minFloor) {
+    const _minRef = KEC_DATA.citations.minSize;
+    const _cLow = Array.isArray(LAST_RES.candidates) ? LAST_RES.candidates.find(c => c.size < LAST_RES.minFloor && c.baseA !== null) : null;
+    if (LAST_RES.floorRaised) {
+      alerts.push({ type: "tip", msg: `${_cLow ? _cLow.size + "㎟" : "하위 규격"}가 허용전류·보호협조를 만족하지만 저압 옥내배선 최소 단면적 ${LAST_RES.minFloor}㎟ 원칙(제어회로 등 1.5㎟ 예외 · ${_minRef})에 따라 ${LAST_RES.minFloor}㎟로 선정했습니다.` });
+    } else if (_cLow && _cLow.condFloor === false) {
+      alerts.push({ type: "tip", msg: `저압 옥내배선은 원칙적으로 ${LAST_RES.minFloor}㎟ 이상을 적용합니다(제어회로 등 1.5㎟ 예외 · ${_minRef}).` });
+    }
+  }
   return alerts;
 }
 const STATUS_ICONS = {
@@ -9555,7 +9564,7 @@ function buildCausalReportHtml(mode) {
           <tbody>${gateRows}</tbody>
         </table>
         <ul class="rep-list">
-          <li><span class="rep-item-t">최종 전선 규격 확정</span><span class="rep-item-b">${sel ? (res.calcPass ? `위 기준을 검토하여 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}${koJosa(wireSpecOnly, "으로/로")} 확정하였습니다. <span class="rk-ref">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>` : `현재 적용 규격은 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}이나, 일부 검증 기준에 미달하여 규격 또는 조건 조정이 필요합니다. <span class="rk-ref">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>`) : "현재 조건에서는 표준 규격 내 전선 선정이 어려워 조건 조정이 필요합니다. <span class=\"rk-ref\">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>"}</span></li>
+          <li><span class="rep-item-t">최종 전선 규격 확정</span><span class="rep-item-b">${sel ? (res.calcPass ? `위 기준을 검토하여 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}${koJosa(wireSpecOnly, "으로/로")} 확정하였습니다. <span class="rk-ref">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>${res.floorRaised && !st.manualSize ? (() => { const _cl = Array.isArray(res.candidates) ? res.candidates.find(c => c.size < res.minFloor && c.baseA !== null) : null; return `<span class="rk-br">허용전류상 ${_cl ? `${_cl.size}㎟(${Number(_cl.IZ).toFixed(1)}A)` : "하위 규격"}도 가능하나 저압 옥내배선 최소 ${res.minFloor}㎟ 원칙(제어회로 등 1.5㎟ 예외 · ${KEC_DATA.citations.minSize})에 따라 ${res.minFloor}㎟로 상향 선정하였습니다.</span>`; })() : ""}` : `현재 적용 규격은 <strong>${wireSpecOnly}</strong>${parOn ? ` (${st.parallel}병렬 포설)` : ""}${st.manualSize ? " (수동 지정)" : ""}이나, 일부 검증 기준에 미달하여 규격 또는 조건 조정이 필요합니다. <span class="rk-ref">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>`) : "현재 조건에서는 표준 규격 내 전선 선정이 어려워 조건 조정이 필요합니다. <span class=\"rk-ref\">(KEC 212.4.1 · KEC 232.3.9 표 232.3-1)</span>"}</span></li>
           ${!scOn ? `<li><span class="rep-item-t">단락 열적내량 검토</span><span class="rep-item-b">현재 조건에서는 <strong>미적용</strong> 상태입니다.<span class="rk-br">단락 검토를 적용할 경우, 단락 시 전선이 녹지 않는 최소 단면적(A ≥ I√t/k) 항목을 위 표에 포함하여 검토합니다. <span class="rk-ref">(KEC 212.5)</span></span></span></li>` : ""}
         </ul>
       </div>
@@ -10156,7 +10165,7 @@ function buildCausalReportHtml(mode) {
     const upReasons = [];
     if (st.manualSize) upReasons.push("사용자 수동 지정");
     else {
-      if (ampMinCand.condFloor === false) upReasons.push(`최소 단면적 기준(${res.minFloor}㎟)`);
+      if (ampMinCand.condFloor === false) upReasons.push(`최소 단면적 기준(${res.minFloor}㎟ · ${KEC_DATA.citations.minSize})`);
       if (ampMinCand.condCo2 === false) upReasons.push("과부하 보호협조(I₂ ≤ 1.45×I_Z)");
       if (ampMinCand.condVd === false) upReasons.push(`전압 강하 허용 한도(${res.maxVdrop}%)`);
       if (ampMinCand.condScThermal === false) upReasons.push(`단락 열적내량(최소 ${res.sc ? res.sc.minSize : "-"}㎟ · 아래 5-2 (3) 단락 열적내량 검증 참조)`);
@@ -10436,7 +10445,7 @@ function buildCausalReportHtml(mode) {
             <td>${c.IZ != null ? Number(c.IZ).toFixed(1) : "-"}</td>
             <td>${coOk ? "충족" : "미달"}</td>
             <td>${vdStr}</td>
-            <td class="${isSel ? "hi-cell" : "hi-col"}">${isSel ? (c.pass ? "선정" : "수동 지정(미달)") : (c.pass ? "가능 (상위 규격)" : (c.dropReason ? c.dropReason : "제외"))}</td>
+            <td class="${isSel ? "hi-cell" : "hi-col"}">${isSel ? (c.pass ? "선정" : "수동 지정(미달)") : (c.pass ? "가능 (상위 규격)" : (c.dropReason ? c.dropReason.replace(/최소단면적 미달\(([^)]+)\)/, `최소단면적 미달($1 · ${KEC_DATA.citations.minSize})`) : "제외"))}</td>
           </tr>`;
         }).join("")}</tbody>
       </table>`);
@@ -11940,6 +11949,15 @@ bindSeg("grpSupply", v => { st.supply = v; st.bldg = ""; if (v === "LV") st.scMo
 bindSeg("grpPhase", v => { st.phase = v; st.bldg = ""; autoSyncMotorMode(); setGuide("guide1", GUIDE.phase[v], "phase_" + v); });
 bindSeg("grpBreaker", v => {
   st.breaker = v; st.bldg = "";
+  if (st.manualIn) {
+    const _nr = (KEC_DATA.breakers[v] && KEC_DATA.breakers[v].ratings) || [];
+    if (!_nr.includes(Number(st.manualIn))) {
+      const _pi = st.manualIn;
+      st.manualIn = "";
+      const _lm = { mccb_ks: "MCCB(KS)", mccb_iec: "MCCB(IEC)", mcb: "MCB" };
+      showToast(`${_lm[v] || v}에 없는 수동값 ${_pi}A를 해제하고 자동 추천으로 복원했습니다`);
+    }
+  }
   const icuEl = document.getElementById("inpScIcu");
   if (v === "mcb" && Number(icuEl.value) >= 18) icuEl.value = "10";
   else if (v !== "mcb" && Number(icuEl.value) <= 10) icuEl.value = "25";
@@ -12752,8 +12770,11 @@ function openSpecSheet(mode) {
     : (autoVal ? `자동 산출: ${autoVal}㎟ (허용 ${Number(autoRes.selected.IZ || 0).toFixed(1)}A)` : "현재 조건에서 자동 산출 불가");
   specTitle.innerHTML = `${isBrk ? "차단기 정격 수동 선택" : "전선 굵기 수동 선택"}<span class="spec-sub">${autoInfo}</span>`;
 
+  const _brkR = (KEC_DATA.breakers[st.breaker] && Array.isArray(KEC_DATA.breakers[st.breaker].ratings))
+    ? KEC_DATA.breakers[st.breaker].ratings
+    : KEC_DATA.breakers.mccb_ks.ratings;
   const opts = isBrk
-    ? [["", "자동"], ["15","15A"], ["20","20A"], ["30","30A"], ["40","40A"], ["50","50A"], ["60","60A"], ["75","75A"], ["100","100A"], ["125","125A"], ["150","150A"], ["200","200A"]]
+    ? [["", "자동"], ..._brkR.map(r => [String(r), `${r}A`])]
     : [["", "자동"], ["2.5","2.5㎟"], ["4","4㎟"], ["6","6㎟"], ["10","10㎟"], ["16","16㎟"], ["25","25㎟"], ["35","35㎟"], ["50","50㎟"], ["70","70㎟"], ["95","95㎟"], ["120","120㎟"]];
   const cur = isBrk ? st.manualIn : st.manualSize;
   specGrid.innerHTML = opts.map(([v, lbl]) => {
