@@ -1,12 +1,20 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29 02:57",
+  "updated_at": "2026-12-29 03:57",
   "updated_short": "26.12.29",
   "law_basis": "KEC · KS C IEC · KCSC",
   "law_checked_at": "2026-12-24",
   "db_summary": "전선 21종 · 배관 11종",
   "db_checked_at": "2026-12-24",
   "entries": [
+    {
+      "date": "2026-12-29 03:57",
+      "cat": "ux",
+      "title": "핵심 엔진·경고·UI 모듈(js/kec-config.js · js/kec-engine.js · js/kec-alerts.js · js/kec-ui.js) 외부 파일 분리 완료 — 순수 HTML 뼈대 전환 (기능·화면 변화 없음)",
+      "before": "계산기 설정값·계산 엔진·경고 규칙·화면 조작 스크립트가 모두 index.html 파일 안에 함께 들어 있어 본체 파일이 40만 바이트를 넘었고, 작은 문구 하나를 고쳐도 파일 전체를 고쳐야 했으며 다시 방문할 때도 같은 내용을 통째로 다시 내려받았습니다.",
+      "after": "설정(js/kec-config.js)·계산 엔진(js/kec-engine.js)·경고 규칙(js/kec-alerts.js)·화면 조작과 안내 효과(js/kec-ui.js)를 별도 JS 파일로 무손실 분리해 전체 스크립트를 8개 모듈로 완성하고 index.html을 49 KB 경량 뼈대로 정비했습니다. 재방문 시 브라우저 캐시 효율과 향후 유지보수·안정화 작업 속도가 높아지며, 계산 결과와 화면 구성·동작은 기존과 완전히 동일합니다.",
+      "basis": ""
+    },
     {
       "date": "2026-12-29 02:57",
       "cat": "ux",
