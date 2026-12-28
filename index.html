@@ -2423,24 +2423,6 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           <select id="selCircuits" class="sel-inline route-ctrl" aria-label="회로 수 (동일 방향의 타회로 포함)"></select>
         </div>
 
-        <div class="q-row cond show" id="cgWrap" style="gap:8px;">
-          <span class="q-k">배관 수</span>
-          <select id="selPipeNum" class="sel-inline route-ctrl" aria-label="배관 수"></select>
-        </div>
-
-        <div class="q-row cond" id="layoutRow" style="gap:8px;">
-          <span class="q-k" id="layoutLbl">배치 형태</span>
-          <div class="route-ctrl" style="display:flex;align-items:center;gap:6px;">
-            <select id="selLayout" class="sel-inline" style="flex:1 1 0;min-width:0;font-size:.84rem;text-align:center;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:0 24px 0 8px;" aria-label="배치 형태"></select>
-            <select id="selTiers" class="sel-inline cond-blk" style="flex:0 0 74px;width:74px;font-size:.84rem;text-align:center;padding:0 20px 0 6px;" aria-label="트레이 단 수">
-              <option value="1" selected>1단</option>
-              <option value="2">2단</option>
-              <option value="3">3단</option>
-              <option value="6">4~6단</option>
-            </select>
-          </div>
-        </div>
-
         <div class="q-row cond show" id="parSwRow">
           <span class="q-k">병렬 포설</span>
           <label class="sw-row"><input type="checkbox" id="chkParallel"></label>
@@ -2454,19 +2436,11 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           </div>
         </div>
 
-        <div class="q-row cond" id="soilRow">
-          <span class="q-k">토양</span>
-          <div class="seg route-ctrl" id="grpSoil" style="display:flex;">
-            <button class="opt" data-val="wet" type="button" style="flex:1;">습윤</button>
-            <button class="opt on" data-val="normal" type="button" style="flex:1;">보통</button>
-            <button class="opt" data-val="dry" type="button" style="flex:1;">건조</button>
-          </div>
+        <div class="q-row cond show" id="cgWrap" style="gap:8px;">
+          <span class="q-k">배관 수</span>
+          <select id="selPipeNum" class="sel-inline route-ctrl" aria-label="배관 수"></select>
         </div>
 
-        <div class="q-row cond show" id="ceilRow">
-          <span class="q-k">이중 천장</span>
-          <label class="sw-row"><input type="checkbox" id="chkCeil"></label>
-        </div>
         <div class="q-row cond show" id="mixedRow">
           <span class="q-k">혼합 입선</span>
           <label class="sw-row"><input type="checkbox" id="chkMixed"></label>
@@ -2492,7 +2466,34 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
             </div>
           </div>
 
+        <div class="q-row cond" id="layoutRow" style="gap:8px;">
+          <span class="q-k" id="layoutLbl">배치 형태</span>
+          <div class="route-ctrl" style="display:flex;align-items:center;gap:6px;">
+            <select id="selLayout" class="sel-inline" style="flex:1 1 0;min-width:0;font-size:.84rem;text-align:center;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:0 24px 0 8px;" aria-label="배치 형태"></select>
+            <select id="selTiers" class="sel-inline cond-blk" style="flex:0 0 74px;width:74px;font-size:.84rem;text-align:center;padding:0 20px 0 6px;" aria-label="트레이 단 수">
+              <option value="1" selected>1단</option>
+              <option value="2">2단</option>
+              <option value="3">3단</option>
+              <option value="6">4~6단</option>
+            </select>
+          </div>
+        </div>
+
         <div class="sec-div"></div>
+
+        <div class="q-row cond" id="soilRow">
+          <span class="q-k">토양</span>
+          <div class="seg route-ctrl" id="grpSoil" style="display:flex;">
+            <button class="opt" data-val="wet" type="button" style="flex:1;">습윤</button>
+            <button class="opt on" data-val="normal" type="button" style="flex:1;">보통</button>
+            <button class="opt" data-val="dry" type="button" style="flex:1;">건조</button>
+          </div>
+        </div>
+
+        <div class="q-row cond show" id="ceilRow">
+          <span class="q-k">이중 천장</span>
+          <label class="sw-row"><input type="checkbox" id="chkCeil"></label>
+        </div>
 
         <div class="q-row">
           <span class="q-k">온도</span>
@@ -8515,11 +8516,12 @@ function syncUI() {
   const _stEl = document.getElementById("selTemp"); if (_stEl && [..._stEl.options].some(o => o.value === String(st.temp)) && _stEl.value !== String(st.temp)) _stEl.value = String(st.temp);
   const allowParSw =
     st.route === "metal_duct" || st.route === "ladder_tray" ||
-    st.route === "ground_direct" ||
-    ((st.route === "wall_conduit" || st.route === "ground_duct") && (nCkt <= 1 || st.cg === "separate"));
+    st.route === "ground_direct" || st.route === "wall_conduit" || st.route === "ground_duct";
   if (!allowParSw) document.getElementById("chkParallel").checked = false;
   const parOn = allowParSw && document.getElementById("chkParallel").checked;
   const myPar = parOn ? Number(st.parallel) : 1;
+  const lockSepPipe = (st.route === "wall_conduit" || st.route === "ground_duct") && nCkt >= 2 && parOn;
+  if (lockSepPipe && st.cg !== "separate") st.cg = "separate";
   document.getElementById("parSwRow").classList.toggle("show", allowParSw);
   document.getElementById("parallelCard").classList.toggle("show", parOn);
   document.querySelectorAll("#grpParN .opt").forEach(x => x.classList.toggle("on", x.dataset.val === String(st.parallel)));
@@ -8539,7 +8541,7 @@ function syncUI() {
     const sepPipes = parOn ? (nCkt - 1 + myPar) : nCkt;
     const sepLbl = parOn ? (nCkt > 1 ? `${sepPipes}관 (내 회로 ${myPar}관 + 타 ${nCkt - 1}관)` : `${myPar}관 (병렬 별도관)`) : `${nCkt}관 (관당 1회로)`;
     selPn.innerHTML =
-      `<option value="shared"${st.cg === "shared" ? " selected" : ""}>1관 (합입)</option>` +
+      `<option value="shared"${st.cg === "shared" ? " selected" : ""}${lockSepPipe ? " disabled" : ""}>1관 (합입)${lockSepPipe ? " — 다회로 병렬 불가" : ""}</option>` +
       `<option value="separate"${st.cg === "separate" ? " selected" : ""}>${sepLbl}</option>`;
   }
   document.getElementById("layoutRow").classList.toggle("show", showLayout);
