@@ -783,7 +783,29 @@ function fmtScKaLabel(v) {
   return (v < 1 ? v.toFixed(2) : v.toFixed(1)) + " kA";
 }
 
+let LAST_CLAMP_NOTES = [];
+let BLUR_CLAMP_NOTES = [];
+function clampInputNum(rawVal, min, max, fallback, label, unit, notes) {
+  if (rawVal === "" || rawVal === null || rawVal === undefined) return fallback;
+  const n = Number(rawVal);
+  if (!Number.isFinite(n)) {
+    if (notes) notes.push(`${label} 입력값이 숫자가 아니어서 기본값(${fallback}${unit})으로 보정되었습니다.`);
+    return fallback;
+  }
+  if (n < min) {
+    if (notes) notes.push(`${label} 입력값(${n}${unit})이 허용 하한(${min}${unit}) 미만이라 ${min}${unit}으로 보정되었습니다.`);
+    return min;
+  }
+  if (n > max) {
+    if (notes) notes.push(`${label} 입력값(${n}${unit})이 허용 상한(${max}${unit})을 초과해 ${max}${unit}으로 보정되었습니다.`);
+    return max;
+  }
+  return n;
+}
+
 function buildCfgFromUI() {
+  const _clampNotes = [];
+  LAST_CLAMP_NOTES = _clampNotes;
   const isUg = st.zone === "ug";
   const motorOn = st.load === "motor";
   const scOn = document.getElementById("chkSc").checked;
@@ -793,7 +815,8 @@ function buildCfgFromUI() {
   const ceilOn = document.getElementById("chkCeil").checked;
   const ug20On = Boolean(document.getElementById("chkUg20")?.checked);
 
-  const capVal = Math.max(0.1, Number(st.cap) || 0.1);
+  const _capUnit = st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : (st.capMode === "amp" ? "A" : "kW"));
+  const capVal = clampInputNum(st.cap, 0.1, 10000, 0.1, "부하 용량", _capUnit, _clampNotes);
   const ibMode = st.capMode === "amp" ? "amp" : "kw";
   const kwInput = st.capMode === "hp"
     ? capVal * 0.746
@@ -836,12 +859,12 @@ function buildCfgFromUI() {
     conduitGrouping: st.cg === "separate" ? "separate" : "shared",
     mixedEnable: mixOn,
     mixedSize: Number(document.getElementById("selMixedSize").value) || 4,
-    mixedCount: Number(document.getElementById("inpMixedCount").value) || 2,
+    mixedCount: Math.round(clampInputNum(document.getElementById("inpMixedCount").value, 1, 30, 2, "혼합 입선 추가 가닥", "가닥", mixOn ? _clampNotes : null)),
     soilRes: mapSoilToEngine(st.soil),
     ug20Mode: isUg,
     supply: st.supply,
-    length: Math.max(1, Number(st.len) || 1),
-    upVdrop: Math.max(0, Number(document.getElementById("inpUpVd").value) || 0),
+    length: clampInputNum(st.len, 1, 1000, 1, "전선 길이", "m", _clampNotes),
+    upVdrop: clampInputNum(document.getElementById("inpUpVd").value, 0, 10, 0, "전단 전압 강하", "%", _clampNotes),
     vdropMode: st.vdMode === "impedance" ? "impedance" : "simple",
     pf: Number(document.getElementById("selPf").value) || 0.85,
     eff: ((st.load === "power" || st.load === "motor") && (st.capMode === "kw" || st.capMode === "hp")) ? (Number(document.getElementById("selEff").value) || (st.load === "motor" ? 0.90 : 1.00)) : 1.00,
@@ -860,11 +883,11 @@ function buildCfgFromUI() {
     manualSize: st.manualSize ? Number(st.manualSize) : "",
     scEnable: scOn,
     scMode: (scOn && getCurrentScUpstream().active) ? "direct" : (st.scMode === "direct" ? "direct" : "tr"),
-    scIsc: (scOn && getCurrentScUpstream().active) ? getCurrentScUpstream().finalKa : (Number(document.getElementById("inpIsc").value) || 10),
-    scIcu: Number(document.getElementById("inpScIcu").value) || 25,
-    scTime: Number(document.getElementById("inpScTime").value) || 0.1,
-    trKva: Number(document.getElementById("inpTrKva").value) || 500,
-    trZ: Number(document.getElementById("inpTrZ").value) || 4.0
+    scIsc: (scOn && getCurrentScUpstream().active) ? getCurrentScUpstream().finalKa : clampInputNum(document.getElementById("inpIsc").value, 0.5, 200, 10, "예상 단락전류", "kA", (scOn && st.scMode === "direct") ? _clampNotes : null),
+    scIcu: clampInputNum(document.getElementById("inpScIcu").value, 1.5, 200, 25, "차단용량", "kA", scOn ? _clampNotes : null),
+    scTime: clampInputNum(document.getElementById("inpScTime").value, 0.01, 5, 0.1, "단락 차단시간", "초", scOn ? _clampNotes : null),
+    trKva: clampInputNum(document.getElementById("inpTrKva").value, 10, 10000, 500, "변압기 용량", "kVA", (scOn && st.scMode !== "direct" && !getCurrentScUpstream().active) ? _clampNotes : null),
+    trZ: clampInputNum(document.getElementById("inpTrZ").value, 1.0, 20, 4.0, "변압기 %Z", "%", (scOn && st.scMode !== "direct" && !getCurrentScUpstream().active) ? _clampNotes : null)
   };
 }
 

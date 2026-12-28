@@ -339,6 +339,19 @@ function getScIcuCatalogPlan(stObj, resObj, iscKa) {
 const clearManualLocks = () => { st.manualIn = ""; st.manualSize = ""; };
 function fixSt(key, val) { return () => { clearManualLocks(); st[key] = val; syncUI(); }; }
 function syncSeg(id, val) { document.querySelectorAll("#" + id + " .opt").forEach(x => x.classList.toggle("on", x.dataset.val === val)); }
+let _lastClampToastKey = "";
+function getEffectiveClampNotes() {
+  if (typeof LAST_CLAMP_NOTES !== "undefined" && Array.isArray(LAST_CLAMP_NOTES) && LAST_CLAMP_NOTES.length > 0) return LAST_CLAMP_NOTES;
+  if (typeof BLUR_CLAMP_NOTES !== "undefined" && Array.isArray(BLUR_CLAMP_NOTES) && BLUR_CLAMP_NOTES.length > 0) return BLUR_CLAMP_NOTES;
+  return [];
+}
+function normalizeAlertObj(a) {
+  if (!a || typeof a !== "object") return { type: "tip", msg: String(a || "") };
+  const t = (a.type === "err" || a.type === "check" || a.type === "tip") ? a.type : "tip";
+  const m = String(a.msg !== undefined && a.msg !== null && a.msg !== "" ? a.msg : (a.title || ""));
+  return (a.type === t && a.msg === m) ? a : Object.assign({}, a, { type: t, msg: m });
+}
+
 function getActiveAlerts() {
   const alerts = [];
   const nCktCur = Number(st.circuits);
@@ -1756,7 +1769,11 @@ function getActiveAlerts() {
       alerts.push({ type: "tip", msg: `저압 옥내배선은 원칙적으로 ${LAST_RES.minFloor}㎟ 이상을 적용합니다(제어회로 등 1.5㎟ 예외 · ${_minRef}).` });
     }
   }
-  return alerts;
+  const _clampActive = getEffectiveClampNotes();
+  if (_clampActive.length > 0) {
+    alerts.push({ type: "tip", msg: `입력 범위 보정 안내: ${_clampActive.join(" / ")}` });
+  }
+  return alerts.map(normalizeAlertObj);
 }
 const STATUS_ICONS = {
   ok: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4L6.4 11.6L12.8 4.8"/></svg>',
@@ -2311,6 +2328,13 @@ function syncUI() {
     window._prevObsVals = _next;
   } catch (e) {}
   renderTopAlerts();
+  const _clampToastKey = getEffectiveClampNotes().join(" / ");
+  if (_clampToastKey && _clampToastKey !== _lastClampToastKey) {
+    _lastClampToastKey = _clampToastKey;
+    showToast(`입력 범위 보정 안내: ${_clampToastKey}`);
+  } else if (!_clampToastKey) {
+    _lastClampToastKey = "";
+  }
   if (typeof syncActionButtonsState === "function") syncActionButtonsState();
 }
 

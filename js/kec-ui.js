@@ -1084,9 +1084,34 @@ function getStdTrZ(kva) {
   if (kva <= 6300) return "7.0";
   return "8.0";
 }
-[["inpTrKva", 10, 10000, 500], ["inpTrZ", 1.0, 20, 4.0], ["inpIsc", 0.5, 200, 10], ["inpScIcu", 1.5, 200, 25], ["inpScTime", 0.01, 5, 0.1]].forEach(([id, mn, mx, def]) => {
+function applyBlurClamp(el, mn, mx, def, label, unit, syncFn) {
+  const raw = String(el.value == null ? "" : el.value).trim();
+  const v = parseFloat(raw);
+  let fixed = v;
+  let note = "";
+  if (raw === "" || !Number.isFinite(v)) {
+    fixed = def;
+    if (raw !== "") note = `${label} 입력값이 숫자가 아니어서 기본값(${def}${unit})으로 보정되었습니다.`;
+  } else if (v < mn) {
+    fixed = def;
+    note = `${label} 입력값(${v}${unit})이 허용 하한(${mn}${unit}) 미만이라 ${def}${unit}으로 보정되었습니다.`;
+  } else if (v > mx) {
+    fixed = mx;
+    note = `${label} 입력값(${v}${unit})이 허용 상한(${mx}${unit})을 초과해 ${mx}${unit}으로 보정되었습니다.`;
+  }
+  el.value = String(fixed);
+  if (syncFn) syncFn(fixed);
+  if (typeof BLUR_CLAMP_NOTES !== "undefined") {
+    BLUR_CLAMP_NOTES = note ? [note] : [];
+  }
+  if (note && typeof _lastClampToastKey !== "undefined") {
+    _lastClampToastKey = "";
+  }
+}
+[["inpTrKva", 10, 10000, 500, "변압기 용량", "kVA"], ["inpTrZ", 1.0, 20, 4.0, "변압기 %Z", "%"], ["inpIsc", 0.5, 200, 10, "예상 단락전류", "kA"], ["inpScIcu", 1.5, 200, 25, "차단용량", "kA"], ["inpScTime", 0.01, 5, 0.1, "단락 차단시간", "초"]].forEach(([id, mn, mx, def, lbl, unit]) => {
   const el = document.getElementById(id);
   el.addEventListener("input", () => {
+    if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = [];
     if (id === "inpTrZ") trZManual = true;
     if (id === "inpTrKva" && !trZManual) {
       const kva = parseFloat(el.value);
@@ -1095,9 +1120,7 @@ function getStdTrZ(kva) {
     syncUI();
   });
   el.addEventListener("blur", () => {
-    const v = parseFloat(el.value);
-    if (!Number.isFinite(v) || v < mn) el.value = String(def);
-    else if (v > mx) el.value = String(mx);
+    applyBlurClamp(el, mn, mx, def, lbl, unit, null);
     if (id === "inpTrKva" && !trZManual) {
       document.getElementById("inpTrZ").value = getStdTrZ(parseFloat(el.value) || 500);
     }
@@ -1115,13 +1138,10 @@ document.getElementById("selTemp").addEventListener("change", e => {
   st.temp = e.target.value;
   syncUI();
 });
-[["inpLen", 1, 1000, 30, v => { st.len = String(v); }], ["inpUpVd", 0, 10, 0, null], ["inpMixedCount", 1, 30, 2, null]].forEach(([id, mn, mx, def, syncFn]) => {
+[["inpLen", 1, 1000, 30, "전선 길이", "m", v => { st.len = String(v); }], ["inpUpVd", 0, 10, 0, "전단 전압 강하", "%", null], ["inpMixedCount", 1, 30, 2, "혼합 입선 추가 가닥", "가닥", null]].forEach(([id, mn, mx, def, lbl, unit, syncFn]) => {
   const el = document.getElementById(id);
   el.addEventListener("blur", () => {
-    const v = parseFloat(el.value);
-    const fixed = (!Number.isFinite(v) || v < mn) ? def : (v > mx ? mx : v);
-    el.value = String(fixed);
-    if (syncFn) syncFn(fixed);
+    applyBlurClamp(el, mn, mx, def, lbl, unit, syncFn);
     syncUI();
   });
 });
@@ -1129,10 +1149,10 @@ bindExplain("selTemp", "guide2", () => st.zone === "ug"
   ? "지중 온도: 땅속 배선 주변의 토양 온도를 선택합니다. 온도가 높을수록 전선이 덜 식어 더 굵은 전선이 필요합니다."
   : "주위 온도: 배선이 지나가는 실제 현장 공간의 최고 온도를 선택합니다. 온도가 높을수록 전선이 덜 식어 더 굵은 전선이 필요합니다.", ["focus", "change"]);
 
-document.getElementById("inpLen").addEventListener("input", e => { const v = Number(e.target.value); st.len = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; syncUI(); });
+document.getElementById("inpLen").addEventListener("input", e => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; const v = Number(e.target.value); st.len = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; syncUI(); });
 bindExplain("inpLen", "guide2", el => `전선 길이 (${el.value || 0} m): 분전반에서 부하까지 전선이 실제로 지나가는 편도 실길이입니다. 직선 수평 거리가 아니라 벽을 타고 오르내리고 꺾이는 굴곡 길이를 모두 포함하되, 왕복이 아닌 편도 길이로 입력합니다.`);
 
-document.getElementById("inpUpVd").addEventListener("input", () => { syncUI(); });
+document.getElementById("inpUpVd").addEventListener("input", () => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; syncUI(); });
 bindExplain("inpUpVd", "guide2", el => `전단 전압 강하 (${el.value || 0}%): 변압기에서 지금 분전반까지 앞단 간선을 지나오며 이미 떨어진 전압 강하(%)입니다. 예를 들어 앞단에서 2% 떨어졌다면 전체 허용 한도에서 2%를 뺀 나머지 범위 안에서 이 회로를 계산합니다. 변압기 바로 뒤 첫 간선이라면 0%를 그대로 둡니다.`);
 
 document.getElementById("chkUg20").addEventListener("change", () => { syncUI(); });
@@ -1234,16 +1254,14 @@ document.getElementById("chkMixed").addEventListener("change", e => {
 });
 bindExplain("selMixedSize", "guide2", el => `<b>혼합 입선 추가 전선 (${el.value}㎟):</b> 같은 배관 안에 함께 들어가는 다른 전선의 굵기입니다.`, ["focus", "change"]);
 document.getElementById("selMixedSize").addEventListener("change", () => { syncUI(); });
-document.getElementById("inpMixedCount").addEventListener("input", () => { syncUI(); });
+document.getElementById("inpMixedCount").addEventListener("input", () => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; syncUI(); });
 bindExplain("inpMixedCount", "guide2", el => `혼합 입선 추가 가닥 수 (${el.value || 0}가닥): 지금 계산하는 내 회로 전선은 빼고, 같은 관에 추가로 더 넣는 다른 전선의 실제 가닥 수(회로 수가 아닌 선 가닥 수)만 입력합니다.`);
 
 // Step 3: 모든 드롭박스·숫자 입력 설명 연결
-document.getElementById("inpCap").addEventListener("input", e => { const v = Number(e.target.value); st.cap = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; autoSyncMotorMode(); syncUI(); });
+document.getElementById("inpCap").addEventListener("input", e => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; const v = Number(e.target.value); st.cap = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; autoSyncMotorMode(); syncUI(); });
 document.getElementById("inpCap").addEventListener("blur", e => {
-  const v = parseFloat(e.target.value);
-  const fixed = (!Number.isFinite(v) || v < 0.1) ? 0.1 : (v > 10000 ? 10000 : v);
-  e.target.value = String(fixed);
-  st.cap = String(fixed);
+  const unit = st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : (st.capMode === "amp" ? "A" : "kW"));
+  applyBlurClamp(e.target, 0.1, 10000, 0.1, "부하 용량", unit, v => { st.cap = String(v); });
   syncUI();
 });
 bindExplain("inpCap", "guide3", el => st.capMode === "kw"
