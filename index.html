@@ -2418,6 +2418,8 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           <select id="selCable" class="sel-inline route-ctrl" aria-label="전선 케이블"></select>
         </div>
 
+        <div class="sec-div"></div>
+
         <div class="q-row" style="gap:8px;">
           <span class="q-k" style="flex:1 1 0;min-width:0;white-space:normal;word-break:keep-all;line-height:1.25;">회로 수<span style="display:block;font-size:.74em;font-weight:600;color:var(--secondary);margin-top:2px;">(동일 방향의 타회로 포함)</span></span>
           <select id="selCircuits" class="sel-inline route-ctrl" aria-label="회로 수 (동일 방향의 타회로 포함)"></select>
@@ -2428,7 +2430,7 @@ body.th-dark .vp-ext{ background:rgba(96,165,250,.18); color:#93c5fd; }
           <label class="sw-row"><input type="checkbox" id="chkParallel"></label>
         </div>
         <div class="q-row cond" id="parallelCard">
-          <span class="q-k">병렬 수</span>
+          <span class="q-k">내 회로 분할</span>
           <div class="seg route-ctrl" id="grpParN" style="display:flex;">
             <button class="opt on" data-val="2" type="button" style="flex:1;">2병렬</button>
             <button class="opt" data-val="3" type="button" style="flex:1;">3병렬</button>
@@ -6395,6 +6397,7 @@ const _SPRING_BLOG_ROUTE2 = "https://unicyberdog.blogspot.com/2026/12/1-vs-kec-2
 const _SPRING_BLOG_ROUTE3 = "https://unicyberdog.blogspot.com/2026/12/elp-kec-3.html";
 const _SPRING_GH_MOTOR = "https://yonggook.github.io/kec-calculator/spring/motor/";
 const _SPRING_GH_THUMB = "https://yonggook.github.io/kec-calculator/spring/thumbnail/";
+const _SPRING_GH_RUX = "https://yonggook.github.io/kec-calculator/spring/route_ux/";
 const _SPRING_IMG = {
   s_hv: [_SPRING_GH_THUMB + "s_hv.webp", _SPRING_GH_SUPPLY + "supply-01_hv_web.webp"],
   s_lv: [_SPRING_GH_THUMB + "s_lv.webp", _SPRING_GH_SUPPLY + "supply-02_lv_web.webp"],
@@ -6522,13 +6525,29 @@ const GUIDE_MEDIA = {
   route_circuits: { img: _SPRING_IMG.rt1, url: _SPRING_BLOG_ROUTE1 + "#route1-circ", alt: "회로 수 · 배관 수 · 병렬 포설 (1편·공통)" },
   route_parallel: { img: _SPRING_IMG.rt1, url: _SPRING_BLOG_ROUTE1 + "#route1-when", alt: "병렬 포설 적용 기준 (1편·공통)" },
   route_pipe_common: { img: _SPRING_IMG.rt1, url: _SPRING_BLOG_ROUTE1 + "#route1-pipe", alt: "1관 합입 vs 관당 1회로 (1편·공통)" },
-  route_pipe_air: { img: _SPRING_IMG.rt2, url: _SPRING_BLOG_ROUTE2, alt: "지상 배선 — 1관 합입 vs 관 분리 (2편·지상)" },
-  route_ceil: { img: _SPRING_IMG.rt2, url: _SPRING_BLOG_ROUTE2, alt: "이중 천장 · 합성수지관 제한 (2편·지상)" },
-  route_tray: { img: _SPRING_IMG.rt2, url: _SPRING_BLOG_ROUTE2, alt: "트레이 배치 형태 · 단수 방열 순서 (2편·지상)" },
+  route_pipe_air: { img: _SPRING_IMG.rt2, url: _SPRING_BLOG_ROUTE2 + "#route2-combo", alt: "지상 배선 — 1관 합입 vs 관 분리 (2편·지상)" },
+  route_ceil: { img: [_SPRING_GH_RUX + "route_ceil_web.webp", _SPRING_GH_RUX + "route_ceil_web.webp"], url: _SPRING_BLOG_ROUTE2 + "#route2-ceiling", alt: "이중 천장 · 합성수지관 제한 (2편·지상)" },
+  route_tray: { img: _SPRING_IMG.rt2, url: _SPRING_BLOG_ROUTE2 + "#route2-3step", alt: "트레이 배치 형태 · 단수 방열 순서 (2편·지상)" },
   route_ug_space: { img: _SPRING_IMG.rt3, url: _SPRING_BLOG_ROUTE3 + "#route3-elp", alt: "지중 관로 간격과 방열 (3편·지중)" },
   route_ug_direct: { img: _SPRING_IMG.rt3, url: _SPRING_BLOG_ROUTE3 + "#route3-soil", alt: "지중 직매 케이블 간격과 방열 (3편·지중)" },
   route_ug_soil: { img: _SPRING_IMG.rt3, url: _SPRING_BLOG_ROUTE3 + "#route3-soil", alt: "지중 토양 상태별 방열 보정 (3편·지중)" }
 };
+(() => {
+  const B = [_SPRING_BLOG_ROUTE1 + "#route1-circ", _SPRING_BLOG_ROUTE1 + "#route1-when", _SPRING_BLOG_ROUTE1 + "#route1-pipe", _SPRING_BLOG_ROUTE2 + "#route2-3step", _SPRING_BLOG_ROUTE2 + "#route2-combo", _SPRING_BLOG_ROUTE2 + "#route2-ceiling", _SPRING_BLOG_ROUTE3 + "#route3-elp", _SPRING_BLOG_ROUTE3 + "#route3-soil", _SPRING_BLOG_ROUTE3 + "#route3-parallel"];
+  const add = (k, f, bi, alt) => { const u = _SPRING_GH_RUX + f + "_web.webp"; GUIDE_MEDIA[k] = { img: [u, u], url: B[bi], alt }; };
+  [["route_zone_air",3,"지상 배선"],["route_zone_ug",6,"지중 배선"],["route_circ_1",0,"1회로 단독"],["route_circ_2",0,"2회로 다회로"],["route_circ_3p",0,"3회로 이상 다회로"],["route_par_toggle",1,"병렬 포설 (내 회로 분할)"],["route_pipe_multi_shared",2,"다회로 · 1관 합입"],["route_pipe_multi_sep",4,"다회로 · 관당 1회로"],["route_pipe_par1_shared",2,"단독 병렬 · 1관 합입"],["route_pipe_par1_sep",4,"단독 병렬 · 관 분리"],["route_pipe_par_multi_sep",4,"다회로 병렬 · 관 분리"],["route_tray_bundled",3,"트레이 묶음 포설"],["route_ug_duct_touch",6,"지중 관로 · 붙여 매설"],["route_ug_duct_space",6,"지중 관로 · 이격 매설"],["route_ug_dir_touch",7,"지중 직매 · 붙여 매설"],["route_ug_dir_space",7,"지중 직매 · 이격 매설"],["route_ug_soil_wet",7,"지중 토양 · 습윤"],["route_ug_soil_normal",7,"지중 토양 · 보통"],["route_ug_soil_dry",7,"지중 토양 · 건조"]].forEach(([k,bi,a]) => add(k, k, bi, a));
+  add("route_par_toggle_ug", "route_par_toggle", 8, "지중 병렬 포설 (내 회로 분할)");
+  [1,2,3].forEach(c => [2,3,4].forEach(p => add(`route_par_c${c}_${p}`, `route_par_c${c}_${p}`, 1, `${c===1?"단독 1회로":(c===2?"2회로":"3회로 이상")} · 내 회로 ${p}병렬`)));
+  [["ladder","사다리형"],["vent","환기형"],["solid","막힘형"]].forEach(([t,l]) => [1,2,3,4].forEach(n => add(`route_tray_${t}_${n}`, `route_tray_${t}_${n}`, 3, `${l} 트레이 ${n===4?"4~6":n}단`)));
+})();
+function getRouteZoneMedia(v) { return v === "ug" ? "route_zone_ug" : "route_zone_air"; }
+function getRouteCircMedia(n) { const k = Number(n) || 1; return k <= 1 ? "route_circ_1" : (k === 2 ? "route_circ_2" : "route_circ_3p"); }
+function getRouteParToggleMedia() { return st.zone === "ug" ? "route_par_toggle_ug" : "route_par_toggle"; }
+function getRouteParMedia(p) { const c = Math.min(3, Math.max(1, Number(st.circuits) || 1)); const pn = Math.min(4, Math.max(2, Number(p || st.parallel) || 2)); return `route_par_c${c}_${pn}`; }
+function getRoutePipeMedia(cg) { const m = cg || st.cg; const n = Number(st.circuits) || 1; const par = !!document.getElementById("chkParallel")?.checked; if (par) return m === "shared" ? "route_pipe_par1_shared" : (n >= 2 ? "route_pipe_par_multi_sep" : "route_pipe_par1_sep"); return m === "shared" ? "route_pipe_multi_shared" : "route_pipe_multi_sep"; }
+function getRouteTrayMedia(lay, tiers) { const l = lay || st.layout; if (l === "bundled") return "route_tray_bundled"; const tp = l === "ventTray" ? "vent" : (l === "solidTray" ? "solid" : "ladder"); const tn = Math.min(4, Math.max(1, Number(tiers || st.tiers) || 1)); return `route_tray_${tp}_${tn}`; }
+function getRouteUgLayoutMedia(lay) { const l = lay || st.layout; if (st.route === "ground_direct") return l === "d2_touch" ? "route_ug_dir_touch" : "route_ug_dir_space"; if (st.route === "ground_duct") return l === "d1_touch" ? "route_ug_duct_touch" : "route_ug_duct_space"; return null; }
+function getRouteSoilMedia(v) { return (v === "wet" || v === "dry") ? `route_ug_soil_${v}` : "route_ug_soil_normal"; }
 const GUIDE_OVERVIEW = "";
 function setGuide(id, payload, mediaKey) { const isObj = payload && typeof payload === "object"; const txt = (isObj ? payload.html : payload) || ""; const mKey = isObj ? payload.media : (mediaKey || null); const has = Boolean(String(txt).replace(/<[^>]*>/g, "").trim()); const el = document.getElementById("globalGuideTxt"); if (el) el.innerHTML = txt; const mob = document.getElementById("mobileGuideDrop"); if (mob) mob.innerHTML = txt; const box = document.getElementById("globalGuide"); if (box) { box.classList.toggle("is-empty", !has); box.scrollTop = 0; } if (has && typeof showMobFloatGuide === "function" && mobGuideOpen && _appBooted && !(typeof isDeskHoverMode === "function" && isDeskHoverMode())) showMobFloatGuide(txt, _lastGuideAnchor, 0, mKey); else if (!has && typeof hideMobFloatGuide === "function") hideMobFloatGuide(); }
 let _cardScrollT = 0;
@@ -12243,12 +12262,12 @@ document.getElementById("chkParallel").addEventListener("change", e => {
   if (e.target.checked && (st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "ground_duct")) st.cg = "separate";
   setGuide("guide2", e.target.checked
     ? `100A 이상 대형 간선처럼 전선이 너무 굵어 구부리거나 시공하기 힘들 때, 지금 계산하는 이 회로를 같은 굵기·같은 길이의 전선 ${st.parallel}가닥으로 나눠 까는 방식입니다. 전류가 나뉘어 전선 굵기와 전압 강하가 줄어듭니다. 주의: 소형 회로(100A 미만)는 전류 불균형 우려로 단독 포설을 권장합니다.`
-    : "병렬 포설 해제: 일반 1회로 단독 전선 기준으로 계산합니다.", "route_parallel");
+    : "병렬 포설 해제: 일반 1회로 단독 전선 기준으로 계산합니다.", getRouteParToggleMedia());
   syncUI();
 });
 bindSeg("grpParN", v => {
   st.parallel = v;
-  setGuide("guide2", `이 회로 ${v}병렬: 전류를 ${v}개로 나눠 흘려 전선 굵기와 전압 강하(1/${v})를 줄입니다.`, "route_parallel");
+  setGuide("guide2", `이 회로 ${v}병렬: 전류를 ${v}개로 나눠 흘려 전선 굵기와 전압 강하(1/${v})를 줄입니다.`, getRouteParMedia(v));
 });
 
 bindSeg("grpZone", v => {
@@ -12266,7 +12285,7 @@ bindSeg("grpZone", v => {
     st.temp = "40";
   }
   renderRoutes();
-  setGuide("guide2", GUIDE.zone[v]);
+  setGuide("guide2", GUIDE.zone[v], getRouteZoneMedia(v));
 });
 function getGroupingSentence() {
   const n = Number(st.circuits);
@@ -12356,17 +12375,19 @@ function getGroupingSentence() {
   }
   return `금속덕트 안에 ${n}회로를 함께 넣어 포설합니다.`;
 }
-function getGroupingGuideMedia() {
-  if (st.route === "ground_direct") return "route_ug_direct";
-  if (st.zone === "ug") return "route_ug_space";
-  if (st.zone === "air") return "route_pipe_air";
-  return "route_pipe_common";
+function getGroupingGuideMedia(kind, val) {
+  if (kind === "pipe") return getRoutePipeMedia(val);
+  const ugM = getRouteUgLayoutMedia(kind === "layout" ? val : undefined);
+  if (ugM) return ugM;
+  if (st.route === "ladder_tray") return getRouteTrayMedia(kind === "layout" ? val : undefined, st.tiers);
+  if (st.route === "wall_conduit" || st.route === "insulated_wall") return getRoutePipeMedia(val);
+  return st.zone === "air" ? "route_pipe_air" : "route_pipe_common";
 }
-function updateGroupingGuide() {
-  setGuide("guide2", getGroupingSentence(), getGroupingGuideMedia());
+function updateGroupingGuide(kind) {
+  setGuide("guide2", getGroupingSentence(), getGroupingGuideMedia(kind));
 }
 // 회로 수 1회로 = 단독, 2회로 이상 = 다회로 자동 판별
-bindSeg("grpSoil", v => { st.soil = v; setGuide("guide2", GUIDE.soil[v], "route_ug_soil"); });
+bindSeg("grpSoil", v => { st.soil = v; setGuide("guide2", GUIDE.soil[v], getRouteSoilMedia(v)); });
 bindSeg("grpVdMode", v => { st.vdMode = v; setGuide("guide2", GUIDE.vd[v]); });
 bindSeg("grpLoad", v => {
   const prevCapMode = st.capMode;
@@ -12681,7 +12702,7 @@ function updateCircuitCountGuide() {
   const n = Number(st.circuits);
   setGuide("guide2", n <= 1
     ? "차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 회로 없이 내 회로만 단독 포설할 때 선택합니다."
-    : `차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 차단기의 회로를 포함해 총 ${n}회로를 함께 포설할 때 선택합니다.`, "route_circuits");
+    : `차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 차단기의 회로를 포함해 총 ${n}회로를 함께 포설할 때 선택합니다.`, getRouteCircMedia(n));
 }
 document.getElementById("selCircuits").addEventListener("change", e => {
   const _wasSingle = Number(st.circuits) <= 1; st.circuits = e.target.value;
@@ -12689,10 +12710,10 @@ document.getElementById("selCircuits").addEventListener("change", e => {
 document.getElementById("selCircuits").addEventListener("focus", updateCircuitCountGuide);
 document.getElementById("selPipeNum").addEventListener("change", e => {
   st.cg = e.target.value;
-  updateGroupingGuide();
+  updateGroupingGuide("pipe");
   syncUI();
 });
-document.getElementById("selPipeNum").addEventListener("focus", updateGroupingGuide);
+document.getElementById("selPipeNum").addEventListener("focus", () => updateGroupingGuide("pipe"));
 
 function updateLayoutGuide() {
   if (st.route === "ladder_tray") {
@@ -12702,16 +12723,16 @@ function updateLayoutGuide() {
       solidTray: "막힘형 단일층: 바닥에 구멍 없이 완전히 막힌 트레이 위에 케이블을 한 층으로 나란히 까는 방식입니다. 아래쪽 통풍이 막혀 사다리형·환기형보다 허용전류가 더 줄어듭니다.",
       bundled: "묶음: 트레이 바닥 형태와 무관하게 케이블을 여러 층으로 쌓거나 한 다발로 묶어 까는 방식입니다. 열이 가장 많이 쌓여 허용전류 감소가 가장 큽니다."
     };
-    setGuide("guide2", trayDesc[st.layout] || getGroupingSentence(), "route_tray");
+    setGuide("guide2", trayDesc[st.layout] || getGroupingSentence(), getRouteTrayMedia(st.layout, st.tiers));
     return;
   }
-  updateGroupingGuide();
+  updateGroupingGuide("layout");
 }
 function updateTiersGuide() {
   const t = st.tiers === "6" ? "4~6" : st.tiers;
   setGuide("guide2", Number(st.tiers) === 1
     ? "트레이 1단: 트레이를 1층 단독으로 설치하는 기본 방식입니다. (수직 중첩에 의한 추가 열 저감 없음)"
-    : `트레이 ${t}단: 천장 아래에 트레이를 수직으로 ${t}층 겹쳐 설치하는 방식입니다. 아래 단의 열기가 위 단으로 올라와 단 수가 많을수록 허용전류가 추가로 줄어듭니다.`, "route_tray");
+    : `트레이 ${t}단: 천장 아래에 트레이를 수직으로 ${t}층 겹쳐 설치하는 방식입니다. 아래 단의 열기가 위 단으로 올라와 단 수가 많을수록 허용전류가 추가로 줄어듭니다.`, getRouteTrayMedia(st.layout, st.tiers));
 }
 document.getElementById("selLayout").addEventListener("change", e => { st.layout = e.target.value; if (st.route === "ladder_tray" && st.layout === "bundled") st.tiers = "1"; updateLayoutGuide(); syncUI(); });
 document.getElementById("selLayout").addEventListener("focus", updateLayoutGuide);
@@ -12962,11 +12983,11 @@ if (typeof window !== "undefined") {
           html: n <= 1
             ? "차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 회로 없이 내 회로만 단독 포설할 때 선택합니다."
             : `차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 차단기의 회로를 포함해 총 ${n}회로를 함께 포설할 때 선택합니다.`,
-          media: "route_circuits"
+          media: getRouteCircMedia(n)
         };
       }
       if (id === "selPipeNum" && typeof getGroupingSentence === "function") {
-        return { html: getGroupingSentence(), media: getGroupingGuideMedia() };
+        return { html: getGroupingSentence(), media: getGroupingGuideMedia("pipe", val) };
       }
       if (id === "selLayout") {
         if (st.route === "ladder_tray") {
@@ -12976,9 +12997,9 @@ if (typeof window !== "undefined") {
             solidTray: "막힘형 단일층: 바닥에 구멍 없이 완전히 막힌 트레이 위에 케이블을 한 층으로 나란히 까는 방식입니다. 아래쪽 통풍이 막혀 사다리형·환기형보다 허용전류가 더 줄어듭니다.",
             bundled: "묶음: 트레이 바닥 형태와 무관하게 케이블을 여러 층으로 쌓거나 한 다발로 묶어 까는 방식입니다. 열이 가장 많이 쌓여 허용전류 감소가 가장 큽니다."
           };
-          return { html: trayDesc[val] || (typeof getGroupingSentence === "function" ? getGroupingSentence() : ""), media: "route_tray" };
+          return { html: trayDesc[val] || (typeof getGroupingSentence === "function" ? getGroupingSentence() : ""), media: getRouteTrayMedia(val, st.tiers) };
         }
-        return typeof getGroupingSentence === "function" ? { html: getGroupingSentence(), media: getGroupingGuideMedia() } : null;
+        return typeof getGroupingSentence === "function" ? { html: getGroupingSentence(), media: getGroupingGuideMedia("layout", val) } : null;
       }
       if (id === "selTiers") {
         const t = val === "6" ? "4~6" : val;
@@ -12986,7 +13007,7 @@ if (typeof window !== "undefined") {
           html: Number(val) === 1
             ? "트레이 1단: 트레이를 1층 단독으로 설치하는 기본 방식입니다. (수직 중첩에 의한 추가 열 저감 없음)"
             : `트레이 ${t}단: 천장 아래에 트레이를 수직으로 ${t}층 겹쳐 설치하는 방식입니다. 아래 단의 열기가 위 단으로 올라와 단 수가 많을수록 허용전류가 추가로 줄어듭니다.`,
-          media: "route_tray"
+          media: getRouteTrayMedia(st.layout, val)
         };
       }
       if (id === "selMixedSize") {
@@ -13023,8 +13044,8 @@ if (typeof window !== "undefined") {
       if (gid === "grpBreaker" && GUIDE.breaker && GUIDE.breaker[v]) return { html: GUIDE.breaker[v], media: v };
       if (gid === "grpCurve" && GUIDE.curve && GUIDE.curve[v]) return { html: GUIDE.curve[v], media: "curve_" + v };
       if (gid === "grpSys" && GUIDE.sys && GUIDE.sys[v]) return { html: GUIDE.sys[v], media: "sys_" + v };
-      if (gid === "grpZone" && GUIDE.zone && GUIDE.zone[v]) return { html: GUIDE.zone[v], media: null };
-      if (gid === "grpSoil" && GUIDE.soil && GUIDE.soil[v]) return { html: GUIDE.soil[v], media: "route_ug_soil" };
+      if (gid === "grpZone" && GUIDE.zone && GUIDE.zone[v]) return { html: GUIDE.zone[v], media: getRouteZoneMedia(v) };
+      if (gid === "grpSoil" && GUIDE.soil && GUIDE.soil[v]) return { html: GUIDE.soil[v], media: getRouteSoilMedia(v) };
       if (gid === "grpVdMode" && GUIDE.vd && GUIDE.vd[v]) return { html: GUIDE.vd[v], media: null };
       if (gid === "grpLoad" && GUIDE.load && GUIDE.load[v]) return { html: GUIDE.load[v], media: null };
       if (gid === "grpScMode") {
@@ -13066,7 +13087,7 @@ if (typeof window !== "undefined") {
         };
       }
       if (gid === "grpParN") {
-        return { html: `이 회로 ${v}병렬: 전류를 ${v}개로 나눠 흘려 전선 굵기와 전압 강하(1/${v})를 줄입니다.`, media: "route_parallel" };
+        return { html: `이 회로 ${v}병렬: 전류를 ${v}개로 나눠 흘려 전선 굵기와 전압 강하(1/${v})를 줄입니다.`, media: getRouteParMedia(v) };
       }
     }
     if (el.tagName === "BUTTON" && typeof ACTION_BTN_GUIDE !== "undefined" && ACTION_BTN_GUIDE[id]) {
@@ -13085,7 +13106,7 @@ if (typeof window !== "undefined") {
         chkCeil: "천장 마감재 위쪽의 닫힌 공간(반자 속)을 지나는 배선입니다. 공기가 정체돼 방열이 불리하며, 규정상 합성수지관 전체(HI-VE·CD·PF·FEP)는 쓸 수 없어 금속관·금속제 가요전선관이나 케이블을 사용해야 합니다.",
         chkMixed: "전선관 1개 안에 지금 계산하는 전선과 다른 굵기의 전선(예: 제어선·소형 회로선)을 함께 넣어 시공할 때 켭니다. 관 내부가 꽉 차지 않도록 추가 전선의 굵기와 가닥 수를 반영해 관 내부 1/3(33.3%) 권고 기준(동일·혼합 공통)으로 선정합니다."
       };
-      const SW_MEDIA = { chkPeUnprot: "pe_unprot", chkSc: "sc_what", chkMotor: "motor_compare", chkParallel: "route_parallel", chkCeil: "route_ceil" };
+      const SW_MEDIA = { chkPeUnprot: "pe_unprot", chkSc: "sc_what", chkMotor: "motor_compare", chkParallel: getRouteParToggleMedia(), chkCeil: "route_ceil" };
       if (cid && SW_HOVER[cid]) return { html: SW_HOVER[cid], media: SW_MEDIA[cid] || null };
     }
     if (el.classList && el.classList.contains("num-wrap")) {
