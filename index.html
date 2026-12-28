@@ -159,8 +159,8 @@
   .spec-chip{
     border:0; border-radius:10px; padding:10px 6px; background:var(--bg); color:var(--ink);
     font:inherit; font-size:.86rem; font-weight:700; cursor:pointer; text-align:center;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:46px; line-height:1.2;
   }
-  .spec-chip{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:46px; line-height:1.2; }
   .spec-chip.is-auto{ box-shadow:inset 0 0 0 1.8px var(--green); background:rgba(15,118,110,.08); }
   .spec-chip.on{ background:var(--accent); color:#fff; box-shadow:none; }
   .spec-chip .chip-sub{ font-size:.68rem; font-weight:700; color:var(--green); margin-top:2px; }
@@ -216,7 +216,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 }
 .rep-tbtn.pri{ background:#2563eb; border-color:#3b82f6; }
 .rep-tbtn:hover{ filter:brightness(1.1); }
-.rep-body{ padding:24px 28px 28px; background:#ffffff; color:#0f172a; font-size:13.5px; line-height:1.55; word-break:keep-all; }
+.rep-body{ padding:24px 28px 28px; background:#ffffff; color:#0f172a; font-size:13.5px; line-height:1.55; word-break:keep-all; overscroll-behavior-x:contain; overscroll-behavior-y:auto; }
 .rep-doc-head{
   display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap;
   padding-bottom:12px; border-bottom:2.5px solid #0f2342; margin-bottom:14px;
@@ -340,7 +340,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .rep-official .rep-sum-grid{ border:1.5px solid #0f172a; }
 .rep-official .rep-sum-cell{ padding:0; border-right:1px solid #cbd5e1; }
 .rep-official .rep-sum-cell:nth-child(n+4){ border-right:none; }
-.rep-official .rep-sum-cell .rk{ background:#eef2f7; margin:0; padding:8px 12px 8px 18px; border-bottom:0; border-right:1px solid #cbd5e1; color:#0f172a; font-size:.88rem; }
+.rep-official .rep-sum-cell .rk{ background:#eef2f7 !important; margin:0; padding:8px 12px 8px 18px; border-bottom:0; border-right:1px solid #cbd5e1; color:#0f172a; font-size:.88rem; }
 .rep-official .rep-sum-cell .rv{ padding:8px 14px 8px 20px; font-size:.88rem; color:#0f172a; }
 .rep-sum-sc{ padding:6px 10px; border-bottom:1.5px solid #0f172a; border-left:1.5px solid #0f172a; border-right:1.5px solid #0f172a; background:#f8fafc; font-size:.8rem; color:#1e293b; line-height:1.45; }
 .rep-sum-sc.is-fail{ background:#fef2f2; color:#991b1c; }
@@ -351,11 +351,10 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .rep-official .rep-sec-h .rsub{ font-size:.82rem; font-weight:500; color:#64748b; margin-left:4px; }
 .rep-official .rep-lead{ margin:0 0 6px; font-size:.84rem; color:#334155; line-height:1.58; }
 .rep-official .rep-list{ gap:4px; padding-left:4px; }
-.rep-official .rep-list li{ position:relative; padding:1px 0 1px 13px; background:transparent; border:none; border-radius:0; font-size:.84rem; line-height:1.6; }
+.rep-official .rep-list li{ position:relative; padding:1px 0; background:transparent; border:none; border-radius:0; font-size:.84rem; line-height:1.6; }
 .rep-official .rep-list li::before{ content:none; }
-  .rep-official .rep-list li{ padding-left:0; }
-  .rep-official .rep-item-t{ display:block; font-weight:700; color:#0f172a; margin-bottom:2px; }
-  .rep-official .rep-item-b{ display:block; padding-left:12px; color:#1e293b; }
+  .rep-official .rep-item-t{ display:block; font-weight:700; color:#0f172a; margin-bottom:1px; }
+  .rep-official .rep-item-b{ display:block; padding-left:10px; color:#1e293b; }
 .rep-official .rep-tbl.gate{ border:1.5px solid #0f172a; }
 .rep-official .rep-tbl.gate th, .rep-official .rep-tbl.gate td{ border:1px solid #cbd5e1; padding:5px 7px; }
 .rep-official .rep-tbl.gate th{ background:#eef2f7; color:#0f172a; }
@@ -376,7 +375,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .rep-official .rep-sign-tbl td{ height:36px; background:#fff; }
 .rep-official .rep-meta-tbl{ width:100%; border-collapse:collapse; border-top:1.2px solid #0f172a; border-bottom:1.2px solid #0f172a; margin:0 0 12px; font-size:.8rem; }
 .rep-official .rep-meta-tbl th, .rep-official .rep-meta-tbl td{ border:1px solid #cbd5e1; padding:5px 7px; }
-.rep-official .rep-meta-tbl th{ background:#f8fafc; color:#0f172a; font-weight:700; width:13%; text-align:center; white-space:nowrap; }
+.rep-official .rep-meta-tbl th{ background:#ffffff !important; color:#0f172a; font-weight:700; width:13%; text-align:center; white-space:nowrap; }
 .rep-official .rep-meta-tbl td{ color:#1e293b; min-height:24px; }
   .meta-grp-hd{ font-size:.78rem; font-weight:700; color:#475569; margin:10px 0 6px; display:flex; align-items:center; justify-content:space-between; }
   .meta-grp-hd:first-of-type{ margin-top:2px; }
@@ -393,9 +392,8 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .rep-official .rep-toc-h{ font-size:.88rem; font-weight:700; color:#0f172a; margin:0 0 6px; padding-bottom:4px; border-bottom:1px solid #cbd5e1; }
 .rep-official .rep-toc-list{ list-style:none; margin:0; padding:0; display:grid; gap:3px; font-size:.82rem; color:#334155; }
 .rep-official .rep-toc-list b{ color:#0f172a; }
-.rep-official .rep-eq-box{ margin:7px 0 9px; padding:10px 14px; border:1px solid #94a3b8; border-radius:4px; background:#ffffff; font-size:.83rem; line-height:1.65; color:#0f172a; }
+.rep-official .rep-eq-box{ margin:7px 0 9px; padding:10px 14px; border:1px solid #94a3b8; border-radius:4px; background:#ffffff; font-size:.83rem; line-height:1.65; color:#0f172a; page-break-inside:avoid; }
 .rep-official .rep-eq-part + .rep-eq-part{ margin-top:9px; padding-top:9px; border-top:1px dashed #cbd5e1; }
-.rep-official .rep-eq-box{ page-break-inside:avoid; }
 .rep-official .rep-eq-box .rep-tbl-wrap{ width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 0 8px; }
 .rep-tbl-wrap > .rep-tbl.ref{ margin-bottom:0; }
 .rep-tbl.ref.wide-cols{ table-layout:fixed; width:100%; font-size:.69rem; }
@@ -413,36 +411,27 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
 .rep-official .rep-eq-next{ color:#475569; font-size:.8rem; margin-top:2px; }
 .rep-official .rep-ref-cap{ margin:9px 0 4px; font-size:.82rem; font-weight:700; color:#0f172a; }
 .rep-official .rep-ref-cap span{ font-weight:500; color:#64748b; margin-left:4px; }
-.rep-official .rep-tbl.ref{ width:100%; border-collapse:collapse; border-top:1.4px solid #0f172a; border-bottom:1.4px solid #0f172a; font-size:.76rem; margin:0 0 8px; }
+.rep-official .rep-tbl.ref{ width:100%; border-collapse:collapse; border:1.5px solid #0f172a; font-size:.76rem; margin:0 0 8px; }
 .rep-official .rep-tbl.ref th, .rep-official .rep-tbl.ref td{ border:1px solid #cbd5e1; padding:4px 5px; text-align:center; vertical-align:middle; }
-.rep-official .rep-tbl.ref th{ background:#f8fafc; color:#0f172a; font-weight:700; }
+.rep-official .rep-tbl.ref th{ background:#ffffff !important; color:#0f172a; font-weight:700; }
 .rep-official .rep-tbl.ref td.tl{ text-align:left; }
-.rep-official .rep-tbl.ref tr.hi-row td{ background:#fefce8; }
+.rep-official .rep-tbl.ref tr.hi-row td{ background:#fefce8; border-top:1.5px solid #92400e; border-bottom:1.5px solid #92400e; }
 .rep-official .rep-tbl.ref td.hi-cell{ background:#fef3c7 !important; font-weight:800; color:#0f172a; outline:1.5px solid #92400e; outline-offset:-1.5px; }
 .rep-official .rep-page-break{ page-break-before:always; }
 .rep-official .rep-frac{ display:inline-flex; flex-direction:column; align-items:stretch; text-align:center; vertical-align:middle; margin:0 3px; line-height:1.15; }
 .rep-official .rep-frac .fn{ padding:0 6px 2px; border-bottom:1.1px solid #0f172a; font-size:.82rem; font-weight:600; text-align:center; }
 .rep-official .rep-frac .fd{ padding:2px 6px 0; font-size:.79rem; font-weight:500; text-align:center; }
 .rep-official .rep-toc-box .rep-list{ padding-left:0; }
-.rep-official .rep-toc-box .rep-list li{ padding-left:0; }
+.rep-official .rep-toc-box .rep-list li{ padding-left:0; margin-bottom:5px; }
 .rep-official .rep-toc-box .rep-list li::before{ content:none; }
-  .rep-official .rep-toc-box .rep-list li{ margin-bottom:5px; }
   .rep-official .rep-toc-box .rep-item-b{ padding-left:12px; }
   .rep-official .rep-toc-refs{ margin:3px 0 2px 24px; padding-left:8px; border-left:2px solid #cbd5e1; }
   .rep-official .rep-toc-ref{ display:block; font-size:.73rem; color:#475569; line-height:1.45; }
 .rep-official .rep-tbl-intro{ margin:8px 0 3px; font-size:.83rem; line-height:1.56; color:#334155; }
-.rep-official .rep-item-t{ display:block; font-weight:700; color:#0f172a; margin-bottom:1px; }
-.rep-official .rep-item-b{ display:block; padding-left:10px; color:#1e293b; }
-.rep-official .rep-meta-tbl th{ background:#ffffff !important; font-weight:700; }
-.rep-official .rep-sum-cell .rk{ background:#eef2f7 !important; }
-.rep-official .rep-tbl.ref{ border:1.5px solid #0f172a; }
-.rep-official .rep-tbl.ref th{ background:#ffffff !important; color:#0f172a; font-weight:700; }
 .rep-official .rep-tbl.ref th.hi-col{ background:#fefce8 !important; }
 .rep-official .rep-tbl.ref td.hi-col{ background:#fefce8; }
-.rep-official .rep-tbl.ref tr.hi-row td{ background:#fefce8; border-top:1.5px solid #92400e; border-bottom:1.5px solid #92400e; }
 .rep-official .rep-tbl.ref tr.hi-row td:first-child{ border-left:1.5px solid #92400e; }
 .rep-official .rep-tbl.ref tr.hi-row td:last-child{ border-right:1.5px solid #92400e; }
-.rep-official .rep-tbl.ref td.hi-cell{ background:#fef3c7 !important; font-weight:800; color:#0f172a; outline:1.5px solid #92400e; outline-offset:-1.5px; }
 .rep-official .rep-eq-title{ font-weight:700; color:#0f172a; margin-bottom:3px; font-size:.86rem; }
 .rep-official .rep-eq-line{ margin:3px 0; font-size:.83rem; line-height:1.75; color:#0f172a; }
 .rep-foot{
@@ -602,11 +591,12 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
     border:2px solid #0f766e;
     box-shadow:0 8px 22px -4px rgba(15,35,66,.16), 0 3px 8px -2px rgba(15,35,66,.08);
     transition:border-color .18s ease, box-shadow .22s ease, transform .22s ease;
+    --hud-act-w:85px; --hud-r:8px; --hud-sh:0 1px 1.5px rgba(15,23,42,.18), 0 .5px 0 rgba(15,23,42,.12);
   }
   .live-bar.is-tip{ border-color:#0284c7; }
   .live-bar.is-check, .live-bar.is-warn{ border-color:#d97706; }
   .live-bar.is-err{ border-color:#dc2626; }
-  body.th-dark .live-bar{ border-color:rgba(52,211,153,.55); box-shadow:0 10px 26px -4px rgba(0,0,0,.55), 0 3px 10px -2px rgba(0,0,0,.36); }
+  body.th-dark .live-bar{ border-color:rgba(52,211,153,.55); box-shadow:0 10px 26px -4px rgba(0,0,0,.55), 0 3px 10px -2px rgba(0,0,0,.36); --hud-sh:0 1px 2px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08); }
   body.th-dark .live-bar.is-tip{ border-color:rgba(56,189,248,.6); }
   body.th-dark .live-bar.is-check, body.th-dark .live-bar.is-warn{ border-color:rgba(251,191,36,.65); }
   body.th-dark .live-bar.is-err{ border-color:rgba(248,113,113,.7); }
@@ -625,7 +615,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .mob-status-wrap{ display:flex; align-items:center; min-width:0; flex:1 1 auto; }
   .mob-status-wrap .side-status{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .mob-hud{
-    padding:7px 12px 8px; display:flex; flex-direction:column; gap:5px;
+    padding:0; display:flex; flex-direction:column; gap:5px;
     font-size:.77rem; line-height:1.3; font-variant-numeric:tabular-nums;
   }
   .mob-hud-r1{
@@ -638,20 +628,20 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .mob-hud-r1 .hl{ font-weight:600; color:var(--secondary); font-size:.72rem; margin-right:2px; }
   .mob-hud-r1 .op{ color:var(--tertiary); margin:0 3px; font-weight:700; }
   .mob-hud-r2{
-    display:flex; align-items:center; gap:8px;
-    padding-top:5px; border-top:1px solid var(--border);
+    display:flex; align-items:center; gap:6px;
+    padding:5px 10px 5px 12px; border-top:0;
     min-width:0;
   }
   .mob-hud-seg{
     display:flex; align-items:baseline; gap:4px; min-width:0;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .mob-hud-seg.wire{ flex:1.25 1 0; }
-  .mob-hud-seg.pipe{ flex:0.85 1 0; padding-left:8px; border-left:1px solid var(--border); }
+  .mob-hud-seg.wire{ flex:1 1 0; min-width:0; display:flex; align-items:center; overflow:visible; }
+  .mob-hud-seg.pipe{ flex:0 0 auto; max-width:38%; padding-left:0; border-left:0; justify-content:flex-end; overflow:visible; }
   .mob-hud-seg .hk{ font-size:.7rem; font-weight:700; color:var(--secondary); flex-shrink:0; }
   .mob-hud-seg .hv{ font-size:.78rem; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; }
   @media (max-width:360px){
-    .mob-hud{ padding:6px 10px 7px; font-size:.72rem; }
+    .mob-hud{ font-size:.72rem; }
     .mob-hud-seg .hv{ font-size:.73rem; }
   }
   .live-actions{ display:flex; align-items:center; gap:5px; flex:0 0 auto; }
@@ -909,7 +899,6 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   .preset-bar .opt:hover{
     background:rgba(255,255,255,.55); color:#0f2342; border-color:transparent;
   }
-  .preset-bar .opt svg{ width:20px; height:20px; flex-shrink:0; display:block; }
   .preset-bar .opt.on{
     background:#ffffff; color:#0f2342;
     border:1px solid rgba(15,35,66,.08);
@@ -1448,7 +1437,7 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   @media (min-width:600px){ .sheet-bg{ align-items:center; } }
   .sheet-bg.open{ display:flex; }
   html.in-iframe .sheet-bg{ align-items:flex-start !important; padding-top:16px !important; overflow-y:auto; }
-  html.in-iframe .sheet{ max-height:none; margin-top:4px; }
+  html.in-iframe .sheet{ max-height:none; margin-top:4px; overscroll-behavior-y:auto; }
   .sheet{
     width:100%; max-width:440px; background:var(--surface);
     border-radius:22px; padding:18px; box-shadow:0 20px 60px rgba(0,0,0,.22);
@@ -1508,8 +1497,6 @@ body.th-dark .copy-notice{ color:#e2e8f0; }
   }
   html.kec-scroll-lock, body.kec-scroll-lock{ overflow:hidden !important; overscroll-behavior:none !important; }
   .sheet-bg, .rep-preview-bg, #visPickerBg, .sheet, .vp-list{ overscroll-behavior:contain; }
-  .rep-body{ overscroll-behavior-x:contain; overscroll-behavior-y:auto; }
-  html.in-iframe .sheet{ overscroll-behavior-y:auto; }
 
 /* === v2.75 Dual Gate & Physical-Distance Observation Window === */
 .gate-row{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
@@ -1622,9 +1609,7 @@ body.th-dark .coach-badge{
 /* === Compact 2-Row Mobile Sticky HUD + Conditional Wire Auto-Scroll === */
 .mob-sr-hide,
 .live-top #mobStatus{ position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:-1px !important; overflow:hidden !important; clip:rect(0 0 0 0) !important; white-space:nowrap !important; border:0 !important; }
-.live-bar{ --hud-act-w:85px; --hud-r:8px; --hud-sh:0 1px 1.5px rgba(15,23,42,.18), 0 .5px 0 rgba(15,23,42,.12); }
 @media (max-width:879px){ .live-bar{ --hud-act-w:93px; } }
-body.th-dark .live-bar{ --hud-sh:0 1px 2px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08); }
 .live-top .mob-status-wrap{ display:flex; align-items:center; gap:8px; min-width:0; flex:1 1 auto; }
 .live-top .live-actions{ width:var(--hud-act-w); justify-content:space-between; gap:5px; }
 .live-top .mob-sq-btn{ border-radius:var(--hud-r); box-shadow:var(--hud-sh); }
@@ -1655,10 +1640,6 @@ body.th-dark .live-top .mob-hud-r1 .m-top-eq .m-sc-ka.val-sc-fail{ color:#fca5a5
 .live-top .mob-hud-r1 .m-len-top.val-err{ color:#dc2626; font-weight:800; }
 body.th-dark .live-top .mob-hud-r1 .m-len-top.val-err{ color:#f87171; }
 body.th-dark .live-top .mob-hud-r1.err .m-top-eq, body.th-dark .live-top .mob-hud-r1.err .m-top-eq .m-cur{ color:#f87171; }
-.mob-hud{ padding:0; }
-.mob-hud-r2{ border-top:0; padding:5px 10px 5px 12px; gap:6px; align-items:center; }
-.mob-hud-seg.wire{ flex:1 1 0; min-width:0; display:flex; align-items:center; overflow:visible; }
-.mob-hud-seg.pipe{ flex:0 0 auto; max-width:38%; padding-left:0; border-left:0; justify-content:flex-end; overflow:visible; }
 .mob-hud-seg.wire .hv-vp,
 .mob-hud-seg.pipe .hv{
   display:inline-flex; align-items:center; height:32px; padding:0 8px; border-radius:var(--hud-r);
@@ -6372,28 +6353,30 @@ const RCD_GUIDE = {
   "500": "누전 500mA (ELB): 대형 동력·상위 주간선의 지락·화재 보호용입니다. 인체 감전 보호용이 아니므로 하위 분기에는 30mA·15mA를 따로 둡니다."
 };
 
-const _SPRING_BLOG_PIPE = "https://unicyberdog.blogspot.com/2026/12/11.html#";
-const _SPRING_BLOG_WIRE = "https://unicyberdog.blogspot.com/2026/12/21.html#";
-const _SPRING_GH_PIPE = "https://yonggook.github.io/kec-calculator/spring/pipe/";
-const _SPRING_GH_WIRE = "https://yonggook.github.io/kec-calculator/spring/wire/";
-const _SPRING_BLOG_BRK = "https://unicyberdog.blogspot.com/2026/12/blog-post_23.html#";
-const _SPRING_GH_BRK = "https://yonggook.github.io/kec-calculator/spring/breaker/";
-const _SPRING_BLOG_ROUTE = "https://unicyberdog.blogspot.com/2026/12/kec-a1f-7.html#";
-const _SPRING_GH_ROUTE = "https://yonggook.github.io/kec-calculator/spring/route/";
-const _SPRING_BLOG_SUPPLY = "https://unicyberdog.blogspot.com/2026/12/kec-3_01664070277.html#";
-const _SPRING_GH_SUPPLY = "https://yonggook.github.io/kec-calculator/spring/supply/";
-const _SPRING_BLOG_GND = "https://unicyberdog.blogspot.com/2026/12/kec-tnttit-tt.html#";
-const _SPRING_GH_GND = "https://yonggook.github.io/kec-calculator/spring/grounding/";
-const _SPRING_BLOG_SC = "https://unicyberdog.blogspot.com/2026/12/kec.html#";
-const _SPRING_BLOG_SC2 = "https://unicyberdog.blogspot.com/2026/12/2-500-kva-top-down.html";
-const _SPRING_GH_SC = "https://yonggook.github.io/kec-calculator/spring/sc/";
-const _SPRING_BLOG_MOTOR = "https://unicyberdog.blogspot.com/2026/12/3-y-vfd.html#";
-const _SPRING_BLOG_ROUTE1 = "https://unicyberdog.blogspot.com/2026/12/3-1-kec-1.html";
-const _SPRING_BLOG_ROUTE2 = "https://unicyberdog.blogspot.com/2026/12/1-vs-kec-2.html";
-const _SPRING_BLOG_ROUTE3 = "https://unicyberdog.blogspot.com/2026/12/elp-kec-3.html";
-const _SPRING_GH_MOTOR = "https://yonggook.github.io/kec-calculator/spring/motor/";
-const _SPRING_GH_THUMB = "https://yonggook.github.io/kec-calculator/spring/thumbnail/";
-const _SPRING_GH_RUX = "https://yonggook.github.io/kec-calculator/spring/route_ux/";
+const _BLOG_BASE = "https://unicyberdog.blogspot.com/2026/12/";
+const _GH_SPRING = "https://yonggook.github.io/kec-calculator/spring/";
+const _SPRING_BLOG_PIPE = _BLOG_BASE + "11.html#";
+const _SPRING_BLOG_WIRE = _BLOG_BASE + "21.html#";
+const _SPRING_GH_PIPE = _GH_SPRING + "pipe/";
+const _SPRING_GH_WIRE = _GH_SPRING + "wire/";
+const _SPRING_BLOG_BRK = _BLOG_BASE + "blog-post_23.html#";
+const _SPRING_GH_BRK = _GH_SPRING + "breaker/";
+const _SPRING_BLOG_ROUTE = _BLOG_BASE + "kec-a1f-7.html#";
+const _SPRING_GH_ROUTE = _GH_SPRING + "route/";
+const _SPRING_BLOG_SUPPLY = _BLOG_BASE + "kec-3_01664070277.html#";
+const _SPRING_GH_SUPPLY = _GH_SPRING + "supply/";
+const _SPRING_BLOG_GND = _BLOG_BASE + "kec-tnttit-tt.html#";
+const _SPRING_GH_GND = _GH_SPRING + "grounding/";
+const _SPRING_BLOG_SC = _BLOG_BASE + "kec.html#";
+const _SPRING_BLOG_SC2 = _BLOG_BASE + "2-500-kva-top-down.html";
+const _SPRING_GH_SC = _GH_SPRING + "sc/";
+const _SPRING_BLOG_MOTOR = _BLOG_BASE + "3-y-vfd.html#";
+const _SPRING_BLOG_ROUTE1 = _BLOG_BASE + "3-1-kec-1.html";
+const _SPRING_BLOG_ROUTE2 = _BLOG_BASE + "1-vs-kec-2.html";
+const _SPRING_BLOG_ROUTE3 = _BLOG_BASE + "elp-kec-3.html";
+const _SPRING_GH_MOTOR = _GH_SPRING + "motor/";
+const _SPRING_GH_THUMB = _GH_SPRING + "thumbnail/";
+const _SPRING_GH_RUX = _GH_SPRING + "route_ux/";
 const _SPRING_IMG = {
   s_hv: [_SPRING_GH_THUMB + "s_hv.webp", _SPRING_GH_SUPPLY + "supply-01_hv_web.webp"],
   s_lv: [_SPRING_GH_THUMB + "s_lv.webp", _SPRING_GH_SUPPLY + "supply-02_lv_web.webp"],
@@ -6884,6 +6867,9 @@ function getScIcuCatalogPlan(stObj, resObj, iscKa) {
 }
 
 // ===== [07] KEC_ALERTS: 경고·알림·자동해결 규칙 (향후 js/kec-alerts.js) =====
+const clearManualLocks = () => { st.manualIn = ""; st.manualSize = ""; };
+function fixSt(key, val) { return () => { clearManualLocks(); st[key] = val; syncUI(); }; }
+function syncSeg(id, val) { document.querySelectorAll("#" + id + " .opt").forEach(x => x.classList.toggle("on", x.dataset.val === val)); }
 function getActiveAlerts() {
   const alerts = [];
   const nCktCur = Number(st.circuits);
@@ -6896,7 +6882,6 @@ function getActiveAlerts() {
   const pvc70Set = new Set(["PVC_WIRE", "KIV", "FVV_MULTI", "VV_MULTI", "VVF_MULTI", "FCVV_MULTI", "CVV_MULTI", "VCT_MULTI"]);
   const ctrlCabSet = new Set(["CVV_MULTI", "FCVV_MULTI", "HFCCO_MULTI"]);
 
-  const clearManualLocks = () => { st.manualIn = ""; st.manualSize = ""; };
   const calcPhaseIsc = (ph, kva, z) => {
     const p3 = ph === "three4w" || ph === "three3w";
     return p3 ? (kva / (Math.sqrt(3) * 0.38 * (z / 100))) / 1000 : (kva / (0.22 * (z / 100))) / 1000;
@@ -7427,7 +7412,7 @@ function getActiveAlerts() {
               if (st.cable !== "FCV_MULTI" && (ctrlCabSet.has(st.cable) || Boolean(specVd && specVd.block_from_sq != null))) {
                 vdCands.push({
                   label: "F-CV 변경",
-                  fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); },
+                  fix: fixSt("cable", "FCV_MULTI"),
                   dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") }
                 });
               }
@@ -7514,13 +7499,13 @@ function getActiveAlerts() {
     if (LAST_RES.conduitRec && ((LAST_RES.conduitRec.spec && (LAST_RES.conduitRec.spec.includes("초과") || LAST_RES.conduitRec.spec.includes("트레이 검토"))) || (st.route === "metal_duct" && LAST_RES.selected && LAST_RES.conduitRec.fillPct === null))) {
       const pipeCands = st.route === "ground_duct"
         ? [
-            ...(nCktCur > 1 && st.cg === "shared" ? [{ label: "관로 분리", fix: () => { clearManualLocks(); st.cg = "separate"; syncUI(); }, dry: { conduitGrouping: "separate" } }] : []),
+            ...(nCktCur > 1 && st.cg === "shared" ? [{ label: "관로 분리", fix: fixSt("cg", "separate"), dry: { conduitGrouping: "separate" } }] : []),
             ...(!document.getElementById("chkParallel").checked ? [{ label: "2병렬 전환", fix: enableParallel2, dry: dryParallel2Patch() }] : []),
             ...(Number(st.cap) >= 0.4 ? [{ label: "용량 ½ 분할", fix: halveCapSafe, dry: dryHalveCapPatch() }] : [])
           ]
         : [
             { label: "트레이 전환", fix: switchToTraySafe, dry: dryTrayPatch() },
-            ...(st.route !== "metal_duct" && nCktCur > 1 && st.cg === "shared" ? [{ label: "관 분리", fix: () => { clearManualLocks(); st.cg = "separate"; syncUI(); }, dry: { conduitGrouping: "separate" } }] : []),
+            ...(st.route !== "metal_duct" && nCktCur > 1 && st.cg === "shared" ? [{ label: "관 분리", fix: fixSt("cg", "separate"), dry: { conduitGrouping: "separate" } }] : []),
             ...(Number(st.cap) >= 0.4 ? [{ label: "용량 ½ 분할", fix: halveCapSafe, dry: dryHalveCapPatch() }] : [])
           ];
       alerts.push(ruleAlert("P-01", {
@@ -7531,7 +7516,7 @@ function getActiveAlerts() {
       const emb = LAST_RES.conduitRec.embedCheck;
       const embCands = [{ label: "트레이 전환", fix: switchToTraySafe, dry: dryTrayPatch() }];
       if (nCktCur > 1 && st.cg === "shared") {
-        embCands.push({ label: "관 분리", fix: () => { clearManualLocks(); st.cg = "separate"; syncUI(); }, dry: { conduitGrouping: "separate" } });
+        embCands.push({ label: "관 분리", fix: fixSt("cg", "separate"), dry: { conduitGrouping: "separate" } });
       } else if (!document.getElementById("chkParallel").checked) {
         embCands.push({ label: "2병렬 전환", fix: enableParallel2, dry: dryParallel2Patch() });
       }
@@ -7636,7 +7621,7 @@ function getActiveAlerts() {
   if (st.supply === "LV" && estKw >= 75) {
     alerts.push(ruleAlert("G-08", null, {
       fixes: filterSafeFixes([
-        { label: "고압수전 변경", fix: () => { clearManualLocks(); st.supply = "HV"; syncUI(); }, dry: { supply: "HV" } },
+        { label: "고압수전 변경", fix: fixSt("supply", "HV"), dry: { supply: "HV" } },
         { label: "70kW로 축소", fix: () => switchCapKwSafe(70), dry: dryCapKwPatch(70) }
       ])
     }));
@@ -7677,7 +7662,7 @@ function getActiveAlerts() {
     alerts.push(ruleAlert("B-02", null, {
       fixes: filterSafeFixes([
         { label: "30mA 변경", fix: () => { st.rcd = "30"; syncUI(); }, dry: { _keepManual: true, rcd: 30 } },
-        { label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; syncUI(); }, dry: { breakerType: "mccb_ks" } }
+        { label: "MCCB(KS) 변경", fix: fixSt("breaker", "mccb_ks"), dry: { breakerType: "mccb_ks" } }
       ])
     }));
   }
@@ -7694,25 +7679,25 @@ function getActiveAlerts() {
   if (motorOn && st.motorMode === "dol" && st.breaker === "mcb" && st.curve === "B") {
     alerts.push(ruleAlert("B-04", null, {
       fixes: filterSafeFixes([
-        { label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; syncUI(); }, dry: { breakerType: "mccb_ks" } },
-        { label: "D형 변경", fix: () => { clearManualLocks(); st.curve = "D"; syncUI(); }, dry: { mcbCurve: "D" } },
-        { label: "C형 변경", fix: () => { clearManualLocks(); st.curve = "C"; syncUI(); }, dry: { mcbCurve: "C" } }
+        { label: "MCCB(KS) 변경", fix: fixSt("breaker", "mccb_ks"), dry: { breakerType: "mccb_ks" } },
+        { label: "D형 변경", fix: fixSt("curve", "D"), dry: { mcbCurve: "D" } },
+        { label: "C형 변경", fix: fixSt("curve", "C"), dry: { mcbCurve: "C" } }
       ])
     }));
   }
   if (motorOn && st.motorMode === "vfd" && st.breaker === "mcb" && st.curve === "B") {
     alerts.push(ruleAlert("B-05", null, {
       fixes: filterSafeFixes([
-        { label: "C형 변경", fix: () => { clearManualLocks(); st.curve = "C"; syncUI(); }, dry: { mcbCurve: "C" } },
-        { label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; syncUI(); }, dry: { breakerType: "mccb_ks" } }
+        { label: "C형 변경", fix: fixSt("curve", "C"), dry: { mcbCurve: "C" } },
+        { label: "MCCB(KS) 변경", fix: fixSt("breaker", "mccb_ks"), dry: { breakerType: "mccb_ks" } }
       ])
     }));
   }
   if ((st.load === "light" || st.load === "ctrl") && st.breaker === "mcb" && st.curve === "D") {
     alerts.push(ruleAlert("B-06", null, {
       fixes: filterSafeFixes([
-        { label: "C형 변경", fix: () => { clearManualLocks(); st.curve = "C"; syncUI(); }, dry: { mcbCurve: "C" } },
-        { label: "B형 변경", fix: () => { clearManualLocks(); st.curve = "B"; syncUI(); }, dry: { mcbCurve: "B" } }
+        { label: "C형 변경", fix: fixSt("curve", "C"), dry: { mcbCurve: "C" } },
+        { label: "B형 변경", fix: fixSt("curve", "B"), dry: { mcbCurve: "B" } }
       ])
     }));
   }
@@ -7737,7 +7722,7 @@ function getActiveAlerts() {
     alerts.push(ruleAlert("B-08", null, {
       fixes: filterSafeFixes([{
         label: "직입 변경",
-        fix: () => { clearManualLocks(); st.motorMode = "dol"; syncUI(); },
+        fix: fixSt("motorMode", "dol"),
         dry: { _uiMotorMode: "dol", ydBranch: false, startSec: st.dolDuty === "heavy" ? 10 : 3, beta: st.dolDuty === "heavy" ? 7.0 : 6.0, delta: st.dolDuty === "heavy" ? 3.5 : 4.5 }
       }])
     }));
@@ -7747,12 +7732,12 @@ function getActiveAlerts() {
       fixes: filterSafeFixes([
         ...(is3p ? [{
           label: "Y-Δ 기동 변경",
-          fix: () => { clearManualLocks(); st.motorMode = "yd"; syncUI(); },
+          fix: fixSt("motorMode", "yd"),
           dry: { _uiMotorMode: "yd", ydBranch: st.ydSec === "branch", startSec: 3, beta: 2.5, delta: 4.5 }
         }] : []),
         {
           label: "인버터 변경",
-          fix: () => { clearManualLocks(); st.motorMode = "vfd"; syncUI(); },
+          fix: fixSt("motorMode", "vfd"),
           dry: { _uiMotorMode: "vfd", ydBranch: false, startSec: 0, beta: 0, delta: 0 }
         }
       ])
@@ -7779,7 +7764,7 @@ function getActiveAlerts() {
     alerts.push(ruleAlert("G-16", null, {
       fixes: filterSafeFixes([
         ...(st.sys === "TN" ? [{ label: "누전 해제(ELD)", fix: () => { st.rcd = "0"; syncUI(); }, dry: { _keepManual: true, rcd: 0 } }] : []),
-        { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
+        { label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
       ])
     }));
   }
@@ -7856,7 +7841,7 @@ function getActiveAlerts() {
       alerts.push(ruleAlert("B-13", null, {
         fixes: filterSafeFixes([
           ...(estIsc <= 10 ? [{ label: "10kA 변경", fix: () => { document.getElementById("inpScIcu").value = "10"; syncUI(); }, dry: { _keepManual: true, scIcu: 10 } }] : []),
-          { label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; syncUI(); }, dry: { breakerType: "mccb_ks" } }
+          { label: "MCCB(KS) 변경", fix: fixSt("breaker", "mccb_ks"), dry: { breakerType: "mccb_ks" } }
         ])
       }));
     } else if (icuVal > 150) {
@@ -7866,8 +7851,8 @@ function getActiveAlerts() {
     } else if (_curIcuPlan.typeMax && icuVal > _curIcuPlan.typeMax) {
       const ovFixes = [];
       if (estIsc <= _curIcuPlan.typeMax) ovFixes.push({ label: `시판 ${_curIcuPlan.typeMax}kA 변경`, fix: () => { document.getElementById("inpScIcu").value = String(_curIcuPlan.typeMax); syncUI(); }, dry: { _keepManual: true, scIcu: _curIcuPlan.typeMax } });
-      if (st.breaker === "mcb") ovFixes.push({ label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; syncUI(); }, dry: { breakerType: "mccb_ks" } });
-      else if (st.breaker !== "mccb_iec") ovFixes.push({ label: "MCCB(IEC) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_iec"; syncUI(); }, dry: { breakerType: "mccb_iec" } });
+      if (st.breaker === "mcb") ovFixes.push({ label: "MCCB(KS) 변경", fix: fixSt("breaker", "mccb_ks"), dry: { breakerType: "mccb_ks" } });
+      else if (st.breaker !== "mccb_iec") ovFixes.push({ label: "MCCB(IEC) 변경", fix: fixSt("breaker", "mccb_iec"), dry: { breakerType: "mccb_iec" } });
       alerts.push({ type: "check", msg: `시판 차단용량 상한 초과 (${_curIcuPlan.typeLabel.split(" · ")[0]} 최대 ${_curIcuPlan.typeMax}kA) — 입력한 차단용량 ${icuVal}kA가 현재 차단기 종류의 시판 최대 정격(${_curIcuPlan.typeMax}kA)을 초과합니다.`, why: "고차단형 MCCB(IEC)·ACB 또는 후비보호 적용을 확인하세요.", fixes: filterSafeFixes(ovFixes) });
     }
     const scTimeFixes = filterSafeFixes([
@@ -7914,29 +7899,29 @@ function getActiveAlerts() {
   const parChecked = document.getElementById("chkParallel").checked;
 
   if (st.zone === "air" && pvc70Set.has(st.cable) && tempVal >= 65) {
-    const p04Btn = { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } };
+    const p04Btn = { label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } };
     const p04Safe = filterSafeFixes([p04Btn]);
     alerts.push(ruleAlert("P-04", null, {
       fixes: p04Safe.length ? p04Safe : [{ label: p04Btn.label, fix: p04Btn.fix, title: "", isPrimary: true }]
     }));
   } else if (st.zone === "air" && pvc70Set.has(st.cable) && tempVal === 60) {
     alerts.push(ruleAlert("P-05", null, {
-      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
+      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
     }));
   } else if (st.zone === "ug" && pvc70Set.has(st.cable) && tempVal >= 50) {
     alerts.push(ruleAlert("P-06", null, {
-      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
+      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
     }));
   }
   const cdCands = (tempVal >= 60 || document.getElementById("chkCeil").checked)
     ? [
-        { label: "C관 변경", fix: () => { clearManualLocks(); st.conduit = "C"; syncUI(); }, dry: { conduit: "C" } },
-        { label: "E관 변경", fix: () => { clearManualLocks(); st.conduit = "E"; syncUI(); }, dry: { conduit: "E" } }
+        { label: "C관 변경", fix: fixSt("conduit", "C"), dry: { conduit: "C" } },
+        { label: "E관 변경", fix: fixSt("conduit", "E"), dry: { conduit: "E" } }
       ]
     : [
-        { label: "HI관 변경", fix: () => { clearManualLocks(); st.conduit = "HI_VE"; syncUI(); }, dry: { conduit: "HI_VE" } },
-        { label: "PF관 변경", fix: () => { clearManualLocks(); st.conduit = "PF"; syncUI(); }, dry: { conduit: "PF" } },
-        { label: "C관 변경", fix: () => { clearManualLocks(); st.conduit = "C"; syncUI(); }, dry: { conduit: "C" } }
+        { label: "HI관 변경", fix: fixSt("conduit", "HI_VE"), dry: { conduit: "HI_VE" } },
+        { label: "PF관 변경", fix: fixSt("conduit", "PF"), dry: { conduit: "PF" } },
+        { label: "C관 변경", fix: fixSt("conduit", "C"), dry: { conduit: "C" } }
       ];
   if (st.route === "insulated_wall" && st.conduit === "CD") {
     alerts.push(ruleAlert("P-07", null, { fixes: filterSafeFixes(cdCands) }));
@@ -7945,9 +7930,9 @@ function getActiveAlerts() {
   }
   if (st.zone === "air" && tempVal >= 60 && (st.route === "wall_conduit" || st.route === "insulated_wall") && (st.conduit === "HI_VE" || st.conduit === "CD" || st.conduit === "PF")) {
     const p09Raw = [
-      { label: "C관 변경", fix: () => { clearManualLocks(); st.conduit = "C"; syncUI(); }, dry: { conduit: "C" } },
-      { label: "G관 변경", fix: () => { clearManualLocks(); st.conduit = "G"; syncUI(); }, dry: { conduit: "G" } },
-      { label: "E관 변경", fix: () => { clearManualLocks(); st.conduit = "E"; syncUI(); }, dry: { conduit: "E" } }
+      { label: "C관 변경", fix: fixSt("conduit", "C"), dry: { conduit: "C" } },
+      { label: "G관 변경", fix: fixSt("conduit", "G"), dry: { conduit: "G" } },
+      { label: "E관 변경", fix: fixSt("conduit", "E"), dry: { conduit: "E" } }
     ];
     const p09Safe = filterSafeFixes(p09Raw);
     alerts.push(ruleAlert("P-09", { tempVal }, {
@@ -7972,30 +7957,30 @@ function getActiveAlerts() {
   if (st.cable === "KIV") {
     alerts.push(ruleAlert("P-12", null, {
       fixes: filterSafeFixes([
-        { label: "HFIX 변경", fix: () => { clearManualLocks(); st.cable = "HFIX"; syncUI(); }, dry: { _uiCable: "HFIX", cable: mapCableToEngine("HFIX") } },
-        { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
+        { label: "HFIX 변경", fix: fixSt("cable", "HFIX"), dry: { _uiCable: "HFIX", cable: mapCableToEngine("HFIX") } },
+        { label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
       ])
     }));
   }
   if (st.cable === "PVC_WIRE") {
     alerts.push(ruleAlert("P-13", null, {
-      fixes: filterSafeFixes([{ label: "HFIX 변경", fix: () => { clearManualLocks(); st.cable = "HFIX"; syncUI(); }, dry: { _uiCable: "HFIX", cable: mapCableToEngine("HFIX") } }])
+      fixes: filterSafeFixes([{ label: "HFIX 변경", fix: fixSt("cable", "HFIX"), dry: { _uiCable: "HFIX", cable: mapCableToEngine("HFIX") } }])
     }));
   }
   if ((st.cable === "VCT_MULTI" || st.cable === "PNCT_MULTI") && (st.route === "surface_clip" || st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "metal_duct")) {
     alerts.push(ruleAlert("P-14", null, {
-      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
+      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
     }));
   }
   if ((st.load === "power" || st.load === "motor" || st.load === "light") && ctrlCabSet.has(st.cable)) {
     alerts.push(ruleAlert("P-15", null, {
-      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
+      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
     }));
   }
   if (st.bundle === "multi" && nCktCur >= 6 && (st.route === "wall_conduit" || st.route === "insulated_wall") && st.cg === "shared") {
     alerts.push(ruleAlert("P-16", null, {
       fixes: filterSafeFixes([
-        { label: "관당 1회로 분리", fix: () => { clearManualLocks(); st.cg = "separate"; syncUI(); }, dry: { conduitGrouping: "separate" } },
+        { label: "관당 1회로 분리", fix: fixSt("cg", "separate"), dry: { conduitGrouping: "separate" } },
         ...(st.zone === "air" ? [{ label: "트레이 전환", fix: switchToTraySafe, dry: dryTrayPatch() }] : [])
       ])
     }));
@@ -8023,22 +8008,22 @@ function getActiveAlerts() {
   if ((st.route === "wall_conduit" || st.route === "insulated_wall") && st.conduit === "FLEX1" && lenVal > 4) {
     alerts.push(ruleAlert("P-20", { lenVal }, {
       fixes: filterSafeFixes([
-        { label: "C관 변경", fix: () => { clearManualLocks(); st.conduit = "C"; syncUI(); }, dry: { conduit: "C" } },
-        { label: "E관 변경", fix: () => { clearManualLocks(); st.conduit = "E"; syncUI(); }, dry: { conduit: "E" } },
-        { label: "2종 가요관 변경", fix: () => { clearManualLocks(); st.conduit = "FLEX2"; syncUI(); }, dry: { conduit: "FLEX2" } }
+        { label: "C관 변경", fix: fixSt("conduit", "C"), dry: { conduit: "C" } },
+        { label: "E관 변경", fix: fixSt("conduit", "E"), dry: { conduit: "E" } },
+        { label: "2종 가요관 변경", fix: fixSt("conduit", "FLEX2"), dry: { conduit: "FLEX2" } }
       ])
     }));
   }
   if (is3p && st.cable === "VVF_MULTI") {
     alerts.push(ruleAlert("P-21", null, {
-      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
+      fixes: filterSafeFixes([{ label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }])
     }));
   }
   if ((st.route === "wall_conduit" || st.route === "insulated_wall") && st.cable === "VVF_MULTI" && (st.conduit === "G" || st.conduit === "C" || st.conduit === "E" || st.conduit === "FLEX1" || st.conduit === "FLEX2")) {
     alerts.push(ruleAlert("P-22", null, {
       fixes: filterSafeFixes([
-        { label: "HFIX 변경", fix: () => { clearManualLocks(); st.cable = "HFIX"; syncUI(); }, dry: { _uiCable: "HFIX", cable: mapCableToEngine("HFIX") } },
-        { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
+        { label: "HFIX 변경", fix: fixSt("cable", "HFIX"), dry: { _uiCable: "HFIX", cable: mapCableToEngine("HFIX") } },
+        { label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
       ])
     }));
   }
@@ -8046,7 +8031,7 @@ function getActiveAlerts() {
     alerts.push(ruleAlert("P-23", null, {
       fixes: filterSafeFixes([
         { label: "ELP관 전환", fix: () => { clearManualLocks(); st.route = "ground_duct"; st.conduit = "ELP"; if (nCktCur > 1) st.cg = "separate"; syncLayoutOptions(); syncUI(); }, dry: { place: "ground_duct", conduit: "ELP", ...(nCktCur > 1 ? { conduitGrouping: "separate" } : {}) } },
-        { label: "F-CV 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); }, dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
+        { label: "F-CV 변경", fix: fixSt("cable", "FCV_MULTI"), dry: { _uiCable: "FCV_MULTI", cable: mapCableToEngine("FCV_MULTI") } }
       ])
     }));
   }
@@ -8055,12 +8040,12 @@ function getActiveAlerts() {
       fixes: filterSafeFixes([
         ...(is3p ? [{
           label: "Y-Δ 기동 변경",
-          fix: () => { clearManualLocks(); st.motorMode = "yd"; syncUI(); },
+          fix: fixSt("motorMode", "yd"),
           dry: { _uiMotorMode: "yd", ydBranch: st.ydSec === "branch", startSec: 3, beta: 2.5, delta: 4.5 }
         }] : []),
         {
           label: "인버터 변경",
-          fix: () => { clearManualLocks(); st.motorMode = "vfd"; syncUI(); },
+          fix: fixSt("motorMode", "vfd"),
           dry: { _uiMotorMode: "vfd", ydBranch: false, startSec: 0, beta: 0, delta: 0 }
         }
       ])
@@ -8074,7 +8059,7 @@ function getActiveAlerts() {
   }
   if (st.zone === "ug" && st.soil === "wet") {
     alerts.push(ruleAlert("P-27", null, {
-      fixes: filterSafeFixes([{ label: "보통 변경", fix: () => { clearManualLocks(); st.soil = "normal"; syncUI(); }, dry: { soilRes: mapSoilToEngine("normal") } }])
+      fixes: filterSafeFixes([{ label: "보통 변경", fix: fixSt("soil", "normal"), dry: { soilRes: mapSoilToEngine("normal") } }])
     }));
   }
   // Step 3 guards
@@ -8111,7 +8096,7 @@ function getActiveAlerts() {
     alerts.push(ruleAlert("I-05", null, {
       fixes: filterSafeFixes([{
         label: "전동기로 변경",
-        fix: () => { clearManualLocks(); st.load = "motor"; syncUI(); },
+        fix: fixSt("load", "motor"),
         dry: {
           motorEnable: true,
           startSec: st.motorMode === "dol" ? (st.dolDuty === "heavy" ? 10 : 3) : (st.motorMode === "yd" ? 3 : 0),
@@ -8129,7 +8114,7 @@ function getActiveAlerts() {
     alerts.push(ruleAlert("I-07", null, {
       fixes: filterSafeFixes([{
         label: "전력 변경",
-        fix: () => { clearManualLocks(); st.load = "power"; syncUI(); },
+        fix: fixSt("load", "power"),
         dry: {
           load: mapLoadToEngine("power"),
           eff: (st.capMode === "kw" || st.capMode === "hp") ? (Number(document.getElementById("selEff").value) || 1.00) : 1.00,
@@ -8162,7 +8147,7 @@ function getActiveAlerts() {
   if (LAST_RES && !LAST_RES.valid && !alerts.some(a => a.type === "err")) {
     const invMsg = LAST_RES.reason || "입력한 조건 조합에서는 계산할 수 없습니다. 온도·전선·경로 조건을 확인하세요.";
     const invExtra = (invMsg.includes("PVC") || invMsg.includes("XLPE") || invMsg.includes("65℃")) && st.cable !== "FCV_MULTI"
-      ? { fixLabel: "F-CV(90℃) 변경", fix: () => { clearManualLocks(); st.cable = "FCV_MULTI"; syncUI(); } }
+      ? { fixLabel: "F-CV(90℃) 변경", fix: fixSt("cable", "FCV_MULTI") }
       : {};
     alerts.unshift({ type: "err", msg: invMsg, ...invExtra });
   }
@@ -8188,15 +8173,15 @@ function getActiveAlerts() {
     ];
     const mapOneEngineFix = (fixKey, wObj) => {
       if (!fixKey) return null;
-      if (fixKey === "impedance" && isFixCfgSafe({ vdropMode: "impedance" })) return { label: "일반식 전환", fix: () => { clearManualLocks(); st.vdMode = "impedance"; syncUI(); } };
+      if (fixKey === "impedance" && isFixCfgSafe({ vdropMode: "impedance" })) return { label: "일반식 전환", fix: fixSt("vdMode", "impedance") };
       if (fixKey === "mccb" && st.breaker !== "mccb_ks") return { label: "MCCB(KS) 변경", fix: () => { clearManualLocks(); st.breaker = "mccb_ks"; if (Number(document.getElementById("inpScIcu").value) <= 10) document.getElementById("inpScIcu").value = "25"; syncUI(); } };
       if (fixKey === "ladder_tray" && isFixCfgSafe(dryTrayPatch())) return { label: "트레이 전환", fix: switchToTraySafe };
-      if (fixKey === "separate_conduit" && isFixCfgSafe({ conduitGrouping: "separate" })) return { label: "관당 1회로 분리", fix: () => { clearManualLocks(); st.cg = "separate"; syncUI(); } };
-      if (fixKey === "hi_ve" && isFixCfgSafe({ conduit: "HI_VE" })) return { label: "HI관 변경", fix: () => { clearManualLocks(); st.conduit = "HI_VE"; syncUI(); } };
-      if (fixKey === "steel_e" && isFixCfgSafe({ conduit: "E" })) return { label: "E관 변경", fix: () => { clearManualLocks(); st.conduit = "E"; syncUI(); } };
-      if (fixKey === "flex1" && isFixCfgSafe({ conduit: "FLEX1" })) return { label: "1종 가요관 변경", fix: () => { clearManualLocks(); st.conduit = "FLEX1"; syncUI(); } };
-      if (fixKey === "pf" && isFixCfgSafe({ conduit: "PF" })) return { label: "PF관 변경", fix: () => { clearManualLocks(); st.conduit = "PF"; syncUI(); } };
-      if (fixKey === "elp" && isFixCfgSafe({ conduit: "ELP" })) return { label: "ELP관 변경", fix: () => { clearManualLocks(); st.conduit = "ELP"; syncUI(); } };
+      if (fixKey === "separate_conduit" && isFixCfgSafe({ conduitGrouping: "separate" })) return { label: "관당 1회로 분리", fix: fixSt("cg", "separate") };
+      if (fixKey === "hi_ve" && isFixCfgSafe({ conduit: "HI_VE" })) return { label: "HI관 변경", fix: fixSt("conduit", "HI_VE") };
+      if (fixKey === "steel_e" && isFixCfgSafe({ conduit: "E" })) return { label: "E관 변경", fix: fixSt("conduit", "E") };
+      if (fixKey === "flex1" && isFixCfgSafe({ conduit: "FLEX1" })) return { label: "1종 가요관 변경", fix: fixSt("conduit", "FLEX1") };
+      if (fixKey === "pf" && isFixCfgSafe({ conduit: "PF" })) return { label: "PF관 변경", fix: fixSt("conduit", "PF") };
+      if (fixKey === "elp" && isFixCfgSafe({ conduit: "ELP" })) return { label: "ELP관 변경", fix: fixSt("conduit", "ELP") };
       if (fixKey === "tray_fr") {
         const tgt = (wObj && wObj.fixTarget) || "FCV_MULTI";
         const nm = (KEC_DATA.cables[tgt] && KEC_DATA.cables[tgt].shortName) || "F-CV";
@@ -8229,11 +8214,11 @@ function getActiveAlerts() {
       }
       if (fixKey === "motor_yd" && is3p && st.motorMode !== "yd") {
         const patch = { _uiMotorMode: "yd", motorStart: "yd" };
-        if (isFixCfgSafe(patch)) return { label: "Y-Δ 기동 변경", fix: () => { clearManualLocks(); st.motorMode = "yd"; syncUI(); } };
+        if (isFixCfgSafe(patch)) return { label: "Y-Δ 기동 변경", fix: fixSt("motorMode", "yd") };
       }
       if (fixKey === "motor_vfd" && st.motorMode !== "vfd") {
         const patch = { _uiMotorMode: "vfd", motorStart: "vfd" };
-        if (isFixCfgSafe(patch)) return { label: "인버터 변경", fix: () => { clearManualLocks(); st.motorMode = "vfd"; syncUI(); } };
+        if (isFixCfgSafe(patch)) return { label: "인버터 변경", fix: fixSt("motorMode", "vfd") };
       }
       if (fixKey === "raise_icu" && LAST_RES && LAST_RES.sc && LAST_RES.sc.enable) {
         const est = Number(LAST_RES.sc.isc || 0);
@@ -8480,7 +8465,7 @@ function syncUI() {
   const r = ROUTES[st.zone].find(x => x.val === st.route) || ROUTES[st.zone][0];
   syncConduitAndCableOptions();
 
-  document.querySelectorAll("#grpSupply .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.supply));
+  syncSeg("grpSupply", st.supply);
   if (_capturingPreset) {
     _capturingPreset = false;
     _activePresetSnap = getCardStateSnapshot();
@@ -8492,17 +8477,17 @@ function syncUI() {
       _activePresetSnap = null;
     }
   }
-  document.querySelectorAll("#grpBldg .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.bldg));
-  document.querySelectorAll("#grpPhase .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.phase));
-  document.querySelectorAll("#grpBreaker .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.breaker));
-  document.querySelectorAll("#grpCurve .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.curve));
-  document.querySelectorAll("#grpScMode .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.scMode));
+  syncSeg("grpBldg", st.bldg);
+  syncSeg("grpPhase", st.phase);
+  syncSeg("grpBreaker", st.breaker);
+  syncSeg("grpCurve", st.curve);
+  syncSeg("grpScMode", st.scMode);
   const curScTime = String(Number(document.getElementById("inpScTime").value));
   document.querySelectorAll("#grpScTime .opt").forEach(x => x.classList.toggle("on", String(Number(x.dataset.val)) === curScTime));
-  document.querySelectorAll("#grpLoad .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.load));
-  document.querySelectorAll("#grpZone .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.zone));
-  document.querySelectorAll("#grpSoil .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.soil));
-  document.querySelectorAll("#grpVdMode .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.vdMode));
+  syncSeg("grpLoad", st.load);
+  syncSeg("grpZone", st.zone);
+  syncSeg("grpSoil", st.soil);
+  syncSeg("grpVdMode", st.vdMode);
   const isThreePh = st.phase === "three4w" || st.phase === "three3w";
   const ydBtn = document.querySelector('#grpMotorMode .opt[data-val="yd"]');
   if (ydBtn) {
@@ -8510,13 +8495,13 @@ function syncUI() {
     ydBtn.title = isThreePh ? "" : "Y-Δ 기동은 3상 배전에서만 사용할 수 있습니다";
   }
   if (!isThreePh && st.motorMode === "yd") st.motorMode = "dol";
-  document.querySelectorAll("#grpMotorMode .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.motorMode));
-  document.querySelectorAll("#grpDolDuty .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.dolDuty));
-  document.querySelectorAll("#grpYdSec .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.ydSec));
-  document.querySelectorAll("#grpParallel .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.parallel));
+  syncSeg("grpMotorMode", st.motorMode);
+  syncSeg("grpDolDuty", st.dolDuty);
+  syncSeg("grpYdSec", st.ydSec);
+  syncSeg("grpParallel", st.parallel);
   document.getElementById("dolDutyRow").classList.toggle("show", st.motorMode === "dol");
   document.getElementById("ydSecRow").classList.toggle("show", st.motorMode === "yd");
-  document.querySelectorAll("#grpSys .opt").forEach(x => x.classList.toggle("on", x.dataset.val === st.sys));
+  syncSeg("grpSys", st.sys);
 
   document.getElementById("curveRow").classList.toggle("show", st.breaker === "mcb");
   const showRcd = st.sys === "TN" || st.sys === "TT";
