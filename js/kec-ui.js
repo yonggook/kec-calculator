@@ -2104,9 +2104,6 @@ try {
 if (typeof window === "undefined") return;
 var ver = (typeof KEC_DATA !== "undefined" && KEC_DATA.meta && KEC_DATA.meta.version) ? KEC_DATA.meta.version : "2.75";
 window.APP_VER = ver;
-if (typeof document !== "undefined" && document.title && document.title.indexOf("배선 설계") !== -1) {
-document.title = document.title.replace(/🌱 배선 설계 v[\d.]+/, "🌱 배선 설계 v" + ver);
-}
 window.KEC_DATA = typeof KEC_DATA !== "undefined" ? KEC_DATA : null;
 window.KEC_ENGINE = {
 calculateKEC: typeof calculateKEC === "function" ? calculateKEC : null,

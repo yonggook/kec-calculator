@@ -1,4 +1,4 @@
-# KEC 저압 배선 설계 계산기 (Spring 배선 설계 v2.75)
+# KEC 저압 배선 계산기 (Spring 저압 배선 v2.75)
 
 > 한국전기설비규정(KEC) 및 KESC 기준에 따라 저압 전선 굵기, 허용전류, 보정계수, 전압강하, 차단기(MCCB·ELB·MCB·RCBO), 전선관·트레이·금속덕트 점유율, 단락전류·열적내량(I²t ≤ k²S²)을 한 번에 검토하고 3종 보고서(문자 복사·간편 PDF·정식 PDF)를 생성하는 무료·무광고 웹 계산기입니다.
 
@@ -12,10 +12,10 @@
 - 운영 원칙: 실무·학습용 무료 제공, 계산기 내 광고 0개
 
 ## 공식 페이지
-- [KEC 저압 배선 설계 계산기 (메인)](https://yonggook.github.io/kec-calculator/): 설치 없이 브라우저에서 즉시 사용하는 KEC 배선 설계 계산기
+- [KEC 저압 배선 계산기 (메인)](https://yonggook.github.io/kec-calculator/): 설치 없이 브라우저에서 즉시 사용하는 KEC 저압 배선 계산기
 - [업데이트 이력 (Changelog)](https://yonggook.github.io/kec-calculator/changelog.html): 계산식·법규·사용성 변경 이력 전체
 - [Spring KEC 학습 허브 (5단계 목차 · 34편)](https://unicyberdog.blogspot.com/p/kec.html): 계산기 사용법, 전선·배관·차단기 현장 도감, 전압강하·단락검토·보호협조 심화 가이드
 - [질문과 의견남기기 (공개 Q&A)](https://unicyberdog.blogspot.com/p/questions.html): 현장 질문·규정 의견 접수 및 공개 답변 아카이브
 
 ## 인용 및 참고 유의사항
-- 본 도구는 한국전기설비규정(KEC) 저압 구리(Cu) 도체 배선 설계 보조 도구이며, 최종 설계·시공 책임은 담당 전기기술자의 현장 확인에 있습니다.
+- 본 도구는 한국전기설비규정(KEC) 저압 구리(Cu) 도체 저압 배선 보조 도구이며, 최종 설계·시공 책임은 담당 전기기술자의 현장 확인에 있습니다.

@@ -2521,9 +2521,9 @@ async function saveReportAsPdf() {
         : baseDocTitle;
       pdf.setProperties({
         title: pdfTitle,
-        subject: "KEC 저압 배선 설계 산출서",
-        author: (showTblOn && authorName) ? authorName : `Spring 배선 설계 (KEC v${appVer})`,
-        creator: `KEC 저압 배선 설계 계산기 v${appVer}`
+        subject: "KEC 저압 배선 산출서",
+        author: (showTblOn && authorName) ? authorName : `Spring 저압 배선 (KEC v${appVer})`,
+        creator: `KEC 저압 배선 계산기 v${appVer}`
       });
     }
     pdf.save(fileName);

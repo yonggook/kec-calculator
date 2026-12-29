@@ -633,7 +633,7 @@ function exportRulesMarkdown() {
   const lvlBadge = (l) => l === "err" ? "부적합(err)" : (l === "check" ? "확인(check)" : "권장(tip)");
   const esc = (s) => String(s || "").replace(/\|/g, "\\|").replace(/\n/g, " ");
   const lines = [
-    "# KEC 배선 설계 검증·추천 규칙표 (`db/rules.md`)",
+    "# KEC 저압 배선 검증·추천 규칙표 (`db/rules.md`)",
     "",
     "> **자동 생성 문서**: 이 파일은 `index.html` 내부의 중앙 규칙 사전(`KEC_RULES`)에서 자동 출력된 읽기용 기준표입니다.",
     "> 규칙을 추가·수정할 때는 `index.html`의 `KEC_RULES`를 수정한 뒤 `window.KEC_DB.exportRulesMd()`로 이 문서를 재생성하세요.",

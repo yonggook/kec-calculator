@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   =====================================================================
-  KEC 저압 배선 설계 계산기 — 단일 HTML 아키텍처 지도 (향후 파일 분리 대비)
+  KEC 저압 배선 계산기 — 단일 HTML 아키텍처 지도 (향후 파일 분리 대비)
   검색: grep -n "===== \[" index.html
   ---------------------------------------------------------------------
   [01] STYLES       화면 CSS · 보고서 CSS · @media print  (→ css/kec-main.css, css/kec-report.css)
@@ -26,8 +26,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KEC 저압 배선 계산기 — 전선 굵기·차단기·전압강하·단락전류</title>
-<meta name="description" content="KEC 한국전기설비규정 기반 저압 배선 설계 무료 계산기. 허용전류·보정계수·전압강하·차단기(MCCB/ELB/MCB)·전선관·트레이·단락전류 검토와 3종 PDF 보고서를 한 번에 산출합니다.">
-<meta name="keywords" content="KEC 계산기, 전선 굵기 계산기, 허용전류 계산, 전압강하 계산기, 차단기 선정, 단락전류 계산, 전선관 규격, 배선 설계, 한국전기설비규정">
+<meta name="description" content="KEC 한국전기설비규정 기반 저압 배선 무료 계산기. 허용전류·보정계수·전압강하·차단기(MCCB/ELB/MCB)·전선관·트레이·단락전류 검토와 3종 PDF 보고서를 한 번에 산출합니다.">
+<meta name="keywords" content="KEC 계산기, 전선 굵기 계산기, 허용전류 계산, 전압강하 계산기, 차단기 선정, 단락전류 계산, 전선관 규격, 저압 배선, 한국전기설비규정">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#1b3b6f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#070c17" media="(prefers-color-scheme: dark)">
@@ -754,15 +754,15 @@
 <div id="mobGuideSpeedPop" role="group" aria-label="설명 표시 설정"><div class="mgs-row"><span class="mgs-lbl">표시 시간</span><span class="mgs-btns"><button class="mgs-btn" type="button" data-spd="1">1</button><button class="mgs-btn" type="button" data-spd="2">2</button><button class="mgs-btn" type="button" data-spd="3">3</button><button class="mgs-btn on" type="button" data-spd="0">고정</button></span></div><div class="mgs-row mgs-row-sub"><span class="mgs-lbl">자재 도감</span><span class="mgs-btns"><button class="mgs-btn mgs-opt on" type="button" data-opt="img" aria-pressed="true">사진</button><button class="mgs-btn mgs-opt on" type="button" data-opt="lnk" aria-pressed="true">링크 ↗</button></span></div><div class="mgs-row mgs-row-sub"><span class="mgs-lbl">소리</span><span class="mgs-btns"><button class="mgs-btn mgs-opt on" type="button" data-snd="1" aria-pressed="true">켜짐</button><button class="mgs-btn mgs-opt" type="button" data-snd="0" aria-pressed="false">꺼짐</button></span></div></div>
 <script src="js/kec-config.js?v=261229p"></script>
 <script src="js/kec-data.js?v=261229e"></script>
-<script src="js/kec-rules.js?v=261229e"></script>
+<script src="js/kec-rules.js?v=261229s"></script>
 <script src="js/kec-engine.js?v=261229k"></script>
 <script src="js/kec-guide.js?v=261229r"></script>
 <script src="js/kec-alerts.js?v=261229m"></script>
-<script src="js/kec-report.js?v=261229k"></script>
-<script src="js/kec-ui.js?v=261229r"></script>
+<script src="js/kec-report.js?v=261229s"></script>
+<script src="js/kec-ui.js?v=261229s"></script>
 <noscript>
   <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
-    <h2>🌱 KEC 저압 배선 설계 계산기 (v2.75)</h2>
+    <h2>🌱 KEC 저압 배선 계산기 (v2.75)</h2>
     <p>한국전기설비규정(KEC) 기반 저압 전선 굵기, 허용전류, 보정계수, 전압강하, 차단기(MCCB·ELB·MCB·RCBO), 전선관·트레이·금속덕트, 단락전류 및 단락 열적내량 검토와 3종 PDF 보고서 출력을 지원하는 무료·무광고 계산기입니다.</p>
     <p>계산기를 사용하려면 브라우저에서 JavaScript를 활성화해 주세요. 관련 KEC 실무 도감과 사용법은 <a href="https://unicyberdog.blogspot.com/p/kec.html">Spring KEC 학습 허브</a>에서 확인할 수 있습니다.</p>
   </div>
