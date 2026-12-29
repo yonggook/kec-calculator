@@ -731,13 +731,13 @@ bindSeg("grpDolDuty", v => {
 st.dolDuty = v;
 setGuide("guide3", v === "normal"
 ? "펌프·소형 팬처럼 켜자마자 3초 안에 금방 속도가 붙는 보통 모터일 때 고르세요."
-: "대형 팬·컨베이어처럼 가속이 10초 가까이 걸리는 무거운 모터일 때 고르세요. 차단기를 더 넉넉히 잡습니다.", "motor_dol");
+: "대형 팬·컨베이어처럼 가속이 10초 가까이 걸리는 무거운 모터일 때 고르세요. 차단기를 더 넉넉히 잡습니다.", v==="normal"?"motor_duty_3s":"motor_duty_10s");
 });
 bindSeg("grpYdSec", v => {
 st.ydSec = v;
 setGuide("guide3", v === "main"
 ? "차단기→제어반 구간(3가닥)을 계산할 때 고르세요. 모터 전류 100%가 그대로 흐릅니다."
-: "제어반→모터 구간(6가닥)을 계산할 때 고르세요. 전류가 58%로 나뉘어 선이 가늘어집니다.", "motor_yd_sec");
+: "제어반→모터 구간(6가닥)을 계산할 때 고르세요. 전류가 58%로 나뉘어 선이 가늘어집니다.", v==="main"?"motor_yd_main":"motor_yd_branch");
 });
 document.getElementById("chkParallel").addEventListener("change", e => {
 if (e.target.checked && (st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "ground_duct")) st.cg = "separate";
@@ -1629,7 +1629,7 @@ return {
 html: v === "normal"
 ? "펌프·소형 팬처럼 켜자마자 3초 안에 금방 속도가 붙는 보통 모터일 때 고르세요."
 : "대형 팬·컨베이어처럼 가속이 10초 가까이 걸리는 무거운 모터일 때 고르세요. 차단기를 더 넉넉히 잡습니다.",
-media: "motor_dol"
+media: v==="normal"?"motor_duty_3s":"motor_duty_10s"
 };
 }
 if (gid === "grpYdSec") {
@@ -1637,7 +1637,7 @@ return {
 html: v === "main"
 ? "차단기→제어반 구간(3가닥)을 계산할 때 고르세요. 모터 전류 100%가 그대로 흐릅니다."
 : "제어반→모터 구간(6가닥)을 계산할 때 고르세요. 전류가 58%로 나뉘어 선이 가늘어집니다.",
-media: "motor_yd_sec"
+media: v==="main"?"motor_yd_main":"motor_yd_branch"
 };
 }
 if (gid === "grpParN") {
@@ -1648,7 +1648,7 @@ if (el.tagName === "BUTTON" && id === "btnScUpToggle") {
 return { html: "변압기에서 떨어진 2·3차 분전반일 때 누르세요. 앞단 전선 길이를 넣어 줄어든 합선 전류를 구합니다.", media: "sc_up_trunk" };
 }
 if (el.tagName === "BUTTON" && id === "btnMotorStd") {
-return { html: "국내에서 흔히 쓰는 저압 모터 표준 용량(kW·HP)을 표에서 바로 고를 때 누르세요.", media: "motor_compare" };
+return { html: "국내에서 흔히 쓰는 저압 모터 표준 용량(kW·HP)을 표에서 바로 고를 때 누르세요.", media: "motor_std" };
 }
 if (el.tagName === "BUTTON" && typeof ACTION_BTN_GUIDE !== "undefined" && ACTION_BTN_GUIDE[id]) {
 const blocked = (typeof isOutputBlocked === "function" && isOutputBlocked()) || (el.classList && el.classList.contains("is-blocked"));

@@ -92,7 +92,7 @@ const _SPRING_BLOG_ROUTE3 = _BLOG_BASE + "elp-kec-3.html";
 const _SPRING_GH_MOTOR = _GH_SPRING + "motor/";
 const _SPRING_GH_THUMB = _GH_SPRING + "thumbnail/";
 const _SPRING_GH_RUX = _GH_SPRING + "route_ux/";
-const _SPRING_GH_PUX = _GH_SPRING + "power_ux/";
+const _SPRING_GH_PUX=_GH_SPRING+"power_ux/",_SPRING_GH_M3D=_GH_SPRING+"motor_3d/";
 const _SPRING_IMG = {
   s_hv: [_SPRING_GH_PUX + "supply_hv_web.webp", _SPRING_GH_SUPPLY + "supply-01_hv_web.webp"],
   s_lv: [_SPRING_GH_PUX + "supply_lv_web.webp", _SPRING_GH_SUPPLY + "supply-02_lv_web.webp"],
@@ -109,11 +109,11 @@ const _SPRING_IMG = {
   sc_3p1p: [_SPRING_GH_PUX + "sc_decay_web.webp", _SPRING_GH_SC + "sc_3p1p_web.webp"],
   sc_why: [_SPRING_GH_PUX + "sc_why_web.webp", _SPRING_GH_THUMB + "sc_why_thumb.webp"],
   sc_solution: [_SPRING_GH_PUX + "sc_solution_web.webp", _SPRING_GH_THUMB + "sc_solution_thumb.webp"],
-  m_dol: [_SPRING_GH_THUMB + "m_dol.webp", _SPRING_GH_MOTOR + "motor-01_dol_web.webp"],
-  m_yd: [_SPRING_GH_THUMB + "m_yd.webp", _SPRING_GH_MOTOR + "motor-02_yd_web.webp"],
-  m_compare: [_SPRING_GH_THUMB + "motor_compare_thumb.webp", _SPRING_GH_THUMB + "motor_compare_thumb.webp"],
-  m_yd_sec: [_SPRING_GH_THUMB + "motor_yd_sec_thumb.webp", _SPRING_GH_THUMB + "motor_yd_sec_thumb.webp"],
-  m_vfd: [_SPRING_GH_THUMB + "m_vfd.webp", _SPRING_GH_MOTOR + "motor-04_vfd_web.webp"],
+  m_dol:[_SPRING_GH_M3D+"motor_start_dol_web.webp",_SPRING_GH_MOTOR+"motor-01_dol_web.webp"],
+  m_yd:[_SPRING_GH_M3D+"motor_start_yd_web.webp",_SPRING_GH_MOTOR+"motor-02_yd_web.webp"],
+  m_compare:[_SPRING_GH_THUMB+"motor_compare_thumb.webp",_SPRING_GH_THUMB+"motor_compare_thumb.webp"],
+  m_yd_sec:[_SPRING_GH_M3D+"motor_yd_6wire58_web.webp",_SPRING_GH_THUMB+"motor_yd_sec_thumb.webp"],
+  m_vfd:[_SPRING_GH_M3D+"motor_start_vfd_web.webp",_SPRING_GH_MOTOR+"motor-04_vfd_web.webp"],
   r1: [_SPRING_GH_THUMB + "r1.webp", _SPRING_GH_ROUTE + "route-01_insulated_wall_web.webp"],
   r2: [_SPRING_GH_THUMB + "r2.webp", _SPRING_GH_ROUTE + "route-02_wall_conduit_web.webp"],
   r3: [_SPRING_GH_THUMB + "r3.webp", _SPRING_GH_ROUTE + "route-03_metal_duct_web.webp"],
@@ -238,6 +238,7 @@ const GUIDE_MEDIA = {
   [1,2,3].forEach(c => [1,2,3,4].forEach(p => { if (c === 1 && p === 1) return; const cl = c === 1 ? "1회로 단독" : (c === 2 ? "2회로" : "3회로 이상"); const pl = p === 1 ? "" : ` · ${p}병렬`; add(`route_pipe_c${c}_p${p}_sep`, `route_pipe_c${c}_p${p}_sep`, 4, `${cl}${pl} · 관 분리`); if (c === 1 || p === 1) add(`route_pipe_c${c}_p${p}_shared`, `route_pipe_c${c}_p${p}_shared`, 2, `${cl}${pl} · 1관 합입`); }));
   const GH = "https://yonggook.github.io/kec-calculator/spring/", BL = "https://unicyberdog.blogspot.com/2026/12/";
   const add2 = (k, dir, f, slug, alt) => { const u = GH + dir + "/" + f + "_web.webp"; GUIDE_MEDIA[k] = { img: [u, u], url: BL + slug, alt }; };
+  [["motor_std","motor_std_nameplate","compare","표준 용량표 (kW·HP)"],["motor_duty_3s","motor_duty_3s","dol","일반 3초 기동"],["motor_duty_10s","motor_duty_10s","dol","중부하 10초 기동"],["motor_yd_main","motor_yd_main100","yd-principle","Y-Δ 주회로 (100%)"],["motor_yd_branch","motor_yd_6wire58","yd-principle","Y-Δ 6선 (58%)"]].forEach(([k,f,s,a])=>{const u=_SPRING_GH_M3D+f+"_web.webp";GUIDE_MEDIA[k]={img:[u,u],url:_SPRING_BLOG_MOTOR+s,alt:a};});
   [["load_power","load_ux","thumb_load_power","22-kw-kec-4.html#load-power","전력 부하"],["load_motor","load_ux","thumb_load_motor","22-kw-kec-4.html#load-motor","전동기 부하"],["load_light","load_ux","thumb_load_lighting","22-kw-kec-4.html#load-lighting","조명 부하"],["load_ctrl","load_ux","thumb_load_control","22-kw-kec-4.html#load-control","제어 부하"],["load_pf","load_ux","thumb_load_pf","15-kw-1-60-60.html#load-pf","역률"],["load_eff","load_ux","thumb_load_eff","15-kw-1-60-60.html#load-eff","효율"],["load_harm","load_ux","thumb_load_harm","15-kw-1-60-60.html#load-harm","고조파"],["route_temp","route_temp_vdrop","thumb_route_temp","blog-post_29.html#route-temp","주위·지중 온도"],["route_len","route_temp_vdrop","thumb_route_len","1_01975160450.html#route-len","전선 길이"],["route_vdrop","route_temp_vdrop","thumb_route_vdrop","1_01975160450.html#route-vdrop","전압 강하 (간략식·일반식)"],["route_updrop","route_temp_vdrop","thumb_route_updrop","1_01975160450.html#route-updrop","전단 전압 강하"],["route_mixed","mixed_cap","thumb_route_mixed","13333-23.html#mixed-why","혼합 입선과 점유율 1/3"],["route_mixed_calc","mixed_cap","thumb_route_mixed","13333-23.html#mixed-calc","혼합 입선 단면적 계산"],["cap_kw","mixed_cap","thumb_cap_kw","4kw-hp-kva.html#cap-kw","부하 용량 (kW)"],["cap_hp","mixed_cap","thumb_cap_hp","4kw-hp-kva.html#cap-hp","모터 마력 (HP)"],["cap_kva","mixed_cap","thumb_cap_kva","4kw-hp-kva.html#cap-kva","입력 피상전력 (kVA)"],["cap_amp","mixed_cap","thumb_cap_amp","4kw-hp-kva.html#cap-amp","정격전류 (A)"]].forEach(a => add2(...a));
 })();
 function getRouteZoneMedia(v) { return v === "ug" ? "route_zone_ug" : "route_zone_air"; }
