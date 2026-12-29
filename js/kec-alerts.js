@@ -2253,10 +2253,14 @@ function syncUI() {
       mobR1.textContent = `계산 불가 · ${getCalcFailHint(calcRes)}`;
     } else {
       const ydDivHud = ydBranchOn ? Math.sqrt(3) : 1;
-      const ibInt = (Number(calcRes.IB || 0) / ydDivHud).toFixed(1).replace(/\.0$/, "");
-      const inV = ydBranchOn ? (Number(calcRes.In || 0) / ydDivHud).toFixed(1).replace(/\.0$/, "") : Number(calcRes.In || 0);
+      const ibRawHud = Number(calcRes.IB || 0) / ydDivHud;
+      const inRawHud = Number(calcRes.In || 0) / ydDivHud;
+      const izRawHud = hasSel && calcRes.selected.IZ != null ? Number(calcRes.selected.IZ) : null;
+      const ibInt = Math.ceil(ibRawHud);
+      const inV = Math.ceil(inRawHud);
       const scTag = (calcRes.sc && calcRes.sc.enable) ? `<span class="m-sc-ka${calcRes.sc.icuPass ? "" : " val-sc-fail"}">(${calcRes.sc.icu}kA)</span>` : "";
-      const izInt = hasSel && calcRes.selected.IZ != null ? Math.floor(Number(calcRes.selected.IZ)) : null;
+      let izInt = izRawHud !== null ? Math.floor(izRawHud) : null;
+      if (izInt !== null && inRawHud <= izRawHud && inV > izInt) izInt = inV;
       const upVdHud = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
       const vdLimHud = Number(calcRes.maxVdrop || (st.supply === "HV" ? 8 : 5));
       const isUpVdOverHud = upVdHud >= vdLimHud;
