@@ -116,9 +116,9 @@ function calculateKEC(cfg) {
     const reasons = [];
     if (!condAvail) reasons.push(getWireAvailMsg(cfg.cable, size, "blocked"));
     if (!condFloor) reasons.push(`최소단면적 미달(${minFloor}㎟ 규정)`);
-    if (!condAmpIB) reasons.push(`허용전류 부족(IZ ${IZ}A < ${effectiveIB}A)`);
-    else if (!condCo1) reasons.push(In < effectiveIB ? `차단기(${In}A) < 기준전류(${effectiveIB}A)` : `보호협조 탈락(IZ ${IZ}A < In ${In}A)`);
-    if (!condCo2) reasons.push(`규약동작 탈락(I2 ${I2}A > 1.45×IZ ${(1.45*IZ).toFixed(1)}A)`);
+    if (!condAmpIB) reasons.push(`허용전류 부족(IZ ${IZ}A < ${branchEffIB}A)`);
+    else if (!condCo1) reasons.push(branchIn < branchEffIB ? `차단기(${branchIn}A) < 기준전류(${branchEffIB}A)` : `보호협조 탈락(IZ ${IZ}A < In ${branchIn}A)`);
+    if (!condCo2) reasons.push(`규약동작 탈락(I2 ${branchI2}A > 1.45×IZ ${(1.45*IZ).toFixed(1)}A)`);
     if (!condVd) reasons.push(upVdrop > 0 ? `누적 전압 강하 초과(${ePct}+${upVdrop}=${totalVdPct}% > ${maxVdrop}%)` : `전압 강하 초과(${ePct}% > ${maxVdrop}%)`);
     if (!condScThermal) reasons.push(`단락 내열 부족(최소 ${scMinSize}㎟ · k=${scK})`);
 

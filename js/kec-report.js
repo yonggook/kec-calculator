@@ -262,6 +262,13 @@ function buildCausalReportHtml(mode) {
   const _SUMC = '<div class="rep-sum-cell">';
   const isPdf = mode === "pdf";
   const res = LAST_RES;
+  const ctrlNoteHtml = (res && res.valid && res.cfg && res.cfg.load === "control")
+    ? (res.selected && res.selected.size < 2.5
+        ? `<div class="rep-ctrl-warn" style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:.81rem;line-height:1.45;">※ <strong>제어회로 예외(KEC 231.3.1 · 400V 이하)</strong>로 1.5㎟가 적용되었습니다. 일반 동력·전열 부하라면 부하 종류를 ‘전동기’ 또는 ‘전력’으로 변경하세요(최소 2.5㎟ 이상).</div>`
+        : (Number(res.IB || 0) > 20
+            ? `<div class="rep-ctrl-warn" style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:.81rem;line-height:1.45;">※ <strong>제어회로</strong>로 선택되어 있으나 부하전류가 ${res.IB}A로 동력·간선급 용량입니다. 일반 동력·전력 부하라면 부하 종류를 ‘전동기’ 또는 ‘전력’으로 변경하세요.</div>`
+            : ""))
+    : "";
   const alerts = getActiveAlerts();
   const hasErr = alerts.some(a => a.type === "err");
   const hasCheck = !hasErr && alerts.some(a => a.type === "check");
@@ -606,7 +613,7 @@ function buildCausalReportHtml(mode) {
           ${_SUMC}<div class="rk">접지선 (PE)</div><div class="rv">${gndSummary}</div></div>
           ${_SUMC}<div class="rk">배관 · 포설</div><div class="rv">${sum.cond}</div></div>
         </div>
-        ${scTopBarHtmlS}
+        ${scTopBarHtmlS}${ctrlNoteHtml}
       </div>
 
       <div class="rep-sec">
@@ -1882,7 +1889,7 @@ function buildCausalReportHtml(mode) {
           ${_SUMC}<div class="rk">접지선 (PE)</div><div class="rv">${gndSummary}</div></div>
           ${_SUMC}<div class="rk">배관 · 포설</div><div class="rv">${sum.cond}</div></div>
         </div>
-        ${scTopBarHtmlP}
+        ${scTopBarHtmlP}${ctrlNoteHtml}
       </div>
 
       <div class="rep-toc-box" id="repTocBox">

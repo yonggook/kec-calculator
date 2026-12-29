@@ -1677,6 +1677,7 @@ function getActiveAlerts() {
       }
       if (fixKey === "parallel2" && !document.getElementById("chkParallel").checked && isFixCfgSafe(dryParallel2Patch())) return { label: parFixLabel(), fix: enableParallel2 };
       if (fixKey === "rcd100" && st.sys === "TN" && st.rcd === "0" && isFixCfgSafe({ _keepManual: true, rcd: 100, useElb: true })) return { label: "누전 100mA 적용", fix: () => { st.rcd = "100"; syncUI(); } };
+      if (fixKey === "load_general" && st.load === "ctrl") return { label: "일반 전력 전환", fix: fixSt("load", "power") };
       if (fixKey === "raise_in_motor") {
         const sMin = (LAST_RES && LAST_RES.startInMin) ? Number(LAST_RES.startInMin) : 0;
         if (sMin <= 0) return null;
@@ -1762,6 +1763,16 @@ function getActiveAlerts() {
       if (isDup || alerts.some(a => a.msg === msg)) continue;
       alerts.push({ type: w.type === "err" ? "err" : "check", msg, ...mapEngineFix(w) });
     }
+  }
+  if (st.load === "ctrl" && LAST_RES && LAST_RES.valid && LAST_RES.selected && LAST_RES.selected.size < 2.5 && Number(LAST_RES.IB || 0) >= 10 && Number(LAST_RES.IB || 0) <= 20) {
+    alerts.push({
+      type: "check",
+      msg: `제어회로 예외(KEC 231.3.1 · 400V 이하)로 1.5㎟가 적용되었으나 부하전류가 ${LAST_RES.IB}A로 동력·전력급 용량입니다. 일반 동력·전열 부하라면 ‘전력’ 또는 ‘전동기’로 전환하세요(최소 2.5㎟ 이상).`,
+      fixes: [
+        { label: "일반 전력 전환", fix: fixSt("load", "power") },
+        { label: "전동기 전환", fix: fixSt("load", "motor") }
+      ]
+    });
   }
   const _clampActive = getEffectiveClampNotes();
   if (_clampActive.length > 0) {
@@ -2213,6 +2224,7 @@ function syncUI() {
   const dispBrk = brkA ? `${brkDispLive.name} ${brkA}A${rcdSuffix}` : "계산 불가";
   const cabShortLive = (ALL_CABLES.find(c => c[0] === st.cable) || ["", "", st.cable])[2];
   const selSz = hasSel ? calcRes.selected.size : null;
+  if (st.load === "ctrl" && hasSel && selSz < 2.5) { s3[0] = "제어(1.5㎟예외)"; _setSum("sum3", s3); }
   const peSz = hasSel && calcRes.pe && calcRes.pe.std != null ? calcRes.pe.std : null;
   const condLbl = !isCalcValid ? "-"
     : st.route === "surface_clip" ? "직접고정"
@@ -2240,8 +2252,9 @@ function syncUI() {
       mobR1.className = "mob-hud-r1 err";
       mobR1.textContent = `계산 불가 · ${getCalcFailHint(calcRes)}`;
     } else {
-      const ibInt = Number(calcRes.IB || 0).toFixed(1).replace(/\.0$/, "");
-      const inV = Number(calcRes.In || 0);
+      const ydDivHud = ydBranchOn ? Math.sqrt(3) : 1;
+      const ibInt = (Number(calcRes.IB || 0) / ydDivHud).toFixed(1).replace(/\.0$/, "");
+      const inV = ydBranchOn ? (Number(calcRes.In || 0) / ydDivHud).toFixed(1).replace(/\.0$/, "") : Number(calcRes.In || 0);
       const scTag = (calcRes.sc && calcRes.sc.enable) ? `<span class="m-sc-ka${calcRes.sc.icuPass ? "" : " val-sc-fail"}">(${calcRes.sc.icu}kA)</span>` : "";
       const izInt = hasSel && calcRes.selected.IZ != null ? Math.floor(Number(calcRes.selected.IZ)) : null;
       const upVdHud = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
