@@ -1113,6 +1113,12 @@ body.th-dark .num-wrap:focus-within{ border-color:#60a5fa; box-shadow:0 0 0 2px 
 .num-wrap input[type="number"]::-webkit-inner-spin-button,
 .num-wrap input[type="number"]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
 .num-wrap input[type="number"]{ -moz-appearance:textfield; appearance:textfield; }
+.cap-step-wrap{ display:none; flex-direction:column; flex:0 0 18px; height:28px; gap:2px; margin-left:2px; }
+.cap-step-btn{ flex:1 1 0; width:18px; border:1px solid #cbd5e1; border-radius:4px; background:#ffffff; color:#475569; font-size:8px; line-height:1; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.cap-step-btn:hover{ background:#eff6ff; border-color:#93c5fd; color:#1d4ed8; }
+body.th-dark .cap-step-btn{ background:#1e293b; border-color:rgba(148,163,184,.35); color:#cbd5e1; }
+body.th-dark .cap-step-btn:hover{ background:#334155; color:#93c5fd; }
+@media (hover:hover) and (pointer:fine){ .cap-step-wrap{ display:inline-flex; } }
 .fld .num-wrap{ width:100%; background:#ffffff; box-sizing:border-box; }
 .fld .num-wrap input{
 text-align:left; border:0 !important; border-radius:0 !important;
@@ -1389,6 +1395,10 @@ white-space:nowrap; overflow:hidden; text-overflow:clip;
 .cap-ctrl #capNumWrap:focus-within input{ padding-right:20px; }
 .cap-ctrl #capNumWrap .num-clr{ position:absolute; right:4px; top:50%; transform:translateY(-50%); width:18px; height:18px; margin:0; font-size:12px; }
 .cap-ctrl #selCapMode{ flex:0 0 66px !important; width:66px !important; font-size:.78rem !important; padding:0 15px 0 5px !important; }
+}
+@media (max-width:420px) and (hover:hover) and (pointer:fine){
+.cap-ctrl #capNumWrap .num-clr{ right:26px; }
+.cap-ctrl #capNumWrap:focus-within input{ padding-right:22px !important; }
 }
 @media (min-width:880px){
 .side-panel{ min-height:520px; }
@@ -1675,7 +1685,7 @@ color:#1e293b; font-size:.81rem; font-weight:600; line-height:1.48; word-break:k
 pointer-events:none; overflow:visible;
 transform-origin:var(--mfg-ox, 50%) var(--mfg-oy, 100%);
 opacity:0; transform:translateY(4px) scale(.96);
-transition:opacity .22s cubic-bezier(.4,0,.2,1), transform .22s cubic-bezier(.4,0,.2,1);
+transition:opacity .12s ease-in, transform .12s ease-in;
 will-change:transform, opacity;
 }
 #mobFloatGuide.has-media{ max-width:min(352px, calc(100vw - 24px)); padding:10px 12px; }
@@ -1694,7 +1704,11 @@ body.th-dark #mobFloatGuide .mfg-ext:hover{ background:rgba(96,165,250,.28); col
 #mobFloatGuide.pos-below{ transform:translateY(-4px) scale(.95); }
 #mobFloatGuide.show{
 opacity:1; transform:translateY(0) scale(1);
+transition:opacity .28s ease-out, transform .28s ease-out;
 animation:mfgPopUp .24s cubic-bezier(.22,1.18,.36,1) both;
+}
+#mobFloatGuide.is-instant-hide{
+transition:none !important; animation:none !important; opacity:0 !important;
 }
 #mobFloatGuide.pos-below.show{
 animation:mfgPopDown .24s cubic-bezier(.22,1.18,.36,1) both;
@@ -1747,7 +1761,8 @@ border:1.5px solid #cbd7e6;
 border-radius:12px;
 box-shadow:0 12px 28px -6px rgba(15,23,42,.16), 0 2px 6px rgba(15,23,42,.06);
 }
-#mobFloatGuide.is-desk-hover.show{ pointer-events:auto; }
+#mobFloatGuide.is-desk-hover.show{ pointer-events:auto; animation:none; }
+#mobFloatGuide.is-desk-hover.pos-below.show{ animation:none; }
 #mobFloatGuide.is-desk-hover .mfg-tail{
 border-right:1.5px solid #cbd7e6;
 border-bottom:1.5px solid #cbd7e6;

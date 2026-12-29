@@ -1,68 +1,71 @@
 const GUIDE = {
   bldg: {
-    biz: "빌딩·공장 대표 조건이 처음 한 번 기본값으로 설정됩니다. 아래 항목은 자유롭게 바꿔 쓰실 수 있습니다.",
-    motor: "전동기 대표 조건이 처음 한 번 기본값으로 설정됩니다. 아래 항목은 자유롭게 바꿔 쓰실 수 있습니다.",
-    home: "주택 대표 조건이 처음 한 번 기본값으로 설정됩니다. 아래 항목은 자유롭게 바꿔 쓰실 수 있습니다."
+    biz: "빌딩·공장의 흔한 기본 조건을 한 번에 채워줍니다. 불러온 뒤 아래 항목을 현장에 맞게 바꾸세요.",
+    motor: "모터(펌프·팬 등) 회로의 기본 조건을 한 번에 채워줍니다. 불러온 뒤 아래 항목을 현장에 맞게 바꾸세요.",
+    home: "일반 가정집(단상 220V) 기본 조건을 한 번에 채워줍니다. 불러온 뒤 아래 항목을 현장에 맞게 바꾸세요."
   },
   supply: {
-    HV: "고압 회로를 계산하는 항목이 아니라 건물에 자체 변압기가 있는지 묻는 선택입니다. 전압 강하 허용 기준에만 적용됩니다.",
-    LV: "건물에 자체 변압기 없이 저압으로 바로 전기를 받는 경우이며, 전압 강하 허용 기준에만 적용됩니다."
+    HV: "건물에 자체 변압기(전기실)가 있을 때 고르세요. 전압 강하 여유 한도가 더 넉넉하게 적용됩니다.",
+    LV: "자체 변압기 없이 한전 전봇대·저압선을 바로 받을 때 고르세요. 전압 강하 한도가 더 엄격합니다."
   },
   phase: {
-    single2w: "단상 2선: 일반 가정·사무실의 220V 기본 배선입니다.",
-    single3w: "단상 3선: 110/220V 겸용 특수 배선입니다. 국내 일반 현장은 단상 2선이나 3상 4선을 주로 씁니다.",
-    three4w: "3상 4선: 빌딩·공장의 380/220V 표준 간선으로, 380V 동력과 220V 조명·콘센트를 함께 공급합니다.",
-    three3w: "3상 3선: 중성선 없이 380V만 공급하는 동력(모터) 전용 배선입니다."
+    single2w: "일반 가정집·사무실의 기본 220V 회로일 때 고르세요.",
+    single3w: "110/220V 겸용 특수 회로일 때만 고르세요. 국내 일반 현장은 단상2선이나 3상4선을 씁니다.",
+    three4w: "빌딩·공장 표준(380/220V)입니다. 380V 동력과 220V 조명·콘센트를 함께 쓸 때 고르세요.",
+    three3w: "중성선 없이 380V만 쓰는 모터·동력 전용 회로일 때 고르세요."
   },
   breaker: {
-    mccb_ks: "MCCB(KS): 국내 가정집(배선용·누전차단기)과 일반 건물·공장에서 가장 표준으로 쓰는 KS 규격 배선용차단기입니다. DIN 레일 소형 차단기(MCB)나 수입 IEC 설비가 아니라면 이 항목을 기본으로 씁니다.",
-    mccb_iec: "MCCB(IEC): 유럽·수입 장비나 IEC 규격(16·25·32·63A 눈금) 산업용 배선용차단기를 쓸 때 선택합니다. 국내 일반 가정집과 현장은 MCCB(KS)가 기본입니다.",
-    mcb: "MCB: 철제 DIN 레일에 끼워 쓰는 소형 차단기(IEC 60898-1, 주로 63A 이하)입니다. 국내 일반 가정집 분전반은 MCCB(KS)가 기본이며, MCB는 제어반·태양광·전기차 충전기·유럽식 DIN 레일 분전반에 실제 MCB를 쓸 때 선택합니다."
+    mccb_ks: "국내 가정집·건물·공장에서 가장 흔히 쓰는 기본 차단기입니다. 특수 수입 장비가 아니면 이걸 고르세요.",
+    mccb_iec: "유럽·수입 장비용 IEC 규격(16·25·32A) 차단기일 때 고르세요. 국내 일반 현장은 KS가 기본입니다.",
+    mcb: "DIN 레일에 끼우는 소형 차단기(주로 63A 이하)입니다. 제어반·태양광·EV충전기처럼 실제 MCB일 때 고르세요."
   },
   curve: {
-    B: "기기를 켤 때 튀는 순간 전류를 몇 배까지 버틸지 정하는 등급입니다. B형(3~5배)은 가장 민감해 전열·난방이나 배선이 긴 회로에 씁니다.",
-    C: "기기를 켤 때 튀는 순간 전류를 몇 배까지 버틸지 정하는 등급입니다. C형(5~10배)은 현장 표준형으로 LED 조명·콘센트·소형 모터·제어반 등 일반 회로에 씁니다.",
-    D: "기기를 켤 때 튀는 순간 전류를 몇 배까지 버틸지 정하는 등급입니다. D형(10~20배)은 가장 잘 버텨 모터·변압기·용접기처럼 시동 전류가 큰 설비에 씁니다."
+    B: "전열기·난방·긴 배선처럼 켤 때 전류가 안 튀는 곳에 씁니다. (3~5배 동작 · 가장 민감)",
+    C: "조명·콘센트·소형 모터 등 일반 회로 기본형입니다. 잘 모르면 C형을 고르세요. (5~10배 동작)",
+    D: "모터·변압기·용접기처럼 켤 때 전류가 크게 튀는 설비에 씁니다. (10~20배 동작)"
   },
   sys: {
-    TN: "TN 접지: 국내 저압 수전 건물의 대부분에 쓰는 표준 접지 방식으로, 누전 시 차단기가 회로를 끊어 감전을 막습니다.",
-    TT: "TT 접지: 설비마다 땅에 독립 접지극을 따로 박아 쓰는 방식입니다.",
-    IT: "IT 접지: 병원 수술실이나 특수 공장처럼 전원을 접지하지 않고 운전하는 특수 방식입니다."
+    TN: "국내 대부분 건물에 쓰는 표준 접지입니다. 잘 모르면 TN을 그대로 두세요.",
+    TT: "건물이나 설비마다 땅에 독립 접지봉을 따로 박아 쓰는 현장일 때 고르세요.",
+    IT: "병원 수술실이나 특수 공장처럼 전원을 접지하지 않고 운전하는 특수 현장일 때만 고르세요."
   },
   zone: {
-    air: "전선이 건물 안이나 바깥의 공기 중을 지나갈 때 선택합니다. 기본 주위 온도 40℃ 기준이 자동 설정됩니다.",
-    ug: "전선이 땅속을 지나갈 때 선택합니다. 기본 지중 온도 20℃(KESC 원표)와 토양 열저항 기준이 자동 설정됩니다."
+    air: "선이 건물 안이나 바깥의 공기 중(배관·덕트·트레이)을 지나갈 때 고르세요. (기본 주위온도 40℃)",
+    ug: "선이 땅속(ELP관·직접 매설)을 지나갈 때 고르세요. (기본 지중온도 20℃ · 토양 기준 적용)"
   },
   bundle: { multi: "<b>같이:</b> 다회로 발열 감소계수를 적용합니다.", single: "<b>혼자:</b> 1회로 단독 포설(감소 없음)입니다." },
   soil: {
-    wet: "습윤 토양(1.5 K·m/W): 연중 내내 물기가 유지되는 특수 지반용입니다. 방열이 유리해 전선이 가늘어지므로 일반 현장은 '보통'을 선택합니다.",
-    normal: "보통 토양(2.5 K·m/W): 국내 일반 지중 설계의 표준 토양 기준입니다. 특별한 지반 조사가 없다면 이 항목을 기본으로 선택합니다.",
-    dry: "건조 토양(3.0 K·m/W): 물기가 거의 없는 건조 모래·자갈 지반입니다. 열이 잘 안 빠져 전선이 더 굵게 선정됩니다."
+    wet: "연중 물기가 젖은 특수 땅에만 고르세요. 방열이 잘 돼 선이 가늘어지므로 일반 현장은 '보통'을 씁니다.",
+    normal: "일반 땅속 공사의 기본값입니다. 별도 지반 조사가 없다면 이걸 그대로 두세요.",
+    dry: "물기가 거의 없는 마른 모래·자갈 땅일 때 고르세요. 열이 잘 안 빠져 선이 더 굵어집니다."
   },
-  len: "<b>전선 길이:</b> 분전반에서 부하까지 편도 길이입니다.",
-  vd: { simple: "간략식: 일반 분기회로와 중소형 간선에서 널리 쓰는 표준 전압 강하 계산 방식입니다.", impedance: "일반식: 70㎟ 이상 굵은 간선이나 장거리·대용량 회로에서 교류 저항과 리액턴스를 함께 반영하는 정밀 계산 방식입니다." },
+  len: "분전반에서 기기까지 선이 지나가는 실제 편도 길이를 넣으세요. (왕복 아님 · 오르내림 포함)",
+  vd: {
+    simple: "일반 분기회로와 중소형 간선의 기본 계산 방식입니다. 잘 모르면 간략식을 그대로 두세요.",
+    impedance: "70㎟ 이상 굵은 간선이나 장거리·대용량 회로를 더 정밀하게 계산할 때 고르세요."
+  },
   load: {
-    power: "전력: 콘센트·전열기·분전반 간선·MCC 메인 간선·UPS 등 일반 전력 부하에 선택합니다. 역률 0.90 · 효율 1.00이 기본 적용되며, UPS나 모터 합산 간선은 효율을 직접 조정할 수 있습니다.",
-    motor: "전동기: 펌프·팬·콤프레서 등 단독 모터 분기회로에 선택합니다. 역률 0.85 · 효율 0.90과 기동방식(직입·Y-Δ·인버터) 검토가 자동 활성화되며, 표준표 버튼으로 저압 표준 용량을 바로 고를 수 있습니다.",
-    light: "조명: LED·형광등 등 전등 회로에 선택하며, 더 엄격한 조명 전압 강하 한도(저압 3%·고압 6%)와 역률 0.95 · 효율 1.00(고정)이 자동 적용됩니다.",
-    ctrl: "제어: 계측·신호·조작 회로에 선택합니다. 역률 0.90 · 효율 1.00(고정), 최소 단면적 1.5㎟, 제어회로 금속덕트 전용 50% 이하(일반 전선관 점유율과 별개) 기준이 적용됩니다."
+    power: "콘센트·전열기·분전반 간선·UPS 등 일반 전기 부하일 때 고르세요. (역률 0.90 · 효율 1.00 기본)",
+    motor: "펌프·팬 등 단독 모터 회로일 때 고르세요. 모터 기동 검토가 자동으로 켜지고 표준 용량표도 쓸 수 있습니다.",
+    light: "LED·형광등 전등 회로일 때 고르세요. 일반보다 깐깐한 조명 전압 강하(저압 3%·고압 6%)가 적용됩니다.",
+    ctrl: "스위치·센서·계측 같은 신호·조작 회로일 때 고르세요. (최소 1.5㎟ · 제어 덕트 50% 기준)"
   },
   capMode: {
-    kw: "kW (유효전력): 설비의 소비전력(kW)을 입력할 때 선택합니다. 부하 전류 산정에 전압·역률·효율을 모두 반영합니다. (1,000W = 1kW, 예: 3,000W는 3으로 입력)",
-    hp: "HP (마력): 펌프·송풍기·콤프레셔 등 모터 명판의 마력(HP)을 그대로 입력할 때 선택합니다. 1HP = 0.746kW로 자동 환산한 뒤, 부하 전류 산정에 전압·역률·효율을 모두 반영합니다.",
-    kva: "kVA (입력 피상전력): 장비 명판이나 분전반 부하표에 kW 대신 kVA로 적혀 있을 때(변압기·용접기·UPS 등) 선택합니다. 부하 전류 산정에는 역률·효율을 적용하지 않으며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다.",
-    amp: "A (정격전류): 설비 명판의 정격전류나 실측 전류를 그대로 입력할 때 선택합니다. 부하 전류 산정에는 역률·효율을 적용하지 않으며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다."
+    kw: "장비 소비전력(kW)을 입력할 때 고르세요. 1,000W = 1kW이며 전압·역률·효율을 모두 반영합니다.",
+    hp: "모터 명판에 적힌 마력(HP)을 그대로 넣을 때 고르세요. 1HP = 0.746kW로 자동 계산합니다.",
+    kva: "명판에 kW 대신 kVA가 적힌 변압기·용접기·UPS를 넣을 때 고르세요. (전류 계산 시 역률·효율 제외)",
+    amp: "명판 정격전류나 후크미터 실측 전류(A)를 바로 넣을 때 고르세요. (전류 계산 시 역률·효율 제외)"
   }
 };
 
 const RCD_GUIDE = {
-  "0": "과부하·단락만 차단합니다. 일반 콘센트(20A 이하)·옥외(32A 이하)는 30mA, 욕실 등 물기 구역은 15mA를 선택하셔야 합니다.",
-  "15": "누전 15mA (ELB): 인체 감전 보호에 가장 민감한 등급입니다. 욕실·화장실 등 물기가 많은 곳의 콘센트에 선택합니다.",
-  "30": "누전 30mA (ELB): 표준 인체 감전 보호용입니다. 일반 콘센트(20A 이하)와 옥외 이동기기(32A 이하) 회로에 선택합니다.",
-  "50": "누전 50mA (ELB): 누설전류가 다소 큰 설비의 누전·화재 보호용입니다. 일반 콘센트·옥외는 30mA, 욕실은 15mA를 선택하셔야 합니다.",
-  "100": "누전 100mA (ELB): 감전 보호가 아닌 누전 화재·간선 보호용입니다. 일반 콘센트(20A 이하)·옥외(32A 이하)는 30mA, 욕실은 15mA를 선택하셔야 합니다.",
-  "300": "누전 300mA (ELB): 대용량 간선·분전반 메인에서 누전 화재를 막고 하위 30mA 차단기와 동작 순서를 맞추기 위해 씁니다.",
-  "500": "누전 500mA (ELB): 대형 동력·상위 주간선의 지락·화재 보호용입니다. 인체 감전 보호용이 아니므로 하위 분기에는 30mA·15mA를 따로 둡니다."
+  "0": "감전 보호 없이 과부하·합선만 막습니다. 일반 콘센트·옥외는 30mA, 욕실은 15mA를 고르세요.",
+  "15": "물기 있는 곳의 감전을 막는 가장 민감한 누전차단기입니다. 욕실·화장실·세탁실 콘센트에 고르세요.",
+  "30": "사람 감전을 막는 표준 누전차단기입니다. 일반 콘센트(20A 이하)·옥외(32A 이하)는 이걸 고르세요.",
+  "50": "30mA에서 자주 떨어지는 설비의 누전·화재용입니다. 일반 콘센트는 30mA, 욕실은 15mA를 고르세요.",
+  "100": "사람 감전용이 아닌 간선·화재 방지용입니다. 일반 콘센트는 30mA, 욕실은 15mA를 고르세요.",
+  "300": "건물 메인·큰 간선의 화재 방지용입니다. 아래쪽 30mA보다 늦게 떨어지게 맞출 때 고르세요.",
+  "500": "대형 동력·주간선 화재 방지용입니다. 감전 보호가 안 되므로 아래 분기엔 30·15mA를 따로 다세요."
 };
 
 const _BLOG_BASE = "https://unicyberdog.blogspot.com/2026/12/";
@@ -80,7 +83,7 @@ const _SPRING_GH_SUPPLY = _GH_SPRING + "supply/";
 const _SPRING_BLOG_GND = _BLOG_BASE + "kec-tnttit-tt.html#";
 const _SPRING_GH_GND = _GH_SPRING + "grounding/";
 const _SPRING_BLOG_SC = _BLOG_BASE + "kec.html#";
-const _SPRING_BLOG_SC2 = _BLOG_BASE + "2-500-kva-top-down.html";
+const _SPRING_BLOG_SC2 = _BLOG_BASE + "2-500-kva-top-down.html#sc2-feeder";
 const _SPRING_GH_SC = _GH_SPRING + "sc/";
 const _SPRING_BLOG_MOTOR = _BLOG_BASE + "3-y-vfd.html#";
 const _SPRING_BLOG_ROUTE1 = _BLOG_BASE + "3-1-kec-1.html";
@@ -89,22 +92,23 @@ const _SPRING_BLOG_ROUTE3 = _BLOG_BASE + "elp-kec-3.html";
 const _SPRING_GH_MOTOR = _GH_SPRING + "motor/";
 const _SPRING_GH_THUMB = _GH_SPRING + "thumbnail/";
 const _SPRING_GH_RUX = _GH_SPRING + "route_ux/";
+const _SPRING_GH_PUX = _GH_SPRING + "power_ux/";
 const _SPRING_IMG = {
-  s_hv: [_SPRING_GH_THUMB + "s_hv.webp", _SPRING_GH_SUPPLY + "supply-01_hv_web.webp"],
-  s_lv: [_SPRING_GH_THUMB + "s_lv.webp", _SPRING_GH_SUPPLY + "supply-02_lv_web.webp"],
-  p_3p4w: [_SPRING_GH_THUMB + "p_3p4w.webp", _SPRING_GH_SUPPLY + "supply-03_3p4w_web.webp"],
-  p_3p3w: [_SPRING_GH_THUMB + "p_3p3w.webp", _SPRING_GH_SUPPLY + "supply-04_3p3w_web.webp"],
-  p_1p2w: [_SPRING_GH_THUMB + "p_1p2w.webp", _SPRING_GH_SUPPLY + "supply-05_1p2w_web.webp"],
-  p_1p3w: [_SPRING_GH_THUMB + "p_1p3w.webp", _SPRING_GH_SUPPLY + "supply-06_1p3w_web.webp"],
-  g_tn: [_SPRING_GH_THUMB + "g_tn.webp", _SPRING_GH_GND + "grounding-01_tn_web.webp"],
-  g_tt: [_SPRING_GH_THUMB + "g_tt.webp", _SPRING_GH_GND + "grounding-02_tt_web.webp"],
-  g_it: [_SPRING_GH_THUMB + "g_it.webp", _SPRING_GH_GND + "grounding-03_it_web.webp"],
-  g_pe: [_SPRING_GH_THUMB + "g_pe.webp", _SPRING_GH_GND + "grounding-04_pe_exposed_web.webp"],
-  sc_vector: [_SPRING_GH_THUMB + "sc_vector.webp", _SPRING_GH_SC + "sc_vector_web.webp"],
-  sc_topdown: [_SPRING_GH_THUMB + "sc_topdown.webp", _SPRING_GH_SC + "sc_topdown_web.webp"],
-  sc_3p1p: [_SPRING_GH_THUMB + "sc_3p1p.webp", _SPRING_GH_SC + "sc_3p1p_web.webp"],
-  sc_why: [_SPRING_GH_THUMB + "sc_why_thumb.webp", _SPRING_GH_THUMB + "sc_why_thumb.webp"],
-  sc_solution: [_SPRING_GH_THUMB + "sc_solution_thumb.webp", _SPRING_GH_THUMB + "sc_solution_thumb.webp"],
+  s_hv: [_SPRING_GH_PUX + "supply_hv_web.webp", _SPRING_GH_SUPPLY + "supply-01_hv_web.webp"],
+  s_lv: [_SPRING_GH_PUX + "supply_lv_web.webp", _SPRING_GH_SUPPLY + "supply-02_lv_web.webp"],
+  p_3p4w: [_SPRING_GH_PUX + "phase_3p4w_web.webp", _SPRING_GH_SUPPLY + "supply-03_3p4w_web.webp"],
+  p_3p3w: [_SPRING_GH_PUX + "phase_3p3w_web.webp", _SPRING_GH_SUPPLY + "supply-04_3p3w_web.webp"],
+  p_1p2w: [_SPRING_GH_PUX + "phase_1p2w_web.webp", _SPRING_GH_SUPPLY + "supply-05_1p2w_web.webp"],
+  p_1p3w: [_SPRING_GH_PUX + "phase_1p3w_web.webp", _SPRING_GH_SUPPLY + "supply-06_1p3w_web.webp"],
+  g_tn: [_SPRING_GH_PUX + "gnd_tn_web.webp", _SPRING_GH_GND + "grounding-01_tn_web.webp"],
+  g_tt: [_SPRING_GH_PUX + "gnd_tt_web.webp", _SPRING_GH_GND + "grounding-02_tt_web.webp"],
+  g_it: [_SPRING_GH_PUX + "gnd_it_web.webp", _SPRING_GH_GND + "grounding-03_it_web.webp"],
+  g_pe: [_SPRING_GH_PUX + "gnd_pe_web.webp", _SPRING_GH_GND + "grounding-04_pe_exposed_web.webp"],
+  sc_vector: [_SPRING_GH_PUX + "sc_what_web.webp", _SPRING_GH_SC + "sc_vector_web.webp"],
+  sc_topdown: [_SPRING_GH_PUX + "sc_tr_web.webp", _SPRING_GH_SC + "sc_topdown_web.webp"],
+  sc_3p1p: [_SPRING_GH_PUX + "sc_decay_web.webp", _SPRING_GH_SC + "sc_3p1p_web.webp"],
+  sc_why: [_SPRING_GH_PUX + "sc_why_web.webp", _SPRING_GH_THUMB + "sc_why_thumb.webp"],
+  sc_solution: [_SPRING_GH_PUX + "sc_solution_web.webp", _SPRING_GH_THUMB + "sc_solution_thumb.webp"],
   m_dol: [_SPRING_GH_THUMB + "m_dol.webp", _SPRING_GH_MOTOR + "motor-01_dol_web.webp"],
   m_yd: [_SPRING_GH_THUMB + "m_yd.webp", _SPRING_GH_MOTOR + "motor-02_yd_web.webp"],
   m_compare: [_SPRING_GH_THUMB + "motor_compare_thumb.webp", _SPRING_GH_THUMB + "motor_compare_thumb.webp"],
@@ -206,6 +210,7 @@ const GUIDE_MEDIA = {
   sc_what: { img: _SPRING_IMG.sc_vector, url: _SPRING_BLOG_SC + "sc-what", alt: "KEC 단락 검토" },
   sc_tr: { img: _SPRING_IMG.sc_topdown, url: _SPRING_BLOG_SC + "sc-tr", alt: "변압기 직하 단락전류 계산" },
   sc_decay: { img: _SPRING_IMG.sc_3p1p, url: _SPRING_BLOG_SC + "sc-decay", alt: "단락전류 감쇠 · 말단 분전반 적용(1부)" },
+  sc_up_trunk: { img: _SPRING_IMG.sc_3p1p, url: _SPRING_BLOG_SC2, alt: "2·3차 앞쪽 간선 추가 (단락전류 감쇄)" },
   sc_why: { img: _SPRING_IMG.sc_why, url: _SPRING_BLOG_SC + "sc-why", alt: "차단용량(Icu) 선정" },
   sc_solution: { img: _SPRING_IMG.sc_solution, url: _SPRING_BLOG_SC + "sc-solution", alt: "단락 차단시간 · 후비보호" },
   motor_compare: { img: _SPRING_IMG.m_compare, url: _SPRING_BLOG_MOTOR + "compare", alt: "전동기 기동방식 3종 비교" },

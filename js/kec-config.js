@@ -1,15 +1,15 @@
 // ===== [03] CONFIG: ROUTES · ALL_CABLES · LAYOUT_OPTS · DEFAULT_ST · safeStorage · Drop =====
 const ROUTES = {
   air: [
-    { val: "insulated_wall", label: "단열재 속", conduit: true, ceil: true, desc: "조립식 패널·목조·건식 단열벽, 단열재를 채운 천장·바닥 속 현장입니다. 전선이나 전선관이 단열재(스티로폼·우레탄·글라스울)에 직접 파묻혀 지나갈 때 선택합니다. 열이 빠져나가지 못해 방열이 가장 불리하므로 전선이 가장 굵게 선정됩니다. 주의: 콘크리트 속에 묻힌 관은 벽 겉에 단열재가 붙어 있어도 '일반 배관'으로 선택합니다." },
-    { val: "wall_conduit", label: "일반 배관", conduit: true, ceil: true, desc: "아파트·빌딩 콘크리트 매입(겉면 단열 포함), 공장·주차장 노출 파이프 현장입니다. 전선관(파이프) 안에 전선·케이블을 넣어 시공할 때 선택합니다. 관 안에 갇혀 방열이 보통 수준이며 단심·케이블 모두 쓸 수 있습니다. 주의: 최상층 천장처럼 단열재가 전선관을 직접 감싸면 '단열재 속'을 선택하며, 콘크리트 매입은 구조체 두께의 1/3 이하만 가능하고 이중 천장 속에는 합성수지관을 쓸 수 없습니다." },
-    { val: "surface_clip", label: "직접고정", conduit: false, ceil: false, desc: "기계실·주차장·창고의 노출 케이블 새들 고정 현장입니다. 전선관(파이프) 없이 케이블 자체를 벽·천장·철골에 바로 고정할 때 선택합니다. 공기에 직접 닿아 일반 배관보다 방열이 유리합니다. 주의: 단심 절연전선은 쓸 수 없는 케이블 전용 방식이며, 고정 간격은 일반 케이블 2m 이하(수직 6m 이하), 캡타이어케이블은 1m 이하로 시공합니다." },
-    { val: "metal_duct", label: "금속덕트", conduit: false, ceil: false, desc: "레이스웨이·트렁킹·분전반 상부 사각 금속덕트 현장입니다. 전선용 금속덕트 안에 전선·케이블을 모아 포설할 때 선택합니다. 밀폐된 금속함 안이라 방열은 일반 배관과 비슷한 수준이며 단심·케이블 모두 가능합니다. 주의: 공조·환기 덕트와는 별개이며, 덕트 안에 넣는 전선 단면적 합계는 덕트 내부의 20% 이하(제어 전용은 50% 이하)로 제한됩니다." },
-    { val: "ladder_tray", label: "트레이", conduit: false, ceil: false, desc: "빌딩·공장 천장 간선 케이블 트레이 현장입니다. 사다리형·유공형·메시형 트레이 위에 케이블을 올려 포설할 때 선택합니다. 공기 순환이 잘 되어 방열이 가장 유리하므로 전선이 가장 가늘게 선정됩니다. 주의: 단심 절연전선(HFIX 등)과 일반 비난연 케이블은 쓸 수 없으며, 화재 확산을 막기 위해 난연 케이블(단심·다심 F-CV·TFR-CV·FR-8 등)만 사용해야 하며, 단심 케이블은 25㎟ 이상만 적용됩니다." },
+    { val: "insulated_wall", label: "단열재 속", conduit: true, ceil: true, desc: "단열재에 선이 직접 파묻힐 때 고르세요. 열이 안 빠져 선이 가장 굵어집니다. (콘크리트 매입은 일반 배관)" },
+    { val: "wall_conduit", label: "일반 배관", conduit: true, ceil: true, desc: "콘크리트 매입이나 노출 파이프(전선관) 공사일 때 고르세요. 가장 흔한 기본 시공이며 단심·케이블 모두 씁니다." },
+    { val: "surface_clip", label: "직접고정", conduit: false, ceil: false, desc: "배관 없이 케이블을 벽·천장에 새들로 바로 고정할 때 고르세요. 방열은 좋지만 단심 전선(HFIX)은 못 씁니다." },
+    { val: "metal_duct", label: "금속덕트", conduit: false, ceil: false, desc: "사각 금속덕트·레이스웨이 안에 선을 모아 깔 때 고르세요. (덕트 내부 20%, 제어 전용은 50% 이하)" },
+    { val: "ladder_tray", label: "트레이", conduit: false, ceil: false, desc: "천장 케이블 트레이 공사일 때 고르세요. 방열이 가장 좋으며 난연 케이블(단심은 25㎟ 이상)만 쓸 수 있습니다." },
   ],
   ug: [
-    { val: "ground_duct", label: "지중 관로 (ELP관)", conduit: true, ceil: false, desc: "땅을 파고 ELP 파형관이나 지중 덕트 안에 케이블을 넣어 묻는 방식입니다(현장 표준 ELP관 기준). 차량·중량물 구역 1.0m 이상, 그 밖의 구역 0.6m 이상 깊이로 매설합니다." },
-    { val: "ground_direct", label: "지중 직접 매설", conduit: false, ceil: false, desc: "관 없이 땅속에 케이블을 직접 묻고 보호 트로프·덮개를 씌우는 방식입니다. 차량·중량물 구역은 1.0m 이상, 그 밖의 구역은 0.6m 이상 깊이로 매설합니다." },
+    { val: "ground_duct", label: "지중 관로 (ELP관)", conduit: true, ceil: false, desc: "땅속에 ELP관을 묻고 케이블을 넣을 때 고르세요. (매설 깊이: 차량 구역 1.0m, 일반 0.6m 이상)" },
+    { val: "ground_direct", label: "지중 직접 매설", conduit: false, ceil: false, desc: "관 없이 케이블을 땅속에 바로 묻고 덮개를 씌울 때 고르세요. (차량 구역 1.0m, 일반 0.6m 이상)" },
   ]
 };
 

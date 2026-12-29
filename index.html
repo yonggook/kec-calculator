@@ -83,7 +83,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=261229j">
+<link rel="stylesheet" href="css/style.css?v=261229q">
 </head>
 <body>
 <!-- ===== [02] HTML: 상단바 · 입력 카드 · 시트/모달 4종 ===== -->
@@ -493,7 +493,7 @@
           <div class="route-ctrl cap-ctrl" style="display:flex;align-items:center;gap:6px;">
             <button id="btnMotorStd" class="mstd-btn" type="button" style="display:none;" aria-label="전동기 표준 용량표 열기" title="전동기 표준 용량표">표준</button>
             <div class="num-wrap" id="capNumWrap" style="flex:1 1 0;min-width:0;">
-              <input id="inpCap" aria-label="부하 용량" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" max="10000" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
+              <input id="inpCap" aria-label="부하 용량" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" max="10000" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button><span class="cap-step-wrap"><button type="button" class="cap-step-btn" data-cap-step="1" aria-label="부하 용량 증가">▲</button><button type="button" class="cap-step-btn" data-cap-step="-1" aria-label="부하 용량 감소">▼</button></span>
             </div>
             <select id="selCapMode" class="sel-inline" aria-label="부하 단위" style="flex:0 0 82px;width:82px;text-align:center;font-size:.84rem;padding:0 22px 0 8px;">
               <option value="kw" selected>kW</option>
@@ -752,14 +752,14 @@
 
 <div id="mobFloatGuide" role="status" aria-live="polite"></div>
 <div id="mobGuideSpeedPop" role="group" aria-label="설명 표시 설정"><div class="mgs-row"><span class="mgs-lbl">표시 시간</span><span class="mgs-btns"><button class="mgs-btn" type="button" data-spd="1">1</button><button class="mgs-btn" type="button" data-spd="2">2</button><button class="mgs-btn" type="button" data-spd="3">3</button><button class="mgs-btn on" type="button" data-spd="0">고정</button></span></div><div class="mgs-row mgs-row-sub"><span class="mgs-lbl">자재 도감</span><span class="mgs-btns"><button class="mgs-btn mgs-opt on" type="button" data-opt="img" aria-pressed="true">사진</button><button class="mgs-btn mgs-opt on" type="button" data-opt="lnk" aria-pressed="true">링크 ↗</button></span></div><div class="mgs-row mgs-row-sub"><span class="mgs-lbl">소리</span><span class="mgs-btns"><button class="mgs-btn mgs-opt on" type="button" data-snd="1" aria-pressed="true">켜짐</button><button class="mgs-btn mgs-opt" type="button" data-snd="0" aria-pressed="false">꺼짐</button></span></div></div>
-<script src="js/kec-config.js?v=261229"></script>
+<script src="js/kec-config.js?v=261229p"></script>
 <script src="js/kec-data.js?v=261229e"></script>
 <script src="js/kec-rules.js?v=261229e"></script>
 <script src="js/kec-engine.js?v=261229k"></script>
-<script src="js/kec-guide.js?v=261229g"></script>
+<script src="js/kec-guide.js?v=261229r"></script>
 <script src="js/kec-alerts.js?v=261229m"></script>
 <script src="js/kec-report.js?v=261229k"></script>
-<script src="js/kec-ui.js?v=261229l"></script>
+<script src="js/kec-ui.js?v=261229r"></script>
 <noscript>
   <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
     <h2>🌱 KEC 저압 배선 설계 계산기 (v2.75)</h2>

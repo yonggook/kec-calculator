@@ -184,7 +184,7 @@ const mul = _GUIDE_SPD_MUL[_guideSpd] || 1.5;
 const baseDur = Math.max(1100, Math.min(4250, 700 + plain.length * 24));
 const dur = fixedMs || Math.round(baseDur * mul);
 clearTimeout(_mfgTimer);
-box.classList.remove("show", "run", "is-pin", "pos-below", "has-media", "is-desk-hover");
+box.classList.remove("show", "run", "is-pin", "pos-below", "has-media", "is-desk-hover", "is-instant-hide");
 if (isPin) box.classList.add("is-pin");
 if (deskHover) box.classList.add("is-desk-hover");
 if (showImg) box.classList.add("has-media");
@@ -543,8 +543,8 @@ setGuide("guide1", GUIDE.sys[v], "sys_" + v);
 bindSeg("grpScMode", v => {
 st.scMode = v;
 setGuide("guide1", v === "tr"
-? "변압기 자동계산: 변압기 바로 뒤 메인 배전반 기준으로 변압기 용량과 %Z에서 최대 예상 단락전류를 자동 계산합니다."
-: "단락전류 직접입력: 변압기에서 떨어진 분전반·말단 단락전류를 3단계 거리 감쇄로 직접 구해 입력합니다.", v === "tr" ? "sc_tr" : "sc_decay");
+? "변압기 바로 뒤 메인 배전반을 계산할 때 고르세요. 변압기 용량·%Z로 합선 전류를 자동 계산합니다."
+: "변압기에서 떨어진 분전반이거나 이미 알고 있는 합선 전류(kA)를 직접 넣을 때 고르세요.", v === "tr" ? "sc_tr" : "sc_decay");
 });
 function syncScIcuChipsUI(scOn) {
 const icuChipsEl = document.getElementById("grpScIcu");
@@ -562,7 +562,7 @@ const afTag = plan.frameUpAf ? ` (${plan.frameUpAf}AF)` : "";
 icuChipsEl.innerHTML = plan.chips.map((ka, idx) => {
 const isOn = Math.abs(curIcuVal - ka) < 0.05;
 const tag = idx === 0 ? "최소 " : "";
-return `<button class="opt${isOn ? " on" : ""}" data-scicu-val="${ka}" type="button">${tag}${ka}kA${afTag}</button>`;
+return `<button class="opt${isOn ? " on" : ""}" data-scicu-val="${ka}" data-val="${ka}" type="button">${tag}${ka}kA${afTag}</button>`;
 }).join("");
 } else {
 icuChipsEl.style.display = "none";
@@ -699,12 +699,12 @@ el.value = String(v);
 el.dispatchEvent(new Event("input", { bubbles: true }));
 }
 const sym = document.getElementById("scIcuSymBadge")?.textContent || "Icu";
-setGuide("guide1", `차단용량 (${sym} ${v} kA): 현재 전압·프레임에서 시판되는 규격으로 반영했습니다. 기존 설비 검토 시에는 현장 차단기 명판 값과 대조하세요.`, "sc_why");
+setGuide("guide1", `합선 순간 차단기가 터지지 않고 끊어낼 힘(${sym} ${v} kA)을 반영했습니다. 예상 단락전류보다 커야 안전합니다.`, "sc_why");
 showToast(`✓ ${sym} ${v}kA 반영 · 기존 설비는 현장 차단기 명판 값과 대조하세요`);
 });
 bindSeg("grpScTime", v => {
 document.getElementById("inpScTime").value = v;
-setGuide("guide1", `단락 차단시간 (${v}초): 합선 시 차단기가 회로를 완전히 끊는 데 걸리는 시간입니다. 일반 배선용차단기는 0.1초가 기본이며, 한류형 고속 차단기 성적서가 있을 때만 0.01~0.02초를 선택합니다.`, "sc_solution");
+setGuide("guide1", `합선 시 차단기가 끊는 시간(${v}초)입니다. 보통 0.1초를 두고, 고속 차단기 성적서가 있을 때만 줄이세요.`, "sc_solution");
 });
 bindSeg("grpMotorMode", v => {
 const isThreePhNow = st.phase === "three4w" || st.phase === "three3w";
@@ -716,39 +716,39 @@ return;
 }
 st.motorMode = v;
 if (v === "dol") {
-setGuide("guide3", "스위치를 켜는 순간 전기가 그대로 들어가 처음 몇 초간 전류가 확 튑니다. 차단기가 떨어지지 않게 넉넉히 잡으며, 모터 과부하 보호는 차단기가 아닌 별도의 EOCR이 맡습니다.", "motor_dol");
+setGuide("guide3", "스위치로 바로 켜는 일반 모터입니다. 켤 때 전류가 커 차단기를 넉넉히 잡고, 과부하는 EOCR이 막습니다.", "motor_dol");
 } else if (v === "yd") {
-setGuide("guide3", "처음엔 약하게 출발했다가 속도가 붙으면 제 힘으로 돌리는 방식입니다. 시동 전류가 줄어 차단기 부담이 적고 구간별로 전선 굵기가 달라지며, 모터 과부하 보호는 별도의 EOCR이 맡습니다.", "motor_yd");
+setGuide("guide3", "약하게 출발해 속도가 붙으면 전환하는 모터입니다. 시동 부담이 적고, 과부하는 별도 EOCR이 막습니다.", "motor_yd");
 } else {
 if (st.phase === "three4w" && document.getElementById("selHarm").value === "0") {
 document.getElementById("selHarm").value = "20";
 showToast("인버터 고조파(15~33%) 기준 자동 반영", true);
 }
-setGuide("guide3", "인버터가 전기를 천천히 올려 부드럽게 출발하므로 시동 때문에 차단기를 키울 필요가 없습니다. 대신 고조파를 챙겨야 하며, 누전차단기를 쓸 때는 인버터용(고주파 대응) 사양을 써야 합니다.", "motor_vfd");
+setGuide("guide3", "인버터로 부드럽게 출발하는 모터입니다. 차단기를 안 키워도 되며, 누전차단기는 인버터용을 쓰세요.", "motor_vfd");
 }
 });
 bindSeg("grpDolDuty", v => {
 st.dolDuty = v;
 setGuide("guide3", v === "normal"
-? "펌프나 소형 팬처럼 켜자마자 몇 초 안에 금방 속도가 붙는 모터입니다."
-: "대형 송풍기나 컨베이어처럼 무거워서 속도가 붙는 데 10초 가까이 걸리는 모터입니다. 큰 전류가 오래 흐르므로 차단기를 더 넉넉히 잡습니다.", "motor_dol");
+? "펌프·소형 팬처럼 켜자마자 3초 안에 금방 속도가 붙는 보통 모터일 때 고르세요."
+: "대형 팬·컨베이어처럼 가속이 10초 가까이 걸리는 무거운 모터일 때 고르세요. 차단기를 더 넉넉히 잡습니다.", "motor_dol");
 });
 bindSeg("grpYdSec", v => {
 st.ydSec = v;
 setGuide("guide3", v === "main"
-? "차단기에서 제어반(접촉기)까지 구간입니다. 모터로 가는 전기 전체가 3가닥에 그대로 흐르므로 100% 기준으로 전선을 잡습니다."
-: "제어반(접촉기)에서 모터까지 6가닥으로 나눠 가는 구간입니다. 전류가 반 조금 넘게(58%) 나뉘어 흐르므로 전선을 더 가늘게 쓸 수 있습니다.", "motor_yd_sec");
+? "차단기→제어반 구간(3가닥)을 계산할 때 고르세요. 모터 전류 100%가 그대로 흐릅니다."
+: "제어반→모터 구간(6가닥)을 계산할 때 고르세요. 전류가 58%로 나뉘어 선이 가늘어집니다.", "motor_yd_sec");
 });
 document.getElementById("chkParallel").addEventListener("change", e => {
 if (e.target.checked && (st.route === "wall_conduit" || st.route === "insulated_wall" || st.route === "ground_duct")) st.cg = "separate";
 setGuide("guide2", e.target.checked
-? `100A 이상 대형 간선처럼 전선이 너무 굵어 구부리거나 시공하기 힘들 때, 지금 계산하는 이 회로를 같은 굵기·같은 길이의 전선 ${st.parallel}가닥으로 나눠 까는 방식입니다. 전류가 나뉘어 전선 굵기와 전압 강하가 줄어듭니다. 주의: 소형 회로(100A 미만)는 전류 불균형 우려로 단독 포설을 권장합니다.`
+? `100A 이상 대형 간선에서 선이 너무 굵어 시공이 힘들 때 켜세요. ${st.parallel}가닥으로 나눠 굵기를 줄입니다.`
 : "병렬 포설 해제: 일반 1회로 단독 전선 기준으로 계산합니다.", getRouteParToggleMedia());
 syncUI();
 });
 bindSeg("grpParN", v => {
 st.parallel = v;
-setGuide("guide2", `이 회로 ${v}병렬: 전류를 ${v}개로 나눠 흘려 전선 굵기와 전압 강하(1/${v})를 줄입니다.`, getRouteParMedia(v));
+setGuide("guide2", `내 회로 전류를 ${v}가닥으로 나눠 흘립니다. 전선 굵기와 전압 강하(1/${v})를 크게 줄일 때 고르세요.`, getRouteParMedia(v));
 });
 bindSeg("grpZone", v => {
 if (v === "ug" && (Number(st.circuits) >= 2 || document.getElementById("chkParallel")?.checked)) st.cg = "separate";
@@ -926,7 +926,7 @@ bindExplain("selRcd", "guide1", el => ({ html: RCD_GUIDE[el.value] || RCD_GUIDE[
 document.getElementById("chkPeUnprot").addEventListener("change", e => {
 st.bldg = "";
 setGuide("guide1", e.target.checked
-? "PE 단독노출: 배관 밖으로 접지선만 혼자 노출되어 밟히거나 다칠 위험이 있을 때만 켭니다. 일반 배관·케이블 공사는 끄는 게 정상입니다."
+? "접지선만 배관 밖으로 노출돼 밟히거나 다칠 위험이 있을 때만 켜세요. 일반 배관·케이블은 끕니다."
 : "PE 단독노출 해제: 배관이나 케이블 외피 안에 접지선이 함께 보호되는 일반 시공 조건입니다.", "pe_unprot");
 syncUI();
 });
@@ -934,7 +934,7 @@ document.getElementById("chkSc").addEventListener("change", e => {
 st.bldg = "";
 if (e.target.checked && st.supply === "LV") st.scMode = "direct";
 setGuide("guide1", e.target.checked
-? "단락 검토: 변압기 직하 배전반이나 대형 분전반처럼 합선 전류가 큰 위치에서 씁니다. 합선 순간 전선이 녹지 않는 최소 굵기와 차단기가 끊을 수 있는 차단용량(kA)·프레임 등급을 함께 검토합니다."
+? "변압기 바로 뒤 메인반처럼 합선 힘이 큰 곳일 때 켜세요. 합선 시 전선·차단기가 버티는지 검사합니다."
 : "단락 검토 해제: 과부하·허용전류·전압 강하 기준으로만 차단기와 전선을 선정합니다.", "sc_what");
 syncUI();
 });
@@ -1123,11 +1123,11 @@ document.getElementById("inpTrZ").value = getStdTrZ(parseFloat(el.value) || 500)
 syncUI();
 });
 });
-bindExplain("inpTrKva", "guide1", el => ({ html: `변압기 용량 (${el.value || 0} kVA): 전원측 변압기의 정격 용량입니다. 용량을 입력하면 표준 %Z가 자동 반영되며, %Z를 직접 수정하면 수기 값이 유지됩니다.`, media: "sc_tr" }));
-bindExplain("inpTrZ", "guide1", el => ({ html: `변압기 %Z (${el.value || 0}%): 변압기 명판에 적힌 임피던스 비율로, 값이 작을수록 합선 전류가 커집니다. 모르면 용량에 맞춰 자동 설정되는 표준값(4.0~7.0%)을 그대로 둡니다.`, media: "sc_tr" }));
-bindExplain("inpIsc", "guide1", el => ({ html: `예상 단락전류 (${el.value || 0} kA): 해당 분전반 위치에서 합선 사고가 났을 때 흐르는 최대 고장전류입니다.`, media: "sc_decay" }));
-bindExplain("inpScIcu", "guide1", el => ({ html: `차단용량 (${el.value || 0} kA): 합선 순간 차단기가 터지지 않고 안전하게 끊어낼 수 있는 최대 전류입니다.`, media: "sc_why" }));
-bindExplain("inpScTime", "guide1", el => ({ html: `단락 차단시간 (${el.value || 0}초): 합선 시 차단기가 회로를 완전히 끊는 데 걸리는 시간입니다. 일반 배선용차단기는 0.1초가 기본이며, 한류형 고속 차단기 성적서가 있을 때만 0.01~0.02초를 선택합니다.`, media: "sc_solution" }));
+bindExplain("inpTrKva", "guide1", el => ({ html: `전기를 공급하는 변압기 용량(${el.value || 0} kVA)을 넣으세요. 용량에 맞춰 표준 %Z가 자동으로 채워집니다.`, media: "sc_tr" }));
+bindExplain("inpTrZ", "guide1", el => ({ html: `변압기 명판의 %Z 값(${el.value || 0}%)입니다. 값이 작을수록 합선 전류가 커지며, 모르면 자동값을 그대로 두세요.`, media: "sc_tr" }));
+bindExplain("inpIsc", "guide1", el => ({ html: `이 분전반에서 합선 시 흐르는 최대 전류(${el.value || 0} kA)를 넣으세요. 모르면 앞쪽 간선 추가로 계산할 수 있습니다.`, media: "sc_decay" }));
+bindExplain("inpScIcu", "guide1", el => ({ html: `현장 차단기 명판에 적힌 차단용량(${el.value || 0} kA)을 직접 넣으세요. 예상 단락전류보다 커야 안전합니다.`, media: "sc_why" }));
+bindExplain("inpScTime", "guide1", el => ({ html: `합선 시 차단기가 끊는 시간(${el.value || 0}초)입니다. 보통 0.1초를 두고, 고속 차단기 성적서가 있을 때만 줄이세요.`, media: "sc_solution" }));
 // Step 2: 모든 드롭박스·토글·숫자 입력 설명 연결
 document.getElementById("selTemp").addEventListener("change", e => {
 st.temp = e.target.value;
@@ -1144,43 +1144,43 @@ bindExplain("selTemp", "guide2", () => ({ html: st.zone === "ug"
 ? "지중 온도: 땅속 배선 주변의 토양 온도를 선택합니다. 온도가 높을수록 전선이 덜 식어 더 굵은 전선이 필요합니다."
 : "주위 온도: 배선이 지나가는 실제 현장 공간의 최고 온도를 선택합니다. 온도가 높을수록 전선이 덜 식어 더 굵은 전선이 필요합니다.", media: "route_temp" }), ["focus", "change"]);
 document.getElementById("inpLen").addEventListener("input", e => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; const v = Number(e.target.value); st.len = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; syncUI(); });
-bindExplain("inpLen", "guide2", el => ({ html: `전선 길이 (${el.value || 0} m): 분전반에서 부하까지 전선이 실제로 지나가는 편도 실길이입니다. 직선 수평 거리가 아니라 벽을 타고 오르내리고 꺾이는 굴곡 길이를 모두 포함하되, 왕복이 아닌 편도 길이로 입력합니다.`, media: "route_len" }));
+bindExplain("inpLen", "guide2", el => ({ html: `분전반에서 기기까지 선이 지나가는 실제 편도 길이(${el.value || 0}m)를 넣으세요. (왕복 아님 · 오르내림 포함)`, media: "route_len" }));
 document.getElementById("inpUpVd").addEventListener("input", () => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; syncUI(); });
-bindExplain("inpUpVd", "guide2", el => ({ html: `전단 전압 강하 (${el.value || 0}%): 변압기에서 지금 분전반까지 앞단 간선을 지나오며 이미 떨어진 전압 강하(%)입니다. 예를 들어 앞단에서 2% 떨어졌다면 전체 허용 한도에서 2%를 뺀 나머지 범위 안에서 이 회로를 계산합니다. 변압기 바로 뒤 첫 간선이라면 0%를 그대로 둡니다.`, media: "route_updrop" }));
+bindExplain("inpUpVd", "guide2", el => ({ html: `앞쪽 간선에서 이미 떨어진 전압 강하(${el.value || 0}%)를 넣으세요. 변압기 바로 뒤 첫 간선이면 0% 그대로 둡니다.`, media: "route_updrop" }));
 document.getElementById("chkUg20").addEventListener("change", () => { syncUI(); });
 const CONDUIT_GUIDE = {
-G: "후강 전선관(G): 두꺼운 금속 강관으로 기계적 강도가 가장 높아 노출·매입·충격 우려 구역에 쓰입니다.",
-C: "박강 전선관(C): 얇은 금속 강관으로 일반 실내 노출·은폐 배관에 널리 쓰입니다.",
-E: "나사없는 전선관(E): 나사 가공 없이 커플링으로 연결하는 경량 금속 전선관입니다.",
-HI_VE: "HI관·PVC관(HI-VE): 충격에 강한 경질 비닐 전선관으로 일반 실내·콘크리트 매입에 쓰입니다.",
-CD: "CD관: 콘크리트 타설 매입 전용 주름관으로, 노출이나 이중 천장 시공은 제한됩니다.",
-PF: "난연 CD관(PF): 불이 붙어도 스스로 꺼지는 난연 합성수지 주름관입니다.",
-FLEX1: "1종 금속제 가요전선관(후렉시블): 구부림이 자유로운 금속 주름관으로 천장 속·기기 접속에 쓰입니다.",
-FLEX2: "2종 방수 가요전선관: 금속 주름관에 방수 PVC 피복을 입혀 습기·옥외 기기 접속에 쓰입니다.",
-ELP: "ELP관(FEP): 파형 경질 폴리에틸렌관으로 땅속 지중 전선로 매설 전용 배관입니다."
+G: "가장 두껍고 튼튼한 금속관입니다. 충격 위험이 큰 노출·공장·매입 현장에 고르세요.",
+C: "얇고 가벼운 금속관입니다. 일반 실내 노출·은폐 배관에 가장 널리 씁니다.",
+E: "나사 가공 없이 커플링으로 간편하게 잇는 경량 금속관입니다.",
+HI_VE: "단단한 경질 PVC 배관입니다. 일반 실내·콘크리트 매입에 쓰며 이중 천장엔 못 씁니다.",
+CD: "콘크리트 속에 묻는 매입 전용 주름관입니다. 노출이나 이중 천장엔 쓰지 마세요.",
+PF: "불이 붙어도 스스로 꺼지는 난연 주름관입니다. (단, 이중 천장엔 합성수지관 제한)",
+FLEX1: "자유롭게 구부러지는 금속 주름관입니다. 천장 속 조명이나 기기 끝단 연결에 고르세요.",
+FLEX2: "금속 주름관에 방수 피복을 입혔습니다. 습기 많은 곳이나 옥외 기기 연결에 고르세요.",
+ELP: "땅속에 묻는 지중 배선 전용 주름관(ELP)입니다. 지중 관로 공사 기본 배관입니다."
 };
 const CABLE_GUIDE = {
-FCV_MULTI: "F-CV / TFR-CV (다심): 난연 XLPE(90℃) 다심 케이블로 간선·동력 표준 케이블입니다.",
-FCV_SINGLE: "F-CV 단심: 난연 XLPE(90℃) 단심 케이블로 대전류 간선이나 굵은 규격 포설에 쓰입니다.",
-HFIX: "HFIX (단심): 저독성 난연 폴리올레핀(XLPO·90℃) 절연전선으로 전선관 내부 배선 표준입니다.",
-CV_MULTI: "CV 다심: 일반 XLPE(90℃) 다심 케이블로, 난연 성능이 없어 트레이 포설은 제한됩니다.",
-CV_SINGLE: "CV 단심: 일반 XLPE(90℃) 단심 케이블로 배관·지중 간선에 쓰입니다.",
-PVC_WIRE: "비닐절연전선(IV): 구형 PVC(70℃) 단심 전선입니다. 현재 국내 일반 옥내배선 표준은 저독성 난연 HFIX입니다.",
-KIV: "KIV (기기 배선): 유연한 연선 PVC(70℃) 전선으로 분전반·제어반 내부 기기 배선용입니다.",
-FVV_MULTI: "F-VV: 난연 PVC(70℃) 다심 케이블로 일반 전력·조명 분기 배선에 쓰입니다.",
-VV_MULTI: "VV 다심: 일반 PVC(70℃) 다심 케이블로 배관·노출 분기 배선에 쓰입니다.",
-VVF_MULTI: "VVF (로맥스): 단상 220V 소형 주택·목조용 평형 케이블(70℃)입니다. 3상 배선이나 대형 간선에는 사용하지 않습니다.",
-TFR8_MULTI: "TFR-8 내화: 화재 시에도 일정 시간 통전을 유지하는 90℃ 내화 케이블로 비상전원·소방 간선용입니다.",
-NFR8_MULTI: "NFR-8 내화: 저독성 무할로겐 90℃ 내화 케이블로 지하·다중이용시설 비상전원 간선용입니다.",
-TFR3_MULTI: "TFR-3 내열: 고온 환경에서도 견디는 90℃ 내열 케이블로 소방 감지기·신호 회로용입니다.",
-NFR3_MULTI: "NFR-3 내열: 저독성 무할로겐 90℃ 내열 케이블로 다중이용시설 소방·내열 배선용입니다.",
-HFCO_MULTI: "HFCO 다심: 저독성 난연 폴리올레핀(90℃) 다심 케이블로 화재 시 유독가스 발생이 적습니다.",
-HFCO_SINGLE: "HFCO 단심: 저독성 난연 폴리올레핀(90℃) 단심 케이블로 지하·다중이용시설 대전류 간선용입니다.",
-HFCCO_MULTI: "HFCCO 제어: 저독성 난연 제어용 다심 케이블로 계측·조작 회로에 쓰입니다.",
-FCVV_MULTI: "F-CVV 제어: 난연 PVC(70℃) 제어용 다심 케이블로 트레이·배관 제어 회로에 쓰입니다.",
-CVV_MULTI: "CVV 제어: 일반 PVC(70℃) 제어용 다심 케이블로 배관 내부 제어·신호 회로에 쓰입니다.",
-VCT_MULTI: "VCT / VCTF: 유연한 비닐 캡타이어 케이블로 이동 기기·임시 전원 접속에 쓰입니다.",
-PNCT_MULTI: "2PNCT / 3PNCT: 고무 절연 클로로프렌 캡타이어 케이블로 내유·내후성이 필요한 산업 현장용입니다."
+FCV_MULTI: "난연 다심 케이블(90℃)입니다. 빌딩·공장 간선과 동력 회로의 표준 케이블입니다.",
+FCV_SINGLE: "난연 단심 케이블(90℃)입니다. 전류가 큰 대형 간선이나 굵은 선을 깔 때 고르세요.",
+HFIX: "저독성 난연 단심 전선(90℃)입니다. 전선관 안에 넣어 쓰는 국내 옥내배선 표준입니다.",
+CV_MULTI: "일반 다심 케이블(90℃)입니다. 난연 성능이 없어 트레이에는 쓸 수 없습니다.",
+CV_SINGLE: "일반 단심 케이블(90℃)입니다. 난연이 필요 없는 배관이나 지중 간선에 씁니다.",
+PVC_WIRE: "구형 비닐 단심 전선(70℃)입니다. 신규 옥내배선은 보통 저독성 난연 HFIX를 고르세요.",
+KIV: "잘 휘어지는 연선(70℃)입니다. 분전반·제어반 내부 기기 배선용으로 고르세요.",
+FVV_MULTI: "난연 PVC 다심 케이블(70℃)입니다. 일반 전력·조명 분기 회로에 씁니다.",
+VV_MULTI: "일반 PVC 다심 케이블(70℃)입니다. 난연이 필요 없는 배관·노출 분기에 씁니다.",
+VVF_MULTI: "단상 220V 주택·목조용 납작한 케이블입니다. 3상이나 큰 간선에는 쓰지 마세요.",
+TFR8_MULTI: "불이 나도 일정 시간 전기가 통하는 내화 케이블(90℃)입니다. 비상전원·소방 간선에 고르세요.",
+NFR8_MULTI: "유독가스가 적은 저독성 내화 케이블(90℃)입니다. 지하·다중이용시설 비상전원에 고르세요.",
+TFR3_MULTI: "높은 열을 버티는 내열 케이블(90℃)입니다. 소방 감지기·신호 회로에 고르세요.",
+NFR3_MULTI: "유독가스가 적은 저독성 내열 케이블(90℃)입니다. 다중이용시설 소방·내열 배선에 고르세요.",
+HFCO_MULTI: "화재 시 유독가스가 적은 저독성 난연 다심 케이블(90℃)입니다. 지하·다중이용시설에 고르세요.",
+HFCO_SINGLE: "저독성 난연 단심 케이블(90℃)입니다. 지하·다중이용시설의 대형 간선에 고르세요.",
+HFCCO_MULTI: "저독성 난연 제어 케이블입니다. 지하·다중이용시설의 계측·조작 회로에 고르세요.",
+FCVV_MULTI: "난연 제어 케이블(70℃)입니다. 트레이나 배관 속 제어·신호 회로에 고르세요.",
+CVV_MULTI: "일반 제어 케이블(70℃)입니다. 배관 안의 일반 제어·신호 회로에 고르세요.",
+VCT_MULTI: "부드럽게 휘어지는 비닐 캡타이어 케이블입니다. 이동 기기나 임시 전원 연결에 고르세요.",
+PNCT_MULTI: "기름·햇빛·충격에 강한 고무 캡타이어 케이블입니다. 거친 산업 현장·옥외 이동 기기에 고르세요."
 };
 document.getElementById("selConduit").addEventListener("change", e => { st.conduit = e.target.value; syncUI(); });
 bindExplain("selConduit", "guide2", el => ({ html: CONDUIT_GUIDE[el.value] || `${el.selectedOptions[0]?.textContent || el.value} 배관입니다.`, media: el.value }), ["focus", "change"]);
@@ -1189,8 +1189,8 @@ bindExplain("selCable", "guide2", el => ({ html: CABLE_GUIDE[el.value] || `${el.
 function updateCircuitCountGuide() {
 const n = Number(st.circuits);
 setGuide("guide2", n <= 1
-? "차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 회로 없이 내 회로만 단독 포설할 때 선택합니다."
-: `차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 차단기의 회로를 포함해 총 ${n}회로를 함께 포설할 때 선택합니다.`, getRouteCircMedia(n));
+? "내 차단기 1개 회로만 혼자 지나갈 때 고르세요. (선 가닥 수가 아닌 차단기 기준 회로 수 · 접지선 제외)"
+: `같은 배관·트레이에 다른 차단기 회로까지 총 ${n}개 회로가 함께 갈 때 고르세요. (접지선 제외)`, getRouteCircMedia(n));
 }
 document.getElementById("selCircuits").addEventListener("change", e => {
 const _wasSingle = Number(st.circuits) <= 1; st.circuits = e.target.value;
@@ -1205,10 +1205,10 @@ document.getElementById("selPipeNum").addEventListener("focus", () => updateGrou
 function updateLayoutGuide() {
 if (st.route === "ladder_tray") {
 const trayDesc = {
-ladder: "사다리형 단일층: 바닥이 사다리 살처럼 뻥 뚫린 트레이 위에 케이블을 겹치지 않게 한 층으로 나란히 까는 방식입니다. 위아래 공기가 그대로 통해 방열이 가장 우수합니다.",
-ventTray: "환기형 단일층: 바닥에 타공 구멍이 뚫린 트레이(구멍 면적 30% 이상) 위에 케이블을 한 층으로 나란히 까는 방식입니다. 사다리형 다음으로 방열이 좋습니다.",
-solidTray: "막힘형 단일층: 바닥에 구멍 없이 완전히 막힌 트레이 위에 케이블을 한 층으로 나란히 까는 방식입니다. 아래쪽 통풍이 막혀 사다리형·환기형보다 허용전류가 더 줄어듭니다.",
-bundled: "묶음: 트레이 바닥 형태와 무관하게 케이블을 여러 층으로 쌓거나 한 다발로 묶어 까는 방식입니다. 열이 가장 많이 쌓여 허용전류 감소가 가장 큽니다."
+ladder: "바닥이 뚫린 사다리형 트레이에 선을 1층으로 나란히 깔 때 고르세요. 통풍이 가장 잘 됩니다.",
+ventTray: "바닥에 구멍(타공)이 뚫린 트레이에 1층으로 나란히 깔 때 고르세요. 사다리형 다음으로 방열이 좋습니다.",
+solidTray: "바닥이 완전히 막힌 트레이에 1층으로 나란히 깔 때 고르세요. 통풍이 막혀 선이 더 굵어집니다.",
+bundled: "트레이 위에 선을 여러 겹 쌓거나 한 다발로 묶어 깔 때 고르세요. 열이 쌓여 선이 가장 굵어집니다."
 };
 setGuide("guide2", trayDesc[st.layout] || getGroupingSentence(), getRouteTrayMedia(st.layout, st.tiers));
 return;
@@ -1218,8 +1218,8 @@ updateGroupingGuide("layout");
 function updateTiersGuide() {
 const t = st.tiers === "6" ? "4~6" : st.tiers;
 setGuide("guide2", Number(st.tiers) === 1
-? "트레이 1단: 트레이를 1층 단독으로 설치하는 기본 방식입니다. (수직 중첩에 의한 추가 열 저감 없음)"
-: `트레이 ${t}단: 천장 아래에 트레이를 수직으로 ${t}층 겹쳐 설치하는 방식입니다. 아래 단의 열기가 위 단으로 올라와 단 수가 많을수록 허용전류가 추가로 줄어듭니다.`, getRouteTrayMedia(st.layout, st.tiers));
+? "트레이를 1층 단독으로 설치할 때 고르세요. (위아래 겹침이 없어 추가 열 저감 없음)"
+: `트레이를 위아래로 ${t}층 겹쳐 설치할 때 고르세요. 아래 열기가 올라와 단이 많을수록 선이 굵어집니다.`, getRouteTrayMedia(st.layout, st.tiers));
 }
 document.getElementById("selLayout").addEventListener("change", e => { st.layout = e.target.value; if (st.route === "ladder_tray" && st.layout === "bundled") st.tiers = "1"; updateLayoutGuide(); syncUI(); });
 document.getElementById("selLayout").addEventListener("focus", updateLayoutGuide);
@@ -1227,42 +1227,62 @@ document.getElementById("selTiers").addEventListener("change", e => { st.tiers =
 document.getElementById("selTiers").addEventListener("focus", updateTiersGuide);
 document.getElementById("chkCeil").addEventListener("change", e => {
 setGuide("guide2", e.target.checked
-? "천장 마감재 위쪽의 닫힌 공간(반자 속)을 지나는 배선입니다. 공기가 정체돼 방열이 불리하며, 규정상 합성수지관 전체(HI-VE·CD·PF·FEP)는 쓸 수 없어 금속관·금속제 가요전선관이나 케이블을 사용해야 합니다."
+? "천장 마감재 위쪽 막힌 공간으로 선이 지나갈 때 켜세요. 방열이 불리하며 합성수지관은 못 씁니다."
 : "이중 천장 해제: 일반 노출·매입 방열 조건을 적용합니다.", "route_ceil");
 syncUI();
 });
 document.getElementById("chkMixed").addEventListener("change", e => {
 setGuide("guide2", e.target.checked
-? "전선관 1개 안에 지금 계산하는 전선과 다른 굵기의 전선(예: 제어선·소형 회로선)을 함께 넣어 시공할 때 켭니다. 관 내부가 꽉 차지 않도록 추가 전선의 굵기와 가닥 수를 반영해 관 내부 1/3(33.3%) 권고 기준(동일·혼합 공통)으로 선정합니다."
+? "한 배관에 다른 굵기 전선(예: 제어선)을 같이 넣을 때 켜세요. 관이 꽉 차지 않게 여유(1/3)를 봅니다."
 : "혼합 입선 해제: 동일 굵기 기준으로만 배관 점유율을 산정합니다.", "route_mixed");
 syncUI();
 });
-bindExplain("selMixedSize", "guide2", el => ({ html: `<b>혼합 입선 추가 전선 (${el.value}㎟):</b> 같은 배관 안에 함께 들어가는 다른 전선의 굵기입니다.`, media: "route_mixed_calc" }), ["focus", "change"]);
+bindExplain("selMixedSize", "guide2", el => ({ html: `같은 배관에 덤으로 같이 들어가는 다른 전선의 굵기(${el.value}㎟)를 고르세요.`, media: "route_mixed_calc" }), ["focus", "change"]);
 document.getElementById("selMixedSize").addEventListener("change", () => { syncUI(); });
 document.getElementById("inpMixedCount").addEventListener("input", () => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; syncUI(); });
-bindExplain("inpMixedCount", "guide2", el => ({ html: `혼합 입선 추가 가닥 수 (${el.value || 0}가닥): 지금 계산하는 내 회로 전선은 빼고, 같은 관에 추가로 더 넣는 다른 전선의 실제 가닥 수(회로 수가 아닌 선 가닥 수)만 입력합니다.`, media: "route_mixed_calc" }));
+bindExplain("inpMixedCount", "guide2", el => ({ html: `내 회로 선은 빼고, 같은 관에 덤으로 넣는 다른 선의 실제 가닥 수(${el.value || 0}가닥)만 입력하세요.`, media: "route_mixed_calc" }));
 // Step 3: 모든 드롭박스·숫자 입력 설명 연결
+document.querySelectorAll(".cap-step-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const inp = document.getElementById("inpCap");
+    if (!inp) return;
+    const dir = Number(btn.dataset.capStep) || 1;
+    const cur = Number(inp.value) || 0;
+    const step = (cur < 10 || (cur === 10 && dir < 0)) ? 0.5 : 1;
+    const next = Math.min(10000, Math.max(0.1, Math.round((cur + dir * step) * 10) / 10));
+    inp.value = String(next);
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+});
 document.getElementById("inpCap").addEventListener("input", e => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; const rawS = String(e.target.value || "").trim(); if (rawS === "") { st.cap = "0"; syncUI(); return; } const v = Number(rawS); st.cap = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; autoSyncMotorMode(true); syncUI(); });
 document.getElementById("inpCap").addEventListener("blur", e => {
 const unit = st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : (st.capMode === "amp" ? "A" : "kW"));
 applyBlurClamp(e.target, 0.1, 10000, 0.1, "부하 용량", unit, v => { st.cap = String(v); });
 syncUI();
 });
-bindExplain("inpCap", "guide3", el => ({ html: st.capMode === "kw"
-? `부하 용량 (${el.value || 0} kW): 설비의 소비전력(kW)으로, 부하 전류 산정에 전압·역률·효율을 모두 반영합니다. (1,000W = 1kW)`
-: (st.capMode === "hp"
-? `모터 마력 (${el.value || 0} HP ≈ ${((parseFloat(el.value)||0)*0.746).toFixed(2)} kW): 1HP = 0.746kW로 자동 환산해 부하 전류 산정에 전압·역률·효율을 반영합니다.`
-: (st.capMode === "kva"
-? `입력 피상전력 (${el.value || 0} kVA): 부하 전류 산정에는 역률·효율을 적용하지 않으며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다.`
-: `부하 전류 (${el.value || 0} A): 설비 명판의 정격전류를 그대로 사용하며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다.`)), media: "cap_" + st.capMode }));
+bindExplain("inpCap", "guide3", el => ({ html: GUIDE.capMode[st.capMode] || GUIDE.capMode.kw, media: "cap_" + st.capMode }));
 ["selPf", "selEff", "selHarm"].forEach(id => document.getElementById(id).addEventListener("change", () => { syncUI(); }));
-bindExplain("selPf", "guide3", () => ({ html: "역률: 설비가 전기를 받아 실제 일에 쓰는 비율입니다. 모터·에어컨은 0.85, 일반 사무·상가는 0.90, LED 조명은 0.95, 히터·전열기는 1.00을 선택합니다. (부하 전류와 전선 전압 강하 일반식에 반영)", media: "load_pf" }), ["focus", "change"]);
-bindExplain("selEff", "guide3", () => ({ html: "효율: 모터처럼 기계 힘으로 바꾸는 설비의 출력 비율입니다. 일반 모터는 0.90(소형은 0.85), 히터·전열기·가전·콘센트처럼 소비전력(W)이 적힌 설비는 1.00을 선택합니다.", media: "load_eff" }), ["focus", "change"]);
+const PF_GUIDE = {
+"0.80": "오래된 대형 모터나 용접기처럼 역률이 낮은 유도성 부하일 때 고르세요.",
+"0.85": "모터·펌프·팬·에어컨 등 일반 동력 설비의 기본 역률입니다.",
+"0.90": "사무실·상가·분전반 간선 등 일반 전력 회로의 기본값입니다. 잘 모르면 0.90을 두세요.",
+"0.95": "LED·형광등처럼 역률이 높은 조명 회로일 때 고르세요.",
+"1.00": "전기히터·전열기·인덕션처럼 열만 내는 저항 부하일 때 고르세요."
+};
+const EFF_GUIDE = {
+"0.80": "효율이 낮은 소형·구형 모터(1kW 이하 등)일 때 고르세요.",
+"0.85": "소형 모터(1~3kW급)처럼 출력 손실이 다소 있는 전동기일 때 고르세요.",
+"0.90": "일반 산업용 모터(펌프·팬 등)의 기본 효율입니다. 잘 모르면 모터는 0.90을 두세요.",
+"0.95": "고효율 모터나 UPS·정류기처럼 변환 손실이 적은 설비일 때 고르세요.",
+"1.00": "히터·전열기·가전·콘센트처럼 명판에 소비전력(W)이 그대로 적힌 설비는 1.00을 고르세요."
+};
+bindExplain("selPf", "guide3", el => ({ html: PF_GUIDE[el.value] || PF_GUIDE["0.90"], media: "load_pf" }), ["focus", "change"]);
+bindExplain("selEff", "guide3", el => ({ html: EFF_GUIDE[el.value] || EFF_GUIDE["1.00"], media: "load_eff" }), ["focus", "change"]);
 const HARM_GUIDE = {
-"0": "고조파 0~15% (일반): 일반 콘센트·히터·전열기 위주의 보통 현장입니다. 잘 모를 때 기본으로 선택하며, 추가 전선 저감을 하지 않습니다.",
-"20": "고조파 15~33% (LED·PC·인버터): 사무실 LED 조명·PC·프린터나 인버터(VFD) 설비가 물린 현장입니다. 중성선에 열이 쌓이므로 전선을 한 단계 더 굵게 잡습니다.",
-"40": "고조파 33~45% (전산·인버터): 서버실·전산실·인버터 전용 간선 구간입니다. KEC핸드북 표 H232.5-1에 따라 구간 상한(THDi 45%) 중성선 전류에 저감계수 0.86을 반영(1.57×IB)해 전선 굵기를 잡습니다.",
-"50": "고조파 45% 초과 (고고조파): 비선형 단상 부하가 극도로 몰린 현장입니다. KEC핸드북 표 H232.5-1 중성선 전류(3×THDi×IB) 보수 기준(THDi 75% → 2.25×IB)으로 전선 굵기를 잡습니다."
+"0": "일반 콘센트·전열기 위주 현장입니다. 잘 모르면 이걸 그대로 두세요. (추가 굵기 보정 없음)",
+"20": "사무실 LED·PC·인버터가 물린 현장일 때 고르세요. 중성선 열 때문에 선을 한 단계 굵게 잡습니다.",
+"40": "서버실·전산실·인버터 전용 간선일 때 고르세요. 중성선 발열이 커서 선을 크게 굵게 잡습니다.",
+"50": "LED·PC·인버터가 극도로 몰린 특수 현장일 때 고르세요. 중성선 발열이 매우 커 보수적으로 굵게 잡습니다."
 };
 bindExplain("selHarm", "guide3", el => ({ html: HARM_GUIDE[el.value] || `고조파 ${el.selectedOptions[0]?.textContent || el.value} 기준입니다.`, media: "load_harm" }), ["focus", "change"]);
 setGuide("guide1", GUIDE.bldg.biz);
@@ -1428,9 +1448,9 @@ if (window.addEventListener) window.addEventListener("load", _applyInitRest, { o
 }
 // ===== [#26 v2] PC 데스크톱 호버 풍선 도움말 (①안: 전 그룹 버튼 data-val + 전 <select> 14종 · 250ms 열림 / 150ms 문서 위임 호버 브리지) =====
 (function initDeskHoverGuide() {
-const DESK_HOVER_OPEN_MS = 250;
-const DESK_HOVER_CLOSE_MS = 150;
-const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val], #btnSideCopy, #btnSideSimpleReport, #btnSideReport, label.sw-row, .num-wrap";
+const DESK_HOVER_OPEN_MS = 420;
+const DESK_HOVER_CLOSE_MS = 90;
+const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val], #btnScUpToggle, #btnMotorStd, #btnSideCopy, #btnSideSimpleReport, #btnSideReport, label.sw-row, .num-wrap";
 function resolveDeskHoverGuide(el) {
 if (!el) return null;
 const id = el.id || "";
@@ -1454,8 +1474,8 @@ if (id === "selCircuits") {
 const n = Number(val) || 1;
 return {
 html: n <= 1
-? "차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 회로 없이 내 회로만 단독 포설할 때 선택합니다."
-: `차단기 1개당 1회로(단심은 2·3·4가닥 1조, 다심 케이블은 1가닥 · PE 제외)로 구성됩니다. 동일 배선 경로에 다른 차단기의 회로를 포함해 총 ${n}회로를 함께 포설할 때 선택합니다.`,
+? "내 차단기 1개 회로만 혼자 지나갈 때 고르세요. (선 가닥 수가 아닌 차단기 기준 회로 수 · 접지선 제외)"
+: `같은 배관·트레이에 다른 차단기 회로까지 총 ${n}개 회로가 함께 갈 때 고르세요. (접지선 제외)`,
 media: getRouteCircMedia(n)
 };
 }
@@ -1465,10 +1485,10 @@ return { html: getGroupingSentence(), media: getGroupingGuideMedia("pipe", val) 
 if (id === "selLayout") {
 if (st.route === "ladder_tray") {
 const trayDesc = {
-ladder: "사다리형 단일층: 바닥이 사다리 살처럼 뻥 뚫린 트레이 위에 케이블을 겹치지 않게 한 층으로 나란히 까는 방식입니다. 위아래 공기가 그대로 통해 방열이 가장 우수합니다.",
-ventTray: "환기형 단일층: 바닥에 타공 구멍이 뚫린 트레이(구멍 면적 30% 이상) 위에 케이블을 한 층으로 나란히 까는 방식입니다. 사다리형 다음으로 방열이 좋습니다.",
-solidTray: "막힘형 단일층: 바닥에 구멍 없이 완전히 막힌 트레이 위에 케이블을 한 층으로 나란히 까는 방식입니다. 아래쪽 통풍이 막혀 사다리형·환기형보다 허용전류가 더 줄어듭니다.",
-bundled: "묶음: 트레이 바닥 형태와 무관하게 케이블을 여러 층으로 쌓거나 한 다발로 묶어 까는 방식입니다. 열이 가장 많이 쌓여 허용전류 감소가 가장 큽니다."
+ladder: "바닥이 뚫린 사다리형 트레이에 선을 1층으로 나란히 깔 때 고르세요. 통풍이 가장 잘 됩니다.",
+ventTray: "바닥에 구멍(타공)이 뚫린 트레이에 1층으로 나란히 깔 때 고르세요. 사다리형 다음으로 방열이 좋습니다.",
+solidTray: "바닥이 완전히 막힌 트레이에 1층으로 나란히 깔 때 고르세요. 통풍이 막혀 선이 더 굵어집니다.",
+bundled: "트레이 위에 선을 여러 겹 쌓거나 한 다발로 묶어 깔 때 고르세요. 열이 쌓여 선이 가장 굵어집니다."
 };
 return { html: trayDesc[val] || (typeof getGroupingSentence === "function" ? getGroupingSentence() : ""), media: getRouteTrayMedia(val, st.tiers) };
 }
@@ -1478,29 +1498,25 @@ if (id === "selTiers") {
 const t = val === "6" ? "4~6" : val;
 return {
 html: Number(val) === 1
-? "트레이 1단: 트레이를 1층 단독으로 설치하는 기본 방식입니다. (수직 중첩에 의한 추가 열 저감 없음)"
-: `트레이 ${t}단: 천장 아래에 트레이를 수직으로 ${t}층 겹쳐 설치하는 방식입니다. 아래 단의 열기가 위 단으로 올라와 단 수가 많을수록 허용전류가 추가로 줄어듭니다.`,
+? "트레이를 1층 단독으로 설치할 때 고르세요. (위아래 겹침이 없어 추가 열 저감 없음)"
+: `트레이를 위아래로 ${t}층 겹쳐 설치할 때 고르세요. 아래 열기가 올라와 단이 많을수록 선이 굵어집니다.`,
 media: getRouteTrayMedia(st.layout, val)
 };
 }
 if (id === "selMixedSize") {
-return { html: `<b>혼합 입선 추가 전선 (${val}㎟):</b> 같은 배관 안에 함께 들어가는 다른 전선의 굵기입니다.`, media: "route_mixed_calc" };
+return { html: `같은 배관에 덤으로 같이 들어가는 다른 전선의 굵기(${val}㎟)를 고르세요.`, media: "route_mixed_calc" };
 }
 if (id === "selTemp") {
-const isUg = st.zone === "ug";
-const baseT = isUg ? 20 : 40;
-const tLbl = isUg ? "지중 온도" : "주위 온도";
-const note = Number(val) === baseT ? `기준 온도(${baseT}℃)로 온도 보정 없이(×1.00) 산정합니다.` : "온도 보정계수를 적용해 허용전류를 산정합니다.";
-return { html: `${tLbl} ${val}℃: ${note}`, media: "route_temp" };
+return { html: `선이 지나가는 곳의 주변 온도(${val}℃)를 고르세요. 기준 온도보다 높으면 선을 더 굵게 잡습니다.`, media: "route_temp" };
 }
 if (id === "selCapMode" && GUIDE.capMode && GUIDE.capMode[val]) {
 return { html: GUIDE.capMode[val], media: "cap_" + val };
 }
-if (id === "selPf") {
-return { html: "역률: 설비가 전기를 받아 실제 일에 쓰는 비율입니다. 모터·에어컨은 0.85, 일반 사무·상가는 0.90, LED 조명은 0.95, 히터·전열기는 1.00을 선택합니다. (부하 전류와 전선 전압 강하 일반식에 반영)", media: "load_pf" };
+if (id === "selPf" && typeof PF_GUIDE !== "undefined") {
+return { html: PF_GUIDE[val] || PF_GUIDE["0.90"], media: "load_pf" };
 }
-if (id === "selEff") {
-return { html: "효율: 모터처럼 기계 힘으로 바꾸는 설비의 출력 비율입니다. 일반 모터는 0.90(소형은 0.85), 히터·전열기·가전·콘센트처럼 소비전력(W)이 적힌 설비는 1.00을 선택합니다.", media: "load_eff" };
+if (id === "selEff" && typeof EFF_GUIDE !== "undefined") {
+return { html: EFF_GUIDE[val] || EFF_GUIDE["1.00"], media: "load_eff" };
 }
 if (id === "selHarm" && typeof HARM_GUIDE !== "undefined") {
 return { html: HARM_GUIDE[val] || `고조파 ${val} 기준입니다.`, media: "load_harm" };
@@ -1524,44 +1540,56 @@ if (gid === "grpLoad" && GUIDE.load && GUIDE.load[v]) return { html: GUIDE.load[
 if (gid === "grpScMode") {
 return {
 html: v === "tr"
-? "변압기 자동계산: 변압기 바로 뒤 메인 배전반 기준으로 변압기 용량과 %Z에서 최대 예상 단락전류를 자동 계산합니다."
-: "단락전류 직접입력: 변압기에서 떨어진 분전반·말단 단락전류를 3단계 거리 감쇄로 직접 구해 입력합니다.",
+? "변압기 바로 뒤 메인 배전반을 계산할 때 고르세요. 변압기 용량·%Z로 합선 전류를 자동 계산합니다."
+: "변압기에서 떨어진 분전반이거나 이미 알고 있는 합선 전류(kA)를 직접 넣을 때 고르세요.",
 media: v === "tr" ? "sc_tr" : "sc_decay"
+};
+}
+if (gid === "grpScIcu") {
+return {
+html: `합선 순간 차단기가 터지지 않고 끊어낼 힘(${v} kA)을 고르세요. 예상 단락전류보다 커야 안전합니다.`,
+media: "sc_why"
 };
 }
 if (gid === "grpScTime") {
 return {
-html: `단락 차단시간 (${v}초): 합선 시 차단기가 회로를 완전히 끊는 데 걸리는 시간입니다. 일반 배선용차단기는 0.1초가 기본이며, 한류형 고속 차단기 성적서가 있을 때만 0.01~0.02초를 선택합니다.`,
+html: `합선 시 차단기가 끊는 시간(${v}초)입니다. 보통 0.1초를 두고, 고속 차단기 성적서가 있을 때만 줄이세요.`,
 media: "sc_solution"
 };
 }
 if (gid === "grpMotorMode") {
 const mMap = {
-dol: "스위치를 켜는 순간 전기가 그대로 들어가 처음 몇 초간 전류가 확 튑니다. 차단기가 떨어지지 않게 넉넉히 잡으며, 모터 과부하 보호는 차단기가 아닌 별도의 EOCR이 맡습니다.",
-yd: "처음엔 약하게 출발했다가 속도가 붙으면 제 힘으로 돌리는 방식입니다. 시동 전류가 줄어 차단기 부담이 적고 구간별로 전선 굵기가 달라지며, 모터 과부하 보호는 별도의 EOCR이 맡습니다.",
-vfd: "인버터가 전기를 천천히 올려 부드럽게 출발하므로 시동 때문에 차단기를 키울 필요가 없습니다. 대신 고조파를 챙겨야 하며, 누전차단기를 쓸 때는 인버터용(고주파 대응) 사양을 써야 합니다."
+dol: "스위치로 바로 켜는 일반 모터입니다. 켤 때 전류가 커 차단기를 넉넉히 잡고, 과부하는 EOCR이 막습니다.",
+yd: "약하게 출발해 속도가 붙으면 전환하는 모터입니다. 시동 부담이 적고, 과부하는 별도 EOCR이 막습니다.",
+vfd: "인버터로 부드럽게 출발하는 모터입니다. 차단기를 안 키워도 되며, 누전차단기는 인버터용을 쓰세요."
 };
 return mMap[v] ? { html: mMap[v], media: "motor_" + v } : null;
 }
 if (gid === "grpDolDuty") {
 return {
 html: v === "normal"
-? "펌프나 소형 팬처럼 켜자마자 몇 초 안에 금방 속도가 붙는 모터입니다."
-: "대형 송풍기나 컨베이어처럼 무거워서 속도가 붙는 데 10초 가까이 걸리는 모터입니다. 큰 전류가 오래 흐르므로 차단기를 더 넉넉히 잡습니다.",
+? "펌프·소형 팬처럼 켜자마자 3초 안에 금방 속도가 붙는 보통 모터일 때 고르세요."
+: "대형 팬·컨베이어처럼 가속이 10초 가까이 걸리는 무거운 모터일 때 고르세요. 차단기를 더 넉넉히 잡습니다.",
 media: "motor_dol"
 };
 }
 if (gid === "grpYdSec") {
 return {
 html: v === "main"
-? "차단기에서 제어반(접촉기)까지 구간입니다. 모터로 가는 전기 전체가 3가닥에 그대로 흐르므로 100% 기준으로 전선을 잡습니다."
-: "제어반(접촉기)에서 모터까지 6가닥으로 나눠 가는 구간입니다. 전류가 반 조금 넘게(58%) 나뉘어 흐르므로 전선을 더 가늘게 쓸 수 있습니다.",
+? "차단기→제어반 구간(3가닥)을 계산할 때 고르세요. 모터 전류 100%가 그대로 흐릅니다."
+: "제어반→모터 구간(6가닥)을 계산할 때 고르세요. 전류가 58%로 나뉘어 선이 가늘어집니다.",
 media: "motor_yd_sec"
 };
 }
 if (gid === "grpParN") {
-return { html: `이 회로 ${v}병렬: 전류를 ${v}개로 나눠 흘려 전선 굵기와 전압 강하(1/${v})를 줄입니다.`, media: getRouteParMedia(v) };
+return { html: `내 회로 전류를 ${v}가닥으로 나눠 흘립니다. 전선 굵기와 전압 강하(1/${v})를 크게 줄일 때 고르세요.`, media: getRouteParMedia(v) };
 }
+}
+if (el.tagName === "BUTTON" && id === "btnScUpToggle") {
+return { html: "변압기에서 떨어진 2·3차 분전반일 때 누르세요. 앞단 전선 길이를 넣어 줄어든 합선 전류를 구합니다.", media: "sc_up_trunk" };
+}
+if (el.tagName === "BUTTON" && id === "btnMotorStd") {
+return { html: "국내에서 흔히 쓰는 저압 모터 표준 용량(kW·HP)을 표에서 바로 고를 때 누르세요.", media: "motor_compare" };
 }
 if (el.tagName === "BUTTON" && typeof ACTION_BTN_GUIDE !== "undefined" && ACTION_BTN_GUIDE[id]) {
 const blocked = (typeof isOutputBlocked === "function" && isOutputBlocked()) || (el.classList && el.classList.contains("is-blocked"));
@@ -1571,13 +1599,13 @@ if (el.tagName === "LABEL" && el.classList && el.classList.contains("sw-row")) {
 const chk = el.querySelector ? el.querySelector("input[type='checkbox']") : null;
 const cid = chk ? chk.id : "";
 const SW_HOVER = {
-chkPeUnprot: "PE 단독노출: 배관 밖으로 접지선만 혼자 노출되어 밟히거나 다칠 위험이 있을 때만 켭니다. 일반 배관·케이블 공사는 끄는 게 정상입니다.",
-chkSc: "단락 검토: 변압기 직하 배전반이나 대형 분전반처럼 합선 전류가 큰 위치에서 씁니다. 합선 순간 전선이 녹지 않는 최소 굵기와 차단기가 끊을 수 있는 차단용량(kA)·프레임 등급을 함께 검토합니다.",
-chkMotor: "전동기 기동 검토: 모터는 켤 때 순간 전류가 크게 튀어 일반 차단기로는 떨어질 수 있습니다. 기동 방식(직입·Y-Δ·인버터)에 맞춰 차단기와 전선을 따로 검토합니다.",
+chkPeUnprot: "접지선만 배관 밖으로 노출돼 밟히거나 다칠 위험이 있을 때만 켜세요. 일반 배관·케이블은 끕니다.",
+chkSc: "변압기 바로 뒤 메인반처럼 합선 힘이 큰 곳일 때 켜세요. 합선 시 전선·차단기가 버티는지 검사합니다.",
+chkMotor: "모터를 켤 때 튀는 순간 전류 때문에 차단기가 떨어지지 않게 검토할 때 켜세요.",
 chkUg20: "지중 20℃ 원표(KESC Ⅰ 표 240-3) 단일 기준이 자동 적용됩니다.",
-chkParallel: `100A 이상 대형 간선처럼 전선이 너무 굵어 구부리거나 시공하기 힘들 때, 지금 계산하는 이 회로를 같은 굵기·같은 길이의 전선 ${st.parallel}가닥으로 나눠 까는 방식입니다. 전류가 나뉘어 전선 굵기와 전압 강하가 줄어듭니다. 주의: 소형 회로(100A 미만)는 전류 불균형 우려로 단독 포설을 권장합니다.`,
-chkCeil: "천장 마감재 위쪽의 닫힌 공간(반자 속)을 지나는 배선입니다. 공기가 정체돼 방열이 불리하며, 규정상 합성수지관 전체(HI-VE·CD·PF·FEP)는 쓸 수 없어 금속관·금속제 가요전선관이나 케이블을 사용해야 합니다.",
-chkMixed: "전선관 1개 안에 지금 계산하는 전선과 다른 굵기의 전선(예: 제어선·소형 회로선)을 함께 넣어 시공할 때 켭니다. 관 내부가 꽉 차지 않도록 추가 전선의 굵기와 가닥 수를 반영해 관 내부 1/3(33.3%) 권고 기준(동일·혼합 공통)으로 선정합니다."
+chkParallel: `100A 이상 대형 간선에서 선이 너무 굵어 시공이 힘들 때 켜세요. ${st.parallel}가닥으로 나눠 굵기를 줄입니다.`,
+chkCeil: "천장 마감재 위쪽 막힌 공간으로 선이 지나갈 때 켜세요. 방열이 불리하며 합성수지관은 못 씁니다.",
+chkMixed: "한 배관에 다른 굵기 전선(예: 제어선)을 같이 넣을 때 켜세요. 관이 꽉 차지 않게 여유(1/3)를 봅니다."
 };
 const SW_MEDIA = { chkPeUnprot: "pe_unprot", chkSc: "sc_what", chkMotor: "motor_compare", chkParallel: getRouteParToggleMedia(), chkCeil: "route_ceil", chkMixed: "route_mixed" };
 if (cid && SW_HOVER[cid]) return { html: SW_HOVER[cid], media: SW_MEDIA[cid] || null };
@@ -1586,23 +1614,16 @@ if (el.classList && el.classList.contains("num-wrap")) {
 const inp = el.querySelector ? el.querySelector("input[type='number']") : null;
 const nid = inp ? inp.id : "";
 const v = inp ? (inp.value || 0) : 0;
-if (nid === "inpTrKva") return { html: `변압기 용량 (${v} kVA): 전원측 변압기의 정격 용량입니다. 용량을 입력하면 표준 %Z가 자동 반영되며, %Z를 직접 수정하면 수기 값이 유지됩니다.`, media: "sc_tr" };
-if (nid === "inpTrZ") return { html: `변압기 %Z (${v}%): 변압기 명판에 적힌 임피던스 비율로, 값이 작을수록 합선 전류가 커집니다. 모르면 용량에 맞춰 자동 설정되는 표준값(4.0~7.0%)을 그대로 둡니다.`, media: "sc_tr" };
-if (nid === "inpIsc") return { html: `예상 단락전류 (${v} kA): 해당 분전반 위치에서 합선 사고가 났을 때 흐르는 최대 고장전류입니다.`, media: "sc_decay" };
-if (nid === "inpScIcu") return { html: `차단용량 (${v} kA): 합선 순간 차단기가 터지지 않고 안전하게 끊어낼 수 있는 최대 전류입니다.`, media: "sc_why" };
-if (nid === "inpScTime") return { html: `단락 차단시간 (${v}초): 합선 시 차단기가 회로를 완전히 끊는 데 걸리는 시간입니다. 일반 배선용차단기는 0.1초가 기본이며, 한류형 고속 차단기 성적서가 있을 때만 0.01~0.02초를 선택합니다.`, media: "sc_solution" };
-if (nid === "inpMixedCount") return { html: `혼합 입선 추가 가닥 수 (${v}가닥): 지금 계산하는 내 회로 전선은 빼고, 같은 관에 추가로 더 넣는 다른 전선의 실제 가닥 수(회로 수가 아닌 선 가닥 수)만 입력합니다.`, media: "route_mixed_calc" };
-if (nid === "inpLen") return { html: `전선 길이 (${v} m): 분전반에서 부하까지 전선이 실제로 지나가는 편도 실길이입니다. 직선 수평 거리가 아니라 벽을 타고 오르내리고 꺾이는 굴곡 길이를 모두 포함하되, 왕복이 아닌 편도 길이로 입력합니다.`, media: "route_len" };
-if (nid === "inpUpVd") return { html: `전단 전압 강하 (${v}%): 변압기에서 지금 분전반까지 앞단 간선을 지나오며 이미 떨어진 전압 강하(%)입니다. 예를 들어 앞단에서 2% 떨어졌다면 전체 허용 한도에서 2%를 뺀 나머지 범위 안에서 이 회로를 계산합니다. 변압기 바로 뒤 첫 간선이라면 0%를 그대로 둡니다.`, media: "route_updrop" };
+if (nid === "inpTrKva") return { html: `전기를 공급하는 변압기 용량(${v} kVA)을 넣으세요. 용량에 맞춰 표준 %Z가 자동으로 채워집니다.`, media: "sc_tr" };
+if (nid === "inpTrZ") return { html: `변압기 명판의 %Z 값(${v}%)입니다. 값이 작을수록 합선 전류가 커지며, 모르면 자동값을 그대로 두세요.`, media: "sc_tr" };
+if (nid === "inpIsc") return { html: `이 분전반에서 합선 시 흐르는 최대 전류(${v} kA)를 넣으세요. 모르면 앞쪽 간선 추가로 계산할 수 있습니다.`, media: "sc_decay" };
+if (nid === "inpScIcu") return { html: `현장 차단기 명판에 적힌 차단용량(${v} kA)을 직접 넣으세요. 예상 단락전류보다 커야 안전합니다.`, media: "sc_why" };
+if (nid === "inpScTime") return { html: `합선 시 차단기가 끊는 시간(${v}초)입니다. 보통 0.1초를 두고, 고속 차단기 성적서가 있을 때만 줄이세요.`, media: "sc_solution" };
+if (nid === "inpMixedCount") return { html: `내 회로 선은 빼고, 같은 관에 덤으로 넣는 다른 선의 실제 가닥 수(${v}가닥)만 입력하세요.`, media: "route_mixed_calc" };
+if (nid === "inpLen") return { html: `분전반에서 기기까지 선이 지나가는 실제 편도 길이(${v}m)를 넣으세요. (왕복 아님 · 오르내림 포함)`, media: "route_len" };
+if (nid === "inpUpVd") return { html: `앞쪽 간선에서 이미 떨어진 전압 강하(${v}%)를 넣으세요. 변압기 바로 뒤 첫 간선이면 0% 그대로 둡니다.`, media: "route_updrop" };
 if (nid === "inpCap") {
-const capTxt = st.capMode === "kw"
-? `부하 용량 (${v} kW): 설비의 소비전력(kW)으로, 부하 전류 산정에 전압·역률·효율을 모두 반영합니다. (1,000W = 1kW)`
-: (st.capMode === "hp"
-? `모터 마력 (${v} HP ≈ ${((parseFloat(v)||0)*0.746).toFixed(2)} kW): 1HP = 0.746kW로 자동 환산해 부하 전류 산정에 전압·역률·효율을 반영합니다.`
-: (st.capMode === "kva"
-? `입력 피상전력 (${v} kVA): 부하 전류 산정에는 역률·효율을 적용하지 않으며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다.`
-: `부하 전류 (${v} A): 설비 명판의 정격전류를 그대로 사용하며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다.`));
-return { html: capTxt, media: "cap_" + st.capMode };
+return { html: GUIDE.capMode[st.capMode] || GUIDE.capMode.kw, media: "cap_" + st.capMode };
 }
 }
 return null;
@@ -1684,7 +1705,7 @@ clearTimeout(_deskHoverCloseT);
 _deskHoverPendingEl = null;
 _deskHoverInBox = false;
 const box = document.getElementById("mobFloatGuide");
-if (box && box.classList.contains("is-desk-hover")) hideMobFloatGuide();
+if (box && box.classList.contains("is-desk-hover")) { box.classList.add("is-instant-hide"); hideMobFloatGuide(); }
 }, true);
 }
 if (typeof window !== "undefined") {
