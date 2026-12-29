@@ -38,16 +38,24 @@ function buildSmsReportText() {
     }
   }
   if (ceilOn && st.zone === "air") condExtras.push("이중천장");
-  if (mixOn) condExtras.push("혼합배선");
+  if (mixOn) {
+    const mixSz = (valid && res.cfg && res.cfg.mixedSize != null) ? res.cfg.mixedSize : (document.getElementById("selMixedSize")?.value || "4");
+    const mixCn = (valid && res.cfg && res.cfg.mixedCount != null) ? res.cfg.mixedCount : (document.getElementById("inpMixedCount")?.value || "2");
+    condExtras.push(`혼합입선(${mixSz}㎟×${mixCn})`);
+  }
+  const smsHarm = (valid && res.cfg && Number(res.cfg.harmonics)) || 0;
+  if (smsHarm > 0 && st.phase === "three4w" && st.load !== "ctrl") {
+    condExtras.push(smsHarm === 20 ? "고조파 15~33%(×0.86)" : (smsHarm === 40 ? "고조파 33~45%(중성선 지배)" : "고조파 45%↑(중성선 지배)"));
+  }
   if (motorOn) condExtras.push(st.motorMode === "vfd" ? "인버터" : (st.motorMode === "yd" ? (ydBranchOn ? "Y-Δ분기" : "Y-Δ") : "직입"));
   const condExtraStr = condExtras.length ? ` · ${condExtras.join("·")}` : "";
   const ibTxt = valid ? `(${res.IB.toFixed(1)}A)` : "";
   const lineCond = `■ 조건: ${phShort[st.phase] || st.phase}(${st.sys}) ${st.cap}${unitMap[st.capMode] || "kW"}${ibTxt} · ${routeShort}${methodTag} · ${st.temp}℃ · ${circBase}${deratePart}${condExtraStr} · ${st.len}m`;
 
   const elTxt = smsElbOn ? ` (${st.rcd || 30}mA)` : "";
-  const brkTxt = `${brkName} ${valid && res.In ? res.In + "A" : "-"}${elTxt}`;
+  const brkTxt = `${brkName} ${valid && res.In ? res.In + "A" : "-"}${st.manualIn ? "(수동)" : ""}${elTxt}`;
   const wireSpec = sel
-    ? formatWireSpec(st.cable, cabInfo[2], sel.size, st.phase, parOn, st.parallel, ydBranchOn).replace(/\s+×/g, "×")
+    ? formatWireSpec(st.cable, cabInfo[2], sel.size, st.phase, parOn, st.parallel, ydBranchOn).replace(/\s+×/g, "×") + (st.manualSize ? "(수동)" : "")
     : "선정 불가";
   const izTxt = (sel && sel.IZ != null) ? `(허용 ${Number(sel.IZ).toFixed(1)}A)` : "";
   const peTxt = (valid && res.pe)
@@ -89,7 +97,12 @@ function buildSmsReportText() {
     const scPart = (scOn && res.sc)
       ? ` · 단락 ${(res.sc.icuPass && res.sc.thermalPass) ? "적합" : "부적합"}(${Number(res.sc.isc || 0).toFixed(1)}kA/${res.sc.icu}kA)`
       : "";
-    lineJudge = `■ 판정: 보호협조 ${coOk ? "적합" : "확인"}(${brIB}${s1}${brIn}${s2}${izNum}A, 과부하 ${i2Eff}${sCo2}${izLim != null ? izLim : "-"}A) · 전압강하 ${vdStr}(허용 ${res.maxVdrop}%)${scPart}`;
+    const upVdVal = Number((valid && res.cfg && res.cfg.upVdrop) || 0);
+    const vdMeta = [];
+    if (upVdVal > 0) vdMeta.push(`전단 ${upVdVal}% 포함`);
+    if (st.vdMode === "impedance") vdMeta.push("임피던스식");
+    vdMeta.push(`허용 ${res.maxVdrop}%`);
+    lineJudge = `■ 판정: 보호협조 ${coOk ? "적합" : "확인"}(${brIB}${s1}${brIn}${s2}${izNum}A, 과부하 ${i2Eff}${sCo2}${izLim != null ? izLim : "-"}A) · 전압강하 ${vdStr}(${vdMeta.join(" · ")})${scPart}`;
   } else {
     const scPart = (scOn && valid && res.sc) ? `단락 ${Number(res.sc.isc || 0).toFixed(1)}kA/${res.sc.icu}kA · ` : "";
     lineJudge = `■ 판정: ${scPart}표준 규격 내 산출 불가 (${getCalcFailHint(res)})`;
