@@ -9,7 +9,7 @@
 --border:#d5e0ef;
 --primary:#1b3b6f;
 --secondary:#3b5170;
---tertiary:#64748b;
+--tertiary:#526277;
 --accent:#1b3b6f;
 --accent-soft:#eaf0f8;
 --green:#0f766e;
@@ -1342,7 +1342,7 @@ border-radius:22px; padding:18px; box-shadow:0 20px 60px rgba(0,0,0,.22);
 }
 .sheet-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
 .sheet-head h2{ margin:0; font-size:1.02rem; font-weight:700; }
-.sheet-close{ width:30px; height:30px; border-radius:50%; border:0; background:var(--bg); color:var(--secondary); font-size:1rem; cursor:pointer; }
+.sheet-close{ width:36px; height:36px; border-radius:50%; border:0; background:var(--bg); color:var(--secondary); font-size:1rem; cursor:pointer; }
 .sheet-submit{ width:100%; margin-top:12px; border:0; border-radius:12px; background:var(--accent); color:#fff; font:inherit; font-size:.88rem; font-weight:700; padding:12px; cursor:pointer; }
 /* Load 4-way & Extensible Motor Standard Table Sheet */
 .mstd-btn{flex:0 0 auto;height:40px;padding:0 11px;border-radius:10px;border:1.5px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s;}
@@ -1378,7 +1378,7 @@ white-space:nowrap; overflow:hidden; text-overflow:clip;
 }
 @media (max-width:440px){
 .card[data-step="3"] .card-head{ flex-wrap:nowrap; }
-.card[data-step="3"] #sum3{ flex:1 1 auto; min-width:0; max-width:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card[data-step="3"] #sum3{ flex:1 1 auto; min-width:0; max-width:none; white-space:normal; word-break:keep-all; overflow:visible; text-overflow:clip; line-height:1.4; }
 }
 .cap-ctrl{ flex-wrap:nowrap; }
 @media (max-width:420px){
@@ -1791,7 +1791,7 @@ body.th-dark #mobGuideSpeedPop .mgs-row-sub{ border-top-color:rgba(148,163,184,.
 #mobGuideSpeedPop .mgs-btn.mgs-opt{ padding:0 9px; font-size:.76rem; }
 #mobGuideSpeedPop .mgs-btns{ display:inline-flex; gap:4px; }
 #mobGuideSpeedPop .mgs-btn{
-min-width:28px; height:28px; padding:0 6px; border-radius:8px; border:1px solid #cbd5e1;
+min-width:36px; height:36px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1;
 background:#f8fafc; color:#334155; font:inherit; font-size:.80rem; font-weight:800;
 cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
 transition:background .14s ease, color .14s ease, border-color .14s ease;
@@ -1883,7 +1883,7 @@ background:#f8fafd; flex-shrink:0;
 .vp-title{ font-size:.98rem; font-weight:800; color:#14284b; }
 .vp-close{
 border:0; background:#e8eef6; color:#334155;
-width:30px; height:30px; border-radius:9px;
+width:36px; height:36px; border-radius:9px;
 font-size:1rem; font-weight:800; cursor:pointer;
 display:inline-flex; align-items:center; justify-content:center;
 }

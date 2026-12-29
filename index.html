@@ -83,7 +83,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=261229f">
+<link rel="stylesheet" href="css/style.css?v=261229j">
 </head>
 <body>
 <!-- ===== [02] HTML: 상단바 · 입력 카드 · 시트/모달 4종 ===== -->
@@ -225,7 +225,7 @@
 
         <div class="q-row cond show" id="rcdRow" style="gap:8px;">
           <span class="q-k">누전차단</span>
-          <select id="selRcd" class="sel-inline route-ctrl" style="text-align:center;font-size:.82rem;padding:0 26px 0 8px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;">
+          <select id="selRcd" aria-label="누전차단기 감도전류" class="sel-inline route-ctrl" style="text-align:center;font-size:.82rem;padding:0 26px 0 8px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;">
               <option value="0" selected>없음 (배선용만)</option>
               <option value="15">15mA (욕실·물기)</option>
               <option value="30">30mA (표준·감전보호)</option>
@@ -328,7 +328,7 @@
             <button class="opt" data-val="ug" type="button" style="flex:1;">지중</button>
           </div>
         </div>
-        <div id="ug20Row" style="display:none" aria-hidden="true"><input type="checkbox" id="chkUg20" tabindex="-1"></div>
+        <div id="ug20Row" style="display:none" aria-hidden="true"><input type="checkbox" id="chkUg20" aria-label="지중 20도 원표 기준" tabindex="-1"></div>
 
         <div class="q-row" style="gap:8px;">
           <span class="q-k">공사 방법</span>
@@ -426,7 +426,7 @@
 
         <div class="q-row">
           <span class="q-k">온도</span>
-          <select id="selTemp" class="sel-inline route-ctrl">
+          <select id="selTemp" aria-label="주위 또는 지중 온도" class="sel-inline route-ctrl">
             <option value="30">30℃ (시원한 실내)</option>
             <option value="35">35℃ (일반 실내)</option>
             <option value="40" selected>40℃ (기본 기준)</option>
@@ -444,7 +444,7 @@
           <span class="q-k">전선 길이</span>
           <div class="num-wrap route-ctrl">
             <span class="unit" style="font-size:.72rem;">편도</span>
-            <input id="inpLen" type="number" inputmode="numeric" enterkeyhint="done" min="1" max="1000" value="30"><button class="num-clr has-val" type="button" data-clr-for="inpLen" aria-label="전선 길이 지우기">×</button>
+            <input id="inpLen" aria-label="전선 길이" type="number" inputmode="numeric" enterkeyhint="done" min="1" max="1000" value="30"><button class="num-clr has-val" type="button" data-clr-for="inpLen" aria-label="전선 길이 지우기">×</button>
             <span class="unit">m</span>
           </div>
         </div>
@@ -461,7 +461,7 @@
           <span class="q-k">전단 강하</span>
           <div class="num-wrap route-ctrl">
             <span class="unit" style="font-size:.72rem;">전단</span>
-            <input id="inpUpVd" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0" max="10" value="0"><button class="num-clr has-val" type="button" data-clr-for="inpUpVd" aria-label="전단 강하 지우기">×</button>
+            <input id="inpUpVd" aria-label="전단 전압 강하" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0" max="10" value="0"><button class="num-clr has-val" type="button" data-clr-for="inpUpVd" aria-label="전단 강하 지우기">×</button>
             <span class="unit">%</span>
           </div>
         </div>
@@ -485,7 +485,7 @@
             <button class="opt" data-val="light" type="button" style="flex:1;padding:6px 4px;">조명</button>
             <button class="opt" data-val="ctrl" type="button" style="flex:1;padding:6px 4px;">제어</button>
           </div>
-          <input type="checkbox" id="chkMotor" style="display:none;" aria-hidden="true" tabindex="-1">
+          <input type="checkbox" id="chkMotor" aria-label="전동기 기동 검토" style="display:none;" aria-hidden="true" tabindex="-1">
         </div>
 
         <div class="q-row" style="gap:8px;">
@@ -493,7 +493,7 @@
           <div class="route-ctrl cap-ctrl" style="display:flex;align-items:center;gap:6px;">
             <button id="btnMotorStd" class="mstd-btn" type="button" style="display:none;" aria-label="전동기 표준 용량표 열기" title="전동기 표준 용량표">표준</button>
             <div class="num-wrap" id="capNumWrap" style="flex:1 1 0;min-width:0;">
-              <input id="inpCap" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" max="10000" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
+              <input id="inpCap" aria-label="부하 용량" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" max="10000" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
             </div>
             <select id="selCapMode" class="sel-inline" aria-label="부하 단위" style="flex:0 0 82px;width:82px;text-align:center;font-size:.84rem;padding:0 22px 0 8px;">
               <option value="kw" selected>kW</option>
@@ -631,21 +631,21 @@
         <div class="sel-row">
           <div class="fld meta-fld" id="wrapMetaProj">
             <label class="meta-lbl-row"><span>공사명</span><input type="checkbox" id="chkMetaProj" checked></label>
-            <input id="inpProjName" type="text" placeholder="비워두면 빈칸 출력">
+            <input id="inpProjName" aria-label="현장 또는 공사명" type="text" placeholder="비워두면 빈칸 출력">
           </div>
           <div class="fld meta-fld" id="wrapMetaAuthor">
             <label class="meta-lbl-row"><span>작성자</span><input type="checkbox" id="chkMetaAuthor" checked></label>
-            <input id="inpAuthor" type="text" placeholder="비워두면 빈칸 출력">
+            <input id="inpAuthor" aria-label="작성자" type="text" placeholder="비워두면 빈칸 출력">
           </div>
         </div>
         <div class="sel-row" style="margin-top:8px;">
           <div class="fld meta-fld" id="wrapMetaDate">
             <label class="meta-lbl-row"><span>작성일</span><input type="checkbox" id="chkMetaDate" checked></label>
-            <input id="inpDate" type="date">
+            <input id="inpDate" aria-label="검토 일자" type="date">
           </div>
           <div class="fld meta-fld" id="wrapMetaPanel">
             <label class="meta-lbl-row"><span>분전반 / 회로</span><input type="checkbox" id="chkMetaPanel" checked></label>
-            <input id="inpPanelCkt" type="text" placeholder="예: M-1 / CKT-04">
+            <input id="inpPanelCkt" aria-label="분전반 및 회로번호" type="text" placeholder="예: M-1 / CKT-04">
           </div>
         </div>
         <div class="meta-grp-hd" style="margin-top:10px;">
@@ -655,11 +655,11 @@
         <div class="sel-row">
           <div class="fld meta-fld" id="wrapMetaLoad">
             <label class="meta-lbl-row"><span>부하명</span><input type="checkbox" id="chkMetaLoad" checked></label>
-            <input id="inpLoadName" type="text" placeholder="예: 펌프 22kW">
+            <input id="inpLoadName" aria-label="부하명" type="text" placeholder="예: 펌프 22kW">
           </div>
           <div class="fld meta-fld" id="wrapMetaSec">
             <label class="meta-lbl-row"><span>구간 (A ~ B)</span><input type="checkbox" id="chkMetaSec" checked></label>
-            <input id="inpSection" type="text" placeholder="예: 메인분전반 ~ 기계실">
+            <input id="inpSection" aria-label="배선 구간" type="text" placeholder="예: 메인분전반 ~ 기계실">
           </div>
         </div>
       </div>
@@ -757,7 +757,7 @@
 <script src="js/kec-rules.js?v=261229e"></script>
 <script src="js/kec-engine.js?v=261229c"></script>
 <script src="js/kec-guide.js?v=261229g"></script>
-<script src="js/kec-alerts.js?v=261229e"></script>
+<script src="js/kec-alerts.js?v=261229j"></script>
 <script src="js/kec-report.js?v=261229i"></script>
 <script src="js/kec-ui.js?v=261229g"></script>
 <noscript>

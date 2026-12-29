@@ -1763,13 +1763,6 @@ function getActiveAlerts() {
       alerts.push({ type: w.type === "err" ? "err" : "check", msg, ...mapEngineFix(w) });
     }
   }
-  if (LAST_RES && LAST_RES.valid && LAST_RES.selected && !st.manualSize && LAST_RES.minFloor >= 2.5 && LAST_RES.selected.size === LAST_RES.minFloor) {
-    const _minRef = KEC_DATA.citations.minSize;
-    const _cLow = Array.isArray(LAST_RES.candidates) ? LAST_RES.candidates.find(c => c.size < LAST_RES.minFloor && c.baseA !== null) : null;
-    if (LAST_RES.floorRaised) {
-      alerts.push({ type: "tip", msg: `${_cLow ? _cLow.size + "㎟" : "하위 규격"}가 허용전류·보호협조를 만족하지만 저압 옥내배선 최소 단면적 ${LAST_RES.minFloor}㎟ 원칙(제어회로 등 1.5㎟ 예외 · ${_minRef})에 따라 ${LAST_RES.minFloor}㎟로 선정했습니다.` });
-    }
-  }
   const _clampActive = getEffectiveClampNotes();
   if (_clampActive.length > 0) {
     alerts.push({ type: "tip", msg: `입력 범위 보정 안내: ${_clampActive.join(" / ")}` });
