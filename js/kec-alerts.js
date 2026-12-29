@@ -2486,7 +2486,8 @@ document.getElementById("btnAlertPill").addEventListener("click", () => {
 });
 let _toastT = null;
 let _toastTriggered = false;
-function showToast(msg) {
+function showToast(msg, skipWhenGuide) {
+  if (skipWhenGuide && typeof mobGuideOpen !== "undefined" && mobGuideOpen) return;
   _toastTriggered = true;
   const el = document.getElementById("toastEl");
   if (!el) return;

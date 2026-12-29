@@ -481,7 +481,7 @@ st.temp = "30"; st.len = "20"; st.load = "power"; st.capMode = "kw"; st.cap = "3
 icuEl.value = "10"; capEl.value = "3.5"; lenEl.value = "20";
 document.getElementById("selPf").value = "0.95";
 document.getElementById("selEff").value = "1.00";
-showToast("주택 기본값 적용");
+showToast("주택 기본값 적용", true);
 } else if (v === "motor") {
 st.supply = "HV"; st.phase = "three3w"; st.breaker = "mccb_ks"; st.rcd = "0";
 st.route = "wall_conduit"; st.conduit = "C"; st.cable = "FCV_MULTI";
@@ -491,7 +491,7 @@ st.motorMode = "dol"; st.dolDuty = "normal"; st.ydSec = "main";
 icuEl.value = "25"; capEl.value = "7.5"; lenEl.value = "30";
 document.getElementById("selPf").value = "0.85";
 document.getElementById("selEff").value = "0.90";
-showToast("전동기 기본값 적용");
+showToast("전동기 기본값 적용", true);
 } else {
 st.supply = "HV"; st.phase = "three4w"; st.breaker = "mccb_ks";
 st.route = "ladder_tray"; st.conduit = "HI_VE"; st.cable = "FCV_MULTI";
@@ -500,7 +500,7 @@ st.temp = "40"; st.len = "30"; st.load = "power"; st.capMode = "kw"; st.cap = "2
 icuEl.value = "25"; capEl.value = "22"; lenEl.value = "30";
 document.getElementById("selPf").value = "0.90";
 document.getElementById("selEff").value = "1.00";
-showToast("빌딩·공장 기본값 적용");
+showToast("빌딩·공장 기본값 적용", true);
 }
 renderRoutes();
 syncLayoutOptions();
@@ -722,7 +722,7 @@ setGuide("guide3", "처음엔 약하게 출발했다가 속도가 붙으면 제 
 } else {
 if (st.phase === "three4w" && document.getElementById("selHarm").value === "0") {
 document.getElementById("selHarm").value = "20";
-showToast("인버터 고조파(15~33%) 기준 자동 반영");
+showToast("인버터 고조파(15~33%) 기준 자동 반영", true);
 }
 setGuide("guide3", "인버터가 전기를 천천히 올려 부드럽게 출발하므로 시동 때문에 차단기를 키울 필요가 없습니다. 대신 고조파를 챙겨야 하며, 누전차단기를 쓸 때는 인버터용(고주파 대응) 사양을 써야 합니다.", "motor_vfd");
 }
@@ -889,16 +889,16 @@ const _isKwHp = (st.capMode === "kw" || st.capMode === "hp");
 if (v === "motor") {
 pfEl.value = "0.85"; effEl.value = "0.90";
 autoSyncMotorMode();
-showToast(_isKwHp ? `전동기 기준(역률 0.85 · 효율 0.90) 적용${capSuffix}` : `전동기 기준 적용${capSuffix}`);
+showToast(_isKwHp ? `전동기 기준(역률 0.85 · 효율 0.90) 적용${capSuffix}` : `전동기 기준 적용${capSuffix}`, true);
 } else if (v === "light") {
 pfEl.value = "0.95"; effEl.value = "1.00";
-showToast(_isKwHp ? `조명 기준(역률 0.95) 적용${capSuffix}` : `조명 기준 적용${capSuffix}`);
+showToast(_isKwHp ? `조명 기준(역률 0.95) 적용${capSuffix}` : `조명 기준 적용${capSuffix}`, true);
 } else if (v === "ctrl") {
 pfEl.value = "0.90"; effEl.value = "1.00";
-showToast(_isKwHp ? `제어 기준(역률 0.90) 적용${capSuffix}` : `제어 기준 적용${capSuffix}`);
+showToast(_isKwHp ? `제어 기준(역률 0.90) 적용${capSuffix}` : `제어 기준 적용${capSuffix}`, true);
 } else {
 pfEl.value = "0.90"; effEl.value = "1.00";
-showToast(_isKwHp ? `전력 기준(역률 0.90 · 효율 1.00) 적용${capSuffix}` : `전력 기준 적용${capSuffix}`);
+showToast(_isKwHp ? `전력 기준(역률 0.90 · 효율 1.00) 적용${capSuffix}` : `전력 기준 적용${capSuffix}`, true);
 }
 setGuide("guide3", GUIDE.load[v], "load_" + v);
 });
@@ -1038,7 +1038,7 @@ autoSyncMotorMode();
 bg.classList.remove("open");
 syncUI();
 const mLbl = st.motorMode === "vfd" ? "인버터 유지" : (st.motorMode === "yd" ? "Y-Δ 기동 자동 선택" : "직입 기동 자동 선택");
-showToast(`전동기 ${val} ${unitLbl} 적용 · ${mLbl}`);
+showToast(`전동기 ${val} ${unitLbl} 적용 · ${mLbl}`, true);
 });
 });
 bg.classList.add("open");
@@ -1349,7 +1349,7 @@ b.addEventListener("click", () => {
 if (isBrk) st.manualIn = b.dataset.v; else st.manualSize = b.dataset.v;
 specBg.classList.remove("open");
 syncUI();
-showToast(b.dataset.v ? `${isBrk ? "차단기" : "전선"} ${b.dataset.lbl} 수동 적용` : (autoVal ? `자동 추천(${autoVal}${unit})으로 복원` : "자동 추천으로 복원"));
+showToast(b.dataset.v ? `${isBrk ? "차단기" : "전선"} ${b.dataset.lbl} 수동 적용` : (autoVal ? `자동 추천(${autoVal}${unit})으로 복원` : "자동 추천으로 복원"), true);
 });
 });
 specBg.classList.add("open");
