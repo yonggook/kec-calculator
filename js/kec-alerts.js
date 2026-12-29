@@ -341,8 +341,11 @@ function fixSt(key, val) { return () => { clearManualLocks(); st[key] = val; syn
 function syncSeg(id, val) { document.querySelectorAll("#" + id + " .opt").forEach(x => x.classList.toggle("on", x.dataset.val === val)); }
 let _lastClampToastKey = "";
 function getEffectiveClampNotes() {
-  if (typeof LAST_CLAMP_NOTES !== "undefined" && Array.isArray(LAST_CLAMP_NOTES) && LAST_CLAMP_NOTES.length > 0) return LAST_CLAMP_NOTES;
-  if (typeof BLUR_CLAMP_NOTES !== "undefined" && Array.isArray(BLUR_CLAMP_NOTES) && BLUR_CLAMP_NOTES.length > 0) return BLUR_CLAMP_NOTES;
+  const _elMap = [["inpCap","부하 용량"],["inpLen","전선 길이"],["inpUpVd","전단 전압 강하"],["inpMixedCount","혼합 입선"],["inpTrKva","변압기 용량"],["inpTrZ","변압기 %Z"],["inpIsc","예상 단락전류"],["inpScIcu","차단용량"],["inpScTime","단락 차단시간"]];
+  const _emptyLbls = _elMap.filter(([id]) => { const e = document.getElementById(id); return e && String(e.value == null ? "" : e.value).trim() === ""; }).map(([, lbl]) => lbl);
+  const _keep = arr => _emptyLbls.length ? arr.filter(n => !_emptyLbls.some(lbl => String(n || "").includes(lbl))) : arr;
+  if (typeof LAST_CLAMP_NOTES !== "undefined" && Array.isArray(LAST_CLAMP_NOTES) && LAST_CLAMP_NOTES.length > 0) { const f = _keep(LAST_CLAMP_NOTES); if (f.length > 0) return f; }
+  if (typeof BLUR_CLAMP_NOTES !== "undefined" && Array.isArray(BLUR_CLAMP_NOTES) && BLUR_CLAMP_NOTES.length > 0) { const f = _keep(BLUR_CLAMP_NOTES); if (f.length > 0) return f; }
   return [];
 }
 function normalizeAlertObj(a) {
@@ -1765,8 +1768,6 @@ function getActiveAlerts() {
     const _cLow = Array.isArray(LAST_RES.candidates) ? LAST_RES.candidates.find(c => c.size < LAST_RES.minFloor && c.baseA !== null) : null;
     if (LAST_RES.floorRaised) {
       alerts.push({ type: "tip", msg: `${_cLow ? _cLow.size + "㎟" : "하위 규격"}가 허용전류·보호협조를 만족하지만 저압 옥내배선 최소 단면적 ${LAST_RES.minFloor}㎟ 원칙(제어회로 등 1.5㎟ 예외 · ${_minRef})에 따라 ${LAST_RES.minFloor}㎟로 선정했습니다.` });
-    } else if (_cLow && _cLow.condFloor === false) {
-      alerts.push({ type: "tip", msg: `저압 옥내배선은 원칙적으로 ${LAST_RES.minFloor}㎟ 이상을 적용합니다(제어회로 등 1.5㎟ 예외 · ${_minRef}).` });
     }
   }
   const _clampActive = getEffectiveClampNotes();
@@ -2104,6 +2105,14 @@ function syncUI() {
   document.getElementById("effWrap").classList.toggle("show", showEff);
   document.getElementById("harmWrap").classList.toggle("show", showHarm);
   document.getElementById("loadSubBox").style.display = (showPf || showEff || showHarm) ? "block" : "none";
+  const _hideHintEl = document.getElementById("capHideHint");
+  if (_hideHintEl) {
+    let _hh = "";
+    if (st.capMode === "kva") _hh = st.vdMode === "impedance" ? "※ kVA 단위는 전류 계산에 역률·효율을 중복 적용하지 않으며, 아래 역률은 전압 강하(일반식)에만 반영됩니다." : "※ kVA 단위는 역률·효율이 이미 포함되어 별도 입력하지 않습니다 (일반식 전압 강하 선택 시 역률 표시).";
+    else if (st.capMode === "amp") _hh = st.vdMode === "impedance" ? "※ A(정격전류)는 입력 전류를 그대로 사용하며, 아래 역률은 전압 강하(일반식)에만 반영됩니다." : "※ A(정격전류)는 입력값을 그대로 부하전류로 사용하므로 역률·효율을 별도 입력하지 않습니다.";
+    _hideHintEl.textContent = _hh;
+    _hideHintEl.style.display = _hh ? "block" : "none";
+  }
   document.getElementById("capLbl").textContent = st.capMode === "amp" ? "전류" : "용량";
 
   // Full non-truncated right-hand summaries showing ALL selected values
@@ -2173,6 +2182,9 @@ function syncUI() {
   }
   _setSum("sum3", s3);
 
+  if (st.manualIn && KEC_DATA.breakers[st.breaker] && !KEC_DATA.breakers[st.breaker].ratings.includes(Number(st.manualIn))) {
+    st.manualIn = "";
+  }
   // Live result card sync (v2.75 LIVE ENGINE)
   let calcRes = null;
   try {
@@ -2333,6 +2345,13 @@ function syncUI() {
     _lastClampToastKey = _clampToastKey;
     showToast(`입력 범위 보정 안내: ${_clampToastKey}`);
   } else if (!_clampToastKey) {
+    if (_lastClampToastKey) {
+      const _tEl = document.getElementById("toastEl");
+      if (_tEl && _tEl.classList.contains("show") && /보정/.test(_tEl.textContent || "")) {
+        _tEl.classList.remove("show");
+        if (typeof toastTimer !== "undefined" && toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      }
+    }
     _lastClampToastKey = "";
   }
   if (typeof syncActionButtonsState === "function") syncActionButtonsState();

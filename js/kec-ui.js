@@ -442,8 +442,11 @@ function getCardStateSnapshot() {
   ]);
 }
 let _capturingPreset = false;
+let _motorDolManual = false;
 bindSeg("grpBldg", v => {
   _capturingPreset = true;
+  _motorDolManual = false;
+  if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = [];
   st.bldg = v;
   st.manualIn = ""; st.manualSize = "";
   st.sys = "TN"; st.rcd = "0"; st.curve = "C";
@@ -708,6 +711,7 @@ bindSeg("grpScTime", v => {
 });
 bindSeg("grpMotorMode", v => {
   const isThreePhNow = st.phase === "three4w" || st.phase === "three3w";
+  _motorDolManual = (v === "dol");
   if (v === "yd" && !isThreePhNow) {
     showToast("Y-Δ 기동은 3상 배전에서만 사용할 수 있습니다");
     setGuide("guide3", "Y-Δ 기동은 3상 전용입니다. 단상 배전에서는 직입(DOL) 또는 인버터(VFD)를 선택하세요.");
@@ -884,19 +888,21 @@ bindSeg("grpLoad", v => {
   const pfEl = document.getElementById("selPf");
   const effEl = document.getElementById("selEff");
   const capSuffix = hpConverted ? " · HP→kW 환산" : " · 용량 유지";
+  _motorDolManual = false;
+  const _isKwHp = (st.capMode === "kw" || st.capMode === "hp");
   if (v === "motor") {
     pfEl.value = "0.85"; effEl.value = "0.90";
     autoSyncMotorMode();
-    showToast(`전동기 기준(역률 0.85 · 효율 0.90) 적용${capSuffix}`);
+    showToast(_isKwHp ? `전동기 기준(역률 0.85 · 효율 0.90) 적용${capSuffix}` : `전동기 기준 적용${capSuffix}`);
   } else if (v === "light") {
     pfEl.value = "0.95"; effEl.value = "1.00";
-    showToast(`조명 기준(역률 0.95 · 효율 1.00) 적용${capSuffix}`);
+    showToast(_isKwHp ? `조명 기준(역률 0.95) 적용${capSuffix}` : `조명 기준 적용${capSuffix}`);
   } else if (v === "ctrl") {
     pfEl.value = "0.90"; effEl.value = "1.00";
-    showToast(`제어 기준(역률 0.90 · 효율 1.00) 적용${capSuffix}`);
+    showToast(_isKwHp ? `제어 기준(역률 0.90) 적용${capSuffix}` : `제어 기준 적용${capSuffix}`);
   } else {
     pfEl.value = "0.90"; effEl.value = "1.00";
-    showToast(`전력 기준(역률 0.90 · 효율 1.00) 적용${capSuffix}`);
+    showToast(_isKwHp ? `전력 기준(역률 0.90 · 효율 1.00) 적용${capSuffix}` : `전력 기준 적용${capSuffix}`);
   }
   setGuide("guide3", GUIDE.load[v], v === "motor" ? "motor_compare" : undefined);
 });
@@ -977,7 +983,7 @@ function isLargeMotorYdFallback() {
   return is3p && getEquivMotorKw() >= 155;
 }
 
-function autoSyncMotorMode() {
+function autoSyncMotorMode(fromDirectInput) {
   if (st.load !== "motor") return;
   const is3p = st.phase === "three4w" || st.phase === "three3w";
   if (!is3p) {
@@ -990,7 +996,10 @@ function autoSyncMotorMode() {
   if (st.motorMode === "vfd") return;
   const eqKw = getEquivMotorKw();
   if (eqKw >= 10.5) {
+    if (_motorDolManual) return;
+    const prev = st.motorMode;
     st.motorMode = "yd";
+    if (fromDirectInput && prev !== "yd") showToast("10.5 kW 이상 전동기 → Y-Δ 기동으로 자동 전환되었습니다");
   } else if (eqKw > 0) {
     st.motorMode = "dol";
     st.ydSec = "main";
@@ -1089,15 +1098,16 @@ function applyBlurClamp(el, mn, mx, def, label, unit, syncFn) {
   const v = parseFloat(raw);
   let fixed = v;
   let note = "";
+  const _unitJosa = (val, u) => (u === "가닥" ? "으로" : (["m","kW","kVA","kA","%","초","A","HP"].includes(u) ? "로" : (typeof koJosa === "function" ? koJosa(String(val) + u, "으로/로") : "으로")));
   if (raw === "" || !Number.isFinite(v)) {
     fixed = def;
-    if (raw !== "") note = `${label} 입력값이 숫자가 아니어서 기본값(${def}${unit})으로 보정되었습니다.`;
+    if (raw !== "") note = `${label} 입력값이 숫자가 아니어서 기본값(${def}${unit})${_unitJosa(def, unit)} 보정되었습니다.`;
   } else if (v < mn) {
     fixed = def;
-    note = `${label} 입력값(${v}${unit})이 허용 하한(${mn}${unit}) 미만이라 ${def}${unit}으로 보정되었습니다.`;
+    note = `${label} 입력값(${v}${unit})이 허용 하한(${mn}${unit}) 미만이라 ${def}${unit}${_unitJosa(def, unit)} 보정되었습니다.`;
   } else if (v > mx) {
     fixed = mx;
-    note = `${label} 입력값(${v}${unit})이 허용 상한(${mx}${unit})을 초과해 ${mx}${unit}으로 보정되었습니다.`;
+    note = `${label} 입력값(${v}${unit})이 허용 상한(${mx}${unit})을 초과해 ${mx}${unit}${_unitJosa(mx, unit)} 보정되었습니다.`;
   }
   el.value = String(fixed);
   if (syncFn) syncFn(fixed);
@@ -1258,7 +1268,7 @@ document.getElementById("inpMixedCount").addEventListener("input", () => { if (t
 bindExplain("inpMixedCount", "guide2", el => `혼합 입선 추가 가닥 수 (${el.value || 0}가닥): 지금 계산하는 내 회로 전선은 빼고, 같은 관에 추가로 더 넣는 다른 전선의 실제 가닥 수(회로 수가 아닌 선 가닥 수)만 입력합니다.`);
 
 // Step 3: 모든 드롭박스·숫자 입력 설명 연결
-document.getElementById("inpCap").addEventListener("input", e => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; const v = Number(e.target.value); st.cap = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; autoSyncMotorMode(); syncUI(); });
+document.getElementById("inpCap").addEventListener("input", e => { if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = []; const rawS = String(e.target.value || "").trim(); if (rawS === "") { st.cap = "0"; syncUI(); return; } const v = Number(rawS); st.cap = (Number.isFinite(v) && v >= 0) ? String(v) : "0"; autoSyncMotorMode(true); syncUI(); });
 document.getElementById("inpCap").addEventListener("blur", e => {
   const unit = st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : (st.capMode === "amp" ? "A" : "kW"));
   applyBlurClamp(e.target, 0.1, 10000, 0.1, "부하 용량", unit, v => { st.cap = String(v); });
@@ -1269,8 +1279,8 @@ bindExplain("inpCap", "guide3", el => st.capMode === "kw"
   : (st.capMode === "hp"
     ? `모터 마력 (${el.value || 0} HP ≈ ${((parseFloat(el.value)||0)*0.746).toFixed(2)} kW): 1HP = 0.746kW로 자동 환산해 부하 전류 산정에 전압·역률·효율을 반영합니다.`
     : (st.capMode === "kva"
-      ? `입력 피상전력 (${el.value || 0} kVA): 부하 전류 산정에는 역률·효율을 적용하지 않으며, 아래 역률은 전선의 전압 강하(일반식) 계산에만 반영됩니다.`
-      : `부하 전류 (${el.value || 0} A): 설비 명판의 정격전류를 그대로 사용하며, 아래 역률은 전선의 전압 강하(일반식) 계산에만 반영됩니다.`)));
+      ? `입력 피상전력 (${el.value || 0} kVA): 부하 전류 산정에는 역률·효율을 적용하지 않으며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다.`
+      : `부하 전류 (${el.value || 0} A): 설비 명판의 정격전류를 그대로 사용하며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다.`)));
 
 ["selPf", "selEff", "selHarm"].forEach(id => document.getElementById(id).addEventListener("change", () => { syncUI(); }));
 bindExplain("selPf", "guide3", () => "역률: 설비가 전기를 받아 실제 일에 쓰는 비율입니다. 모터·에어컨은 0.85, 일반 사무·상가는 0.90, LED 조명은 0.95, 히터·전열기는 1.00을 선택합니다. (부하 전류와 전선 전압 강하 일반식에 반영)", ["focus", "change"]);
@@ -1278,8 +1288,8 @@ bindExplain("selEff", "guide3", () => "효율: 모터처럼 기계 힘으로 바
 const HARM_GUIDE = {
   "0": "고조파 0~15% (일반): 일반 콘센트·히터·전열기 위주의 보통 현장입니다. 잘 모를 때 기본으로 선택하며, 추가 전선 저감을 하지 않습니다.",
   "20": "고조파 15~33% (LED·PC·인버터): 사무실 LED 조명·PC·프린터나 인버터(VFD) 설비가 물린 현장입니다. 중성선에 열이 쌓이므로 전선을 한 단계 더 굵게 잡습니다.",
-  "40": "고조파 33~45% (전산·인버터): 서버실·전산실·인버터 전용 간선 구간입니다. KEC핸드북 표 H252-5-1에 따라 구간 상한(THDi 45%) 중성선 전류에 저감계수 0.86을 반영(1.57×IB)해 전선 굵기를 잡습니다.",
-  "50": "고조파 45% 초과 (고고조파): 비선형 단상 부하가 극도로 몰린 현장입니다. KEC핸드북 표 H252-5-1 중성선 전류(3×THDi×IB) 보수 기준(THDi 75% → 2.25×IB)으로 전선 굵기를 잡습니다."
+  "40": "고조파 33~45% (전산·인버터): 서버실·전산실·인버터 전용 간선 구간입니다. KEC핸드북 표 H232.5-1에 따라 구간 상한(THDi 45%) 중성선 전류에 저감계수 0.86을 반영(1.57×IB)해 전선 굵기를 잡습니다.",
+  "50": "고조파 45% 초과 (고고조파): 비선형 단상 부하가 극도로 몰린 현장입니다. KEC핸드북 표 H232.5-1 중성선 전류(3×THDi×IB) 보수 기준(THDi 75% → 2.25×IB)으로 전선 굵기를 잡습니다."
 };
 bindExplain("selHarm", "guide3", el => HARM_GUIDE[el.value] || `고조파 ${el.selectedOptions[0]?.textContent || el.value} 기준입니다.`, ["focus", "change"]);
 
@@ -1625,8 +1635,8 @@ if (typeof window !== "undefined") {
           : (st.capMode === "hp"
             ? `모터 마력 (${v} HP ≈ ${((parseFloat(v)||0)*0.746).toFixed(2)} kW): 1HP = 0.746kW로 자동 환산해 부하 전류 산정에 전압·역률·효율을 반영합니다.`
             : (st.capMode === "kva"
-              ? `입력 피상전력 (${v} kVA): 부하 전류 산정에는 역률·효율을 적용하지 않으며, 아래 역률은 전선의 전압 강하(일반식) 계산에만 반영됩니다.`
-              : `부하 전류 (${v} A): 설비 명판의 정격전류를 그대로 사용하며, 아래 역률은 전선의 전압 강하(일반식) 계산에만 반영됩니다.`));
+              ? `입력 피상전력 (${v} kVA): 부하 전류 산정에는 역률·효율을 적용하지 않으며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다.`
+              : `부하 전류 (${v} A): 설비 명판의 정격전류를 그대로 사용하며, 역률은 전압 강하를 일반식(임피던스)으로 선택할 때만 표시·반영됩니다.`));
         return { html: capTxt, media: null };
       }
     }

@@ -622,8 +622,8 @@ function buildCausalReportHtml(mode) {
         <p class="rep-lead">자재 종류가 정해졌으므로, 전원에서 부하로 실제 흐르게 될 전류를 전원 → 부하 → 전류 순으로 산출하였습니다.</p>
         <ul class="rep-list">
           <li><span class="rep-item-t">공급 전원</span><span class="rep-item-b">${st.supply === "HV" ? "고압수전 건물" : "저압수전 건물"}의 <strong>${phMap[st.phase]}</strong>, <strong>${st.sys} 계통</strong>입니다. ${sysDesc}</span></li>
-          <li><span class="rep-item-t">접속 부하</span><span class="rep-item-b">${loadMap[st.load]} <strong>${st.cap}${unitMap[st.capMode] || "kW"}</strong> (역률 ${document.getElementById("selPf").value}, 효율 ${document.getElementById("selEff").value})이며, ${motorTxt}${harmAppliedS ? ` · 고조파 ${harmTxt}` : ""} 조건으로 반영하였습니다.${harmAppliedS ? ` <span class="rk-ref">(KEC 231.3.2 · KEC핸드북 표 H252-5-1)</span>` : ""}</span></li>
-          <li><span class="rep-item-t">설계전류 산출</span><span class="rep-item-b">위 전원·부하 조건에서 정상 통전되는 전류는 <strong>${valid ? res.IB.toFixed(1) + "A" : "-"} (설계전류 I<sub>B</sub>)</strong>${hasNeutralEff ? `이며, 제3고조파 33% 초과에 따른 중성선 등가전류 <strong>${res.effectiveIB.toFixed(1)}A</strong>(KEC 231.3.2 2.가의 1.45×I<sub>B</sub>보다 보수적인 표 H252-5-1 적용)를` : "로 산출되었으며, 이를"} 차단기 선정의 기준으로 삼았습니다.</span></li>
+          <li><span class="rep-item-t">접속 부하</span><span class="rep-item-b">${loadMap[st.load]} <strong>${st.cap}${unitMap[st.capMode] || "kW"}</strong>${(() => { const _pfV = document.getElementById("selPf").value, _efV = document.getElementById("selEff").value; if (st.capMode === "kw" || st.capMode === "hp") return (st.load === "light" || st.load === "ctrl") ? ` (역률 ${_pfV})` : ` (역률 ${_pfV}, 효율 ${_efV})`; return st.vdMode === "impedance" ? ` (전압강하용 역률 ${_pfV})` : ""; })()}이며, ${motorTxt}${harmAppliedS ? ` · 고조파 ${harmTxt}` : ""} 조건으로 반영하였습니다.${harmAppliedS ? ` <span class="rk-ref">(KEC 231.3.2 · KEC핸드북 표 H232.5-1)</span>` : ""}</span></li>
+          <li><span class="rep-item-t">설계전류 산출</span><span class="rep-item-b">위 전원·부하 조건에서 정상 통전되는 전류는 <strong>${valid ? res.IB.toFixed(1) + "A" : "-"} (설계전류 I<sub>B</sub>)</strong>${hasNeutralEff ? `이며, 제3고조파 33% 초과에 따른 중성선 등가전류 <strong>${res.effectiveIB.toFixed(1)}A</strong>(KEC 231.3.2 2.가의 1.45×I<sub>B</sub>보다 보수적인 표 H232.5-1 적용)를` : "로 산출되었으며, 이를"} 차단기 선정의 기준으로 삼았습니다.</span></li>
         </ul>
       </div>
 
@@ -954,7 +954,7 @@ function buildCausalReportHtml(mode) {
   }
   const sec3BoxHtml = claimBox(
     boxPart("1) 공급 전원", `<div class="rep-eq-why">${st.supply === "HV" ? "고압·특고압 수전 건물" : "저압수전 건물"}의 <strong>${phMap[st.phase]}</strong>, <strong>${st.sys} 계통</strong>입니다.</div>`) +
-    boxPart("2) 접속 부하", `<div class="rep-eq-why">${loadMap[st.load]} <strong>${st.cap}${unitMap[st.capMode] || "kW"}</strong> (역률 ${pfStr}, 효율 ${effStr})이며, ${motorTxt}${harmActive ? ` · 고조파 ${harmTxt}` : ""} 조건입니다.</div>`) +
+    boxPart("2) 접속 부하", `<div class="rep-eq-why">${loadMap[st.load]} <strong>${st.cap}${unitMap[st.capMode] || "kW"}</strong>${(st.capMode === "kw" || st.capMode === "hp") ? ((st.load === "light" || st.load === "ctrl") ? ` (역률 ${pfStr})` : ` (역률 ${pfStr}, 효율 ${effStr})`) : (st.vdMode === "impedance" ? ` (전압강하용 역률 ${pfStr})` : "")}이며, ${motorTxt}${harmActive ? ` · 고조파 ${harmTxt}` : ""} 조건입니다.</div>`) +
     ibPartHtml
   );
 
@@ -1199,13 +1199,13 @@ function buildCausalReportHtml(mode) {
   const harmFactorInEq = Boolean(harmApplied && valid && typeof res.hFactor === "number" && res.hFactor !== 1);
   const harmEqLine = harmVal === "20"
     ? `⇒ 현재 조건(<strong>${harmTxt}</strong>)의 적용 계수는 <strong>${valid ? fmtFactor(res.hFactor) : "0.86"} (${hFacPct}%)</strong>입니다.`
-    : `⇒ 현재 조건(<strong>${harmVal === "50" ? "제3고조파 45% 초과 (THDi 75% 보수)" : "제3고조파 33~45% (THDi 45% 상한)"}</strong>)은 KEC핸드북 표 H252-5-1에 따라 <strong>중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>) 기준 선정 구간</strong>입니다. (${harmVal === "50" ? "중성선 계수 1.00 → I<sub>N</sub> = 2.25×I<sub>B</sub>" : "중성선 계수 0.86 반영 → I<sub>N</sub>/0.86 = 1.57×I<sub>B</sub>"} = <strong>${valid ? res.effectiveIB.toFixed(1) + " A" : "-"}</strong>, 5-1에서 상전류 기준과 병행 검토합니다.)`;
+    : `⇒ 현재 조건(<strong>${harmVal === "50" ? "제3고조파 45% 초과 (THDi 75% 보수)" : "제3고조파 33~45% (THDi 45% 상한)"}</strong>)은 KEC핸드북 표 H232.5-1에 따라 <strong>중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>) 기준 선정 구간</strong>입니다. (${harmVal === "50" ? "중성선 계수 1.00 → I<sub>N</sub> = 2.25×I<sub>B</sub>" : "중성선 계수 0.86 반영 → I<sub>N</sub>/0.86 = 1.57×I<sub>B</sub>"} = <strong>${valid ? res.effectiveIB.toFixed(1) + " A" : "-"}</strong>, 5-1에서 상전류 기준과 병행 검토합니다.)`;
   const harmPairInSec5 = harmApplied ? pairBox(
     boxPart("부하 고조파에 따른 추가 저감 확인",
       `<div class="rep-eq-why">3상 4선식에서 LED·전산·인버터 부하의 제3고조파가 중성선에 모여 발열을 키우므로, 주위온도·회로 수와 함께 고조파 영향을 반영합니다.</div>
        ${_EQL}${harmEqLine}</div>`
     ), `
-    ${_RC0}고조파저감계수 기준표 <span>(KEC 231.3.2 · KEC핸드북 표 H252-5-1)</span></div>
+    ${_RC0}고조파저감계수 기준표 <span>(KEC 231.3.2 · KEC핸드북 표 H232.5-1)</span></div>
     <table class="rep-tbl ref">
       <thead><tr><th>제3고조파 함유율 (THDi)</th><th>선정 기준 전류</th><th>고조파저감계수</th><th class="hi-col">이번 적용</th></tr></thead>
       <tbody>
@@ -1283,7 +1283,7 @@ function buildCausalReportHtml(mode) {
 
   const ampPairHtml = pairBox(
     boxPart("5-1. 허용전류 역산 — (1) 필요한 전선 기준 허용전류(I<sub>0</sub>) 계산",
-      `<div class="rep-eq-why">먼저 기호 뜻을 짚고 계산합니다. <strong>I<sub>0</sub></strong>는 표준 환경(${st.zone === "ug" ? "지중 20℃ · KESC 기준" : "기중 40℃"})에서 전선이 견디는 원래 허용전류, <strong>I<sub>Z</sub></strong>는 현장 조건을 반영해 ${valid && res.totalFactor > 1.0001 ? "보정된" : "줄어든"} 실제 허용전류입니다. 보정계수는 <strong>k<sub>t</sub></strong>(주위온도), <strong>k<sub>g</sub></strong>(다회로 집합)${st.zone === "ug" ? ", <strong>k<sub>s</sub></strong>(토양 열저항)" : ""}${harmActive ? ", <strong>k<sub>h</sub></strong>(제3고조파)를" : "을"} 뜻합니다. ${fAdjWord} 전 허용전류(I<sub>0</sub>)에 이 계수들${parNVal > 1 ? `과 ${parNVal}병렬` : ""}을 곱한 값이 최소한 ${isYdBrPdf ? `Y-Δ 6선 분기(58%) 기준 차단기 정격(${effInNum} A)` : `차단기 정격전류(I<sub>n</sub> = ${valid && res.In ? res.In + " A" : "-"})`} 이상이어야 합니다.${valid && res.effectiveIB > res.IB + 0.05 ? `<br>• <strong>제3고조파 중성선 기준 병행</strong>: 중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>)에 표 H252-5-1 계수를 반영한 필요전류(${harmVal === "50" ? "THDi 75% → 2.25×I<sub>B</sub>" : "THDi 45% ÷ 0.86 → 1.57×I<sub>B</sub>"}) = <strong>${res.effectiveIB.toFixed(1)} A</strong>도 보정 허용전류(I<sub>Z</sub>)가 함께 충족해야 하므로, I<sub>n</sub>과 중성선 필요전류 중 더 큰 값을 기준으로 전선 굵기를 확정합니다.` : ""}</div>
+      `<div class="rep-eq-why">먼저 기호 뜻을 짚고 계산합니다. <strong>I<sub>0</sub></strong>는 표준 환경(${st.zone === "ug" ? "지중 20℃ · KESC 기준" : "기중 40℃"})에서 전선이 견디는 원래 허용전류, <strong>I<sub>Z</sub></strong>는 현장 조건을 반영해 ${valid && res.totalFactor > 1.0001 ? "보정된" : "줄어든"} 실제 허용전류입니다. 보정계수는 <strong>k<sub>t</sub></strong>(주위온도), <strong>k<sub>g</sub></strong>(다회로 집합)${st.zone === "ug" ? ", <strong>k<sub>s</sub></strong>(토양 열저항)" : ""}${harmActive ? ", <strong>k<sub>h</sub></strong>(제3고조파)를" : "을"} 뜻합니다. ${fAdjWord} 전 허용전류(I<sub>0</sub>)에 이 계수들${parNVal > 1 ? `과 ${parNVal}병렬` : ""}을 곱한 값이 최소한 ${isYdBrPdf ? `Y-Δ 6선 분기(58%) 기준 차단기 정격(${effInNum} A)` : `차단기 정격전류(I<sub>n</sub> = ${valid && res.In ? res.In + " A" : "-"})`} 이상이어야 합니다.${valid && res.effectiveIB > res.IB + 0.05 ? `<br>• <strong>제3고조파 중성선 기준 병행</strong>: 중성선 전류(I<sub>N</sub> = 3×THDi×I<sub>B</sub>)에 표 H232.5-1 계수를 반영한 필요전류(${harmVal === "50" ? "THDi 75% → 2.25×I<sub>B</sub>" : "THDi 45% ÷ 0.86 → 1.57×I<sub>B</sub>"}) = <strong>${res.effectiveIB.toFixed(1)} A</strong>도 보정 허용전류(I<sub>Z</sub>)가 함께 충족해야 하므로, I<sub>n</sub>과 중성선 필요전류 중 더 큰 값을 기준으로 전선 굵기를 확정합니다.` : ""}</div>
        ${_EQL}적용 계수 ${fDetailList} → <strong>종합 ${fTotStr}</strong>${parNVal > 1 ? ` · <strong>${parNVal}병렬</strong>` : ""}</div>
        ${_EQL}${isYdBrPdf ? "분기 차단기 정격(I<sub>n</sub>/√3)" : "차단기 정격전류(I<sub>n</sub>)"} ≤ ${fAdjWord} 전 허용전류(I<sub>0</sub>) × (${fSymDen})</div>
        <div class="rep-eq-why" style="margin-top:3px;">그러므로 ${parNVal > 1 ? "전선 1가닥당 " : ""}${fAdjWord} 전 필요한 허용전류(I<sub>0</sub>)는 다음과 같습니다.</div>
@@ -1797,7 +1797,7 @@ function buildCausalReportHtml(mode) {
     `주위온도계수 기준표 (${st.zone === "ug" ? (ug20On ? "KESC Ⅰ 표 240-3 · 지중 20℃ 기준" : "KEC핸드북 표 230-1-3-2") : "KEC핸드북 표 230-1-3-1"})`,
     ...(valid && res.isUnderground ? ["토양열저항계수 기준표 (KESC Ⅰ 표 240-5 · KS C IEC 60364-5-52 표 B.52.16)"] : []),
     grpTocLabel,
-    ...(harmApplied ? ["고조파저감계수 기준표 (KEC 231.3.2 · KEC핸드북 표 H252-5-1)"] : [])
+    ...(harmApplied ? ["고조파저감계수 기준표 (KEC 231.3.2 · KEC핸드북 표 H232.5-1)"] : [])
   ];
   const tocRef2 = ["공사방법 분류 기준표 (KEC 232.2 표 232.2-3 · KEC핸드북 표 230-1-1)"];
   const tocRef3 = ["설계전류(I<sub>B</sub>) 산출식 (공급 전원 · 접속 부하 조건)"];

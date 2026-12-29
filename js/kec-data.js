@@ -13,7 +13,7 @@ const KEC_DATA = {
     shortCircuit: "KEC 212.5 (단락 보호 · 표 212.5-1 k=143/115)",
     trImpedance: "KS C IEC 60076-5 (변압기 용량별 표준 최소 %Z)",
     minSize: "KEC 231.3.1",
-    neutralHarmonic: "KEC 231.3.2 · KEC핸드북 표 H252-5-1",
+    neutralHarmonic: "KEC 231.3.2 · KEC핸드북 표 H232.5-1",
     wiringMethod: "KEC 232.2 · 표 232.2-2 · 표 232.2-3 · KEC핸드북 표 230-1-1",
     voltageDrop: "KEC 232.3.9 · 표 232.3-1",
     ampacity2cPVC:  "KEC핸드북 표 230-1-2-1(PVC 2도체) · KEC핸드북(2024) 부록 230-2 (표 A230-2-1)",

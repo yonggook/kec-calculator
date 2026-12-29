@@ -31,7 +31,7 @@ const KEC_RULES = {
       category: "계산·전선규격", level: "err", title: "최대 규격(300㎟) 전압강하 초과",
       condition: "단일 300㎟에서도 전압강하가 허용 한도를 초과",
       msg: "최대 규격(300㎟)에서도 전압 강하가 허용 한도를 초과합니다. 전선 길이 단축·전단 전압 강하 확인 또는 병렬 포설을 검토하세요.",
-      actions: ["전선 자동 복원", "2~4병렬 전환", "용량 ½ 분할"], basis: "KEC 232.3.11 (전압강하)", updated_at: "2026-12-24"
+      actions: ["전선 자동 복원", "2~4병렬 전환", "용량 ½ 분할"], basis: "KEC 232.3.9 (전압강하 · 표 232.3-1)", updated_at: "2026-12-24"
     },
     "W-05": {
       category: "계산·전선규격", level: "err", title: "차단기 정격 < 설계전류",
@@ -61,7 +61,7 @@ const KEC_RULES = {
       category: "계산·전선규격", level: "err", title: "전압강하 허용 한도 초과",
       condition: "선택 전선의 총 전압강하율 > 허용 한도",
       msg: "전압 강하({vdPct}%)가 허용 한도({maxVdrop}%)를 초과합니다.",
-      actions: ["전선 자동 복원", "2~4병렬 전환", "용량 ½ 분할"], basis: "KEC 232.3.11", updated_at: "2026-12-24"
+      actions: ["전선 자동 복원", "2~4병렬 전환", "용량 ½ 분할"], basis: "KEC 232.3.9 (표 232.3-1)", updated_at: "2026-12-24"
     },
     "W-10": {
       category: "계산·전선규격", level: "tip", title: "수동 전선 과대 지정 (2단계 이상)",
@@ -331,19 +331,19 @@ const KEC_RULES = {
       category: "배관·포설·온도", level: "err", title: "기중 65℃ 이상 PVC 70℃ 전선 사용 불가",
       condition: "기중 + PVC 70℃ 전선 + 주위온도 ≥ 65℃",
       msg: "65℃ 고온 구역은 PVC 70℃ 전선을 사용할 수 없습니다. XLPE 90℃ 케이블(F-CV 등)로 변경하세요.",
-      actions: ["F-CV 변경"], basis: "KEC 표 230-1-2-14 (온도보정)", updated_at: "2026-12-24"
+      actions: ["F-CV 변경"], basis: "KEC 핸드북 표 230-1-2-14 (KS C IEC 60364-5-52 표 B.52.14 · 온도보정)", updated_at: "2026-12-24"
     },
     "P-05": {
       category: "배관·포설·온도", level: "tip", title: "기중 60℃ PVC 70℃ 전선 감률 급증",
       condition: "기중 + PVC 70℃ 전선 + 주위온도 = 60℃",
       msg: "60℃ 고온 구역은 PVC 70℃ 전선의 허용전류가 크게 줄어듭니다. XLPE 90℃ 케이블(F-CV 등)을 권장합니다.",
-      actions: ["F-CV 변경"], basis: "KEC 표 230-1-2-14", updated_at: "2026-12-24"
+      actions: ["F-CV 변경"], basis: "KEC 핸드북 표 230-1-2-14 (KS C IEC 60364-5-52 표 B.52.14)", updated_at: "2026-12-24"
     },
     "P-06": {
       category: "배관·포설·온도", level: "tip", title: "지중 50℃ 이상 PVC 70℃ 전선 감률 급증",
       condition: "지중 + PVC 70℃ 전선 + 토양온도 ≥ 50℃",
       msg: "지중 50℃ 고온 조건은 PVC 70℃ 케이블의 허용전류가 크게 줄어듭니다. XLPE 90℃ 케이블(F-CV 등)을 권장합니다.",
-      actions: ["F-CV 변경"], basis: "KEC 표 230-1-2-15", updated_at: "2026-12-24"
+      actions: ["F-CV 변경"], basis: "KEC 핸드북 표 230-1-2-15 (KS C IEC 60364-5-52 표 B.52.15)", updated_at: "2026-12-24"
     },
     "P-07": {
       category: "배관·포설·온도", level: "err", title: "단열벽 속 비난연 CD관 사용 불가",
@@ -367,7 +367,7 @@ const KEC_RULES = {
       category: "배관·포설·온도", level: "err", title: "전단 전압강하 ≥ 전체 허용 한도",
       condition: "전단 전압강하(upVd) ≥ 허용 한도(vdLim)",
       msg: "전단 전압 강하({upVdVal}%)가 전체 허용 한도({vdLim}%) 이상이어서 이 회로의 잔여 여유가 없습니다. 앞단 간선 전압 강하 값과 목표치 오입력 여부를 확인하세요.",
-      actions: [], basis: "KEC 232.3.11", updated_at: "2026-12-24"
+      actions: [], basis: "KEC 232.3.9 (표 232.3-1)", updated_at: "2026-12-24"
     },
     "P-11": {
       category: "배관·포설·온도", level: "check", title: "전단 전압강하 과다(허용 한도의 60% 이상)",
@@ -469,7 +469,7 @@ const KEC_RULES = {
       category: "배관·포설·온도", level: "check", title: "지중 토양 '습윤' 과소설계 주의",
       condition: "지중 + 토양 = 습윤(1.5 K·m/W)",
       msg: "토양 '습윤'은 연중 물기가 유지되는 특수 지반용입니다. 일반 현장은 과소 설계 방지를 위해 '보통' 기준을 권장합니다.",
-      actions: ["보통 변경"], basis: "KEC 표 230-1-2-16 (토양열저항률)", updated_at: "2026-12-24"
+      actions: ["보통 변경"], basis: "KEC 핸드북 표 230-1-2-16 (KS C IEC 60364-5-52 표 B.52.16 · 토양열저항률)", updated_at: "2026-12-24"
     },
 
     // 5. 입력 검증 · 용량 · 역률 · 효율
@@ -519,7 +519,7 @@ const KEC_RULES = {
       category: "입력·용량·역률", level: "tip", title: "3상 4선 VFD 고조파 미적용",
       condition: "3상 4선 + 전동기 ON + VFD + 고조파 = 0%",
       msg: "3상 4선 인버터(VFD) 회로는 중성선 발열 방지를 위해 고조파 15~33% 이상 적용을 권장합니다.",
-      actions: ["15~33% 변경"], basis: "KEC 232.3.10 (고조파 전류)", updated_at: "2026-12-24"
+      actions: ["15~33% 변경"], basis: "KEC 231.3.2 · 232.5.4 (고조파 전류 · 표 H232.5-1)", updated_at: "2026-12-24"
     },
     "I-09": {
       category: "입력·용량·역률", level: "check", title: "600A 초과 단독 포설 시공 한계",
@@ -557,7 +557,7 @@ const KEC_RULES = {
       category: "엔진 보완 규칙", level: "check", title: "70㎟ 이상 간략식 전압강하 오차",
       condition: "선정 전선 ≥ 70㎟ + 간략식 전압강하",
       msg: "70㎟ 이상 굵은 전선은 간략식 오차가 커지므로 일반식(임피던스) 전압 강하로 확인하는 것을 권장합니다.",
-      actions: ["일반식 전환"], basis: "KEC 232.3.11 (리액턴스 영향)", updated_at: "2026-12-24"
+      actions: ["일반식 전환"], basis: "KEC 232.3.9 (리액턴스 영향)", updated_at: "2026-12-24"
     },
     "E-06": {
       category: "엔진 보완 규칙", level: "check", title: "95㎟ 초과 전선 시험성적서 확인",
@@ -605,7 +605,7 @@ const KEC_RULES = {
       category: "엔진 보완 규칙", level: "check", title: "고조파 중성선 전류 초과 차단기 정격 상향",
       condition: "3상 4선 고조파 > 33%로 중성선 전류 > 차단기 정격",
       msg: "제3고조파로 중성선 전류가 상전류를 초과하므로 차단기 정격 상향이 필요합니다.",
-      actions: ["차단기 정격 상향"], basis: "KEC 232.3.10", updated_at: "2026-12-24"
+      actions: ["차단기 정격 상향"], basis: "KEC 231.3.2 · 212.4.1 4항 (중성선 제3고조파)", updated_at: "2026-12-24"
     }
   }
 };

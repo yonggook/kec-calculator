@@ -75,7 +75,7 @@
   },
   "featureList": [
     "KEC·KESC 허용전류 및 온도·집합·고조파 보정계수 자동 산출",
-    "단상·3상 R·X 벡터 전압강하 검토 (KEC 232.3.11)",
+    "단상·3상 R·X 벡터 전압강하 검토 (KEC 232.3.9)",
     "MCCB·ELB·MCB·RCBO 차단기 선정 및 전동기 기동 보호협조",
     "전선관·사다리형 트레이·금속덕트 점유율 계산",
     "변압기·앞쪽 간선 단락전류 감쇄 및 단락 열적내량 검토",
@@ -83,7 +83,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=261229">
+<link rel="stylesheet" href="css/style.css?v=261229f">
 </head>
 <body>
 <!-- ===== [02] HTML: 상단바 · 입력 카드 · 시트/모달 4종 ===== -->
@@ -493,7 +493,7 @@
           <div class="route-ctrl cap-ctrl" style="display:flex;align-items:center;gap:6px;">
             <button id="btnMotorStd" class="mstd-btn" type="button" style="display:none;" aria-label="전동기 표준 용량표 열기" title="전동기 표준 용량표">표준</button>
             <div class="num-wrap" id="capNumWrap" style="flex:1 1 0;min-width:0;">
-              <input id="inpCap" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
+              <input id="inpCap" type="number" inputmode="decimal" enterkeyhint="done" step="0.1" min="0.1" max="10000" value="22"><button class="num-clr has-val" type="button" data-clr-for="inpCap" aria-label="부하 용량 지우기">×</button>
             </div>
             <select id="selCapMode" class="sel-inline" aria-label="부하 단위" style="flex:0 0 82px;width:82px;text-align:center;font-size:.84rem;padding:0 22px 0 8px;">
               <option value="kw" selected>kW</option>
@@ -520,14 +520,15 @@
           <div class="q-row cond" id="ydSecRow" style="padding:2px 0 0;">
             <span class="q-k" style="font-size:.82rem;color:var(--secondary);font-weight:700;">Y-Δ 구간</span>
             <div class="seg" id="grpYdSec">
-              <button class="opt on" data-val="main" type="button" style="padding:5px 10px;">주회로 (100%)</button>
-              <button class="opt" data-val="branch" type="button" style="padding:5px 10px;">6선 구간 (58%)</button>
+              <button class="opt on" data-val="main" type="button">주회로 (100%)</button>
+              <button class="opt" data-val="branch" type="button">6선 (58%)</button>
             </div>
           </div>
           <div id="motorLargeNote" class="mstd-large-note" style="display:none;">※ 현재 Y-Δ 기준 산정 (리액터·기동보상기·소프트스타터 추후 지원 · 저압 380/440V 기준)</div>
         </div>
 
         <!-- Unified 1-line rows for 역률 · 효율 · 고조파 -->
+        <div id="capHideHint" class="cap-hide-hint" style="display:none;"></div>
         <div id="loadSubBox">
           <div class="sec-div"></div>
           <div class="q-row cond show" id="pfWrap" style="gap:8px;">
@@ -752,13 +753,13 @@
 <div id="mobFloatGuide" role="status" aria-live="polite"></div>
 <div id="mobGuideSpeedPop" role="group" aria-label="설명 표시 설정"><div class="mgs-row"><span class="mgs-lbl">표시 시간</span><span class="mgs-btns"><button class="mgs-btn" type="button" data-spd="1">1</button><button class="mgs-btn" type="button" data-spd="2">2</button><button class="mgs-btn" type="button" data-spd="3">3</button><button class="mgs-btn on" type="button" data-spd="0">고정</button></span></div><div class="mgs-row mgs-row-sub"><span class="mgs-lbl">자재 도감</span><span class="mgs-btns"><button class="mgs-btn mgs-opt on" type="button" data-opt="img" aria-pressed="true">사진</button><button class="mgs-btn mgs-opt on" type="button" data-opt="lnk" aria-pressed="true">링크 ↗</button></span></div><div class="mgs-row mgs-row-sub"><span class="mgs-lbl">소리</span><span class="mgs-btns"><button class="mgs-btn mgs-opt on" type="button" data-snd="1" aria-pressed="true">켜짐</button><button class="mgs-btn mgs-opt" type="button" data-snd="0" aria-pressed="false">꺼짐</button></span></div></div>
 <script src="js/kec-config.js?v=261229"></script>
-<script src="js/kec-data.js?v=261229"></script>
-<script src="js/kec-rules.js?v=261229"></script>
+<script src="js/kec-data.js?v=261229e"></script>
+<script src="js/kec-rules.js?v=261229e"></script>
 <script src="js/kec-engine.js?v=261229c"></script>
-<script src="js/kec-guide.js?v=261229"></script>
-<script src="js/kec-alerts.js?v=261229c"></script>
-<script src="js/kec-report.js?v=261229c"></script>
-<script src="js/kec-ui.js?v=261229c"></script>
+<script src="js/kec-guide.js?v=261229e"></script>
+<script src="js/kec-alerts.js?v=261229e"></script>
+<script src="js/kec-report.js?v=261229e"></script>
+<script src="js/kec-ui.js?v=261229e"></script>
 <noscript>
   <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
     <h2>🌱 KEC 저압 배선 설계 계산기 (v2.75)</h2>
