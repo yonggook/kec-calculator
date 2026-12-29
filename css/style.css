@@ -1114,7 +1114,7 @@ body.th-dark .num-wrap:focus-within{ border-color:#60a5fa; box-shadow:0 0 0 2px 
 .num-wrap input[type="number"]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
 .num-wrap input[type="number"]{ -moz-appearance:textfield; appearance:textfield; }
 .cap-step-wrap{ display:none; flex-direction:column; flex:0 0 18px; height:28px; gap:2px; margin-left:2px; }
-.cap-step-btn{ flex:1 1 0; width:18px; border:1px solid #cbd5e1; border-radius:4px; background:#ffffff; color:#475569; font-size:8px; line-height:1; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.cap-step-btn{flex:1 1 0;width:18px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#475569;font-size:8px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cap-step-btn:hover{ background:#eff6ff; border-color:#93c5fd; color:#1d4ed8; }
 body.th-dark .cap-step-btn{ background:#1e293b; border-color:rgba(148,163,184,.35); color:#cbd5e1; }
 body.th-dark .cap-step-btn:hover{ background:#334155; color:#93c5fd; }
@@ -1651,8 +1651,9 @@ body.th-dark [role="button"].is-wave{ animation:ctrlBorderWaveDark .40s cubic-be
 0%{ background:rgba(96,165,250,.20); }
 100%{ background:transparent; }
 }
-.obs-tr.is-chg:not(.err){ animation:valFlash .34s ease-out !important; border-radius:5px; }
-body.th-dark .obs-tr.is-chg:not(.err){ animation:valFlashDark .34s ease-out !important; }
+.obs-tr.is-chg:not(.err),.obs-tr.is-val-flash:not(.err){animation:valFlash .6s ease-out!important;border-radius:5px}
+body.th-dark .obs-tr.is-chg:not(.err),body.th-dark .obs-tr.is-val-flash:not(.err){animation:valFlashDark .6s ease-out!important}
+@media (prefers-reduced-motion:reduce){html body .obs-tr.is-chg:not(.err),html body .obs-tr.is-val-flash:not(.err),html body.th-dark .obs-tr.is-chg:not(.err),html body.th-dark .obs-tr.is-val-flash:not(.err){animation:none!important}}
 /* === 4. Subtle Modified Summary Tokens (Default vs Changed) === */
 .sum-tok{ display:inline-block; color:#3b5170; font-weight:500; opacity:1; margin-left:2px; transition:color .18s ease, background-color .18s ease, opacity .18s ease; }
 .sum-tok:first-child{ margin-left:0; }
@@ -2032,3 +2033,10 @@ html.big .hero h1{ font-size:1.08rem; }
 html.big .hero p{ font-size:.66rem; }
 html.big .hero-ver{ font-size:.52rem; padding:1px 4px; }
 }
+.wire-why-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:.68rem;font-weight:700;line-height:1.35;vertical-align:middle;white-space:nowrap;background:rgba(37,99,235,.10);color:#1d4ed8;border:1px solid rgba(37,99,235,.22)}
+.wire-why-badge.is-sc{background:rgba(217,119,6,.12);color:#b45309;border-color:rgba(217,119,6,.28)}
+.wire-why-badge.is-man{background:rgba(100,116,139,.13);color:#334155;border-color:rgba(100,116,139,.28)}
+body.th-dark .wire-why-badge{background:rgba(96,165,250,.18);color:#93c5fd;border-color:rgba(96,165,250,.34)}
+body.th-dark .wire-why-badge.is-sc{background:rgba(251,191,36,.18);color:#fcd34d;border-color:rgba(251,191,36,.34)}
+body.th-dark .wire-why-badge.is-man{background:rgba(148,163,184,.20);color:#e2e8f0;border-color:rgba(148,163,184,.36)}
+.opt,.seg,.card-head,.reset-btn,.next-btn,.act-btn,.mob-sq-btn,.alert-pill,.mstd-btn,.desk-guide-btn,.num-clr,.sw-row,.vp-item,.vp-thumb,.guide-thumb,.mg-thumb,.rep-tbtn,.gloss-close{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

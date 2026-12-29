@@ -1,4 +1,34 @@
 // ===== [09] KEC_REPORT: 문자·간편·정식 보고서 빌더 (향후 js/kec-report.js) =====
+const KEC_SHARE_BASE_URL="https://yonggook.github.io/kec-calculator/";
+function buildKecShareUrl(){
+const p=[],add=(k,v,d)=>{const s=String(v==null?"":v);if(s!==String(d==null?"":d))p.push(k+"="+encodeURIComponent(s));};
+const gv=(i,d)=>{const e=document.getElementById(i);return e?String(e.value):d;},gc=i=>Boolean(document.getElementById(i)?.checked);
+const rO=(ROUTES[st.zone]||[]).find(x=>x.val===st.route)||{},nC=Number(st.circuits)||1,parOn=["metal_duct","ladder_tray","ground_direct","wall_conduit","ground_duct"].includes(st.route)&&gc("chkParallel");
+const sCg=["wall_conduit","insulated_wall","ground_duct"].includes(st.route)&&(nC>=2||parOn);
+const sLy=((nC-1)+(parOn?Number(st.parallel):1))>=2&&Boolean(LAYOUT_OPTS[st.route])&&!(st.route==="ground_duct"&&st.cg==="shared");
+const mOn=st.load==="motor";
+"su:supply,ph:phase,sy:sys,br:breaker,z:zone,rt:route,cb:cable,ck:circuits,t:temp,l:len,vm:vdMode,ld:load,cm:capMode,c:cap".split(",").forEach(x=>{const[k,f]=x.split(":");add(k,st[f],DEFAULT_ST[f]);});
+if(st.sys!=="IT")add("rc",st.rcd,DEFAULT_ST.rcd);
+if(st.breaker==="mcb")add("cv",st.curve,DEFAULT_ST.curve);
+if(rO.conduit)add("cd",st.conduit,DEFAULT_ST.conduit);
+if(sCg)add("cg",st.cg,DEFAULT_ST.cg);
+if(sLy){add("ly",st.layout,DEFAULT_ST.layout);if(st.route==="ladder_tray"&&st.layout!=="bundled")add("tr",st.tiers,DEFAULT_ST.tiers);}
+if(st.zone==="ug")add("so",st.soil,DEFAULT_ST.soil);
+if(mOn){add("mm",st.motorMode,DEFAULT_ST.motorMode);if(st.motorMode==="dol")add("dd",st.dolDuty,DEFAULT_ST.dolDuty);if(st.motorMode==="yd")add("ys",st.ydSec,DEFAULT_ST.ydSec);}
+if(st.manualIn)add("mi",st.manualIn,"");if(st.manualSize)add("ms",st.manualSize,"");
+add("pf",gv("selPf","0.90"),"0.90");add("ef",gv("selEff","1.00"),"1.00");add("hm",gv("selHarm","0"),"0");
+add("uv",gv("inpUpVd","0"),"0");
+if(parOn){p.push("pa=1");add("pn",st.parallel,DEFAULT_ST.parallel);}
+if(rO.ceil&&gc("chkCeil"))p.push("cl=1");if(gc("chkPeUnprot"))p.push("pe=1");
+if((st.route==="wall_conduit"||st.route==="insulated_wall")&&nC>=2&&st.cg==="shared"&&gc("chkMixed")){p.push("mx=1");add("mxs",gv("selMixedSize","4"),"4");add("mxc",gv("inpMixedCount","2"),"2");}
+if(gc("chkSc")){
+p.push("sc=1");add("sm",st.scMode,DEFAULT_ST.scMode);
+if(st.scMode==="tr"){add("tk",gv("inpTrKva","500"),"500");add("tz",gv("inpTrZ","4.0"),"4.0");}else add("is",gv("inpIsc","10"),"10");
+add("ic",gv("inpScIcu","25"),"25");add("st",gv("inpScTime","0.1"),"0.1");
+if(st.scUpOpen&&Array.isArray(st.scUpFeeders)&&st.scUpFeeders.length){p.push("su2=1");p.push("sf="+encodeURIComponent(st.scUpFeeders.slice(0,3).map(f=>`${f.phase==="1p"?"1p":"3p"}-${Number(f.sq)||50}-${Number(f.runs)||1}-${Number(f.len)||30}`).join(",")));}
+}
+return p.length?`${KEC_SHARE_BASE_URL}?${p.join("&")}`:KEC_SHARE_BASE_URL;
+}
 function buildSmsReportText() {
   const res = LAST_RES;
   const valid = Boolean(res && res.valid);
@@ -131,7 +161,7 @@ function buildSmsReportText() {
     : "현재 조건으로는 일부 기준 충족이 어려워, 규격 또는 조건 조정이 필요합니다.";
 
   const bodyLines = [lineCond, lineSpec, lineJudge, ...notes].join("\n");
-  return [titleLine, bodyLines, closing].join("\n\n");
+  return [titleLine, bodyLines, `${closing}\n🔗 조건 그대로 열기: ${buildKecShareUrl()}`].join("\n\n");
 }
 async function copyOrderMsg() {
   const txt = buildSmsReportText();

@@ -1946,6 +1946,18 @@ function renderTopAlerts() {
   if (x) x.addEventListener("click", () => { alertCollapsed = true; renderTopAlerts(); });
 }
 
+function getWireReasonBadge(r){
+  if(!r||!r.valid||!r.selected)return null;
+  if(st.manualSize)return{text:"수동 지정",cls:"is-man"};
+  const s=r.selected,cs=Array.isArray(r.candidates)?r.candidates:[],ok=c=>c&&c.baseA!==null&&c.condAvail&&c.condFloor&&c.condAmpIB&&c.condCo1&&c.condCo2;
+  const noVd=cs.find(c=>ok(c)&&c.condScThermal),noSc=cs.find(c=>ok(c)&&c.condVd),fl=cs.find(ok);
+  if(noVd&&s.size>noVd.size)return{text:"전압강하 상향",cls:""};
+  if(noSc&&s.size>noSc.size)return{text:"단락내열 상향",cls:"is-sc"};
+  if(fl&&s.size>fl.size)return !fl.condScThermal?{text:"단락내열 상향",cls:"is-sc"}:{text:"전압강하 상향",cls:""};
+  if(st.load==="ctrl"&&s.size<=1.5)return{text:"제어 1.5㎟",cls:""};
+  if(r.floorRaised&&s.size===2.5)return{text:"최소규격 2.5㎟",cls:""};
+  return null;
+}
 function syncUI() {
   {
     const _l = Number(st.len);
@@ -2320,30 +2332,23 @@ function syncUI() {
   const manBanner = manNotes.length
     ? `<div class="obs-row check" style="margin-bottom:7px;"><span class="obs-hd">수동 고정 중 (${manNotes.join(" · ")})</span>아래 차단기·전선 항목을 눌러 '자동'으로 복원할 수 있습니다.</div>`
     : "";
-  const whyHtml = manBanner + buildObservationHtmlV275(calcRes, liveAlerts);
+  let whyHtml = manBanner + buildObservationHtmlV275(calcRes, liveAlerts);
+  const _wb = getWireReasonBadge(calcRes);
+  if (_wb) whyHtml = whyHtml.replace(/(data-ok="wire"[^>]*><span class="obs-k">전선<\/span><span class="obs-m">)([\s\S]*?)(<\/span>)/, `$1$2<span class="wire-why-badge${_wb.cls ? " " + _wb.cls : ""}">${_wb.text}</span>$3`);
   setH("sideWhyDrop", whyHtml);
   setH("mobileWhyDrop", whyHtml);
   try {
-    const _prev = window._prevObsVals;
-    const _next = {};
+    const _prev = window._prevObsVals, _next = {}, _canF = typeof _appBooted !== "undefined" && _appBooted;
     const _sd = document.getElementById("sideWhyDrop");
     if (_sd && _sd.querySelectorAll) {
       _sd.querySelectorAll(".obs-tr[data-ok]").forEach(row => {
-        const k = row.getAttribute("data-ok");
-        const val = (row.textContent || "").trim();
+        const k = row.getAttribute("data-ok"), val = (row.textContent || "").trim();
         _next[k] = val;
-        if (_prev && _prev[k] !== undefined && _prev[k] !== val) {
-          const _flash = el => {
-            if (!el || el.classList.contains("err")) return;
-            el.classList.remove("is-chg");
-            void el.offsetWidth;
-            el.classList.add("is-chg");
-            el.addEventListener("animationend", () => el.classList.remove("is-chg"), { once: true });
-          };
-          _flash(row);
+        if (_canF && _prev && _prev[k] !== undefined && _prev[k] !== val) {
+          const _f = el => { if (!el || el.classList.contains("err")) return; el.classList.remove("is-chg", "is-val-flash"); void el.offsetWidth; el.classList.add("is-chg", "is-val-flash"); const c = () => el.classList.remove("is-chg", "is-val-flash"); el.addEventListener("animationend", c, { once: true }); clearTimeout(el._vfT); el._vfT = setTimeout(c, 650); };
+          _f(row);
           const _md = document.getElementById("mobileWhyDrop");
-          const _mrow = _md && _md.querySelector ? _md.querySelector(`.obs-tr[data-ok="${k}"]`) : null;
-          _flash(_mrow);
+          _f(_md && _md.querySelector ? _md.querySelector(`.obs-tr[data-ok="${k}"]`) : null);
         }
       });
     }
