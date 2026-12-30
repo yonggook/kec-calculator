@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>현장 제보 · KEC 저압 배선 계산기</title>
+<meta name="description" content="KEC 저압 배선 계산기 현장 의견, 규정 문의 및 오류 제보">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="./spring/og/kec_icon_192.png" type="image/png">
+<script>
+(function(){try{if(localStorage.getItem("kec_large")==="1")document.documentElement.classList.add("big");if(localStorage.getItem("kec_hc")==="1")document.documentElement.classList.add("th-dark");}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef2f8;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --text:#0f172a;
+  --muted:#475569;
+  --line:#cbd5e1;
+  --primary:#1b3b6f;
+  --primary-dark:#102a52;
+  --primary-soft:rgba(27,59,111,.10);
+  --danger:#dc2626;
+  --ok:#0f766e;
+  --ok-bg:rgba(15,118,110,.10);
+  --radius:18px;
+  --shadow:0 8px 24px rgba(15,23,42,.06);
+}
+html{font-size:16px;box-sizing:border-box}
+html.big{font-size:19.5px}
+*,*::before,*::after{box-sizing:inherit}
+html.th-dark,body.th-dark{
+  --bg:#070c17;
+  --surface:#132036;
+  --surface-2:#1b2c47;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --line:#2a3e5f;
+  --primary:#60a5fa;
+  --primary-dark:#3b82f6;
+  --primary-soft:rgba(96,165,250,.16);
+  --danger:#f87171;
+  --ok:#2dd4bf;
+  --ok-bg:rgba(45,212,191,.14);
+  --shadow:0 10px 28px rgba(0,0,0,.38);
+}
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.wrap{
+  width:100%;
+  max-width:520px;
+  margin:0 auto;
+  padding:16px 14px 36px;
+}
+.top-bar{
+  display:flex;
+  align-items:center;
+  margin-bottom:14px;
+}
+.back-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 13px;
+  border-radius:12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  color:var(--text);
+  text-decoration:none;
+  font-size:.88rem;
+  font-weight:700;
+  box-shadow:0 2px 6px rgba(15,23,42,.04);
+  transition:background .15s,border-color .15s;
+}
+.back-btn:hover{border-color:var(--primary);color:var(--primary)}
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px 18px 20px;
+  box-shadow:var(--shadow);
+}
+h1{
+  margin:0 0 6px;
+  font-size:1.25rem;
+  font-weight:800;
+  letter-spacing:-.02em;
+}
+.lead{
+  margin:0 0 18px;
+  font-size:.88rem;
+  color:var(--muted);
+}
+.field{margin-bottom:14px}
+.field label.lbl,.field .lbl{
+  display:block;
+  margin-bottom:6px;
+  font-size:.86rem;
+  font-weight:700;
+  color:var(--text);
+}
+.req{color:var(--danger);margin-left:2px}
+input[type="text"],input[type="email"],textarea{
+  width:100%;
+  max-width:100%;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface-2);
+  color:var(--text);
+  font-family:inherit;
+  font-size:16px;
+  line-height:1.45;
+  outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+input[type="text"]:focus,input[type="email"]:focus,textarea:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--primary-soft);
+  background:var(--surface);
+}
+textarea{
+  min-height:124px;
+  resize:vertical;
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.chip{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  cursor:pointer;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.chip input{
+  position:absolute;
+  opacity:0;
+  width:1px;
+  height:1px;
+  margin:0;
+  pointer-events:none;
+}
+.chip span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:7px 13px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  color:var(--text);
+  font-size:.86rem;
+  font-weight:600;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.chip input:checked + span{
+  background:var(--primary);
+  border-color:var(--primary);
+  color:#ffffff;
+}
+html.th-dark .chip input:checked + span,body.th-dark .chip input:checked + span{
+  color:#070c17;
+}
+.chip input:focus-visible + span{
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+}
+.err-msg{
+  display:none;
+  margin:6px 0 0;
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--danger);
+}
+.err-msg.show{display:block}
+.submit-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:46px;
+  margin-top:6px;
+  padding:12px 16px;
+  border:0;
+  border-radius:12px;
+  background:var(--primary);
+  color:#ffffff;
+  font-family:inherit;
+  font-size:.96rem;
+  font-weight:800;
+  text-decoration:none;
+  cursor:pointer;
+  transition:background .15s,transform .06s;
+}
+html.th-dark .submit-btn,body.th-dark .submit-btn{color:#070c17}
+.submit-btn:hover{background:var(--primary-dark)}
+.submit-btn:active{transform:translateY(1px)}
+.submit-btn:disabled{opacity:.65;cursor:wait}
+.done-box{
+  display:none;
+  text-align:center;
+  padding:14px 4px 6px;
+}
+.done-box.show{display:block}
+.done-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:48px;
+  height:48px;
+  margin-bottom:12px;
+  border-radius:50%;
+  background:var(--ok-bg);
+  color:var(--ok);
+  font-size:1.45rem;
+  font-weight:800;
+}
+.done-box h2{
+  margin:0 0 6px;
+  font-size:1.15rem;
+  font-weight:800;
+}
+.done-box p{
+  margin:0 0 20px;
+  font-size:.9rem;
+  color:var(--muted);
+}
+@media (max-width:360px){
+  .wrap{padding:12px 10px 28px}
+  .card{padding:18px 14px 16px}
+  .chip span{padding:7px 11px;font-size:.82rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top-bar">
+    <a class="back-btn" href="./index.html">🧮 계산기로 돌아가기</a>
+  </header>
+
+  <main class="card">
+    <div id="formWrap">
+      <h1>현장 제보 · 의견 남기기</h1>
+      <p class="lead">현장 의견, 규정 문의, 계산기 오류를 편하게 남겨 주세요.</p>
+
+      <form id="kecReportForm"
+            action="https://docs.google.com/forms/d/e/1FAIpQLSeomaXziK4CrFynJrB8PhgJUwZ54YINFMueMNuj9X2zMfDkLw/formResponse"
+            method="POST"
+            accept-charset="UTF-8"
+            target="kec_report_sink"
+            novalidate>
+        <div class="field">
+          <label class="lbl" for="repName">이름 또는 닉네임 (선택)</label>
+          <input id="repName" name="entry.1927080850" type="text" maxlength="80" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="repEmail">이메일 (선택)</label>
+          <input id="repEmail" name="entry.510175373" type="email" inputmode="email" maxlength="120" autocomplete="email">
+        </div>
+
+        <div class="field">
+          <span class="lbl">분야</span>
+          <div class="chips" role="radiogroup" aria-label="분야">
+            <label class="chip"><input type="radio" name="entry.397669423" value="전기 실무"><span>전기 실무</span></label>
+            <label class="chip"><input type="radio" name="entry.397669423" value="소방"><span>소방</span></label>
+            <label class="chip"><input type="radio" name="entry.397669423" value="계산기 사용"><span>계산기 오류·사용</span></label>
+            <label class="chip"><input type="radio" name="entry.397669423" value="기타"><span>기타</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="repBody">질문 내용<span class="req" aria-hidden="true">*</span></label>
+          <textarea id="repBody" name="entry.1168643252" required maxlength="3000"></textarea>
+          <p id="repErr" class="err-msg" role="alert">질문 내용을 입력해 주세요.</p>
+        </div>
+
+        <button id="repSubmit" class="submit-btn" type="submit">제출하기</button>
+      </form>
+    </div>
+
+    <div id="doneWrap" class="done-box" aria-live="polite">
+      <div class="done-ico" aria-hidden="true">✓</div>
+      <h2>전달되었습니다</h2>
+      <p>소중한 현장 의견 감사합니다.</p>
+      <a class="submit-btn" href="./index.html">계산기로 돌아가기</a>
+    </div>
+  </main>
+</div>
+
+<iframe name="kec_report_sink" id="kecReportSink" style="display:none" title="전송 프레임" aria-hidden="true"></iframe>
+
+<script>
+(function(){
+  function syncPrefs(){
+    try{
+      var big=localStorage.getItem("kec_large")==="1";
+      var dark=localStorage.getItem("kec_hc")==="1";
+      document.documentElement.classList.toggle("big",big);
+      document.documentElement.classList.toggle("th-dark",dark);
+      document.body.classList.toggle("th-dark",dark);
+    }catch(e){}
+  }
+  syncPrefs();
+  window.addEventListener("storage",syncPrefs);
+
+  var form=document.getElementById("kecReportForm");
+  var bodyEl=document.getElementById("repBody");
+  var errEl=document.getElementById("repErr");
+  var btnEl=document.getElementById("repSubmit");
+  var formWrap=document.getElementById("formWrap");
+  var doneWrap=document.getElementById("doneWrap");
+  var sink=document.getElementById("kecReportSink");
+  var sent=false;
+
+  bodyEl.addEventListener("input",function(){
+    if(bodyEl.value.trim()) errEl.classList.remove("show");
+  });
+
+  function showDone(){
+    if(!sent) return;
+    formWrap.style.display="none";
+    doneWrap.classList.add("show");
+  }
+
+  sink.addEventListener("load",showDone);
+
+  form.addEventListener("submit",function(e){
+    if(!bodyEl.value.trim()){
+      e.preventDefault();
+      errEl.classList.add("show");
+      bodyEl.focus();
+      return;
+    }
+    errEl.classList.remove("show");
+    sent=true;
+    btnEl.disabled=true;
+    btnEl.textContent="전송 중...";
+    setTimeout(showDone,900);
+  });
+})();
+</script>
+</body>
+</html>
