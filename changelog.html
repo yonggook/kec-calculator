@@ -4,49 +4,112 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>🌱 KEC 저압 배선 · 업데이트 이력</title>
+<meta name="theme-color" content="#1b3b6f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070c17" media="(prefers-color-scheme: dark)">
+<script>
+/* 계산기 본체와 같은 표시 설정: 큰글자(kec_large) · 다크/고대비(kec_hc)를 그리기 전에 먼저 적용해 깜빡임 방지 */
+(function(){try{var d=document.documentElement;if(localStorage.getItem("kec_large")==="1")d.classList.add("big");if(localStorage.getItem("kec_hc")==="1"){d.classList.add("th-dark");d.classList.add("hc");}}catch(e){}})();
+</script>
 <style>
+  /* KEC 저압 배선 · 업데이트 이력 — 계산기 본체(css/style.css)의 색·라운드·터치 높이·그림자와
+     글자크기(kec_large → html.big)·다크/고대비(kec_hc → html.th-dark)를 그대로 맞춘다. */
   :root {
-    --bg: #eef3f9;
+    --bg: #eef2f8;
     --card: #ffffff;
+    --sub: #f4f7fc;
+    --track: #e7edf6;
+    --border: #d5e0ef;
+    --line: #dbe4f0;
     --navy: #14284b;
     --navy-2: #1f3b6e;
-    --border: #d5dfed;
+    --accent: #1b3b6f;
     --text: #0f172a;
+    --body: #334155;
     --muted: #52627a;
     --subtle: #7a8aa3;
-    --shadow-navy: 0 8px 20px rgba(18, 40, 78, 0.22);
+    --date: #64748b;
+    --radius: 18px;
+    --shadow-card: 0 2px 6px rgba(15,35,70,.03);
   }
-  * { box-sizing: border-box; }
+  /* 계산기 본체와 같은 글자 확대 기준: 기본 16.5px → 큰글자(kec_large) 19.5px */
+  html { font-size: 16.5px; }
+  html.big, html.big body { font-size: 19.5px; }
+  html.th-dark, body.th-dark {
+    color-scheme: dark;
+    --bg: #070c17;
+    --card: #132036;
+    --sub: #1c2c47;
+    --track: #0f192b;
+    --border: #3b4d6b;
+    --line: #2a3e5f;
+    --navy: #f1f5f9;
+    --navy-2: #60a5fa;
+    --accent: #60a5fa;
+    --text: #ffffff;
+    --body: #cbd5e1;
+    --muted: #94a3b8;
+    --subtle: #94a3b8;
+    --date: #94a3b8;
+    --shadow-card: 0 2px 8px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.48; letter-spacing: -.015em;
     -webkit-font-smoothing: antialiased;
   }
   .wrap {
     max-width: 780px; margin: 0 auto;
     padding: 18px 16px 48px;
   }
+  /* 상단 간판 — 계산기 본체 .hero 와 동일 */
   .hero {
-    background: linear-gradient(135deg, #102344 0%, #1d396b 100%);
-    color: #fff; border-radius: 18px; padding: 15px 18px;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; box-shadow: var(--shadow-navy); margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 15px 18px; margin-bottom: 14px; border-radius: var(--radius);
+    background: linear-gradient(180deg, #1e3f76 0%, #142d57 58%, #0c1d3b 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 10px 26px rgba(15,35,66,.26), 0 3px 8px rgba(15,35,66,.16), inset 0 1.5px 0 rgba(255,255,255,.20), inset 0 -2px 0 rgba(0,0,0,.24);
   }
+  html.th-dark .hero, body.th-dark .hero {
+    background: linear-gradient(180deg, #172f57 0%, #0e1f3d 60%, #081226 100%);
+    border-color: rgba(56,189,248,.22);
+    box-shadow: 0 10px 28px rgba(0,0,0,.55), inset 0 1.5px 0 rgba(147,197,253,.18), inset 0 -2px 0 rgba(0,0,0,.35);
+  }
+  .hero > div { flex: 1 1 168px; min-width: 0; }
   .hero h1 {
-    margin: 0; font-size: 1.18rem; font-weight: 800; letter-spacing: -.02em;
+    margin: 0; font-size: 1.18rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.24;
     display: flex; align-items: center; gap: 7px;
+    color: #ffffff; word-break: keep-all;
   }
+  .hero h1 > span:last-child { min-width: 0; }
+  .hero h1 .h1-keep { white-space: nowrap; }
   .hero p {
-    margin: 3px 0 0; font-size: .8rem; color: rgba(255,255,255,.78); font-weight: 500;
+    margin: 3px 0 0; font-size: .8rem; color: #bfdbfe; font-weight: 500;
+    word-break: keep-all;
   }
+  /* 상단 '계산기로' — 계산기 본체 .reset-btn 과 동일한 모양·높이·그림자·hover/active */
   .back-btn {
-    border: 1px solid rgba(255,255,255,.26); background: rgba(255,255,255,.12);
-    color: #fff; text-decoration: none; font-size: .8rem; font-weight: 700;
-    padding: 7px 12px; border-radius: 10px; white-space: nowrap; flex-shrink: 0;
-    transition: background .14s;
+    border: 1px solid rgba(255,255,255,.28);
+    background: linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.08) 100%);
+    color: #ffffff; text-decoration: none;
+    border-radius: 11px; font-size: 13px; font-weight: 700;
+    min-width: 74px; height: 40px; min-height: 40px; padding: 0 13px;
+    display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap; flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.18);
+    transition: background .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease, border-color .15s ease;
   }
-  .back-btn:hover { background: rgba(255,255,255,.22); }
+  .back-btn:hover, .back-btn:focus-visible {
+    background: linear-gradient(180deg, #ffffff 0%, #edf3fb 100%); color: #0f2342; border-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,.26), inset 0 1px 0 #ffffff; transform: translateY(-1px);
+  }
+  .back-btn:active { transform: translateY(0) scale(.97); }
+  .back-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
   .meta-grid {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
     margin-bottom: 14px;
@@ -55,44 +118,76 @@
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
     padding: 11px 13px; box-shadow: 0 2px 8px rgba(15,35,70,.04);
   }
-  .meta-k { font-size: .72rem; font-weight: 700; color: #64748b; margin-bottom: 3px; }
-  .meta-v { font-size: .88rem; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
-  .meta-s { font-size: .72rem; color: #64748b; margin-top: 2px; }
+  html.th-dark .meta-box, body.th-dark .meta-box { box-shadow: none; }
+  .meta-k { font-size: .72rem; font-weight: 700; color: var(--date); margin-bottom: 3px; }
+  .meta-v { font-size: .88rem; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; word-break: keep-all; }
+  .meta-s { font-size: .72rem; color: var(--date); margin-top: 2px; }
+
+  /* 분류 필터 — 계산기 본체 버튼 톤(.preset-bar 트랙 + .opt 버튼 반경 12px·터치 높이 40px·그림자) */
   .filter-row {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+    display: flex; align-items: stretch; gap: 4px; margin-bottom: 14px;
+    padding: 4px; border-radius: 16px; background: var(--track);
+    border: 1px solid rgba(15,35,66,.07);
+    box-shadow: inset 0 1px 2px rgba(15,35,66,.07);
+  }
+  html.th-dark .filter-row, body.th-dark .filter-row {
+    background: #0f192b; border-color: #2b3c57;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.4);
   }
   .f-btn {
-    border: 1px solid #cfdbe9; background: #fff; color: #475569;
-    font-size: .78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px;
-    cursor: pointer; transition: all .14s;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; background: transparent; color: #475569;
+    font-family: inherit; font-size: .86rem; font-weight: 700; letter-spacing: -.015em;
+    padding: 8px 13px; border-radius: 12px; min-height: 40px;
+    white-space: nowrap; cursor: pointer; outline: none;
+    transition: background .16s ease, color .16s ease, box-shadow .16s ease, border-color .16s ease, transform .12s ease;
   }
-  .f-btn:hover { border-color: #8aa6ce; color: var(--navy); }
-  .f-btn.active { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+  .f-btn:hover { background: rgba(255,255,255,.55); color: #0f2342; }
+  .f-btn:active { transform: scale(.98); }
+  .f-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .f-btn.active {
+    background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 800;
+    box-shadow: 0 2px 8px rgba(0,0,0,.16);
+  }
+  html.th-dark .f-btn, body.th-dark .f-btn { color: #cbd5e1; }
+  html.th-dark .f-btn:hover, body.th-dark .f-btn:hover { background: rgba(255,255,255,.07); color: #ffffff; }
+  html.th-dark .f-btn.active, body.th-dark .f-btn.active {
+    background: var(--accent); border-color: var(--accent); color: #0b1120;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+
   .log-list { display: flex; flex-direction: column; gap: 10px; }
   .log-card {
-    background: var(--card); border: 1px solid #dbe4f0; border-radius: 14px;
-    padding: 13px 15px; box-shadow: 0 2px 6px rgba(15,35,70,.03);
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px 15px; box-shadow: var(--shadow-card);
   }
   .log-top {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
     margin-bottom: 6px;
   }
-  .log-date { font-size: .75rem; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; }
+  .log-date { font-size: .75rem; font-weight: 700; color: var(--date); font-variant-numeric: tabular-nums; }
   .cat-tag { font-size: .71rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
   .cat-law { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
   .cat-calc { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
   .cat-ux { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
   .cat-db { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  html.th-dark .cat-law, body.th-dark .cat-law { background: rgba(239,68,68,.18); color: #fca5a5; border-color: rgba(248,113,113,.36); }
+  html.th-dark .cat-calc, body.th-dark .cat-calc { background: rgba(16,185,129,.16); color: #6ee7b7; border-color: rgba(52,211,153,.34); }
+  html.th-dark .cat-ux, body.th-dark .cat-ux { background: rgba(59,130,246,.20); color: #93c5fd; border-color: rgba(96,165,250,.38); }
+  html.th-dark .cat-db, body.th-dark .cat-db { background: rgba(245,158,11,.18); color: #fcd34d; border-color: rgba(251,191,36,.36); }
   .basis-tag {
     margin-left: auto; font-size: .7rem; font-weight: 700;
     color: #475569; background: #f1f5f9; padding: 2px 8px; border-radius: 6px;
   }
-  .log-title { margin: 0 0 5px; font-size: .92rem; font-weight: 800; color: #0f172a; line-height: 1.38; }
-  .log-diff { margin: 0; font-size: .82rem; color: #334155; line-height: 1.52; word-break: keep-all; }
+  html.th-dark .basis-tag, body.th-dark .basis-tag { color: #cbd5e1; background: rgba(148,163,184,.18); }
+  .log-title { margin: 0 0 5px; font-size: .92rem; font-weight: 800; color: var(--text); line-height: 1.38; word-break: keep-all; }
+  .log-diff { margin: 0; font-size: .82rem; color: var(--body); line-height: 1.52; word-break: keep-all; }
   .log-diff .arr { color: #2563eb; font-weight: 800; margin: 0 4px; }
+  html.th-dark .log-diff .arr, body.th-dark .log-diff .arr { color: #60a5fa; }
   .foot {
     margin-top: 20px; text-align: center;
     font-size: .74rem; color: var(--subtle); line-height: 1.5;
+    word-break: keep-all;
   }
   @media (max-width: 600px) {
     .wrap { padding: 12px 10px 36px; }
@@ -101,13 +196,31 @@
     .meta-grid { grid-template-columns: 1fr; gap: 7px; }
     .basis-tag { margin-left: 0; }
   }
+  /* 모바일 분류 필터: 1줄째 '전체 (N)' 단독, 2줄째 4개 분류를 줄바꿈 없이 한 줄 일렬로 */
+  @media (max-width: 640px) {
+    .filter-row {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .f-btn { padding: 7px 2px; border-radius: 10px; font-size: .80rem; letter-spacing: -.03em; min-height: 40px; }
+    .f-btn[data-cat="all"] { grid-column: 1 / -1; }
+  }
+  /* 좁은 폰(400px 이하)·큰글자(html.big)에서도 4개 분류가 잘리지 않고 한 줄에 들어가도록 글자만 미세 조정 */
+  @media (max-width: 400px) {
+    .f-btn { font-size: .76rem; }
+    html.big .f-btn { font-size: .70rem; }
+  }
+  @media (max-width: 340px) {
+    .f-btn { font-size: .72rem; }
+    html.big .f-btn { font-size: .62rem; }
+  }
 </style>
 </head>
 <body>
 <main class="wrap">
   <header class="hero">
     <div>
-      <h1><span>🌱</span><span>KEC 저압 배선 · 업데이트 이력</span></h1>
+      <h1><span aria-hidden="true">🌱</span><span>KEC 저압 배선 · <span class="h1-keep">업데이트 이력</span></span></h1>
       <p>현장 신뢰와 최신 법규 유지를 위해 반영된 주요 변경 내역입니다.</p>
     </div>
     <a class="back-btn" href="index.html">계산기로</a>
@@ -202,6 +315,24 @@ document.querySelectorAll(".f-btn").forEach(btn => {
 });
 
 render();
+
+// 계산기 본체와 글자크기(kec_large)·다크/고대비(kec_hc) 연동 — 페이지 로드 시 + 다른 탭에서 바꿀 때(storage) 즉시 반영
+(function () {
+  function applyDisplayPrefs() {
+    try {
+      var big = localStorage.getItem("kec_large") === "1";
+      var dark = localStorage.getItem("kec_hc") === "1";
+      var de = document.documentElement, b = document.body;
+      de.classList.toggle("big", big); b.classList.toggle("big", big);
+      de.classList.toggle("th-dark", dark); de.classList.toggle("hc", dark);
+      b.classList.toggle("th-dark", dark); b.classList.toggle("hc", dark);
+    } catch (e) {}
+  }
+  applyDisplayPrefs();
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "kec_large" || e.key === "kec_hc") applyDisplayPrefs();
+  });
+})();
 
 // 외부 db/changelog.json 실시간 동기화 (Fail-safe 1.5초, file:// 오프라인 시 내장본 유지)
 if (typeof fetch === "function" && location.protocol !== "file:") {
