@@ -161,7 +161,7 @@ function buildSmsReportText() {
     : "현재 조건으로는 일부 기준 충족이 어려워, 규격 또는 조건 조정이 필요합니다.";
 
   const bodyLines = [lineCond, lineSpec, lineJudge, ...notes].join("\n");
-  return [titleLine, bodyLines, `${closing}\n🔗 조건 그대로 열기: ${buildKecShareUrl()}`].join("\n\n");
+  return [titleLine, bodyLines, `${closing}\n🔗 상세 확인 (KEC 계산기): ${buildKecShareUrl()}`].join("\n\n");
 }
 async function copyOrderMsg() {
   const txt = buildSmsReportText();
