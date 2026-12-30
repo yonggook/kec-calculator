@@ -417,7 +417,7 @@ window.addEventListener("orientationchange", _onMqResize);
 document.getElementById("btnBig").addEventListener("click", function() {
 const on = document.documentElement.classList.toggle("big");
 this.classList.toggle("on", on);
-this.textContent = on ? "🔎 작게" : "🔍 크게";
+this.innerHTML = on ? '<span class="hb-ic">🔎 </span>작게' : '<span class="hb-ic">🔍 </span>크게';
 safeStorageSet("kec_large", on ? "1" : "0");
 refreshMobWireMarquee();
 });
@@ -1308,7 +1308,7 @@ const bigBtn = document.getElementById("btnBig");
 document.documentElement.classList.toggle("big", bigOn);
 if (bigBtn) {
 bigBtn.classList.toggle("on", bigOn);
-bigBtn.textContent = bigOn ? "🔎 작게" : "🔍 크게";
+bigBtn.innerHTML = bigOn ? '<span class="hb-ic">🔎 </span>작게' : '<span class="hb-ic">🔍 </span>크게';
 }
 const hcOn = safeStorageGet("kec_hc") === "1";
 const darkBtn = document.getElementById("btnDark");
@@ -1317,7 +1317,7 @@ document.body.classList.toggle("th-dark", hcOn);
 if (darkBtn) {
 darkBtn.classList.toggle("on", hcOn);
 darkBtn.setAttribute("aria-pressed", String(hcOn));
-darkBtn.textContent = hcOn ? "🌙 대비" : "☀️ 대비";
+darkBtn.innerHTML = hcOn ? '<span class="hb-ic">🌙 </span>대비' : '<span class="hb-ic">☀️ </span>대비';
 }
 } catch (e) {}
 }
@@ -1327,7 +1327,7 @@ document.documentElement.classList.toggle("th-dark", on);
 document.body.classList.toggle("th-dark", on);
 this.classList.toggle("on", on);
 this.setAttribute("aria-pressed", String(on));
-this.textContent = on ? "🌙 대비" : "☀️ 대비";
+this.innerHTML = on ? '<span class="hb-ic">🌙 </span>대비' : '<span class="hb-ic">☀️ </span>대비';
 safeStorageSet("kec_hc", on ? "1" : "0");
 });
 applySharedDisplayPrefs();
@@ -1443,10 +1443,11 @@ inp.dispatchEvent(new Event("input", { bubbles: true }));
 });
 }
 });
-function restoreStateFromUrlQuery(){
-if(typeof location==="undefined"||!location.search||location.search.length<2)return false;
+function restoreStateFromUrlQuery(rawQ){
+const qs=typeof rawQ==="string"?rawQ:(typeof location!=="undefined"&&location.search?location.search:"");
+if(!qs||qs.length<2)return false;
 const q={};
-location.search.slice(1).split("&").forEach(p=>{if(!p)return;const i=p.indexOf("=");try{q[decodeURIComponent(i>=0?p.slice(0,i):p)]=decodeURIComponent((i>=0?p.slice(i+1):"").replace(/\+/g," "));}catch(_){}});
+qs.slice(qs[0]==="?"?1:0).split("&").forEach(p=>{if(!p)return;const i=p.indexOf("=");try{q[decodeURIComponent(i>=0?p.slice(0,i):p)]=decodeURIComponent((i>=0?p.slice(i+1):"").replace(/\+/g," "));}catch(_){}});
 if(!Object.keys(q).length)return false;
 const num=(v,a,b)=>{const n=Number(v);return(v!==""&&Number.isFinite(n)&&n>=a&&n<=b)?n:null;};
 let ok=false;const set=(k,v)=>{st[k]=v;ok=true;},dom=(i,v)=>{const e=document.getElementById(i);if(e){e.value=String(v);ok=true;}},chk=(i,v)=>{const e=document.getElementById(i);if(e){e.checked=Boolean(v);ok=true;}};
@@ -1483,10 +1484,14 @@ window._defSumSets=null;
 }
 return ok;
 }
-restoreStateFromUrlQuery();
+try{if(typeof navigator!=="undefined"&&navigator.standalone===true)document.documentElement.classList.add("is-standalone");}catch(_){}
+if(!restoreStateFromUrlQuery()){const _sq=safeStorageGet("kec_last_q","");if(_sq&&_sq.length>=2)restoreStateFromUrlQuery(_sq);}
 renderRoutes();
 syncUI();
 _appBooted = true;
+const _saveLastCalcState=()=>{if(!_appBooted||typeof buildKecShareUrl!=="function")return;try{const u=buildKecShareUrl(),qi=u.indexOf("?");safeStorageSet("kec_last_q",qi>=0?u.slice(qi):"");}catch(_){}};
+if(typeof syncUI==="function"){const _bSync=syncUI;syncUI=function(){const r=_bSync.apply(this,arguments);_saveLastCalcState();return r;};}
+if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("pagehide",_saveLastCalcState);
 if (typeof window !== "undefined") {
 let _userScrolledInit = false;
 const _markInitScroll = () => { _userScrolledInit = true; };
