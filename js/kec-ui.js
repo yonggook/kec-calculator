@@ -439,7 +439,16 @@ g("chkCeil"), g("chkUg20"), g("inpUpVd"), g("selPf"), g("selEff"), g("selHarm")
 }
 let _capturingPreset = false;
 let _motorDolManual = false;
+let _pUndo=null;
+const _serD=()=>window._defSumSets?{s1:[...(window._defSumSets.sum1||[])],s2:[...(window._defSumSets.sum2||[])],s3:[...(window._defSumSets.sum3||[])]}:null;
+const _desD=d=>d&&d.s1?{sum1:new Set(d.s1),sum2:new Set(d.s2||[]),sum3:new Set(d.s3||[])}:null;
+const _PDEF={biz:{s1:["고압수전","3상4선","TN","MCCB(KS)"],s2:["트레이","F-CV","단독","40℃","30m"],s3:["전력","22kW","역률0.90","효율1.00"]},motor:{s1:["고압수전","3상3선","TN","MCCB(KS)"],s2:["일반 배관","C관","F-CV","단독","40℃","30m"],s3:["전동기","직입기동","7.5kW","역률0.85","효율0.90"]},home:{s1:["저압수전","단상2선","TN","ELB(KS) 30mA"],s2:["일반 배관","PF관","HFIX","단독","30℃","20m"],s3:["전력","3.5kW","역률0.95","효율1.00"]}};
+const _capDom=()=>{const o={};document.querySelectorAll("main input[id],main select[id]").forEach(e=>{o[e.id]=e.type==="checkbox"?e.checked:e.value;});return o;};
 bindSeg("grpBldg", v => {
+const _wM=Boolean(document.querySelector("#sum1 .is-mod,#sum2 .is-mod,#sum3 .is-mod")||(_activePresetSnap&&getCardStateSnapshot()!==_activePresetSnap));
+if(v===st.bldg&&!_wM){showToast((v==="home"?"주택":v==="motor"?"전동기":"빌딩·공장")+" 기본값 상태입니다",false);return;}
+_pUndo=_wM?{st:JSON.parse(JSON.stringify(st)),dom:_capDom(),th:(document.getElementById("selTemp")||{}).innerHTML||"",tz:typeof trZManual!=="undefined"?trZManual:false,md:_motorDolManual,s:_activePresetSnap,d:_serD()}:null;
+const _uFn=_pUndo?()=>{const u=_pUndo;_pUndo=null;Object.assign(st,u.st);if(typeof trZManual!=="undefined")trZManual=u.tz;_motorDolManual=u.md;renderRoutes();if(typeof syncLayoutOptions==="function")syncLayoutOptions();st.layout=u.st.layout;const te=document.getElementById("selTemp");if(te&&u.th)te.innerHTML=u.th;Object.keys(u.dom).forEach(i=>{const e=document.getElementById(i);if(!e)return;if(e.type==="checkbox")e.checked=Boolean(u.dom[i]);else e.value=u.dom[i];});_activePresetSnap=u.s;window._defSumSets=_desD(u.d);syncUI();showToast("이전 입력값으로 복구했습니다",false);}:null;
 _capturingPreset = true;
 _motorDolManual = false;
 if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = [];
@@ -479,7 +488,7 @@ st.temp = "30"; st.len = "20"; st.load = "power"; st.capMode = "kw"; st.cap = "3
 icuEl.value = "10"; capEl.value = "3.5"; lenEl.value = "20";
 document.getElementById("selPf").value = "0.95";
 document.getElementById("selEff").value = "1.00";
-showToast("주택 기본값 적용", true);
+showToast("주택 기본값 적용",true,_uFn);
 } else if (v === "motor") {
 st.supply = "HV"; st.phase = "three3w"; st.breaker = "mccb_ks"; st.rcd = "0";
 st.route = "wall_conduit"; st.conduit = "C"; st.cable = "FCV_MULTI";
@@ -489,7 +498,7 @@ st.motorMode = "dol"; st.dolDuty = "normal"; st.ydSec = "main";
 icuEl.value = "25"; capEl.value = "7.5"; lenEl.value = "30";
 document.getElementById("selPf").value = "0.85";
 document.getElementById("selEff").value = "0.90";
-showToast("전동기 기본값 적용", true);
+showToast("전동기 기본값 적용",true,_uFn);
 } else {
 st.supply = "HV"; st.phase = "three4w"; st.breaker = "mccb_ks";
 st.route = "ladder_tray"; st.conduit = "HI_VE"; st.cable = "FCV_MULTI";
@@ -498,7 +507,7 @@ st.temp = "40"; st.len = "30"; st.load = "power"; st.capMode = "kw"; st.cap = "2
 icuEl.value = "25"; capEl.value = "22"; lenEl.value = "30";
 document.getElementById("selPf").value = "0.90";
 document.getElementById("selEff").value = "1.00";
-showToast("빌딩·공장 기본값 적용", true);
+showToast("빌딩·공장 기본값 적용",true,_uFn);
 }
 renderRoutes();
 syncLayoutOptions();
@@ -513,10 +522,10 @@ window._defSumSets = null;
 setGuide("guide1", GUIDE.bldg[v]);
 if ((window.innerWidth || 999) < 880) scrollToCollapsedTop();
 });
-bindSeg("grpSupply", v => { st.supply = v; st.bldg = ""; if (v === "LV") st.scMode = "direct"; setGuide("guide1", GUIDE.supply[v], "supply_" + v); });
-bindSeg("grpPhase", v => { st.phase = v; st.bldg = ""; autoSyncMotorMode(); setGuide("guide1", GUIDE.phase[v], "phase_" + v); });
+bindSeg("grpSupply", v => { st.supply = v; if (v === "LV") st.scMode = "direct"; setGuide("guide1", GUIDE.supply[v], "supply_" + v); });
+bindSeg("grpPhase", v => { st.phase = v; autoSyncMotorMode(); setGuide("guide1", GUIDE.phase[v], "phase_" + v); });
 bindSeg("grpBreaker", v => {
-st.breaker = v; st.bldg = "";
+st.breaker = v;
 if (st.manualIn) {
 const _nr = (KEC_DATA.breakers[v] && KEC_DATA.breakers[v].ratings) || [];
 if (!_nr.includes(Number(st.manualIn))) {
@@ -531,9 +540,9 @@ if (v === "mcb" && Number(icuEl.value) >= 18) icuEl.value = "10";
 else if (v !== "mcb" && Number(icuEl.value) <= 10) icuEl.value = "25";
 setGuide("guide1", GUIDE.breaker[v], v);
 });
-bindSeg("grpCurve", v => { st.curve = v; st.bldg = ""; setGuide("guide1", GUIDE.curve[v], "curve_" + v); });
+bindSeg("grpCurve", v => { st.curve = v; setGuide("guide1", GUIDE.curve[v], "curve_" + v); });
 bindSeg("grpSys", v => {
-st.sys = v; st.bldg = "";
+st.sys = v;
 if (v === "TN") st.rcd = "0";
 else if (v === "TT" && st.rcd === "0") st.rcd = "30";
 setGuide("guide1", GUIDE.sys[v], "sys_" + v);
@@ -919,17 +928,15 @@ if (!el) return;
 events.forEach(ev => el.addEventListener(ev, () => setGuide(guideId, fn(el))));
 }
 // Step 1: 모든 드롭박스·토글·숫자 입력 설명 연결
-document.getElementById("selRcd").addEventListener("change", e => { st.rcd = e.target.value; st.bldg = ""; syncUI(); });
+document.getElementById("selRcd").addEventListener("change", e => { st.rcd = e.target.value; syncUI(); });
 bindExplain("selRcd", "guide1", el => ({ html: RCD_GUIDE[el.value] || RCD_GUIDE["30"], media: el.value !== "0" ? "rcd_elb" : null }), ["focus", "change"]);
 document.getElementById("chkPeUnprot").addEventListener("change", e => {
-st.bldg = "";
 setGuide("guide1", e.target.checked
 ? "접지선만 배관 밖으로 노출돼 밟히거나 다칠 위험이 있을 때만 켜세요. 일반 배관·케이블은 끕니다."
 : "PE 단독노출 해제: 배관이나 케이블 외피 안에 접지선이 함께 보호되는 일반 시공 조건입니다.", "pe_unprot");
 syncUI();
 });
 document.getElementById("chkSc").addEventListener("change", e => {
-st.bldg = "";
 if (e.target.checked && st.supply === "LV") st.scMode = "direct";
 setGuide("guide1", e.target.checked
 ? "변압기 바로 뒤 메인반처럼 합선 힘이 큰 곳일 때 켜세요. 합선 시 전선·차단기가 버티는지 검사합니다."
@@ -1028,7 +1035,6 @@ return `<tr><td class="mstd-tier">${t.tier}</td><td><div class="mstd-chips">${ch
 tbody.querySelectorAll(".mstd-chip").forEach(chip => {
 chip.addEventListener("click", () => {
 const val = chip.dataset.mval;
-st.bldg = "";
 st.cap = String(val);
 const inp = document.getElementById("inpCap");
 if (inp) inp.value = st.cap;
@@ -1474,22 +1480,24 @@ chk("chkSc",true);if(q.sm==="tr"||q.sm==="direct")set("scMode",q.sm);
 [["tk","inpTrKva",10,10000],["tz","inpTrZ",1,20],["is","inpIsc",0.5,200],["ic","inpScIcu",1.5,200],["st","inpScTime",0.01,5]].forEach(([k,i,a,b])=>{const v=num(q[k],a,b);if(v!==null){dom(i,v);if(k==="tz")trZManual=true;}});
 if(q.su2==="1"&&q.sf){const fds=[];q.sf.split(",").slice(0,3).forEach(t=>{const a=t.split("-");if(a.length===4&&(a[0]==="3p"||a[0]==="1p")){const sq=Number(a[1]),rn=Number(a[2]),fl=Number(a[3]);if(ws.includes(sq)&&Number.isInteger(rn)&&rn>=1&&rn<=6&&Number.isFinite(fl)&&fl>=1&&fl<=1000)fds.push({phase:a[0],sq,runs:rn,len:fl});}});if(fds.length){st.scUpOpen=true;st.scUpFeeders=fds;ok=true;}}
 }
+if(q.bl==="biz"||q.bl==="motor"||q.bl==="home")set("bldg",q.bl);
 if(ok){
-st.bldg="";const te=document.getElementById("selTemp");
+if(!st.bldg)st.bldg="biz";
+const te=document.getElementById("selTemp");
 if(te&&st.zone==="ug")te.innerHTML=[10,15,20,25,30,35,40].map(v=>`<option value="${v}">${v}℃</option>`).join("");
 if(te)te.value=st.temp;
 const ce=document.getElementById("selCircuits");if(ce)ce.value=st.circuits;
 const me=document.getElementById("selCapMode");if(me)me.value=st.capMode;
-window._defSumSets=null;
+window._defSumSets=_desD(_PDEF[st.bldg]||_PDEF.biz);
 }
 return ok;
 }
 try{if(typeof navigator!=="undefined"&&navigator.standalone===true)document.documentElement.classList.add("is-standalone");}catch(_){}
-if(!restoreStateFromUrlQuery()){const _sq=safeStorageGet("kec_last_q","");if(_sq&&_sq.length>=2)restoreStateFromUrlQuery(_sq);}
+if(!restoreStateFromUrlQuery()){const _sq=safeStorageGet("kec_last_q","");if(_sq&&_sq.length>=2&&restoreStateFromUrlQuery(_sq)){try{const _d=JSON.parse(safeStorageGet("kec_last_d",""));if(_d){if(_d.b)st.bldg=_d.b;if(_d.s)_activePresetSnap=_d.s;if(_d.d)window._defSumSets=_desD(_d.d);}}catch(_){}}}
 renderRoutes();
 syncUI();
 _appBooted = true;
-const _saveLastCalcState=()=>{if(!_appBooted||typeof buildKecShareUrl!=="function")return;try{const u=buildKecShareUrl(),qi=u.indexOf("?");safeStorageSet("kec_last_q",qi>=0?u.slice(qi):"");}catch(_){}};
+const _saveLastCalcState=()=>{if(!_appBooted||typeof buildKecShareUrl!=="function")return;try{const u=buildKecShareUrl(),qi=u.indexOf("?");safeStorageSet("kec_last_q",qi>=0?u.slice(qi):"");safeStorageSet("kec_last_d",JSON.stringify({b:st.bldg,s:_activePresetSnap,d:_serD()}));}catch(_){}};
 if(typeof syncUI==="function"){const _bSync=syncUI;syncUI=function(){const r=_bSync.apply(this,arguments);_saveLastCalcState();return r;};}
 if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("pagehide",_saveLastCalcState);
 if (typeof window !== "undefined") {
@@ -2362,7 +2370,7 @@ SNAP_FIELD_IDS.forEach(function (id) {
 var el = document.getElementById(id);
 if (el && "value" in el) fields[id] = String(el.value);
 });
-var payload = JSON.stringify({ ts: Date.now(), st: Object.assign({}, st), fields: fields });
+var payload = JSON.stringify({ ts: Date.now(), st: Object.assign({}, st), fields: fields, s: _activePresetSnap, d: _serD() });
 sessionStorage.setItem(SNAP_KEY, payload);
 return sessionStorage.getItem(SNAP_KEY) === payload;
 } catch (_) {
@@ -2377,7 +2385,7 @@ if (!rawSnap) return false;
 sessionStorage.removeItem(SNAP_KEY);
 var snap = JSON.parse(rawSnap);
 if (!snap || !snap.st || (Date.now() - Number(snap.ts || 0)) > 1800000) return false;
-Object.assign(st, snap.st);
+Object.assign(st, snap.st);if(snap.s)_activePresetSnap=snap.s;if(snap.d)window._defSumSets=_desD(snap.d);
 if (typeof renderRoutes === "function") renderRoutes();
 if (typeof syncLayoutOptions === "function") syncLayoutOptions();
 if (snap.fields) {

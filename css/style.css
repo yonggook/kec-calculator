@@ -854,6 +854,11 @@ body.th-dark .preset-bar .opt.on{
 background:#1e3a5f; color:#ffffff;
 border:1px solid #60a5fa; box-shadow:0 2px 8px rgba(0,0,0,.35);
 }
+.preset-bar .opt.on.is-mod{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;box-shadow:0 2px 8px rgba(37,99,235,.15);}
+.preset-bar .opt.on.is-mod::after{content:"↺";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:rgba(37,99,235,.14);color:#1d4ed8;font-size:11px;font-weight:900;line-height:1;}
+body.th-dark .preset-bar .opt.on.is-mod{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border-color:#93c5fd;box-shadow:0 0 0 2px rgba(147,197,253,.45),0 4px 12px rgba(37,99,235,.42);}
+body.th-dark .preset-bar .opt.on.is-mod::after{background:#0f172a;color:#fff;}
+.toast-undo{margin-left:8px;padding:6px 12px;min-height:32px;border-radius:8px;border:1px solid #60a5fa;background:rgba(59,130,246,.22);color:#93c5fd;font-size:.88em;font-weight:800;cursor:pointer;vertical-align:middle;}
 .action-bar{
 display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:4px; margin-bottom:14px;
 padding:4px; border-radius:16px; background:#e7edf6;

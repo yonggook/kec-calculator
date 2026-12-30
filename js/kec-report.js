@@ -8,7 +8,7 @@ const sCg=["wall_conduit","insulated_wall","ground_duct"].includes(st.route)&&(n
 const sLy=((nC-1)+(parOn?Number(st.parallel):1))>=2&&Boolean(LAYOUT_OPTS[st.route])&&!(st.route==="ground_duct"&&st.cg==="shared");
 const mOn=st.load==="motor";
 "su:supply,ph:phase,sy:sys,br:breaker,z:zone,rt:route,cb:cable,ck:circuits,t:temp,l:len,vm:vdMode,ld:load,cm:capMode,c:cap".split(",").forEach(x=>{const[k,f]=x.split(":");add(k,st[f],DEFAULT_ST[f]);});
-if(st.sys!=="IT")add("rc",st.rcd,DEFAULT_ST.rcd);
+if(st.bldg)add("bl",st.bldg,DEFAULT_ST.bldg);if(st.sys!=="IT")add("rc",st.rcd,DEFAULT_ST.rcd);
 if(st.breaker==="mcb")add("cv",st.curve,DEFAULT_ST.curve);
 if(rO.conduit)add("cd",st.conduit,DEFAULT_ST.conduit);
 if(sCg)add("cg",st.cg,DEFAULT_ST.cg);

@@ -1969,17 +1969,9 @@ function syncUI() {
   syncConduitAndCableOptions();
 
   syncSeg("grpSupply", st.supply);
-  if (_capturingPreset) {
-    _capturingPreset = false;
-    _activePresetSnap = getCardStateSnapshot();
-  } else if (st.bldg) {
-    if (_activePresetSnap === null) {
-      _activePresetSnap = getCardStateSnapshot();
-    } else if (getCardStateSnapshot() !== _activePresetSnap) {
-      st.bldg = "";
-      _activePresetSnap = null;
-    }
-  }
+  if(!st.bldg)st.bldg="biz";
+  if(_capturingPreset){_capturingPreset=false;_activePresetSnap=getCardStateSnapshot();}
+  else if(_activePresetSnap===null){_activePresetSnap=getCardStateSnapshot();}
   syncSeg("grpBldg", st.bldg);
   syncSeg("grpPhase", st.phase);
   syncSeg("grpBreaker", st.breaker);
@@ -2237,6 +2229,7 @@ function syncUI() {
   const cabShortLive = (ALL_CABLES.find(c => c[0] === st.cable) || ["", "", st.cable])[2];
   const selSz = hasSel ? calcRes.selected.size : null;
   if (st.load === "ctrl" && hasSel && selSz < 2.5) { s3[0] = "제어(1.5㎟예외)"; _setSum("sum3", s3); }
+  const _pM=Boolean(document.querySelector("#sum1 .is-mod,#sum2 .is-mod,#sum3 .is-mod")||(_activePresetSnap&&getCardStateSnapshot()!==_activePresetSnap));document.querySelectorAll("#grpBldg .opt").forEach(b=>b.classList.toggle("is-mod",b.classList.contains("on")&&_pM));
   const peSz = hasSel && calcRes.pe && calcRes.pe.std != null ? calcRes.pe.std : null;
   const condLbl = !isCalcValid ? "-"
     : st.route === "surface_clip" ? "직접고정"
@@ -2495,15 +2488,16 @@ document.getElementById("btnAlertPill").addEventListener("click", () => {
 });
 let _toastT = null;
 let _toastTriggered = false;
-function showToast(msg, skipWhenGuide) {
-  if (skipWhenGuide && typeof mobGuideOpen !== "undefined" && mobGuideOpen) return;
-  _toastTriggered = true;
-  const el = document.getElementById("toastEl");
-  if (!el) return;
-  el.textContent = msg; el.classList.add("show");
-  const len = String(msg || "").length;
-  const dur = len > 35 ? 8000 : (len > 20 ? 6500 : 4500);
-  clearTimeout(_toastT); _toastT = setTimeout(() => el.classList.remove("show"), dur);
+function showToast(msg, skipWhenGuide, undoFn) {
+  if(skipWhenGuide&&typeof mobGuideOpen!=="undefined"&&mobGuideOpen&&typeof undoFn!=="function")return;
+  if(typeof undoFn==="function"&&typeof hideMobFloatGuide==="function")hideMobFloatGuide();
+  _toastTriggered=true;
+  const el=document.getElementById("toastEl");if(!el)return;
+  el.textContent=msg;
+  if(typeof undoFn==="function"){const b=document.createElement("button");b.type="button";b.className="toast-undo";b.textContent="되돌리기";b.onclick=e=>{e.stopPropagation();clearTimeout(_toastT);el.classList.remove("show");undoFn();};el.appendChild(b);}
+  el.classList.add("show");
+  const len=String(msg||"").length,dur=undoFn?5500:(len>35?8000:(len>20?6500:4500));
+  clearTimeout(_toastT);_toastT=setTimeout(()=>el.classList.remove("show"),dur);
 }
 document.getElementById("toastEl")?.addEventListener("click", function() {
   clearTimeout(_toastT);
