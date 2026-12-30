@@ -1462,7 +1462,7 @@ const ck=num(q.ck,1,20);if(ck!==null&&Number.isInteger(ck))set("circuits",String
 if((st.zone==="ug"?"10|15|20|25|30|35|40":"30|35|40|45|50|55|60|65").split("|").includes(q.t))set("temp",q.t);
 const ln=num(q.l,1,1000);if(ln!==null){set("len",String(ln));dom("inpLen",ln);}
 const cn=num(q.c,0.1,10000);if(cn!==null){set("cap",String(cn));dom("inpCap",cn);}
-const bo=typeof KEC_DATA!=="undefined"&&KEC_DATA.breakers&&KEC_DATA.breakers[st.breaker],ws=(typeof KEC_DATA!=="undefined"&&Array.isArray(KEC_DATA.wireSizes))?KEC_DATA.wireSizes:[];
+const bo=typeof KEC_DATA!=="undefined"&&KEC_DATA.breakers&&KEC_DATA.breakers[st.breaker],ws=(typeof KEC_DATA!=="undefined"&&Array.isArray(KEC_DATA.sizes))?KEC_DATA.sizes:[];
 if(q.mi&&bo&&bo.ratings.includes(Number(q.mi)))set("manualIn",String(Number(q.mi)));
 if(q.ms&&ws.includes(Number(q.ms)))set("manualSize",String(Number(q.ms)));
 [["pf","selPf","0.80|0.85|0.90|0.95|1.00"],["ef","selEff","0.80|0.85|0.90|0.95|1.00"],["hm","selHarm","0|20|40|50"]].forEach(([k,i,a])=>{if(a.split("|").includes(q[k]))dom(i,q[k]);});
