@@ -1677,9 +1677,9 @@ body.th-dark .obs-tr.is-chg:not(.err),body.th-dark .obs-tr.is-val-flash:not(.err
 /* === 4. Subtle Modified Summary Tokens (Default vs Changed) === */
 .sum-tok{ display:inline-block; color:#3b5170; font-weight:500; opacity:1; margin-left:2px; transition:color .18s ease, background-color .18s ease, opacity .18s ease; }
 .sum-tok:first-child{ margin-left:0; }
-.sum-tok.is-mod{ color:#0f2342; font-weight:700; opacity:1; background:rgba(15,35,66,.04); border-radius:4px; padding:0 3px; }
+.sum-tok.is-mod{ color:#1d4ed8; font-weight:700; opacity:1; background:rgba(37,99,235,.08); border-radius:4px; padding:0 4px; }
 body.th-dark .sum-tok{ color:#cbd5e1; opacity:1; }
-body.th-dark .sum-tok.is-mod{ color:#f8fafc; background:rgba(148,163,184,.07); opacity:1; }
+body.th-dark .sum-tok.is-mod{ color:#bae6fd; background:rgba(59,130,246,.22); opacity:1; }
 /* === 5. In-Button Copy Success Feedback === */
 .action-bar .act-btn.is-copied{
 background:rgba(15,118,110,.10) !important;
