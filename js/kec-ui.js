@@ -445,11 +445,11 @@ let _motorDolManual = false;
 let _pUndo=null;
 const _serD=()=>window._defSumSets?{s1:[...(window._defSumSets.sum1||[])],s2:[...(window._defSumSets.sum2||[])],s3:[...(window._defSumSets.sum3||[])]}:null;
 const _desD=d=>d&&d.s1?{sum1:new Set(d.s1),sum2:new Set(d.s2||[]),sum3:new Set(d.s3||[])}:null;
-const _PDEF={biz:{s1:["고압수전","3상4선","TN","MCCB(KS)"],s2:["트레이","F-CV","단독","40℃","30m"],s3:["전력","22kW","역률0.90","효율1.00"]},motor:{s1:["고압수전","3상3선","TN","MCCB(KS)"],s2:["일반 배관","C관","F-CV","단독","40℃","30m"],s3:["전동기","직입기동","7.5kW","역률0.85","효율0.90"]},home:{s1:["저압수전","단상2선","TN","ELB(KS) 30mA"],s2:["일반 배관","PF관","HFIX","단독","30℃","20m"],s3:["전력","3.5kW","역률0.95","효율1.00"]}};
+const _PDEF={biz:{s1:["고압수전","3상4선","TN","MCCB(KS)"],s2:["트레이","F-CV","단독","40℃","30m"],s3:["전력","22kW","역률0.90","효율1.00"]},shop:{s1:["저압수전","3상4선","TN","ELB(KS) 30mA"],s2:["일반 배관","HI-VE","F-CV","단독","30℃","20m"],s3:["전력","15kW","역률0.90","효율1.00"]},motor:{s1:["고압수전","3상3선","TN","MCCB(KS)"],s2:["일반 배관","C관","F-CV","단독","40℃","30m"],s3:["전동기","직입기동","7.5kW","역률0.85","효율0.90"]},home:{s1:["저압수전","단상2선","TN","ELB(KS) 30mA"],s2:["일반 배관","PF관","HFIX","단독","30℃","20m"],s3:["전력","3.5kW","역률0.95","효율1.00"]}};
 const _capDom=()=>{const o={};document.querySelectorAll("main input[id],main select[id]").forEach(e=>{o[e.id]=e.type==="checkbox"?e.checked:e.value;});return o;};
 bindSeg("grpBldg", v => {
 const _wM=Boolean(document.querySelector("#sum1 .is-mod,#sum2 .is-mod,#sum3 .is-mod")||(_activePresetSnap&&getCardStateSnapshot()!==_activePresetSnap));
-if(v===st.bldg&&!_wM){showToast((v==="home"?"주택":v==="motor"?"전동기":"빌딩·공장")+" 기본값 상태입니다",false);return;}
+if(v===st.bldg&&!_wM){showToast((v==="home"?"주택":v==="motor"?"공장":v==="shop"?"상가":"빌딩")+" 기본값 상태입니다",false);return;}
 _pUndo=_wM?{st:JSON.parse(JSON.stringify(st)),dom:_capDom(),th:(document.getElementById("selTemp")||{}).innerHTML||"",tz:typeof trZManual!=="undefined"?trZManual:false,md:_motorDolManual,s:_activePresetSnap,d:_serD()}:null;
 const _uFn=_pUndo?()=>{const u=_pUndo;_pUndo=null;Object.assign(st,u.st);if(typeof trZManual!=="undefined")trZManual=u.tz;_motorDolManual=u.md;renderRoutes();if(typeof syncLayoutOptions==="function")syncLayoutOptions();st.layout=u.st.layout;const te=document.getElementById("selTemp");if(te&&u.th)te.innerHTML=u.th;Object.keys(u.dom).forEach(i=>{const e=document.getElementById(i);if(!e)return;if(e.type==="checkbox")e.checked=Boolean(u.dom[i]);else e.value=u.dom[i];});_activePresetSnap=u.s;window._defSumSets=_desD(u.d);syncUI();showToast("이전 입력값으로 복구했습니다",false);}:null;
 _capturingPreset = true;
@@ -478,6 +478,7 @@ const _isc = document.getElementById("inpIsc"); if (_isc) _isc.value = "10";
 const _sct = document.getElementById("inpScTime"); if (_sct) _sct.value = "0.1";
 const _tk = document.getElementById("inpTrKva"); if (_tk) _tk.value = "500";
 const _tz = document.getElementById("inpTrZ"); if (_tz) _tz.value = "4.0";
+const _pn = document.getElementById("selPipeNum"); if (_pn) _pn.value = "2";
 trZManual = false;
 document.querySelectorAll(".card.open").forEach(c => c.classList.remove("open"));
 const icuEl = document.getElementById("inpScIcu");
@@ -492,6 +493,15 @@ icuEl.value = "10"; capEl.value = "3.5"; lenEl.value = "20";
 document.getElementById("selPf").value = "0.95";
 document.getElementById("selEff").value = "1.00";
 showToast("주택 기본값 적용",true,_uFn);
+} else if (v === "shop") {
+st.supply = "LV"; st.scMode = "direct"; st.phase = "three4w"; st.breaker = "mccb_ks"; st.rcd = "30";
+st.route = "wall_conduit"; st.conduit = "HI_VE"; st.cable = "FCV_MULTI";
+st.bundle = "single"; st.circuits = "1"; st.cg = "shared";
+st.temp = "30"; st.len = "20"; st.load = "power"; st.capMode = "kw"; st.cap = "15";
+icuEl.value = "10"; capEl.value = "15"; lenEl.value = "20";
+document.getElementById("selPf").value = "0.90";
+document.getElementById("selEff").value = "1.00";
+showToast("상가 기본값 적용",true,_uFn);
 } else if (v === "motor") {
 st.supply = "HV"; st.phase = "three3w"; st.breaker = "mccb_ks"; st.rcd = "0";
 st.route = "wall_conduit"; st.conduit = "C"; st.cable = "FCV_MULTI";
@@ -501,7 +511,7 @@ st.motorMode = "dol"; st.dolDuty = "normal"; st.ydSec = "main";
 icuEl.value = "25"; capEl.value = "7.5"; lenEl.value = "30";
 document.getElementById("selPf").value = "0.85";
 document.getElementById("selEff").value = "0.90";
-showToast("전동기 기본값 적용",true,_uFn);
+showToast("공장 기본값 적용",true,_uFn);
 } else {
 st.supply = "HV"; st.phase = "three4w"; st.breaker = "mccb_ks";
 st.route = "ladder_tray"; st.conduit = "HI_VE"; st.cable = "FCV_MULTI";
@@ -510,7 +520,7 @@ st.temp = "40"; st.len = "30"; st.load = "power"; st.capMode = "kw"; st.cap = "2
 icuEl.value = "25"; capEl.value = "22"; lenEl.value = "30";
 document.getElementById("selPf").value = "0.90";
 document.getElementById("selEff").value = "1.00";
-showToast("빌딩·공장 기본값 적용",true,_uFn);
+showToast("빌딩 기본값 적용",true,_uFn);
 }
 renderRoutes();
 syncLayoutOptions();
@@ -1483,7 +1493,7 @@ chk("chkSc",true);if(q.sm==="tr"||q.sm==="direct")set("scMode",q.sm);
 [["tk","inpTrKva",10,10000],["tz","inpTrZ",1,20],["is","inpIsc",0.5,200],["ic","inpScIcu",1.5,200],["st","inpScTime",0.01,5]].forEach(([k,i,a,b])=>{const v=num(q[k],a,b);if(v!==null){dom(i,v);if(k==="tz")trZManual=true;}});
 if(q.su2==="1"&&q.sf){const fds=[];q.sf.split(",").slice(0,3).forEach(t=>{const a=t.split("-");if(a.length===4&&(a[0]==="3p"||a[0]==="1p")){const sq=Number(a[1]),rn=Number(a[2]),fl=Number(a[3]);if(ws.includes(sq)&&Number.isInteger(rn)&&rn>=1&&rn<=6&&Number.isFinite(fl)&&fl>=1&&fl<=1000)fds.push({phase:a[0],sq,runs:rn,len:fl});}});if(fds.length){st.scUpOpen=true;st.scUpFeeders=fds;ok=true;}}
 }
-if(q.bl==="biz"||q.bl==="motor"||q.bl==="home")set("bldg",q.bl);
+if(q.bl==="biz"||q.bl==="shop"||q.bl==="motor"||q.bl==="home")set("bldg",q.bl);
 if(ok){
 if(!st.bldg)st.bldg="biz";
 const te=document.getElementById("selTemp");
@@ -2023,10 +2033,10 @@ window.removeEventListener("resize", placeStep);
 window.removeEventListener("scroll", placeStep);
 }
 function getTargets() {
-const bldg = document.querySelector('#grpBldg .opt[data-val="motor"]') || document.getElementById("grpBldg");
+const bldg = document.querySelector('#grpBldg .opt[data-val="shop"]') || document.getElementById("grpBldg");
 const loadHead = document.querySelector('.card[data-step="3"] .card-head');
 return [
-{ el: bldg, label: "① 샘플 선택" },
+{ el: bldg, label: "① 장소 선택" },
 { el: loadHead, label: "② 부하 변경" }
 ];
 }

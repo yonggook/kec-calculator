@@ -236,6 +236,13 @@ function syncActionButtonsState() {
     btn.dataset.guideMsg = blocked ? ACTION_BTN_BLOCKED_GUIDE : ACTION_BTN_GUIDE[id];
   }
 }
+const _btnPanelEl = document.getElementById("btnSidePanel");
+if (_btnPanelEl) {
+  _btnPanelEl.dataset.guideMsg = "다회로 분전반 추가와 일람표 출력 기능은 차후 업데이트 예정입니다.";
+  _btnPanelEl.addEventListener("click", () => {
+    showToast("⚡ 다회로 분전반 기능은 차후 업데이트 예정입니다", false);
+  });
+}
 document.getElementById("btnSideCopy").addEventListener("click", () => {
   if (isOutputBlocked()) { showToast("부적합 항목을 먼저 해결해야 문자를 복사할 수 있습니다"); return; }
   copyOrderMsg();
