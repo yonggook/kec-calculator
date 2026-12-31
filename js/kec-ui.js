@@ -1533,7 +1533,7 @@ if (window.addEventListener) window.addEventListener("load", _applyInitRest, { o
 (function initDeskHoverGuide() {
 const DESK_HOVER_OPEN_MS = 420;
 const DESK_HOVER_CLOSE_MS = 90;
-const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val], #btnScUpToggle, #btnMotorStd, #btnSideCopy, #btnSideSimpleReport, #btnSideReport, label.sw-row, .num-wrap";
+const HOVER_SEL = "select#selRcd, select#selRoute, select#selConduit, select#selCable, select#selCircuits, select#selPipeNum, select#selLayout, select#selTiers, select#selMixedSize, select#selTemp, select#selCapMode, select#selPf, select#selEff, select#selHarm, [id^='grp'] button[data-val], #btnScUpToggle, #btnMotorStd, #btnSidePanel, #btnSideCopy, #btnSideSimpleReport, #btnSideReport, label.sw-row, .num-wrap";
 function resolveDeskHoverGuide(el) {
 if (!el) return null;
 const id = el.id || "";
@@ -1677,6 +1677,9 @@ return { html: "국내에서 흔히 쓰는 저압 모터 표준 용량(kW·HP)�
 if (el.tagName === "BUTTON" && typeof ACTION_BTN_GUIDE !== "undefined" && ACTION_BTN_GUIDE[id]) {
 const blocked = (typeof isOutputBlocked === "function" && isOutputBlocked()) || (el.classList && el.classList.contains("is-blocked"));
 return { html: blocked ? ACTION_BTN_BLOCKED_GUIDE : ACTION_BTN_GUIDE[id], media: null };
+}
+if (el.tagName === "BUTTON" && id === "btnSidePanel" && el.dataset && el.dataset.guideMsg) {
+return { html: el.dataset.guideMsg, media: null };
 }
 if (el.tagName === "LABEL" && el.classList && el.classList.contains("sw-row")) {
 const chk = el.querySelector ? el.querySelector("input[type='checkbox']") : null;

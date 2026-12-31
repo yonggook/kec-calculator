@@ -85,7 +85,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=261231d">
+<link rel="stylesheet" href="css/style.css?v=261231e">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RP4XKL3ZM9"></script>
 <script>
@@ -611,7 +611,7 @@
             </svg>
             <span>간편 보고</span>
           </button>
-          <button class="act-btn" id="btnSideReport" type="button" aria-label="PDF 보고서">
+          <button class="act-btn" id="btnSideReport" type="button" aria-label="정식 보고 (PDF 보고서)">
             <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/>
               <polyline points="14 2.5 14 8 19.5 8" fill="#93c5fd" stroke="#1e40af" stroke-width="1.8"/>
@@ -620,6 +620,24 @@
             </svg>
             <span>정식 보고</span>
           </button>
+        </div>
+
+        <div class="quiet-foot">
+          <details class="hs-box" id="homeShortcutBar">
+            <summary class="hs-sum">
+              <span>홈 화면 바로가기 안내</span>
+              <svg class="hs-ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="hs-body">
+              <div class="hs-targets">
+                <a class="hs-tbtn" href="./install.html#android"><span class="hs-tt">안드로이드 <span class="hs-ta" aria-hidden="true">↗</span></span><span class="hs-ts">Chrome · 삼성 인터넷</span></a>
+                <a class="hs-tbtn" href="./install.html#iphone"><span class="hs-tt">아이폰 <span class="hs-ta" aria-hidden="true">↗</span></span><span class="hs-ts">Safari 브라우저</span></a>
+                <a class="hs-tbtn" href="./install.html#pc"><span class="hs-tt">PC 바탕화면 <span class="hs-ta" aria-hidden="true">↗</span></span><span class="hs-ts">Chrome · Edge</span></a>
+              </div>
+            </div>
+          </details>
+          <div class="blog-q-bar"><a href="./report.html">질문과 의견 남기기</a></div>
+          <footer class="disclaimer" id="disclaimerFooter"></footer>
         </div>
       </div>
 
@@ -637,20 +655,7 @@
         <div class="side-alerts" id="sideAlerts"></div>
       </aside>
     </div>
-    <div class="blog-q-bar"><a href="./report.html">질문과 의견남기기</a></div>
-    <details class="hs-box" id="homeShortcutBar">
-      <summary class="hs-sum"><span>📱 홈 화면 바로가기 안내 (원할 때만 펼치기)</span><span class="hs-ch" aria-hidden="true">▾</span></summary>
-      <div class="hs-body">
-        <p class="hs-note">별도 설치 없이 브라우저 메뉴에서 홈 화면 바로가기를 추가해 두면 현장에서 한 번에 열 수 있습니다.</p>
-        <ul class="hs-list">
-          <li><b>아이폰 (Safari)</b>: 하단 공유(<code>□↑</code>) → <b>홈 화면에 추가</b></li>
-          <li><b>안드로이드 (Chrome·삼성 인터넷)</b>: 우측 메뉴(<code>⋮</code>) → <b>홈 화면에 추가</b></li>
-          <li><b>PC (Chrome·Edge)</b>: 주소창 우측 아이콘 또는 <code>⋮</code> 메뉴 → <b>바로가기 만들기</b></li>
-        </ul>
-        <div class="hs-foot"><a href="https://unicyberdog.blogspot.com/p/kec.html#kec-home-shortcut" target="_blank" rel="noopener noreferrer">그림으로 보는 안내 ↗</a></div>
-      </div>
-    </details>
-    <footer class="disclaimer" id="disclaimerFooter"></footer>
+
   </main>
 
   <!-- Report Document Meta & Approval Sheet -->
@@ -799,7 +804,7 @@
 <script src="js/kec-guide.js?v=261231d"></script>
 <script src="js/kec-alerts.js?v=261231a"></script>
 <script src="js/kec-report.js?v=261231d"></script>
-<script src="js/kec-ui.js?v=261231d"></script>
+<script src="js/kec-ui.js?v=261231e"></script>
 <noscript>
   <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
     <h2>🌱 KEC 저압 배선 계산기 (v2.75)</h2>
