@@ -431,11 +431,12 @@ const el = document.getElementById(id);
 if (!el) return "";
 return el.type === "checkbox" ? (el.checked ? "1" : "0") : String(el.value ?? "");
 };
+const _sc = g("chkSc") === "1";
 return JSON.stringify([
-st.supply, st.phase, st.sys, st.rcd, st.breaker, st.curve, st.manualIn, st.scMode,
+st.supply, st.phase, st.sys, st.rcd, st.breaker, st.curve, st.manualIn, _sc ? st.scMode : "",
 st.zone, st.route, st.conduit, st.cable, st.manualSize, st.bundle, st.circuits, st.cg, st.layout, st.tiers, st.temp, st.soil, st.len, st.parallel, st.vdMode,
 st.load, st.cap, st.capMode, st.motorMode, st.dolDuty, st.ydSec,
-g("chkSc"), g("inpTrKva"), g("inpTrZ"), g("inpIsc"), g("inpScTime"), g("inpScIcu"),
+g("chkSc"), _sc ? g("inpTrKva") : "", _sc ? g("inpTrZ") : "", _sc ? g("inpIsc") : "", _sc ? g("inpScTime") : "", _sc ? g("inpScIcu") : "",
 g("chkPeUnprot"), g("chkParallel"), g("chkMixed"), g("selMixedSize"), g("inpMixedCount"),
 g("chkCeil"), g("chkUg20"), g("inpUpVd"), g("selPf"), g("selEff"), g("selHarm")
 ]);
@@ -1492,7 +1493,7 @@ if(q.sc==="1"){
 chk("chkSc",true);if(q.sm==="tr"||q.sm==="direct")set("scMode",q.sm);
 [["tk","inpTrKva",10,10000],["tz","inpTrZ",1,20],["is","inpIsc",0.5,200],["ic","inpScIcu",1.5,200],["st","inpScTime",0.01,5]].forEach(([k,i,a,b])=>{const v=num(q[k],a,b);if(v!==null){dom(i,v);if(k==="tz")trZManual=true;}});
 if(q.su2==="1"&&q.sf){const fds=[];q.sf.split(",").slice(0,3).forEach(t=>{const a=t.split("-");if(a.length===4&&(a[0]==="3p"||a[0]==="1p")){const sq=Number(a[1]),rn=Number(a[2]),fl=Number(a[3]);if(ws.includes(sq)&&Number.isInteger(rn)&&rn>=1&&rn<=6&&Number.isFinite(fl)&&fl>=1&&fl<=1000)fds.push({phase:a[0],sq,runs:rn,len:fl});}});if(fds.length){st.scUpOpen=true;st.scUpFeeders=fds;ok=true;}}
-}
+}else if(st.supply==="LV"){set("scMode","direct");dom("inpScIcu","10");}
 if(q.bl==="biz"||q.bl==="shop"||q.bl==="motor"||q.bl==="home")set("bldg",q.bl);
 if(ok){
 if(!st.bldg)st.bldg="biz";
@@ -1506,7 +1507,7 @@ window._defSumSets=_desD(_PDEF[st.bldg]||_PDEF.biz);
 return ok;
 }
 try{if(typeof navigator!=="undefined"&&navigator.standalone===true)document.documentElement.classList.add("is-standalone");}catch(_){}
-if(!restoreStateFromUrlQuery()){const _sq=safeStorageGet("kec_last_q","");if(_sq&&_sq.length>=2&&restoreStateFromUrlQuery(_sq)){try{const _d=JSON.parse(safeStorageGet("kec_last_d",""));if(_d){if(_d.b)st.bldg=_d.b;if(_d.s)_activePresetSnap=_d.s;if(_d.d)window._defSumSets=_desD(_d.d);}}catch(_){}}}
+if(!restoreStateFromUrlQuery()){const _sq=safeStorageGet("kec_last_q","");if(_sq&&_sq.length>=2&&restoreStateFromUrlQuery(_sq)){try{const _d=JSON.parse(safeStorageGet("kec_last_d",""));if(_d){if(_d.b)st.bldg=_d.b;if(_d.s){try{const _a=JSON.parse(_d.s);if(Array.isArray(_a)&&_a[29]==="0"){_a[7]=_a[30]=_a[31]=_a[32]=_a[33]=_a[34]="";}_activePresetSnap=JSON.stringify(_a);}catch(_){_activePresetSnap=_d.s;}}if(_d.d)window._defSumSets=_desD(_d.d);}}catch(_){}}}
 renderRoutes();
 syncUI();
 _appBooted = true;
