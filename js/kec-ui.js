@@ -401,7 +401,7 @@ for(const e of els){e.classList.remove("is-marquee");e.style.removeProperty("--m
 _mqRaf=requestAnimationFrame(()=>{
 fitMobHudRow1();
 let m=0,a=[];
-for(const e of els){const cw=e.parentElement.clientWidth;if(cw<=0)continue;const d=Math.ceil(e.scrollWidth-(cw-16));if(d>1){a.push([e,d]);if(d>m)m=d;}}
+for(const e of els){const cw=e.parentElement.clientWidth;if(cw<=0)continue;const d=Math.ceil(Math.max(e.scrollWidth,e.getBoundingClientRect().width)-(cw-16));if(d>1){a.push([e,d]);if(d>m)m=d;}}
 if(!a.length)return;
 const t=Math.max(4.5,Math.min(12,m/24+3)).toFixed(1)+"s";
 for(const [e,d] of a){e.style.setProperty("--mq-dist",`-${d}px`);e.style.setProperty("--mq-dur",t);}
@@ -413,6 +413,9 @@ if (typeof window !== "undefined" && window.addEventListener) {
 const _onMqResize = () => { clearTimeout(_mqRzT); _mqRzT = setTimeout(refreshMobWireMarquee, 120); };
 window.addEventListener("resize", _onMqResize);
 window.addEventListener("orientationchange", _onMqResize);
+window.addEventListener("load", refreshMobWireMarquee);
+window.addEventListener("pageshow", _onMqResize);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshMobWireMarquee);
 }
 document.getElementById("btnBig").addEventListener("click", function() {
 const on = document.documentElement.classList.toggle("big");
@@ -2027,8 +2030,9 @@ return [
 { el: loadHead, label: "② 부하 변경" }
 ];
 }
+const isMod=()=>Boolean(document.querySelector("#grpBldg .opt.on.is-mod,#sum1 .is-mod,#sum2 .is-mod,#sum3 .is-mod"));
 function placeStep() {
-if (!active) return;
+if (!active || isMod()) { stopCoach(); return; }
 const targets = getTargets();
 const t = targets[stepIdx % targets.length];
 if (!t || !t.el) return;
@@ -2085,7 +2089,7 @@ timer = setTimeout(stopCoach, 1900);
 }
 }
 function start() {
-if (!active) return;
+if (!active || isMod()) { active = false; return; }
 document.body.appendChild(layer);
 window.addEventListener("pointerdown", onInteract, true);
 window.addEventListener("keydown", onInteract, true);

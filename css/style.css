@@ -1584,7 +1584,7 @@ box-shadow:var(--hud-sh);
 }
 .alert-pill.ok{ background:#e6f7f4; color:#0f766e; border-color:rgba(15,118,110,.34); }
 body.th-dark .alert-pill.ok{ background:linear-gradient(180deg,#0f3834 0%,#0a2826 100%); color:#6ee7b7; border-color:rgba(52,211,153,.45); }
-.mob-hud-seg .hv-vp .hv{ display:inline-block; white-space:nowrap; text-overflow:clip; overflow:visible; max-width:none; }
+.mob-hud-seg .hv-vp .hv{ display:inline-block; flex:0 0 auto; white-space:nowrap; text-overflow:clip; overflow:visible; max-width:none; }
 .mob-hud-seg .hv-vp .hv.is-marquee{ animation:mobWireMarquee var(--mq-dur, 7s) ease-in-out infinite alternate; }
 @keyframes mobWireMarquee{
 0%, 16%{ transform:translateX(0); }
@@ -1673,7 +1673,7 @@ body.th-dark [role="button"].is-wave{ animation:ctrlBorderWaveDark .40s cubic-be
 }
 .obs-tr.is-chg:not(.err),.obs-tr.is-val-flash:not(.err){animation:valFlash .6s ease-out!important;border-radius:5px}
 body.th-dark .obs-tr.is-chg:not(.err),body.th-dark .obs-tr.is-val-flash:not(.err){animation:valFlashDark .6s ease-out!important}
-@media (prefers-reduced-motion:reduce){html body .obs-tr.is-chg:not(.err),html body .obs-tr.is-val-flash:not(.err),html body.th-dark .obs-tr.is-chg:not(.err),html body.th-dark .obs-tr.is-val-flash:not(.err){animation:none!important}html body .mob-hud-seg .hv-vp .hv.is-marquee{animation:none!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){html body .obs-tr.is-chg:not(.err),html body .obs-tr.is-val-flash:not(.err),html body.th-dark .obs-tr.is-chg:not(.err),html body.th-dark .obs-tr.is-val-flash:not(.err){animation:none!important}}
 /* === 4. Subtle Modified Summary Tokens (Default vs Changed) === */
 .sum-tok{ display:inline-block; color:#3b5170; font-weight:500; opacity:1; margin-left:2px; transition:color .18s ease, background-color .18s ease, opacity .18s ease; }
 .sum-tok:first-child{ margin-left:0; }
