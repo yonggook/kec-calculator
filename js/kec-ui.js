@@ -365,14 +365,23 @@ let _mqRaf = 0;
 let _mqRzT = 0;
 function fitMobHudRow1() {
 const r1 = document.getElementById("mobHudRow1");
+const r2 = document.querySelector(".mob-hud-r2");
 if (!r1) return;
+const kwEl = r1.querySelector(".m-top-kw");
+if (kwEl && !kwEl.querySelector(".kw-u")) {
+const m = (kwEl.textContent || "").trim().match(/^([0-9.,]+)(\s*.+)$/);
+if (m) kwEl.innerHTML = `<span class="kw-n">${m[1]}</span><span class="kw-u">${m[2]}</span>`;
+}
 r1.classList.remove("is-2line");
-if (!r1.querySelector(".m-top-kw") || !(r1.clientWidth > 0)) return;
-const REF = 13, MAX_PX = 15.5, MIN_PX = 10.5;
+if (!kwEl || !(r1.clientWidth > 0)) {
+if (r2) { r2.classList.remove("is-wire-sync"); r2.style.removeProperty("--mob-wire-w"); }
+return;
+}
+const REF = 12.5, MAX_PX = 14.5, MIN_PX = 10;
 r1.style.setProperty("--hud-base", REF + "px");
 const avail = r1.clientWidth;
 const kids = Array.from(r1.children);
-const minGap = 12 * Math.max(0, kids.length - 1);
+const minGap = 6 * Math.max(0, kids.length - 1);
 const contentW = kids.reduce((s, k) => s + k.getBoundingClientRect().width, 0) + minGap;
 if (!(contentW > 0)) return;
 const ideal = Math.floor((REF * ((avail - 2) / contentW)) * 10) / 10;
@@ -384,12 +393,29 @@ chosen = Math.max(MIN_PX, Math.floor((chosen - 0.5) * 10) / 10);
 r1.style.setProperty("--hud-base", chosen + "px");
 }
 if (r1.scrollWidth > r1.clientWidth + 1) {
-r1.style.setProperty("--hud-base", "12.5px");
+r1.style.setProperty("--hud-base", "12px");
 r1.classList.add("is-2line");
 }
 } else {
-r1.style.setProperty("--hud-base", "12.5px");
+r1.style.setProperty("--hud-base", "12px");
 r1.classList.add("is-2line");
+}
+if (r2) {
+const wireSeg = r2.querySelector(".mob-hud-seg.wire");
+const brk = r1.querySelector(".m-brk-chip");
+if (wireSeg && brk && !r1.classList.contains("is-2line") && r2.clientWidth > 0) {
+const wr = wireSeg.getBoundingClientRect();
+const br = brk.getBoundingClientRect();
+const pill = r2.querySelector(".alert-pill");
+const pillW = pill ? pill.getBoundingClientRect().width : 85;
+const maxW = Math.max(108, Math.floor(r2.clientWidth - 20 - pillW - 10 - 74));
+const targetW = Math.max(110, Math.min(maxW, Math.round(br.right - wr.left)));
+r2.style.setProperty("--mob-wire-w", targetW + "px");
+r2.classList.add("is-wire-sync");
+} else {
+r2.classList.remove("is-wire-sync");
+r2.style.removeProperty("--mob-wire-w");
+}
 }
 }
 function refreshMobWireMarquee(){
@@ -2596,14 +2622,27 @@ _guardPushed = false;
 })();
 (function initUxPolishInteractions(){
 if(typeof document==="undefined"||!document.addEventListener)return;
+function markEscTip(){ try{ localStorage.setItem("kec_esc_tip","1"); }catch(_){} }
+function isPcMouse(){ try{ if(window.matchMedia&&window.matchMedia("(hover: hover) and (pointer: fine)").matches)return true; return window.innerWidth>=880&&!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches); }catch(_){ return false; } }
 function closeCards(){
 const oc=document.querySelectorAll?document.querySelectorAll(".card.open"):[];
 if(!oc||!oc.length)return false;
+markEscTip();
 oc.forEach(c=>c.classList.remove("open"));
 document.querySelectorAll(".card").forEach(c=>{const h=c.querySelector&&c.querySelector(".card-head");if(h)h.setAttribute("aria-expanded",String(c.classList.contains("open")));});
 if(!document.querySelector(".card.open")){if(typeof setGuide==="function"&&typeof GUIDE_OVERVIEW!=="undefined")setGuide("guide1",GUIDE_OVERVIEW);if(typeof scrollToCollapsedTop==="function")scrollToCollapsedTop();}
 return true;
 }
+document.addEventListener("click",function(e){
+const h=e&&e.target&&e.target.closest?e.target.closest(".card-head"):null;
+if(!h)return;
+const c=h.closest(".card");
+if(!c||!c.classList.contains("open")||!isPcMouse())return;
+let seen=false;try{seen=localStorage.getItem("kec_esc_tip")==="1";}catch(_){}
+if(seen)return;
+markEscTip();
+setTimeout(function(){if(!c.classList.contains("open")&&typeof showToast==="function")showToast("ESC 키나 빈 곳 클릭으로 바로 닫혀요");},40);
+},true);
 function topOverlay(){
 const L=[["visPickerBg","show"],["reportPreviewBg","open"],["mobGuideSpeedPop","show"],["motorStdSheetBg","open"],["specSheetBg","open"],["reportSheetBg","open"],["glossarySheetBg","open"],["mobFloatGuide","show"],["alertDrop","open"],["mobileWhyBox","open"]];
 for(let i=0;i<L.length;i++){const e=document.getElementById(L[i][0]);if(e&&e.classList&&e.classList.contains(L[i][1]))return{id:L[i][0],cls:L[i][1],el:e};}
