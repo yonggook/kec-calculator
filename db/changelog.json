@@ -1,12 +1,20 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31 08:51",
+  "updated_at": "2026-12-31 11:34",
   "updated_short": "26.12.31",
   "law_basis": "KEC · KS C IEC · KCSC",
   "law_checked_at": "2026-12-24",
   "db_summary": "전선 21종 · 배관 11종",
   "db_checked_at": "2026-12-24",
   "entries": [
+    {
+      "date": "2026-12-31 11:34",
+      "cat": "ux",
+      "title": "익명 방문 수 집계 안내",
+      "before": "방문 통계가 어떤 정보를 쓰는지 화면에서 알려 주는 안내가 없었습니다.",
+      "after": "서비스 개선을 위한 익명 방문 수 집계 적용 (계산기에 입력한 현장명·부하·전선 길이 등은 전송되지 않습니다)",
+      "basis": ""
+    },
     {
       "date": "2026-12-31 08:51",
       "cat": "ux",
