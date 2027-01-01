@@ -2312,7 +2312,7 @@ function syncUI() {
       else if (upVdW >= vdLimW) shortFailLbl = "전단강하 초과";
       else if (calcRes.failCause === "wire_blocked" || calcRes.wireBlocked) shortFailLbl = "미시판 규격";
       else if (st.manualSize) shortFailLbl = "수동 전선 부족";
-      else if (calcRes.failCause === "breaker_low") shortFailLbl = "차단기 정격 초과";
+      else if (calcRes.failCause === "breaker_low") shortFailLbl = "차단기 정격 부족";
       else if (calcRes.failCause === "vdrop_only") shortFailLbl = "전압강하 초과";
       else if (calcRes.failCause === "sc_only") shortFailLbl = "단락내량 미달";
     }

@@ -11,7 +11,7 @@
 <script>
 (function(){try{if(localStorage.getItem("kec_large")==="1")document.documentElement.classList.add("big");if(localStorage.getItem("kec_hc")==="1"){document.documentElement.classList.add("hc");document.documentElement.style.colorScheme="dark";}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="./css/tokens.css?v=270101e">
+<link rel="stylesheet" href="./css/tokens.css?v=270101i">
 <style>
 :root{
   color-scheme:light;
@@ -383,21 +383,89 @@ footer, .foot, .disclaimer, .legal-box{
 
 
 .card:not(.open){ background: var(--ceramic-bg); border-color: var(--border-ceramic); box-shadow: var(--ceramic-shadow); }
+
+/* [ticket_header_glossary_gauge_ux_v1] 4열 고스트 헤더 + 4번째 카드(현장 용어 · KEC 기호) */
+.hero{
+  background:var(--brand-header-bg); box-shadow:var(--brand-header-shadow);
+  padding:9px 14px; gap:8px 12px; border-radius:var(--r-card);
+}
+body.hc .hero{ background:var(--brand-header-bg); box-shadow:var(--brand-header-shadow); }
+.hero .gbtn{
+  height:38px; min-height:38px; border-radius:11px;
+  background:transparent; border:1px solid transparent; box-shadow:none;
+  color:rgba(255,255,255,.92); font-size:13.5px; font-weight:800;
+  display:inline-flex; align-items:center; justify-content:center;
+  white-space:nowrap; position:relative; letter-spacing:-.01em;
+  text-decoration:none; cursor:pointer;
+  transition:background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease, transform var(--press-dur) ease;
+}
+.hero .gbtn:hover, .hero .gbtn:focus-visible, .hero .gbtn.on{
+  background:linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.10) 100%);
+  border-color:rgba(255,255,255,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 2px 6px rgba(0,0,0,.18);
+  color:#ffffff; transform:none; text-decoration:none;
+}
+.hero .gbtn:active{ transform:scale(var(--press-scale)); }
+.hero .hero-brand{ padding:0 8px; justify-content:flex-start; }
+.hero .hero-brand h1{
+  margin:0; font-size:18.5px; font-weight:900; color:#ffffff;
+  letter-spacing:-.03em; line-height:1.15; white-space:nowrap;
+}
+.hero-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto; }
+.hero-actions .reset-btn{ width:76px; padding:0 4px; min-height:38px; height:38px; border-radius:11px; }
+.hero-actions .reset-btn:not(:last-child)::after{
+  content:""; position:absolute; right:-3.5px; top:11px; bottom:11px;
+  width:1px; background:rgba(255,255,255,.15); pointer-events:none;
+}
+@media (max-width:879px){
+  .hero{ padding:10px 10px 9px; gap:5px; flex-direction:column; align-items:stretch; }
+  .hero .hero-brand{ width:100%; height:38px; min-height:38px; padding:0 6px; justify-content:flex-start; }
+  .hero .hero-brand h1{ font-size:16.5px; letter-spacing:-.03em; }
+  .hero-actions{
+    display:grid; grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:5px; width:100%; margin-left:0;
+  }
+  .hero-actions .reset-btn{
+    width:100%; height:38px; min-height:38px; padding:0 2px; font-size:13.5px;
+  }
+  .hero-actions .reset-btn:not(:last-child)::after{ right:-3px; }
+  html.big .hero-actions .reset-btn{ font-size:14px; height:38px; min-height:38px; }
+}
+@media (max-width:359px){
+  .hero{ padding:9px 8px 8px; }
+  .hero-actions{ gap:4px; }
+  .hero-actions .reset-btn{ font-size:13px; }
+  html.big .hero-actions .reset-btn{ font-size:13.5px; }
+}
+/* 4번째 아코디언 카드: 현장 용어 · KEC 기호 */
+.g-list{ display:flex; flex-direction:column; gap:8px; }
+.g-item{
+  background:var(--surf-sub); border:1px solid var(--border-subtle);
+  border-radius:var(--r-btn); padding:10px 12px;
+}
+.g-top{ display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; flex-wrap:wrap; }
+.g-q{ font-size:.9rem; font-weight:800; color:var(--ink-primary); letter-spacing:-.02em; }
+.g-chip{
+  font-size:.78rem; font-weight:800; color:var(--accent-blue);
+  background:var(--surf-tint); border:1px solid var(--border-subtle);
+  border-radius:var(--r-chip); padding:2px 8px; white-space:nowrap;
+}
+html.hc .g-chip, body.hc .g-chip{
+  color:#bfdbfe; background:#1e3a5f; border-color:rgba(96,165,250,.45);
+}
+.g-desc{ font-size:.84rem; font-weight:600; color:var(--ink-secondary); line-height:1.5; }
+
 </style>
 </head>
 <body>
 <div class="wrap" id="appRoot">
   <header class="hero">
-    <div class="hero-title">
-      <h1><a href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer">🌱 현장 확인</a></h1>
-    </div>
+    <a class="hero-brand gbtn" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer"><h1>🌱 현장 확인</h1></a>
     <div class="hero-actions">
-      <button class="reset-btn" id="btnLarge" type="button" aria-pressed="false"><span class="hb-ic">🔍 </span>크게</button>
-      <button class="reset-btn" id="btnHC" type="button" aria-pressed="false"><span class="hb-ic">☀️ </span>대비</button>
-      <button class="reset-btn" id="btnGlossary" type="button"><span class="hb-ic">📖 </span>용어</button>
-      <a class="reset-btn" id="btnHeroGuide" href="https://unicyberdog.blogspot.com/p/kec.html" target="_blank" rel="noopener noreferrer" title="KEC 사용법 · 전체 지도" aria-label="KEC 계산기 사용법 보기"><span class="hb-ic">📘 </span>사용법</a>
-    
-      <a class="reset-btn" id="btnCalcLink" href="./index.html" title="KEC 저압 배선 계산기로 돌아가기" aria-label="KEC 저압 배선 계산기로 돌아가기">계산기</a>
+      <a class="reset-btn gbtn" id="btnHeroGuide" href="https://unicyberdog.blogspot.com/p/kec.html" target="_blank" rel="noopener noreferrer" title="KEC 사용법 · 전체 지도" aria-label="KEC 계산기 사용법 보기">사용법</a>
+      <button class="reset-btn gbtn" id="btnLarge" type="button" aria-pressed="false">크게</button>
+      <button class="reset-btn gbtn" id="btnHC" type="button" aria-pressed="false">대비</button>
+      <a class="reset-btn gbtn" id="btnCalcLink" href="./index.html" title="KEC 저압 배선 계산기로 돌아가기" aria-label="KEC 저압 배선 계산기로 돌아가기">계산기</a>
     </div>
   </header>
 
@@ -457,6 +525,19 @@ footer, .foot, .disclaimer, .legal-box{
         <div class="next-row"><button class="next-btn" data-close-card type="button">닫기</button></div>
       </div>
     </section>
+
+    <!-- 4. 현장 용어 · KEC 기호 (용어 사전 통합) -->
+    <section class="card" data-step="4" id="cardGlossary">
+      <button class="card-head" type="button" aria-expanded="false">
+        <span class="card-left"><span class="stitle">현장 용어 · KEC 기호</span></span>
+        <span class="ssum" id="sumGlossary">IB · In · IZ · 공사방법</span>
+      </button>
+      <div class="card-body">
+        <p class="qcard-desc">현장에서 자주 쓰는 말을 KEC 공식 기호와 이유까지 한눈에 정리했습니다.</p>
+        <div class="g-list" id="glossaryCardList"></div>
+        <div class="next-row"><button class="next-btn" data-close-card type="button">닫기</button></div>
+      </div>
+    </section>
   </main>
 
   <div class="blog-q-bar"><a href="./report.html">질문과 의견 남기기</a></div>
@@ -467,27 +548,7 @@ footer, .foot, .disclaimer, .legal-box{
   </footer>
 </div>
 
-<!-- GLOSSARY MODAL (ported from index.html v2.75) -->
-<div class="sheet-bg" id="glossarySheetBg" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
-  <div class="sheet gloss-sheet">
-    <div class="sheet-head" style="margin-bottom:14px;">
-      <h2 id="glossaryTitle" style="font-size:1.1rem;font-weight:800;">📖 현장 어르신 말 ↔ KEC 공식 기호 사전</h2>
-      <button class="gloss-close" id="btnCloseGlossary" type="button">닫기 ✕</button>
-    </div>
-    <div class="gloss-tbl-wrap">
-      <table class="gloss-tbl">
-        <thead>
-          <tr>
-            <th>현장 어르신 말씀</th>
-            <th>KEC 공식 기호</th>
-            <th>왜 따지나요?</th>
-          </tr>
-        </thead>
-        <tbody id="glossaryBody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
+
 
 <script>
 const QT_COLOR = {
@@ -659,11 +720,10 @@ function initQuickPage() {
     }
   });
 
-  const glossBg = document.getElementById("glossarySheetBg");
-  const glossBody = document.getElementById("glossaryBody");
-  if (glossBody && Array.isArray(GLOSSARY)) {
-    glossBody.innerHTML = GLOSSARY.map(([say, sym, why]) =>
-      `<tr><td>${say}</td><td>${sym}</td><td>${why}</td></tr>`
+  const glossList = document.getElementById("glossaryCardList");
+  if (glossList && Array.isArray(GLOSSARY)) {
+    glossList.innerHTML = GLOSSARY.map(([say, sym, why]) =>
+      `<div class="g-item"><div class="g-top"><span class="g-q">${say}</span><span class="g-chip">${sym}</span></div><div class="g-desc">${why}</div></div>`
     ).join("");
   }
 
@@ -676,12 +736,12 @@ function initQuickPage() {
 
   const syncLargeBtn = on => {
     btnLarge.classList.toggle("on", on);
-    btnLarge.innerHTML = on ? '<span class="hb-ic">🔎 </span>작게' : '<span class="hb-ic">🔍 </span>크게';
+    btnLarge.textContent = on ? "작게" : "크게";
     btnLarge.setAttribute("aria-pressed", String(on));
   };
   const syncHCBtn = on => {
     btnHC.classList.toggle("on", on);
-    btnHC.innerHTML = on ? '<span class="hb-ic">🌙 </span>대비' : '<span class="hb-ic">☀️ </span>대비';
+    btnHC.textContent = "대비";
     btnHC.setAttribute("aria-pressed", String(on));
   };
   const syncColorScheme = () => {
@@ -717,10 +777,7 @@ function initQuickPage() {
     syncColorScheme();
     try { localStorage.setItem("kec_hc", on ? "1" : "0"); } catch (e) {}
   };
-  document.getElementById("btnGlossary").addEventListener("click", () => glossBg.classList.add("open"));
-  document.getElementById("btnCloseGlossary").addEventListener("click", () => glossBg.classList.remove("open"));
-  glossBg.addEventListener("click", e => { if (e.target === glossBg) glossBg.classList.remove("open"); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") glossBg.classList.remove("open"); });
+
 
   applyDisplayPrefs();
   window.addEventListener("storage", e => {

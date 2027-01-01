@@ -2312,3 +2312,101 @@ html.big .side-head .desk-guide-btn{ width:28px; flex-basis:28px; }
 @media (prefers-reduced-motion: reduce){
   .dg-fill, .dg-pin, .dg-track, .dg-chev{ transition:none !important; }
 }
+
+/* =========================================================================
+   [ticket_header_glossary_gauge_ux_v1]
+   1) 통일 3D 180deg 네이비 헤더(--brand-header-bg)
+   2) 4열 고정 그리드 & 단일 고스트 버튼 규격(Option 1)
+   3) 듀얼 게이지 아코디언 열림 시 상단 5px 요약 바 숨김
+   ========================================================================= */
+.hero{
+  background:var(--brand-header-bg);
+  box-shadow:var(--brand-header-shadow);
+  padding:9px 14px; gap:8px 12px;
+}
+body.th-dark .hero{
+  background:var(--brand-header-bg);
+  box-shadow:var(--brand-header-shadow);
+}
+.hero-left{
+  display:flex; align-items:center; flex-wrap:nowrap; gap:8px; min-width:0;
+}
+.hero .gbtn{
+  height:38px; min-height:38px; border-radius:11px;
+  background:transparent; border:1px solid transparent; box-shadow:none;
+  color:rgba(255,255,255,.92); font-size:13.5px; font-weight:800;
+  display:inline-flex; align-items:center; justify-content:center;
+  white-space:nowrap; position:relative; letter-spacing:-.01em;
+  text-decoration:none; cursor:pointer;
+  transition:background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease, transform var(--press-dur) ease;
+}
+.hero .gbtn:hover, .hero .gbtn:focus-visible, .hero .gbtn.on{
+  background:linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.10) 100%);
+  border-color:rgba(255,255,255,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 2px 6px rgba(0,0,0,.18);
+  color:#ffffff; transform:none; text-decoration:none;
+}
+.hero .gbtn:active{ transform:scale(var(--press-scale)); }
+.hero .hero-brand{ padding:0 8px; justify-content:flex-start; }
+.hero .hero-brand h1{
+  margin:0; font-size:18.5px; font-weight:900; color:#ffffff;
+  letter-spacing:-.03em; line-height:1.15; white-space:nowrap;
+}
+.hero .hero-cu{
+  font-size:13px; font-weight:700; color:rgba(226,232,240,.88);
+  white-space:nowrap; user-select:none; margin:0;
+}
+.hero .hero-ver{
+  width:76px; padding:0 4px; font-size:13px; font-weight:800;
+  color:rgba(255,255,255,.84); font-variant-numeric:tabular-nums; letter-spacing:-.025em;
+}
+.hero-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto; }
+.hero-actions .reset-btn{ width:76px; padding:0 4px; }
+.hero-actions .reset-btn:not(:last-child)::after{
+  content:""; position:absolute; right:-3.5px; top:11px; bottom:11px;
+  width:1px; background:rgba(255,255,255,.15); pointer-events:none;
+}
+@media (max-width:879px){
+  .hero{ padding:10px 10px 9px; gap:0; flex-direction:column; align-items:stretch; }
+  .hero-left{
+    display:grid; grid-template-columns:repeat(4, minmax(0, 1fr));
+    align-items:center; gap:5px; width:100%; margin-bottom:5px;
+  }
+  .hero .hero-brand{
+    grid-column:1 / 3; width:100%; height:38px; min-height:38px; padding:0 6px;
+    justify-content:center;
+  }
+  .hero .hero-brand h1{ font-size:15.5px; letter-spacing:-.035em; }
+  .hero .hero-cu{
+    grid-column:3 / 4; height:38px; display:flex; align-items:center; justify-content:center;
+    font-size:13px;
+  }
+  .hero .hero-ver{
+    grid-column:4 / 5; width:100%; height:38px; min-height:38px; padding:0 2px;
+    justify-content:center; font-size:13px;
+  }
+  .hero-actions{
+    display:grid; grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:5px; width:100%; margin-left:0;
+  }
+  .hero-actions .reset-btn{
+    width:100%; height:38px; min-height:38px; padding:0 2px; font-size:13.5px;
+  }
+  .hero-actions .reset-btn:not(:last-child)::after{ right:-3px; }
+  html.big .hero .hero-brand h1{ font-size:15.5px; }
+  html.big .hero .hero-cu{ font-size:13px; }
+  html.big .hero .hero-ver{ font-size:13px; }
+  html.big .hero-actions .reset-btn{ font-size:14px; height:38px; min-height:38px; }
+}
+@media (max-width:359px){
+  .hero{ padding:9px 8px 8px; }
+  .hero-left, .hero-actions{ gap:4px; }
+  .hero .hero-brand h1{ font-size:14.2px; }
+  .hero .hero-cu{ font-size:12px; }
+  .hero .hero-ver{ font-size:12px; }
+  .hero-actions .reset-btn{ font-size:13px; }
+  html.big .hero .hero-brand h1{ font-size:14.2px; }
+  html.big .hero .hero-ver{ font-size:12px; }
+  html.big .hero-actions .reset-btn{ font-size:13.5px; }
+}
+.dual-gauge-hit.is-open{ display:none; }

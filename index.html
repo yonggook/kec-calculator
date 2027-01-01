@@ -85,8 +85,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="./css/tokens.css?v=270101h">
-<link rel="stylesheet" href="css/style.css?v=270101h">
+<link rel="stylesheet" href="./css/tokens.css?v=270101i">
+<link rel="stylesheet" href="css/style.css?v=270101i">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RP4XKL3ZM9"></script>
 <script>
@@ -139,18 +139,15 @@
   <main class="wrap">
     <div class="hero">
       <div class="hero-left">
-        <a class="hero-title" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
-          <h1>🌱 KEC 저압 배선</h1>
-          <p id="basisSub">구리</p>
-        </a>
-        <a class="hero-ver" id="btnChangelog" href="changelog.html" title="업데이트 이력 보기" aria-label="업데이트 이력 보기">v 26.12.28</a>
+        <a class="hero-brand gbtn" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer"><h1>🌱 KEC 저압 배선</h1></a>
+        <span class="hero-cu" id="basisSub">구리</span>
+        <a class="hero-ver gbtn" id="btnChangelog" href="changelog.html" title="업데이트 이력 보기" aria-label="업데이트 이력 보기">v27.01.01</a>
       </div>
       <div class="hero-actions">
-        <a class="reset-btn" id="btnQuickCheck" href="./color.html" style="text-decoration:none;display:inline-flex;align-items:center;" title="KEC 현장 확인사항 열기" aria-label="KEC 현장 확인사항 열기"><span class="hb-ic">✅ </span>확인</a>
-        <button class="reset-btn" id="btnBig" type="button"><span class="hb-ic">🔍 </span>크게</button>
-        <button class="reset-btn" id="btnDark" type="button"><span class="hb-ic">☀️ </span>대비</button>
-        <button class="reset-btn" id="btnGlossary" type="button"><span class="hb-ic">📖 </span>용어</button>
-        <a class="reset-btn" id="btnHeroGuide" href="https://unicyberdog.blogspot.com/p/kec.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;" title="KEC 사용법 · 전체 지도" aria-label="KEC 계산기 사용법 보기"><span class="hb-ic">📘 </span>사용법</a>
+        <a class="reset-btn gbtn" id="btnHeroGuide" href="https://unicyberdog.blogspot.com/p/kec.html" target="_blank" rel="noopener noreferrer" title="KEC 사용법 · 전체 지도" aria-label="KEC 계산기 사용법 보기">사용법</a>
+        <button class="reset-btn gbtn" id="btnBig" type="button">크게</button>
+        <button class="reset-btn gbtn" id="btnDark" type="button">대비</button>
+        <a class="reset-btn gbtn" id="btnQuickCheck" href="./color.html" title="KEC 현장 확인사항 열기" aria-label="KEC 현장 확인사항 열기">확인</a>
       </div>
     </div>
 
@@ -762,27 +759,6 @@
     </div>
   </div>
 
-  <div class="sheet-bg" id="glossarySheetBg" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
-    <div class="sheet gloss-sheet">
-      <div class="sheet-head" style="margin-bottom:14px;">
-        <h2 id="glossaryTitle" style="font-size:1.1rem;font-weight:800;">📖 현장 어르신 말 ↔ KEC 공식 기호 사전</h2>
-        <button class="gloss-close" id="btnCloseGlossary" type="button">닫기 ✕</button>
-      </div>
-      <div class="gloss-tbl-wrap">
-        <table class="gloss-tbl">
-          <thead>
-            <tr>
-              <th>현장 어르신 말씀</th>
-              <th>KEC 공식 기호</th>
-              <th>왜 따지나요?</th>
-            </tr>
-          </thead>
-          <tbody id="glossaryBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
 
 <div id="mobFloatGuide" role="status" aria-live="polite"></div>
@@ -792,9 +768,9 @@
 <script src="js/kec-rules.js?v=261229s"></script>
 <script src="js/kec-engine.js?v=261229k"></script>
 <script src="js/kec-guide.js?v=261231d"></script>
-<script src="js/kec-alerts.js?v=270101h"></script>
+<script src="js/kec-alerts.js?v=270101i"></script>
 <script src="js/kec-report.js?v=270101e"></script>
-<script src="js/kec-ui.js?v=270101h"></script>
+<script src="js/kec-ui.js?v=270101i"></script>
 <noscript>
   <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
     <h2>🌱 KEC 저압 배선 계산기 (v2.75)</h2>

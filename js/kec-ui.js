@@ -1407,8 +1407,9 @@ if(gBtn){
   }
 }
 })();
-document.getElementById("btnCloseGlossary").addEventListener("click", () => glossBg.classList.remove("open"));
-glossBg.addEventListener("click", e => { if (e.target === glossBg) glossBg.classList.remove("open"); });
+const _btnCloseGloss = document.getElementById("btnCloseGlossary");
+if (_btnCloseGloss && glossBg) _btnCloseGloss.addEventListener("click", () => glossBg.classList.remove("open"));
+if (glossBg) glossBg.addEventListener("click", e => { if (e.target === glossBg) glossBg.classList.remove("open"); });
 // Auto-select numeric inputs on focus (delegated for static + dynamic inputs incl. SC segments)
 (function initNumericAutoSelect() {
   var NUM_SEL = 'input[type="number"], input[inputmode="decimal"], input[inputmode="numeric"]';
@@ -2061,7 +2062,7 @@ fetch("db/changelog.json", ctrl ? { signal: ctrl.signal, cache: "no-cache" } : {
 .then(r => r.ok ? r.json() : null)
 .then(d => {
 if (d && typeof d.updated_short === "string" && /^\d{2}\.\d{2}\.\d{2}$/.test(d.updated_short)) {
-el.textContent = "v " + d.updated_short;
+el.textContent = "v" + d.updated_short;
 }
 })
 .catch(() => {})
