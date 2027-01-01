@@ -201,7 +201,21 @@ if (typeof document !== "undefined" && document.addEventListener) {
     var actDone = t.closest("#btnSideCopy, #btnSideSimpleReport, #btnSideReport");
     if (actDone && !actDone.classList.contains("is-blocked")) return;
     if (t.closest('.mgs-btn[data-snd="0"]')) return;
-    if (t.closest(".opt, .reset-btn, .card-head, .next-btn, .alert-pill, .mob-sq-btn, .act-btn, .rep-tbtn, .rep-toc-item, .rep-back-toc, .mgs-btn, [data-close-card]")) Drop.play(1);
+    var hit = t.closest(".opt, .reset-btn, .gbtn, .card-head, .next-btn, .alert-pill, .mob-sq-btn, .act-btn, .rep-tbtn, .rep-toc-item, .rep-back-toc, .mgs-btn, [data-close-card]");
+    if (!hit) return;
+    var link = t.closest("a[href]");
+    if (link && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && link.target !== "_blank" && Drop.isOn()) {
+      var href = link.getAttribute("href") || "";
+      if (href && href.charAt(0) !== "#" && !/^javascript:/i.test(href)) {
+        e.preventDefault();
+        try { sessionStorage.setItem("kec_nav_from_calc", "1"); } catch (_) {}
+        Drop.play(1);
+        var dest = link.href;
+        setTimeout(function () { window.location.href = dest; }, 95);
+        return;
+      }
+    }
+    Drop.play(1);
   }, true);
   document.addEventListener("change", function (e) {
     var t = e && e.target;

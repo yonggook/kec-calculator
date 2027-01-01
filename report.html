@@ -12,8 +12,8 @@
 <script>
 (function(){try{if(localStorage.getItem("kec_large")==="1")document.documentElement.classList.add("big");if(localStorage.getItem("kec_hc")==="1")document.documentElement.classList.add("th-dark");}catch(e){}})();
 </script>
-<link rel="stylesheet" href="./css/tokens.css?v=270101k">
-<link rel="stylesheet" href="./css/shell.css?v=270101k">
+<link rel="stylesheet" href="./css/tokens.css?v=270101l">
+<link rel="stylesheet" href="./css/shell.css?v=270101l">
 <style>
 :root{
   --bg:#eef2f8;
@@ -195,7 +195,7 @@ textarea{
   transition:background .15s,transform .06s;
 }
 html.th-dark .submit-btn,body.th-dark .submit-btn{color:#070c17}
-.submit-btn:hover{background:var(--primary-dark)}
+@media (hover: hover) and (pointer: fine){.submit-btn:hover{background:var(--primary-dark)}}
 .submit-btn:active{transform:translateY(1px)}
 .submit-btn:disabled{opacity:.65;cursor:wait}
 .submit-btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
@@ -244,7 +244,6 @@ html.th-dark .submit-btn,body.th-dark .submit-btn{color:#070c17}
 }
 
 /* [design_system_v2] report.html 표면 4계층 및 치수·다크 대비 통일 */
-:root{ --bg: var(--surf-canvas); --surface: var(--surf-card); --sub: var(--surf-sub); --border: var(--border-subtle); --ink: var(--ink-primary); --muted: var(--ink-muted); --radius: var(--r-card); }
 html, body{ font-family: var(--font-sans); background: var(--surf-canvas); }
 .hero-header{ background: var(--brand-header-bg); border-radius: var(--r-card); box-shadow: var(--brand-header-shadow); }
 html.th-dark .hero-header, body.th-dark .hero-header{ background: var(--brand-header-bg); box-shadow: var(--brand-header-shadow); }

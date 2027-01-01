@@ -27,8 +27,8 @@
   }catch(_){}
 })();
 </script>
-<link rel="stylesheet" href="./css/tokens.css?v=270101k">
-<link rel="stylesheet" href="./css/shell.css?v=270101k">
+<link rel="stylesheet" href="./css/tokens.css?v=270101l">
+<link rel="stylesheet" href="./css/shell.css?v=270101l">
 <style>
 :root{
   --bg:#eef2f8; --surface:#ffffff; --tray:#e7edf6; --border:#b6c6de;
@@ -125,7 +125,8 @@ html.th-dark-init body .other-dev, body.th-dark .other-dev{border-top-color:rgba
   color:var(--muted); text-decoration:none; font-weight:700; padding:4px 8px; border-radius:8px;
   transition:color .15s ease, background .15s ease;
 }
-.other-dev a:hover,.other-dev a.on{color:var(--blue); background:var(--blue-soft)}
+.other-dev a.on{color:var(--blue); background:var(--blue-soft)}
+@media (hover: hover) and (pointer: fine){.other-dev a:hover{color:var(--blue); background:var(--blue-soft)}}
 
 /* 큰 글씨 모드 (kec_large=1 동기화) */
 html.big .brand{font-size:18px}
@@ -142,7 +143,6 @@ html.big .tip-box, html.big .other-dev{font-size:14px}
 }
 
 /* [design_system_v1] install.html 표면 4계층 및 치수 통일 */
-:root{ --bg: var(--surf-canvas); --surface: var(--surf-card); --tray: var(--surf-sub); --border: var(--border-ceramic); --ink: var(--ink-primary); --muted: var(--ink-muted); }
 html, body{ font-family: var(--font-sans); background: var(--surf-canvas); }
 .hero-header{ background: var(--brand-header-bg); border-radius: var(--r-card); box-shadow: var(--brand-header-shadow); }
 .hdr-btn{ border-radius: var(--r-btn); }

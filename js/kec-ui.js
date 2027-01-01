@@ -569,7 +569,7 @@ tempEl.value = st.temp;
 document.getElementById("selCircuits").value = st.circuits;
 document.getElementById("selCapMode").value = st.capMode;
 window._defSumSets = null;
-setGuide("guide1", GUIDE.bldg[v]);
+setGuide("guide1", GUIDE.bldg[v], "preset_" + v);
 if ((window.innerWidth || 999) < 880) scrollToCollapsedTop();
 });
 bindSeg("grpSupply", v => { st.supply = v; if (v === "LV") st.scMode = "direct"; setGuide("guide1", GUIDE.supply[v], "supply_" + v); });
@@ -1356,7 +1356,7 @@ const HARM_GUIDE = {
 "50": "LED·PC·인버터가 극도로 몰린 특수 현장일 때 고르세요. 중성선 발열이 매우 커 보수적으로 굵게 잡습니다."
 };
 bindExplain("selHarm", "guide3", el => ({ html: HARM_GUIDE[el.value] || `고조파 ${el.selectedOptions[0]?.textContent || el.value} 기준입니다.`, media: "load_harm" }), ["focus", "change"]);
-setGuide("guide1", GUIDE.bldg.biz);
+setGuide("guide1", GUIDE.bldg.biz, "preset_biz");
 function applySharedDisplayPrefs() {
 try {
 const bigOn = safeStorageGet("kec_large") === "1";
@@ -1678,7 +1678,7 @@ if (el.tagName === "BUTTON" && el.dataset && el.dataset.val !== undefined) {
 const grp = el.closest ? el.closest("[id^='grp']") : null;
 const gid = grp ? grp.id : "";
 const v = el.dataset.val;
-if (gid === "grpBldg" && GUIDE.bldg && GUIDE.bldg[v]) return { html: GUIDE.bldg[v], media: null };
+if (gid === "grpBldg" && GUIDE.bldg && GUIDE.bldg[v]) return { html: GUIDE.bldg[v], media: "preset_" + v };
 if (gid === "grpSupply" && GUIDE.supply && GUIDE.supply[v]) return { html: GUIDE.supply[v], media: "supply_" + v };
 if (gid === "grpPhase" && GUIDE.phase && GUIDE.phase[v]) return { html: GUIDE.phase[v], media: "phase_" + v };
 if (gid === "grpBreaker" && GUIDE.breaker && GUIDE.breaker[v]) return { html: GUIDE.breaker[v], media: v };

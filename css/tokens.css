@@ -74,14 +74,32 @@
     --press-scale: .97;
     --press-dur:   120ms;
 
-    /* Dual Bullet Gauge Tokens (Light) */
-    --g-track:    rgba(15, 35, 66, .13);
-    --g-cur-fill: #0c2142;
-    --g-pin:      #2563eb;
-    --g-pin-halo: #eaf8f4;
-    --g-vd-ok:    #0f766e;
-    --g-vd-warn:  #b45309;
-    --g-err:      #dc2626;
+    /* Segmented Track & Ceramic Rim Pill Tokens (Light — Option A Single Source) */
+    --seg-track-bg:     #e3ebf6;
+    --seg-track-bd:     rgba(15, 35, 66, .11);
+    --seg-track-shadow: inset 0 1px 3px rgba(15, 35, 66, .09);
+    --seg-pill-bg:      #ffffff;
+    --seg-pill-ink:     #0f2342;
+    --seg-pill-bd:      rgba(15, 35, 66, .30);
+    --seg-pill-shadow:  0 3px 9px rgba(15, 35, 66, .16), 0 1px 2px rgba(15, 35, 66, .08);
+
+    /* Card Inner Readout Box Tokens (Light — Proposal B) */
+    --story-bg:     #f6f9fe;
+    --story-bd:     rgba(15, 92, 88, .28);
+    --story-top:    rgba(15, 65, 72, .36);
+    --story-shadow: inset 0 1px 0 rgba(15, 35, 66, .10), 0 1px 0 #ffffff;
+
+    /* Dual Bullet Gauge Tokens (Light — Option A 3D Recessed Groove) */
+    --g-track:        #cbd8e6;
+    --g-track-bd:     rgba(15, 35, 66, .28);
+    --g-track-shadow: inset 0 1.5px 3px rgba(15, 35, 66, .24), 0 1px 0 rgba(255, 255, 255, .78);
+    --g-brk-zone:     linear-gradient(180deg, #93c5fd 0%, #60a5fa 100%);
+    --g-cur-fill:     linear-gradient(180deg, #1e3a5f 0%, #0f2342 100%);
+    --g-pin:          #1d4ed8;
+    --g-pin-halo:     #ffffff;
+    --g-vd-ok:        linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+    --g-vd-warn:      linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+    --g-err:          linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
   }
 
   /* Dark Mode Single Source */
@@ -121,14 +139,32 @@
     --hud-well-bot:    rgba(94, 234, 212, .22);
     --hud-well-shadow: inset 0 1px 0 rgba(0, 0, 0, .55), 0 1px 0 rgba(167, 243, 208, .14);
 
-    /* Dual Bullet Gauge Tokens (Dark / High-Contrast) */
-    --g-track:    rgba(148, 163, 184, .26);
-    --g-cur-fill: #60a5fa;
-    --g-pin:      #ffffff;
-    --g-pin-halo: #0e242b;
-    --g-vd-ok:    #34d399;
-    --g-vd-warn:  #fbbf24;
-    --g-err:      #f87171;
+    /* Segmented Track & Ceramic Rim Pill Tokens (Dark — Option A Single Source) */
+    --seg-track-bg:     #0f192b;
+    --seg-track-bd:     #2b3c57;
+    --seg-track-shadow: inset 0 1px 3px rgba(0, 0, 0, .42);
+    --seg-pill-bg:      #1e3a5f;
+    --seg-pill-ink:     #ffffff;
+    --seg-pill-bd:      #60a5fa;
+    --seg-pill-shadow:  0 2px 8px rgba(0, 0, 0, .38);
+
+    /* Card Inner Readout Box Tokens (Dark — Proposal B) */
+    --story-bg:     rgba(7, 18, 28, .54);
+    --story-bd:     rgba(94, 234, 212, .24);
+    --story-top:    rgba(0, 0, 0, .65);
+    --story-shadow: inset 0 1px 0 rgba(0, 0, 0, .55), 0 1px 0 rgba(167, 243, 208, .12);
+
+    /* Dual Bullet Gauge Tokens (Dark — Option A 3D Recessed Groove) */
+    --g-track:        #0a1526;
+    --g-track-bd:     rgba(148, 163, 184, .40);
+    --g-track-shadow: inset 0 1.5px 3px rgba(0, 0, 0, .65);
+    --g-brk-zone:     linear-gradient(180deg, rgba(59, 130, 246, .52) 0%, rgba(37, 99, 235, .42) 100%);
+    --g-cur-fill:     linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+    --g-pin:          #60a5fa;
+    --g-pin-halo:     #0d2229;
+    --g-vd-ok:        linear-gradient(180deg, #2dd4bf 0%, #14b8a6 100%);
+    --g-vd-warn:      linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    --g-err:          linear-gradient(180deg, #f87171 0%, #dc2626 100%);
   }
 }
 

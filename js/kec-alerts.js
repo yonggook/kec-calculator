@@ -2410,10 +2410,15 @@ function syncUI() {
     const vdW = vdKnownG ? Math.max(0, Math.min(100, vdRatio * 100)) : 0;
     const vdCls = !vdKnownG ? "is-na" : (vdErrG ? "is-err" : (vdWarnG ? "is-warn" : "is-ok"));
 
-    [["mobGCurFill", "mobGCurPin", "mobGVdFill"], ["deskGCurFill", "deskGCurPin", "deskGVdFill"]].forEach(ids => {
-      const cf = document.getElementById(ids[0]);
-      const cp = document.getElementById(ids[1]);
-      const vf = document.getElementById(ids[2]);
+    [["mobGCurBrkZone", "mobGCurFill", "mobGCurPin", "mobGVdFill"], ["deskGCurBrkZone", "deskGCurFill", "deskGCurPin", "deskGVdFill"]].forEach(ids => {
+      const bz = document.getElementById(ids[0]);
+      const cf = document.getElementById(ids[1]);
+      const cp = document.getElementById(ids[2]);
+      const vf = document.getElementById(ids[3]);
+      if (bz) {
+        bz.style.width = pinL.toFixed(1) + "%";
+        bz.className = "dg-brk-zone" + (izG <= 0 ? " is-hide" : "");
+      }
       if (cf) {
         cf.style.width = curW.toFixed(1) + "%";
         cf.className = "dg-fill" + (curErrG ? " is-err" : "");
@@ -2429,11 +2434,8 @@ function syncUI() {
     });
 
     const curPctDisp = izG > 0 ? Math.round(curPctRaw) : 100;
-    const remA = izG > 0 ? Math.floor(izG - ibG) : 0;
-    const remVd = vdLimG - vdCurG;
     const vdCurStr = vdCurG.toFixed(1);
     const vdLimStr = vdLimG.toFixed(1);
-    const remVdStr = Math.abs(remVd).toFixed(1);
     const failCauseLblMap = {
       vdrop_only: "전압강하 초과",
       sc_only: "단락내량 미달",
@@ -2442,58 +2444,52 @@ function syncUI() {
       breaker_low: "차단기 정격 부족"
     };
     const curErrLbl = !hasSel
-      ? (failCauseLblMap[calcRes.failCause] || "판정 불가 · 알림 참조")
-      : (izG > 0 && ibG > izG ? `초과 +${Math.ceil(ibG - izG)}A` : "보호협조 초과");
+      ? (failCauseLblMap[calcRes.failCause] || "선정 불가")
+      : (izG > 0 && ibG > izG ? `허용 초과 +${Math.ceil(ibG - izG)}A` : "보호협조 초과");
 
-    const curRightHtml = curErrG
-      ? `<span class="dg-rem-err">${curErrLbl}</span>`
-      : `<span class="dg-rem-ok">여유 ${Math.max(0, remA)}A</span>`;
-    const pinLblHtml = izG > 0 ? `<span class="dg-pin-lbl">│ 차단기 ${inIntG}A</span>` : "";
-    let curFootHtml = "";
-    if (!izG) {
-      curFootHtml = `<span>0A</span>${curRightHtml}`;
-    } else if (pinL < 24) {
-      curFootHtml = `<span>0A · ${pinLblHtml}</span>${curRightHtml}`;
-    } else if (pinL > 76) {
-      curFootHtml = `<span>0A</span><span>${pinLblHtml} · ${curRightHtml}</span>`;
-    } else {
-      curFootHtml = `<span>0A</span>${pinLblHtml}${curRightHtml}`;
-    }
-    const overVdG = vdCurG - vdLimG;
-    const vdMidHtml = !vdKnownG
+    const ibGtIn = isCalcValid && inG > 0 && ibG > inG + 1e-6;
+    const inGtIz = isCalcValid && izG > 0 && inG > izG + 1e-6;
+    const curPctHtml = izG > 0
+      ? `<span class="dg-pct${curErrG ? " is-err-t" : ""}">${curPctDisp}%</span>`
+      : `<span class="dg-pct is-err-t">불가</span>`;
+    const curFootHtml = izG > 0
+      ? `<span>부하 <b>${ibIntG}A</b> <span class="dg-op${ibGtIn ? " is-err-t" : ""}">${ibGtIn ? "&gt;" : "≤"}</span> <span class="dg-pin-lbl">차단기 <b>${inIntG}A</b></span> <span class="dg-op${inGtIz ? " is-err-t" : ""}">${inGtIz ? "&gt;" : "≤"}</span> 전선 <b>${izIntG}A</b></span>`
+      : `<span>부하 <b>${ibIntG}A</b> · <span class="dg-rem-err">${curErrLbl}</span></span>`;
+
+    const vdPctHtml = vdKnownG
+      ? `<span class="dg-pct ${vdErrG ? "is-err-t" : (vdWarnG ? "is-warn-t" : "is-ok-t")}">${vdPctDisp}%</span>`
+      : `<span class="dg-pct is-err-t">불가</span>`;
+    const vdRightHtml = !vdKnownG
       ? `<span class="dg-rem-err">선정 불가</span>`
       : (vdErrG
-          ? `<span class="dg-rem-err">${overVdG >= 0.05 ? `초과 +${overVdG.toFixed(1)}%` : "한계 도달"}</span>`
-          : (vdWarnG ? `<span class="dg-rem-warn">여유 ${remVdStr}% (주의)</span>` : `<span class="dg-rem-ok">여유 ${remVdStr}%</span>`));
-    const vdValCls = vdErrG ? ' class="is-err-t"' : (vdWarnG ? ' class="is-warn-t"' : "");
-    const vdHeadValHtml = vdKnownG
-      ? `현재 <b${vdValCls}>${vdCurStr}%</b> · 기준 <b>${vdLimStr}%</b> (${vdPctDisp}%)`
-      : `현재 <span class="is-err-t">—</span> · 기준 <b>${vdLimStr}%</b>`;
-    const curValHtml = izG > 0
-      ? `부하 <b>${ibIntG}A</b> · 허용 <b>${izIntG}A</b> (${curPctDisp}%)`
-      : `부하 <b>${ibIntG}A</b> · <span class="is-err-t">선정 불가</span>`;
+          ? `<span class="dg-rem-err"><b>${vdCurStr}%</b> &gt; ${vdLimStr}%</span>`
+          : (vdWarnG
+              ? `<span class="dg-rem-warn"><b>${vdCurStr}%</b> ≤ ${vdLimStr}%</span>`
+              : `<span class="dg-rem-ok"><b>${vdCurStr}%</b> ≤ ${vdLimStr}%</span>`));
+    const lenLblG = lenG > 0 ? `배선 ${lenG}m` : "배선 —";
 
     const drawerHtml = `
       <div class="dg-row">
         <div class="dg-head">
           <span class="dg-title">전류 여유</span>
-          <span class="dg-val">${curValHtml}</span>
+          ${curPctHtml}
         </div>
         <div class="dg-track md">
+          <span class="dg-brk-zone${izG <= 0 ? " is-hide" : ""}" style="width:${pinL.toFixed(1)}%"></span>
           <span class="dg-fill${curErrG ? " is-err" : ""}" style="width:${curW.toFixed(1)}%"></span>
           <span class="dg-pin${izG <= 0 ? " is-hide" : (curErrG ? " is-err" : "")}" style="left:${pinL.toFixed(1)}%"></span>
         </div>
-        <div class="dg-foot">${curFootHtml}</div>
+        <div class="dg-foot single">${curFootHtml}</div>
       </div>
       <div class="dg-row">
         <div class="dg-head">
           <span class="dg-title">전압강하 여유</span>
-          <span class="dg-val">${vdHeadValHtml}</span>
+          ${vdPctHtml}
         </div>
         <div class="dg-track md">
           <span class="dg-fill ${vdCls}" style="width:${vdW.toFixed(1)}%"></span>
         </div>
-        <div class="dg-foot"><span>0%</span>${vdMidHtml}<span>한계 ${vdLimStr}%</span></div>
+        <div class="dg-foot"><span>${lenLblG}</span>${vdRightHtml}</div>
       </div>
     `;
     setH("mobGaugeDrawer", drawerHtml);
