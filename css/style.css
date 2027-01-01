@@ -1,4 +1,5 @@
-/* ===== [01] STYLES: 화면 CSS · 보고서 CSS · @media print ===== */
+/* ===== [01] STYLES: Layer 3 Page Styles (@layer page) · 보고서 CSS · @media print ===== */
+@layer page {
 :root{
 --bg:#eef2f8;
 --surface:#ffffff;
@@ -707,41 +708,6 @@ body.th-dark .mobile-why.is-check, body.th-dark .mobile-why.is-warn{ border-colo
 body.th-dark .mobile-why.is-err{ border-color:rgba(248,113,113,.70); background:rgba(46,13,17,.95); }
 /* Main Container */
 .wrap{ max-width:560px; margin:0 auto; padding:16px 14px 36px; }
-.hero-title{ display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; }
-.hero h1{ margin:0; font-size:1.45rem; font-weight:800; letter-spacing:-.03em; line-height:1.18; white-space:nowrap; color:#ffffff; }
-.hero p{ margin:0; font-size:.82rem; font-weight:600; color:#bfdbfe; white-space:nowrap; }
-.hero-actions{ display:flex; align-items:center; gap:8px; flex-shrink:0; margin-left:auto; }
-.reset-btn{
-border:1px solid rgba(255,255,255,.28);
-background:linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.08) 100%); color:#ffffff;
-border-radius:11px; font:inherit; font-size:13px; font-weight:700; cursor:pointer;
-width:74px; height:40px; min-height:40px; padding:0; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
-box-shadow:0 2px 6px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.18);
-transition:background .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease, border-color .15s ease;
-}
-.reset-btn.on{
-background:linear-gradient(180deg, #ffffff 0%, #edf3fb 100%); color:#0f2342; border-color:#ffffff;
-box-shadow:0 4px 12px rgba(0,0,0,.26), inset 0 1px 0 #ffffff; transform:translateY(-1px);
-}
-@media (hover: hover) and (pointer: fine){
-.reset-btn:hover{
-background:linear-gradient(180deg, #ffffff 0%, #edf3fb 100%); color:#0f2342; border-color:#ffffff;
-box-shadow:0 4px 12px rgba(0,0,0,.26), inset 0 1px 0 #ffffff; transform:translateY(-1px);
-}
-}
-.reset-btn:active{ transform:translateY(0) scale(.97); }
-@media (max-width:520px){
-.hero{ padding:15px 12px; }
-.hero-actions{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); width:100%; margin-left:0; gap:4px; }
-.hero-actions .hb-ic{ display:none; }
-.reset-btn{ width:auto; min-width:0; padding:0 2px; font-size:14.5px; letter-spacing:-.02em; }
-html.big .hero-actions .reset-btn{ font-size:16px; }
-}
-@media (max-width:359px){
-.hero-actions{ gap:3px; }
-.reset-btn{ font-size:13.5px; letter-spacing:-.03em; padding:0 1px; }
-html.big .hero-actions .reset-btn{ font-size:15px; }
-}
 /* Quick Sample Preset Strip */
 .preset-bar{
 display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:12px;
@@ -1988,11 +1954,6 @@ body.th-dark .wire-why-badge.is-man{background:rgba(148,163,184,.20);color:#e2e8
     -webkit-touch-callout:default;
   }
 }
-@media (max-width:350px){
-  .hero-actions{ gap:2px; }
-  .hero-actions .reset-btn{ padding:0 2px; font-size:12.5px; letter-spacing:-.04em; }
-  html.big .hero-actions .reset-btn{ font-size:13px; }
-}
 #mobFloatGuide:not(.show){ visibility:hidden; left:0 !important; }
 
 /* === [design_system_v1] 단일 진실 소스(tokens.css) 연동: 표면 4계층 · 치수 18/12/6 · 이모지 절제 · 보고서 모달 통일 === */
@@ -2055,7 +2016,7 @@ body.th-dark .fld select, body.th-dark .fld input, body.th-dark .num-wrap{ backg
 .card:not(.open){ background: var(--ceramic-bg); border-color: var(--border-ceramic); box-shadow: var(--ceramic-shadow); }
 .card.open{ background: var(--surf-card); }
 
-/* === [dual_bullet_gauge_v1] 모바일·데스크톱 통합 듀얼 불릿 게이지 (전류·전압강하 여유) === */
+/* === [dual_bullet_gauge_v1] 모바일·데스크톱 통합 듀얼 불릿 게이지 (전류·전압강하) === */
 .dual-gauge-hit{
   appearance:none; -webkit-appearance:none; border:0; background:transparent;
   width:100%; display:grid; align-items:center; gap:7px;
@@ -2151,8 +2112,9 @@ body.th-dark .dg-pct.is-err-t{ color:#f87171; }
 body.th-dark .dg-op.is-err-t{ color:#f87171; }
 .dg-pin-lbl{ color:var(--accent-blue); font-weight:800; }
 .dg-pin-lbl b{ color:var(--accent-blue); }
-.dg-rem-ok{ color:var(--state-ok); font-weight:800; }
-.dg-rem-ok b{ color:var(--state-ok); }
+.dg-rem-ok{ color:#065f46; font-weight:800; }
+.dg-rem-ok b{ color:#065f46; }
+body.th-dark .dg-rem-ok, body.th-dark .dg-rem-ok b{ color:var(--state-ok); }
 .dg-rem-warn{ color:#92400e; font-weight:800; }
 .dg-rem-warn b{ color:#92400e; }
 .dg-rem-err{ color:#b91c1c; font-weight:900; }
@@ -2334,7 +2296,7 @@ html.big .side-head .desk-guide-btn{ width:28px; flex-basis:28px; }
   color:rgba(255,255,255,.84); font-variant-numeric:tabular-nums; letter-spacing:-.025em;
 }
 .hero-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto; }
-.hero-actions .reset-btn{ width:76px; padding:0 4px; }
+.hero-actions .reset-btn{ font-family:inherit; line-height:1.48; width:76px; padding:0 4px; }
 @media (max-width:879px){
   .hero{ padding:10px 10px 9px; gap:0; flex-direction:column; align-items:stretch; }
   .hero-left, html.big .hero-left{
@@ -2400,3 +2362,5 @@ html.big .side-head .desk-guide-btn{ width:28px; flex-basis:28px; }
 }
 @media (max-width:879px){ .next-btn{ min-height:var(--h-touch); } }
 /* All :hover rules guarded by @media (hover: hover) and (pointer: fine) (v2) */
+
+}

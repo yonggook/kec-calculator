@@ -30,6 +30,8 @@
 <link rel="stylesheet" href="./css/tokens.css?v=270101l">
 <link rel="stylesheet" href="./css/shell.css?v=270101l">
 <style>
+@layer base { *{box-sizing:border-box;margin:0;padding:0} }
+@layer page {
 :root{
   --bg:#eef2f8; --surface:#ffffff; --tray:#e7edf6; --border:#b6c6de;
   --ink:#0f2342; --body:#334155; --muted:#475569; --blue:#1d4ed8; --blue-soft:#eff6ff;
@@ -38,7 +40,6 @@ html.th-dark-init body, body.th-dark{
   --bg:#070c17; --surface:#132036; --tray:#0f192b; --border:#4b6182;
   --ink:#f1f5f9; --body:#cbd5e1; --muted:#94a3b8; --blue:#60a5fa; --blue-soft:rgba(37,99,235,.22);
 }
-@layer base { *{box-sizing:border-box;margin:0;padding:0} }
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;
   background:var(--bg); color:var(--ink); line-height:1.58;
@@ -150,6 +151,7 @@ html, body{ font-family: var(--font-sans); background: var(--surf-canvas); }
 
 
 .step-card{ background: var(--ceramic-bg); border-color: var(--border-ceramic); box-shadow: var(--ceramic-shadow); }
+}
 </style>
 </head>
 <body>
