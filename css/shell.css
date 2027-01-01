@@ -1,0 +1,118 @@
+/* =========================================================================
+   KEC 저압 배선 — Layer 2: Shared 5-Page Chrome Shell (css/shell.css)
+   공통 3D 180deg 네이비 헤더 · 고스트/글래스 버튼 · 세라믹 카드 · 투명 푸터
+   ========================================================================= */
+@layer shell {
+  /* 1) Unified 3D 180deg Machined Deep Navy Header (.hero & .hero-header) */
+  .hero, .hero-header{
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    border-radius: var(--r-card);
+    background: var(--brand-header-bg);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, .10);
+    box-shadow: var(--brand-header-shadow);
+  }
+  .hero{
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 15px 18px;
+    margin-bottom: 14px;
+  }
+  .hero-header{
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  html.th-dark .hero, html.th-dark-init .hero, body.th-dark .hero, html.hc .hero, body.hc .hero,
+  html.th-dark .hero-header, html.th-dark-init .hero-header, body.th-dark .hero-header, html.hc .hero-header, body.hc .hero-header{
+    background: var(--brand-header-bg);
+    border-color: rgba(56, 189, 248, .22);
+    box-shadow: var(--brand-header-shadow);
+  }
+
+  /* 2) Subpage Brand & Glass Header Action Button (.brand, .hdr-btn) */
+  .brand{
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 17px; font-weight: 900; letter-spacing: -.025em;
+    color: #ffffff; text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    border-radius: 8px;
+  }
+  .brand:focus-visible{ outline: 3px solid #93c5fd; outline-offset: 3px; }
+  .hdr-btn{
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--h-hdr); padding: 0 15px; border-radius: var(--r-btn);
+    text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    background: var(--glass-btn-bg);
+    border: 1px solid var(--glass-btn-border);
+    box-shadow: var(--glass-btn-shadow);
+    color: #ffffff; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em;
+    transition: background .16s ease, border-color .16s ease, transform var(--press-dur) ease;
+  }
+  .hdr-btn:hover, .hdr-btn:focus-visible{
+    background: var(--glass-btn-bg-hover);
+    border-color: rgba(255, 255, 255, .45);
+    text-decoration: none;
+  }
+  .hdr-btn:focus-visible{ outline: 3px solid #93c5fd; outline-offset: 2px; }
+  @media (max-width: 879px){ .hdr-btn{ min-height: var(--h-touch); } }
+  html.big .brand{ font-size: 18px; }
+  html.big .hdr-btn{ font-size: 15px; }
+
+  /* 3) Ghost Header Button System (.hero .gbtn — Option 1) */
+  .hero .gbtn{
+    height: 38px; min-height: 38px; border-radius: 11px;
+    background: transparent; border: 1px solid transparent; box-shadow: none;
+    color: rgba(255, 255, 255, .92); font-size: 13.5px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap; position: relative; letter-spacing: -.01em;
+    text-decoration: none; cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease, transform var(--press-dur) ease;
+  }
+  .hero .gbtn:hover, .hero .gbtn:focus-visible, .hero .gbtn.on{
+    background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .10) 100%);
+    border-color: rgba(255, 255, 255, .30);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 2px 6px rgba(0, 0, 0, .18);
+    color: #ffffff; transform: none; text-decoration: none;
+  }
+  .hero .gbtn:focus-visible{ outline: 2px solid #93c5fd; outline-offset: 2px; }
+  .hero .gbtn:active{ transform: scale(var(--press-scale)); }
+
+  /* 4) Ceramic Card Shell Base (.card) */
+  .card{
+    background: var(--surf-card);
+    border-radius: var(--r-card);
+    border: 1.5px solid var(--border-ceramic);
+    box-shadow: var(--ceramic-shadow);
+    overflow: hidden;
+  }
+  html.th-dark .card, html.th-dark-init .card, body.th-dark .card, html.hc .card, body.hc .card{
+    border-color: var(--border-ceramic);
+    box-shadow: var(--ceramic-shadow);
+  }
+
+  /* 5) Shared Footer & Quiet Blog Bar (.disclaimer, .foot, .blog-q-bar) */
+  .disclaimer, .foot{
+    margin-top: 16px;
+    font-size: .76rem;
+    color: var(--ink-muted);
+    text-align: center;
+    line-height: 1.55;
+  }
+  .blog-q-bar{
+    margin: 12px 0 4px;
+    padding: 6px 14px;
+    text-align: center;
+    font-size: .86rem;
+    color: var(--ink-muted);
+    background: transparent;
+    border: 0;
+  }
+  .blog-q-bar a{
+    color: var(--ink-secondary);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .14s ease;
+  }
+  .blog-q-bar a:active{ color: var(--accent-blue); }
+}

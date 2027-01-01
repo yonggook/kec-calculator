@@ -10,7 +10,8 @@
 /* 계산기 본체와 같은 표시 설정: 큰글자(kec_large) · 다크/고대비(kec_hc)를 그리기 전에 먼저 적용해 깜빡임 방지 */
 (function(){try{var d=document.documentElement;if(localStorage.getItem("kec_large")==="1")d.classList.add("big");if(localStorage.getItem("kec_hc")==="1"){d.classList.add("th-dark");d.classList.add("hc");}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="css/tokens.css?v=270101i">
+<link rel="stylesheet" href="./css/tokens.css?v=270101k">
+<link rel="stylesheet" href="./css/shell.css?v=270101k">
 <style>
   /* KEC 저압 배선 · 업데이트 이력 — 계산기 본체(css/style.css)의 색·라운드·터치 높이·그림자와
      글자크기(kec_large → html.big)·다크/고대비(kec_hc → html.th-dark)를 그대로 맞춘다. */
@@ -65,21 +66,7 @@
     max-width: 780px; margin: 0 auto;
     padding: 18px 16px 48px;
   }
-  /* 상단 간판 — 계산기 본체 .hero 와 동일 */
-  .hero {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-    gap: 8px 14px;
-    padding: 15px 18px; margin-bottom: 14px; border-radius: var(--radius);
-    background: linear-gradient(180deg, #1e3f76 0%, #142d57 58%, #0c1d3b 100%);
-    color: #ffffff;
-    border: 1px solid rgba(255,255,255,.10);
-    box-shadow: 0 10px 26px rgba(15,35,66,.26), 0 3px 8px rgba(15,35,66,.16), inset 0 1.5px 0 rgba(255,255,255,.20), inset 0 -2px 0 rgba(0,0,0,.24);
-  }
-  html.th-dark .hero, body.th-dark .hero {
-    background: linear-gradient(180deg, #172f57 0%, #0e1f3d 60%, #081226 100%);
-    border-color: rgba(56,189,248,.22);
-    box-shadow: 0 10px 28px rgba(0,0,0,.55), inset 0 1.5px 0 rgba(147,197,253,.18), inset 0 -2px 0 rgba(0,0,0,.35);
-  }
+  /* 상단 간판 — css/shell.css 3D 180deg .hero 단일 소스 상속 */
   .hero > div { flex: 1 1 168px; min-width: 0; }
   .hero h1 {
     margin: 0; font-size: 1.18rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.24;

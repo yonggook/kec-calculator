@@ -2495,7 +2495,6 @@ function syncUI() {
         </div>
         <div class="dg-foot"><span>0%</span>${vdMidHtml}<span>한계 ${vdLimStr}%</span></div>
       </div>
-      <div class="dg-close-hint" data-dg-close="1"><span>바깥 영역을 누르면 자동으로 접힙니다</span><span>▴</span></div>
     `;
     setH("mobGaugeDrawer", drawerHtml);
     setH("deskGaugeDrawer", drawerHtml);

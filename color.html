@@ -11,7 +11,8 @@
 <script>
 (function(){try{if(localStorage.getItem("kec_large")==="1")document.documentElement.classList.add("big");if(localStorage.getItem("kec_hc")==="1"){document.documentElement.classList.add("hc");document.documentElement.style.colorScheme="dark";}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="./css/tokens.css?v=270101i">
+<link rel="stylesheet" href="./css/tokens.css?v=270101k">
+<link rel="stylesheet" href="./css/shell.css?v=270101k">
 <style>
 :root{
   color-scheme:light;
@@ -58,18 +59,7 @@ a:hover{ text-decoration:underline; }
 @media (min-width:880px){ .wrap{ max-width:1040px; padding:26px 20px 64px; } }
 
 /* Main Title Bar — Identical Machined Navy Panel as KEC 배선설계 */
-.hero{
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 14px;
-  padding:15px 18px; margin-bottom:14px; border-radius:var(--radius);
-  background:linear-gradient(180deg, #1e3f76 0%, #142d57 58%, #0c1d3b 100%); color:#ffffff;
-  border:1px solid rgba(255,255,255,.10);
-  box-shadow:0 10px 26px rgba(15,35,66,.26), 0 3px 8px rgba(15,35,66,.16), inset 0 1.5px 0 rgba(255,255,255,.20), inset 0 -2px 0 rgba(0,0,0,.24);
-}
-body.hc .hero{
-  background:linear-gradient(180deg, #172f57 0%, #0e1f3d 60%, #081226 100%);
-  border:1px solid rgba(56,189,248,.22);
-  box-shadow:0 10px 28px rgba(0,0,0,.55), inset 0 1.5px 0 rgba(147,197,253,.18), inset 0 -2px 0 rgba(0,0,0,.35);
-}
+/* .hero 3D 180deg shell inherited from css/shell.css */
 .hero-title{ display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; }
 .hero h1{ margin:0; font-size:1.45rem; font-weight:800; letter-spacing:-.03em; line-height:1.18; white-space:nowrap; color:#ffffff; }
 .hero h1 a{ color:inherit; text-decoration:none; }
@@ -137,6 +127,8 @@ body.hc .hero{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   cursor:pointer; font:inherit; text-align:left; outline:none;
 }
+.card-head:focus-visible{ outline:3px solid #2563eb; outline-offset:-3px; border-radius:14px; }
+body.hc .card-head:focus-visible, html.hc .card-head:focus-visible{ outline-color:#93c5fd; }
 .card-left{ display:flex; align-items:center; gap:9px; flex-shrink:0; }
 .stitle{ font-size:1.04rem; font-weight:800; letter-spacing:-.02em; color:#0f2342; }
 .card:not(.open) .stitle{ color:#1e293b; }
@@ -619,7 +611,7 @@ const GLOSSARY = [
   ['"사고 나면 차단기가 몇 A에 떨어져?"','규약동작전류 (I2)','규약시간(63A 이하 1시간 · 63A 초과 2시간) 안에 반드시 떨어지는 전류 (MCCB 1.3×In, MCB 1.45×In)'],
   ['"파이프야, 트레이야, 단열벽이야?"','공사방법 (A1~F)','열이 얼마나 잘 빠져나가는지 나누는 시공 조건'],
   ['"뜨겁고 선을 묶어가면?"','보정계수','더위·다회로 뭉침 때문에 줄어드는 전선 체력을 깎아 주는 계수'],
-  ['"저 끝에 100m나 먼데 힘 딸리지?"','전압강하 (e)','전선 저항으로 말단 전압이 떨어지는 현상 (저압 3·5%, 고압 6·8%)'],
+  ['"저 끝에 100m나 먼데 힘 딸리지?"','전압강하 (e)','전선 임피던스(저항·리액턴스)로 말단 전압이 떨어지는 현상 (저압수전 조명 3%·기타 5%, 고압수전 조명 6%·기타 8%)'],
   ['"선이 타기 전에 차단기가 떨어져야지!"','보호협조','IB ≤ In ≤ IZ 및 I2 ≤ 1.45×IZ (기계 < 차단기 < 전선 체력)'],
   ['"땅에 박으면 몇 옴 나와야 해?"','접지저항 (Ra)','TT 계통에서 Ra × IΔn ≤ 50V를 만족해야 감전을 막음 (100Ω 권장)']
 ];

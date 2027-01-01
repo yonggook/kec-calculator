@@ -1,110 +1,151 @@
 /* =========================================================================
-   KEC 저압 배선 — Single Source of Truth Design Tokens (css/tokens.css)
-   1단계: 색과 질감 · 표면 4계층 | 2단계: 위치와 동선 | 3단계: 치수·촉감·폰트
+   KEC 저압 배선 — Layer 1: Single Source of Truth Design Tokens (css/tokens.css)
+   3-Tier CSS Architecture (DESIGN_SYSTEM.md v2.0):
+   Layer 1 (tokens, base) -> Layer 2 (shell) -> Layer 3 (page / unlayered)
    ========================================================================= */
-:root{
-  /* Typography */
-  --font-sans: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+@layer tokens, base, shell, page;
 
-  /* Brand & Action Colors */
-  --brand-navy: #0c2142;
-  --brand-header-bg: linear-gradient(180deg, #1e3f76 0%, #142d57 58%, #0c1d3b 100%);
-  --brand-header-shadow: 0 10px 26px rgba(15, 35, 66, .26), 0 3px 8px rgba(15, 35, 66, .16), inset 0 1.5px 0 rgba(255, 255, 255, .20), inset 0 -2px 0 rgba(0, 0, 0, .24);
-  --cta-primary-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-  --cta-primary-border: #60a5fa;
-  --cta-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 3px 10px rgba(29, 78, 216, .34);
+@layer tokens {
+  :root{
+    /* Typography */
+    --font-sans: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 
-  /* Glass Header Button */
-  --glass-btn-bg: linear-gradient(180deg, rgba(255, 255, 255, .17) 0%, rgba(255, 255, 255, .07) 100%);
-  --glass-btn-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .12) 100%);
-  --glass-btn-border: rgba(255, 255, 255, .26);
-  --glass-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 6px rgba(0, 0, 0, .20);
+    /* Brand & Action Colors */
+    --brand-navy: #0c2142;
+    --brand-header-bg: linear-gradient(180deg, #1e3f76 0%, #142d57 58%, #0c1d3b 100%);
+    --brand-header-shadow: 0 10px 26px rgba(15, 35, 66, .26), 0 3px 8px rgba(15, 35, 66, .16), inset 0 1.5px 0 rgba(255, 255, 255, .20), inset 0 -2px 0 rgba(0, 0, 0, .24);
+    --cta-primary-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    --cta-primary-border: #60a5fa;
+    --cta-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 3px 10px rgba(29, 78, 216, .34);
 
-  /* 4-Layer Surface Hierarchy (Cool Navy Neutral) */
-  --surf-canvas: #eef2f8;   /* 0층: 페이지 바탕 · 투명 푸터 */
-  --surf-card:   #ffffff;   /* 1층: 큰 카드 · 모달 겉면 */
-  --surf-sub:    #f3f6fb;   /* 2층: 카드 안 보조 박스 · 입력칸 · 트레이 */
-  --surf-tint:   #eaf1fc;   /* 3층: 변경 뱃지 · 선택 강조 칩 */
+    /* Glass Header Button */
+    --glass-btn-bg: linear-gradient(180deg, rgba(255, 255, 255, .17) 0%, rgba(255, 255, 255, .07) 100%);
+    --glass-btn-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .12) 100%);
+    --glass-btn-border: rgba(255, 255, 255, .26);
+    --glass-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 6px rgba(0, 0, 0, .20);
 
-  /* Ceramic Card Elevation & Borders */
-  --ceramic-bg: linear-gradient(180deg, #ffffff 0%, #f6f9fe 62%, #eaeff8 100%);
-  --border-ceramic: #b6c6de;
-  --border-subtle:  #d5e0ef;
-  --ceramic-shadow: 0 6px 14px rgba(15, 35, 66, .11), 0 2px 4px rgba(15, 35, 66, .07), inset 0 1.5px 0 #ffffff, inset 0 -2px 0 rgba(15, 35, 66, .06);
+    /* 4-Layer Surface Hierarchy (Cool Navy Neutral) */
+    --surf-canvas: #eef2f8;   /* 0층: 페이지 바탕 · 투명 푸터 */
+    --surf-card:   #ffffff;   /* 1층: 큰 카드 · 모달 겉면 */
+    --surf-sub:    #f3f6fb;   /* 2층: 카드 안 보조 박스 · 입력칸 · 트레이 */
+    --surf-tint:   #eaf1fc;   /* 3층: 변경 뱃지 · 선택 강조 칩 */
 
-  /* Ink & Semantic States */
-  --ink-primary:   #0f2342;
-  --ink-secondary: #3b5170;
-  --ink-muted:     #526277;
-  --accent-blue:   #1d4ed8;
-  --state-ok:      #0f766e;
-  --state-warn:    #d97706;
-  --state-err:     #b91c1c;
+    /* Ceramic Card Elevation & Borders */
+    --ceramic-bg: linear-gradient(180deg, #ffffff 0%, #f6f9fe 62%, #eaeff8 100%);
+    --border-ceramic: #b6c6de;
+    --border-subtle:  #d5e0ef;
+    --ceramic-shadow: 0 6px 14px rgba(15, 35, 66, .11), 0 2px 4px rgba(15, 35, 66, .07), inset 0 1.5px 0 #ffffff, inset 0 -2px 0 rgba(15, 35, 66, .06);
 
-  /* Scale & Concentric Radius (18 -> 12 -> 6px) */
-  --r-card: 18px;
-  --r-btn:  12px;
-  --r-chip: 6px;
-  --h-touch: 44px;
-  --h-hdr:   40px;
-  --h-chip:  29px;
+    /* Ink & Semantic States */
+    --ink-primary:   #0f2342;
+    --ink-secondary: #3b5170;
+    --ink-muted:     #526277;
+    --accent-blue:   #1d4ed8;
+    --state-ok:      #0f766e;
+    --state-warn:    #d97706;
+    --state-err:     #b91c1c;
 
-  /* Tactile Press Feedback */
-  --press-scale: .97;
-  --press-dur:   120ms;
+    /* Semantic State Tints (Light) */
+    --ok-bg:   #eefbf8;
+    --ok-bd:   rgba(15, 118, 110, .36);
+    --warn-bg: #fffbeb;
+    --warn-bd: rgba(217, 119, 6, .45);
+    --err-bg:  #fef2f2;
+    --err-bd:  rgba(220, 38, 38, .42);
+    --tip-bg:  #f0f9ff;
+    --tip-bd:  rgba(2, 132, 199, .40);
 
-  /* Dual Bullet Gauge Tokens (Light) */
-  --g-track:    rgba(15, 35, 66, .13);
-  --g-cur-fill: #0c2142;
-  --g-pin:      #2563eb;
-  --g-pin-halo: #eaf8f4;
-  --g-vd-ok:    #0f766e;
-  --g-vd-warn:  #b45309;
-  --g-err:      #dc2626;
+    /* Sharp 1/2-Depth Machined Recessed HUD Display Well (Light) */
+    --hud-well-bg:     rgba(255, 255, 255, .54);
+    --hud-well-bd:     rgba(15, 92, 88, .28);
+    --hud-well-top:    rgba(15, 65, 72, .40);
+    --hud-well-bot:    rgba(15, 92, 88, .24);
+    --hud-well-shadow: inset 0 1px 0 rgba(15, 35, 66, .11), 0 1px 0 rgba(255, 255, 255, .92);
+
+    /* Scale & Concentric Radius (18 -> 12 -> 6px) */
+    --r-card: 18px;
+    --r-btn:  12px;
+    --r-chip: 6px;
+    --h-touch: 44px;
+    --h-hdr:   40px;
+    --h-chip:  29px;
+
+    /* Tactile Press Feedback */
+    --press-scale: .97;
+    --press-dur:   120ms;
+
+    /* Dual Bullet Gauge Tokens (Light) */
+    --g-track:    rgba(15, 35, 66, .13);
+    --g-cur-fill: #0c2142;
+    --g-pin:      #2563eb;
+    --g-pin-halo: #eaf8f4;
+    --g-vd-ok:    #0f766e;
+    --g-vd-warn:  #b45309;
+    --g-err:      #dc2626;
+  }
+
+  /* Dark Mode Single Source */
+  html.th-dark, html.th-dark-init, body.th-dark, html.hc, body.hc{
+    --brand-header-bg: linear-gradient(180deg, #172f57 0%, #0e1f3d 60%, #081226 100%);
+    --brand-header-shadow: 0 10px 28px rgba(0, 0, 0, .55), inset 0 1.5px 0 rgba(147, 197, 253, .18), inset 0 -2px 0 rgba(0, 0, 0, .35);
+    --surf-canvas: #070c17;
+    --surf-card:   #132036;
+    --surf-sub:    #1b2b45;
+    --surf-tint:   rgba(96, 165, 250, .18);
+    --ceramic-bg:  linear-gradient(180deg, #213454 0%, #172640 65%, #111d33 100%);
+    --border-ceramic: #4b6182;
+    --border-subtle:  #334866;
+    --ceramic-shadow: 0 6px 16px rgba(0, 0, 0, .44), 0 2px 4px rgba(0, 0, 0, .32), inset 0 1.5px 0 rgba(255, 255, 255, .11), inset 0 -2px 0 rgba(0, 0, 0, .28);
+    --ink-primary:   #f1f5f9;
+    --ink-secondary: #cbd5e1;
+    --ink-muted:     #94a3b8;
+    --accent-blue:   #60a5fa;
+    --state-ok:      #34d399;
+    --state-warn:    #fbbf24;
+    --state-err:     #f87171;
+
+    /* Semantic State Tints (Dark / High-Contrast) */
+    --ok-bg:   rgba(6, 78, 59, .50);
+    --ok-bd:   rgba(52, 211, 153, .48);
+    --warn-bg: rgba(120, 53, 15, .50);
+    --warn-bd: rgba(251, 191, 36, .52);
+    --err-bg:  rgba(127, 29, 29, .55);
+    --err-bd:  rgba(248, 113, 113, .55);
+    --tip-bg:  rgba(12, 74, 110, .50);
+    --tip-bd:  rgba(56, 189, 248, .48);
+
+    /* Sharp 1/2-Depth Machined Recessed HUD Display Well (Dark) */
+    --hud-well-bg:     rgba(7, 18, 28, .54);
+    --hud-well-bd:     rgba(94, 234, 212, .24);
+    --hud-well-top:    rgba(0, 0, 0, .68);
+    --hud-well-bot:    rgba(94, 234, 212, .22);
+    --hud-well-shadow: inset 0 1px 0 rgba(0, 0, 0, .55), 0 1px 0 rgba(167, 243, 208, .14);
+
+    /* Dual Bullet Gauge Tokens (Dark / High-Contrast) */
+    --g-track:    rgba(148, 163, 184, .26);
+    --g-cur-fill: #60a5fa;
+    --g-pin:      #ffffff;
+    --g-pin-halo: #0e242b;
+    --g-vd-ok:    #34d399;
+    --g-vd-warn:  #fbbf24;
+    --g-err:      #f87171;
+  }
 }
 
-/* Dark Mode Single Source */
-html.th-dark, html.th-dark-init, body.th-dark, html.hc, body.hc{
-  --brand-header-bg: linear-gradient(180deg, #172f57 0%, #0e1f3d 60%, #081226 100%);
-  --brand-header-shadow: 0 10px 28px rgba(0, 0, 0, .55), inset 0 1.5px 0 rgba(147, 197, 253, .18), inset 0 -2px 0 rgba(0, 0, 0, .35);
-  --surf-canvas: #070c17;
-  --surf-card:   #132036;
-  --surf-sub:    #1b2b45;
-  --surf-tint:   rgba(96, 165, 250, .18);
-  --ceramic-bg:  linear-gradient(180deg, #213454 0%, #172640 65%, #111d33 100%);
-  --border-ceramic: #4b6182;
-  --border-subtle:  #334866;
-  --ceramic-shadow: 0 6px 16px rgba(0, 0, 0, .44), 0 2px 4px rgba(0, 0, 0, .32), inset 0 1.5px 0 rgba(255, 255, 255, .11), inset 0 -2px 0 rgba(0, 0, 0, .28);
-  --ink-primary:   #f1f5f9;
-  --ink-secondary: #cbd5e1;
-  --ink-muted:     #94a3b8;
-  --accent-blue:   #60a5fa;
-  --state-ok:      #34d399;
-  --state-warn:    #fbbf24;
-  --state-err:     #f87171;
+@layer base {
+  /* Global Font & Tactile Press Consistency */
+  html, body{ font-family: var(--font-sans); background: var(--surf-canvas); color: var(--ink-primary); }
 
-  /* Dual Bullet Gauge Tokens (Dark / High-Contrast) */
-  --g-track:    rgba(148, 163, 184, .26);
-  --g-cur-fill: #60a5fa;
-  --g-pin:      #ffffff;
-  --g-pin-halo: #0e242b;
-  --g-vd-ok:    #34d399;
-  --g-vd-warn:  #fbbf24;
-  --g-err:      #f87171;
-}
-
-/* Global Font & Tactile Press Consistency */
-html, body{ font-family: var(--font-sans); background: var(--surf-canvas); color: var(--ink-primary); }
-
-button, .hdr-btn, .reset-btn, .act-btn, .next-btn, .rep-tbtn, .submit-btn, .opt, .spec-chip, .mstd-chip{
-  transition: transform var(--press-dur) ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
-}
-button:active:not(:disabled), .hdr-btn:active, .reset-btn:active, .act-btn:active:not(.is-blocked),
-.next-btn:active, .rep-tbtn:active, .submit-btn:active:not(:disabled){
-  transform: scale(var(--press-scale));
-}
-@media (prefers-reduced-motion: reduce){
-  button:active, .hdr-btn:active, .reset-btn:active, .act-btn:active, .next-btn:active, .rep-tbtn:active, .submit-btn:active{
-    transform: none !important;
+  button, .hdr-btn, .reset-btn, .act-btn, .next-btn, .rep-tbtn, .submit-btn, .opt, .spec-chip, .mstd-chip, .gbtn{
+    transition: transform var(--press-dur) ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  button:active:not(:disabled), .hdr-btn:active, .reset-btn:active, .act-btn:active:not(.is-blocked),
+  .next-btn:active, .rep-tbtn:active, .submit-btn:active:not(:disabled), .gbtn:active{
+    transform: scale(var(--press-scale));
+  }
+  @media (prefers-reduced-motion: reduce){
+    button:active, .hdr-btn:active, .reset-btn:active, .act-btn:active, .next-btn:active, .rep-tbtn:active, .submit-btn:active, .gbtn:active{
+      transform: none !important;
+    }
   }
 }
