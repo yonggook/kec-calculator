@@ -20,6 +20,12 @@
         "checked_at": "2026-12-26",
         "status": "v1.1 확장 구축 (다중 제조사 교차 매핑 + Susol/MMS 추가)",
         "changes": "v1.0(LS Metasol 6개 군)에 LS Susol MCCB·Metasol MMS 추가 및 HD현대일렉트릭·슈나이더·ABB·지멘스·대륙(DACO) 제조사 교차 매핑 반영"
+      },
+      {
+        "month": "2027-01",
+        "checked_at": "2027-01-01",
+        "status": "변동 없음",
+        "changes": "변동 없음 (KEC·KS·소방 신규 공고 0건, 대표 제조사 카탈로그 및 내장 경계·Icu 단계 22/22 일치)"
       }
     ]
   },
