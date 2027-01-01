@@ -1387,13 +1387,43 @@ glossBody.innerHTML = KEC_DATA.glossary.map(([say, sym, why]) =>
 `<tr><td>${say}</td><td>${sym}</td><td>${why}</td></tr>`
 ).join("");
 }
-document.getElementById("btnGlossary").addEventListener("click", () => glossBg.classList.add("open"));
+(function(){
+const gBtn=document.getElementById("btnGlossary");
+if(gBtn){
+  gBtn.setAttribute("aria-expanded","false");
+  gBtn.addEventListener("click",()=>{glossBg.classList.add("open");gBtn.setAttribute("aria-expanded","true");});
+  if(typeof MutationObserver!=="undefined"){
+    new MutationObserver(()=>gBtn.setAttribute("aria-expanded",String(glossBg.classList.contains("open")))).observe(glossBg,{attributes:true,attributeFilter:["class"]});
+  }
+}
+})();
 document.getElementById("btnCloseGlossary").addEventListener("click", () => glossBg.classList.remove("open"));
 glossBg.addEventListener("click", e => { if (e.target === glossBg) glossBg.classList.remove("open"); });
-// Auto-select numeric inputs on focus for fast mobile/PC typing
-document.querySelectorAll('input[type="number"]').forEach(inp => {
-inp.addEventListener("focus", () => inp.select());
-});
+// Auto-select numeric inputs on focus (delegated for static + dynamic inputs incl. SC segments)
+(function initNumericAutoSelect() {
+  var NUM_SEL = 'input[type="number"], input[inputmode="decimal"], input[inputmode="numeric"]';
+  var _lastFocusedNum = null;
+  document.addEventListener("focusin", function (e) {
+    var t = e && e.target;
+    if (!t || !t.matches || !t.matches(NUM_SEL)) return;
+    _lastFocusedNum = t;
+    setTimeout(function () {
+      if (document.activeElement === t) {
+        try { t.select(); } catch (_) {}
+      }
+    }, 0);
+  });
+  document.addEventListener("mouseup", function (e) {
+    var t = e && e.target;
+    if (t && t === _lastFocusedNum) {
+      e.preventDefault();
+      _lastFocusedNum = null;
+    }
+  });
+  document.addEventListener("focusout", function (e) {
+    if (e && e.target === _lastFocusedNum) _lastFocusedNum = null;
+  });
+})();
 // Manual Spec Override Sheet
 const specBg = document.getElementById("specSheetBg");
 const specTitle = document.getElementById("specSheetTitle");
@@ -2387,7 +2417,7 @@ var vp = document.getElementById("visPickerBg");
 if (!vp) return;
 _visObsAttached = true;
 new MutationObserver(function () {
-syncModalScrollLock();
+window.syncModalScrollLock = syncModalScrollLock; syncModalScrollLock();
 syncBackGuardState();
 }).observe(vp, { attributes: true, attributeFilter: ["class"] });
 syncModalScrollLock();
@@ -2398,81 +2428,10 @@ if (document.body) {
 new MutationObserver(attachVisPickerObserver).observe(document.body, { childList: true });
 }
 }
-// [ux_history_back_v2] #6 업데이트 이력 같은 창 이동 시 입력 상태 스냅샷 저장·복원 (iframe 및 비-bfcache 환경 포함)
-var SNAP_KEY = "kec_changelog_snap_v1";
-var SNAP_FIELD_IDS = [
-"inpCap", "inpLen", "inpScIcu", "inpScTime", "inpScDist", "inpScLen", "inpScLen2",
-"selPf", "selEff", "selCircuits", "selCapMode", "selTemp", "selRoute", "selConduit",
-"selCable", "selLayout", "selTiers", "selRcd", "selScTrKva", "selScTrZ", "selScUpWire",
-"selScUpWire2", "selScUpMat", "selScUpMat2", "selScUpRuns", "selScUpRuns2"
-];
-function saveNavSnapshot() {
-if (typeof sessionStorage === "undefined" || typeof st === "undefined") return false;
-try {
-var fields = {};
-SNAP_FIELD_IDS.forEach(function (id) {
-var el = document.getElementById(id);
-if (el && "value" in el) fields[id] = String(el.value);
-});
-var payload = JSON.stringify({ ts: Date.now(), st: Object.assign({}, st), fields: fields, s: _activePresetSnap, d: _serD() });
-sessionStorage.setItem(SNAP_KEY, payload);
-return sessionStorage.getItem(SNAP_KEY) === payload;
-} catch (_) {
-return false;
-}
-}
-function restoreNavSnapshot() {
-if (typeof sessionStorage === "undefined" || typeof st === "undefined") return false;
-try {
-var rawSnap = sessionStorage.getItem(SNAP_KEY);
-if (!rawSnap) return false;
-sessionStorage.removeItem(SNAP_KEY);
-var snap = JSON.parse(rawSnap);
-if (!snap || !snap.st || (Date.now() - Number(snap.ts || 0)) > 1800000) return false;
-Object.assign(st, snap.st);if(snap.s)_activePresetSnap=snap.s;if(snap.d)window._defSumSets=_desD(snap.d);
-if (typeof renderRoutes === "function") renderRoutes();
-if (typeof syncLayoutOptions === "function") syncLayoutOptions();
-if (snap.fields) {
-Object.keys(snap.fields).forEach(function (id) {
-var el = document.getElementById(id);
-if (el && "value" in el) el.value = snap.fields[id];
-});
-}
-if (typeof syncUI === "function") syncUI();
-return true;
-} catch (_) {
-return false;
-}
-}
-var chgBtn = document.getElementById("btnChangelog");
-if (chgBtn) {
-chgBtn.addEventListener("click", function () {
-var saved = saveNavSnapshot();
-var inFrame = false;
-try { inFrame = window.self !== window.top; } catch (_) { inFrame = true; }
-if (inFrame && !saved) {
-chgBtn.setAttribute("target", "_blank");
-chgBtn.setAttribute("rel", "noopener noreferrer");
-} else {
-chgBtn.removeAttribute("target");
-chgBtn.removeAttribute("rel");
-}
-});
-}
-restoreNavSnapshot();
-if (typeof window !== "undefined" && window.addEventListener) {
-window.addEventListener("pageshow", function (e) {
-if (e && e.persisted) {
-try { if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(SNAP_KEY); } catch (_) {}
-} else {
-restoreNavSnapshot();
-}
-});
-}
-// [ux_history_back_v2] #1 뒤로가기(popstate) 시 열려 있는 모달·시트·팝업·말풍선·입력 카드 순차 닫기 (1-slot sentinel)
-var _guardPushed = false;
+// [ux_history_back_v3] 뒤로가기(popstate) 다중 깊이 스택 — 사용자 제스처 시점에 레이어 수만큼 pushState (Android PWA/Chrome 개입 정책 완벽 대응)
+var _guardDepth = 0;
 var _inPopHandler = false;
-var _ignoreNextPop = false;
+var _ignorePopCount = 0;
 var _ignorePopTimer = null;
 var BACK_LAYERS = [
 { id: "visPickerBg", cls: "show", closeBtn: "vpClose" },
@@ -2514,6 +2473,19 @@ el.classList.remove("open");
 }
 }
 ];
+function countOpenBackLayers() {
+var cnt = 0;
+for (var i = 0; i < BACK_LAYERS.length; i++) {
+var spec = BACK_LAYERS[i];
+var el = document.getElementById(spec.id);
+if (el && el.classList && el.classList.contains(spec.cls)) {
+if (spec.isActive && !spec.isActive(el)) continue;
+cnt++;
+}
+}
+if (document.querySelector && document.querySelector(".card.open")) cnt++;
+return cnt;
+}
 function findTopOpenLayer() {
 for (var i = 0; i < BACK_LAYERS.length; i++) {
 var spec = BACK_LAYERS[i];
@@ -2530,25 +2502,26 @@ return null;
 if (typeof history !== "undefined" && "scrollRestoration" in history) {
 try { history.scrollRestoration = "manual"; } catch (_) {}
 }
-function pushBackSentinel() {
-if (typeof history === "undefined" || typeof history.pushState !== "function") return;
-try {
-history.pushState({ kecBackGuard: 1 }, "");
-_guardPushed = true;
-} catch (_) {}
-}
 function syncBackGuardState() {
-if (_inPopHandler) return;
-var hasOpen = Boolean(findTopOpenLayer());
-if (hasOpen && !_guardPushed) {
-pushBackSentinel();
-} else if (!hasOpen && _guardPushed) {
-_guardPushed = false;
-if (typeof history !== "undefined" && typeof history.back === "function" && history.state && history.state.kecBackGuard === 1) {
-_ignoreNextPop = true;
+if (_inPopHandler || _ignorePopCount > 0) return;
+if (typeof history === "undefined" || typeof history.pushState !== "function") return;
+var stateDepth = (history.state && history.state.kecBackGuard === 1 && typeof history.state.kecBackDepth === "number") ? history.state.kecBackDepth : 0;
+_guardDepth = stateDepth;
+var targetDepth = countOpenBackLayers();
+if (targetDepth > _guardDepth) {
+var add = targetDepth - _guardDepth;
+for (var i = 0; i < add; i++) {
+_guardDepth++;
+try { history.pushState({ kecBackGuard: 1, kecBackDepth: _guardDepth }, ""); } catch (_) {}
+}
+} else if (targetDepth < _guardDepth && stateDepth > 0) {
+var safeDiff = Math.min(_guardDepth - targetDepth, stateDepth);
+if (safeDiff > 0 && typeof history.go === "function") {
+_guardDepth = stateDepth - safeDiff;
+_ignorePopCount = safeDiff;
 clearTimeout(_ignorePopTimer);
-_ignorePopTimer = setTimeout(function () { _ignoreNextPop = false; }, 200);
-try { history.back(); } catch (_) { _ignoreNextPop = false; }
+_ignorePopTimer = setTimeout(function () { _ignorePopCount = 0; }, 350);
+try { history.go(-safeDiff); } catch (_) { _ignorePopCount = 0; }
 }
 }
 }
@@ -2582,11 +2555,24 @@ return false;
 }
 if (typeof MutationObserver !== "undefined") {
 var backObs = new MutationObserver(syncBackGuardState);
+var _vpObserved = false;
+function observeVisPicker() {
+if (_vpObserved) return;
+var vp = document.getElementById("visPickerBg");
+if (vp) {
+_vpObserved = true;
+backObs.observe(vp, { attributes: true, attributeFilter: ["class"] });
+syncBackGuardState();
+}
+}
 BACK_LAYERS.forEach(function (spec) {
-if (spec.id === "visPickerBg") return;
+if (spec.id === "visPickerBg") { observeVisPicker(); return; }
 var el = document.getElementById(spec.id);
 if (el) backObs.observe(el, { attributes: true, attributeFilter: ["class"] });
 });
+if (document.body) {
+new MutationObserver(observeVisPicker).observe(document.body, { childList: true });
+}
 if (document.querySelectorAll) {
 document.querySelectorAll(".card").forEach(function (c) {
 backObs.observe(c, { attributes: true, attributeFilter: ["class"] });
@@ -2595,14 +2581,18 @@ backObs.observe(c, { attributes: true, attributeFilter: ["class"] });
 }
 if (typeof window !== "undefined" && window.addEventListener) {
 window.addEventListener("popstate", function () {
-if (_ignoreNextPop) {
-_ignoreNextPop = false;
+if (_ignorePopCount > 0) {
+_ignorePopCount--;
+if (_ignorePopCount <= 0) {
 clearTimeout(_ignorePopTimer);
+_guardDepth = (history.state && history.state.kecBackGuard === 1 && typeof history.state.kecBackDepth === "number") ? history.state.kecBackDepth : 0;
+}
 return;
 }
+_guardDepth = (history.state && history.state.kecBackGuard === 1 && typeof history.state.kecBackDepth === "number") ? history.state.kecBackDepth : 0;
 var hadOpen = Boolean(findTopOpenLayer());
 if (!hadOpen) {
-_guardPushed = false;
+_guardDepth = 0;
 return;
 }
 _inPopHandler = true;
@@ -2612,10 +2602,10 @@ syncModalScrollLock();
 } finally {
 _inPopHandler = false;
 }
-if (findTopOpenLayer()) {
-pushBackSentinel();
-} else {
-_guardPushed = false;
+// popstate 내부에서는 pushState를 절대 재호출하지 않음 (Chrome/Android 개입 정책 준수)
+var rem = countOpenBackLayers();
+if (rem === 0 && _guardDepth > 0) {
+syncBackGuardState();
 }
 });
 }
@@ -2657,6 +2647,7 @@ if(t.id==="mobFloatGuide"){if(typeof hideMobFloatGuide==="function")hideMobFloat
 else if(t.id==="alertDrop"){const b=document.getElementById("btnCloseAlert");if(b)b.click();else t.el.classList.remove("open");}
 else if(t.id==="mobileWhyBox"){if(typeof toggleWhy==="function")toggleWhy();else t.el.classList.remove("open");}
 else t.el.classList.remove(t.cls);
+if(typeof syncModalScrollLock==="function")syncModalScrollLock();
 return;
 }
 if(document.activeElement&&document.activeElement.tagName==="SELECT")return;
@@ -2676,11 +2667,45 @@ const d=bd;bd=null;if(!d||!e||e.isPrimary===false||topOverlay())return;
 if(!e.target||!e.target.closest||e.target.closest(PRO))return;
 if(Math.hypot((e.clientX||0)-d.x,(e.clientY||0)-d.y)<=8)closeCards();
 },{passive:true});
-const BLK="button,.opt,.seg,.card-head,.cap-step-btn,.num-clr,.sw-row,.switch,.act-btn,.mob-sq-btn,.alert-pill,.reset-btn,.next-btn,.mstd-btn,.desk-guide-btn,.vp-item,.vp-thumb,.guide-thumb,.mg-thumb,img";
 const ALW="input,textarea,[contenteditable='true'],.rep-body,.gloss-tbl-wrap,.gloss-tbl";
+function isTouchAppEnv(){
+try{
+  if(window.innerWidth<880)return true;
+  if(window.matchMedia&&window.matchMedia("(hover: none) and (pointer: coarse)").matches)return true;
+}catch(_){}
+return false;
+}
+document.getElementById("btnBig")?.addEventListener("click",function(){if(typeof hideMobFloatGuide==="function")hideMobFloatGuide();},true);
+
+// 서브페이지(확인·의견접수·설치안내·업데이트이력) 이동 시 히스토리 복귀 마커 기록
+document.addEventListener("click",function(e){
+  const a=e&&e.target&&e.target.closest?e.target.closest('a[href]'):null;
+  if(!a||a.target==="_blank")return;
+  const h=a.getAttribute("href")||"";
+  if(/(color|report|install|changelog)\.html/.test(h)){
+    try{sessionStorage.setItem("kec_from_main","1");}catch(_){}
+  }
+},true);
+
 document.addEventListener("contextmenu",function(e){
-const t=e&&e.target;if(!t||!t.closest)return;
-if(t.closest(ALW)&&!t.closest("button,.rep-tbtn,.gloss-close"))return;
-if(t.closest(BLK))e.preventDefault();
+if(!isTouchAppEnv())return;
+const t=e&&e.target;
+if(t&&t.closest&&t.closest(ALW)&&!t.closest("button,.rep-tbtn,.gloss-close"))return;
+e.preventDefault();
 });
+// 모바일 상단 상태줄(.top-glass) position:fixed 높이 실시간 동기화
+(function initTopGlassFixedSync(){
+function syncTgH(){
+  const tg=document.querySelector(".top-glass");
+  if(!tg)return;
+  const h=Math.ceil(tg.getBoundingClientRect().height||0);
+  if(h>0)document.documentElement.style.setProperty("--top-glass-h",h+"px");
+}
+syncTgH();
+window.addEventListener("resize",syncTgH,{passive:true});
+if(typeof ResizeObserver!=="undefined"){
+  const tg=document.querySelector(".top-glass");
+  if(tg)new ResizeObserver(syncTgH).observe(tg);
+}
+})();
 })();

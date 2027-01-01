@@ -5,8 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>홈 화면 바로가기 — KEC 저압 배선</title>
 <meta name="description" content="앱 설치 없이 3단계 그림을 보고 KEC 저압 배선 계산기를 홈 화면에 바로가기로 추가하는 안내입니다.">
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KEC 저압 배선">
 <link rel="icon" type="image/png" href="./spring/og/kec_icon_192.png">
 <link rel="apple-touch-icon" href="./spring/og/kec_icon_192.png">
+<script>
+(function(){
+  try{
+    var isApp = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    if(isApp){ location.replace("./index.html"); return; }
+  }catch(_){}
+})();
+</script>
 <script>
 (function(){
   try{
@@ -15,6 +27,7 @@
   }catch(_){}
 })();
 </script>
+<link rel="stylesheet" href="./css/tokens.css?v=270101e">
 <style>
 :root{
   --bg:#eef2f8; --surface:#ffffff; --tray:#e7edf6; --border:#b6c6de;
@@ -153,6 +166,16 @@ html.big .tip-box, html.big .other-dev{font-size:14px}
   .hdr-btn,.other-dev a{transition:none}
   .hdr-btn:active{transform:none}
 }
+
+/* [design_system_v1] install.html 표면 4계층 및 치수 통일 */
+:root{ --bg: var(--surf-canvas); --surface: var(--surf-card); --tray: var(--surf-sub); --border: var(--border-ceramic); --ink: var(--ink-primary); --muted: var(--ink-muted); }
+html, body{ font-family: var(--font-sans); background: var(--surf-canvas); }
+.hero-header{ background: var(--brand-header-bg); border-radius: var(--r-card); box-shadow: var(--brand-header-shadow); }
+.hdr-btn{ border-radius: var(--r-btn); }
+.step-card{ border-radius: var(--r-card); border-color: var(--border-ceramic); }
+
+
+.step-card{ background: var(--ceramic-bg); border-color: var(--border-ceramic); box-shadow: var(--ceramic-shadow); }
 </style>
 </head>
 <body>
@@ -239,45 +262,6 @@ html.big .tip-box, html.big .other-dev{font-size:14px}
         </div>
       </div>
     </section>
-
-    <!-- PC -->
-    <section class="dev-sec" id="pc" aria-label="PC 바탕화면 바로가기 안내">
-      <div class="sec-head">
-        <h1>PC 바탕화면 바로가기</h1>
-        <span class="browser">Chrome · Edge</span>
-      </div>
-      <div class="steps">
-        <div class="step-card">
-          <div class="snum">1</div>
-          <div class="stitle">주소창 오른쪽 아이콘</div>
-          <div class="sdesc">주소창 끝 <b>앱 설치(⊕)</b> 또는 오른쪽 위 <b>⋮</b> 메뉴를 누르세요.</div>
-          <div class="mini-ui" aria-hidden="true">
-            <div class="mu-bar"><span>kec-calculator</span><span class="mu-dot">⊕</span></div>
-            <div class="mu-item"></div>
-            <div class="mu-item"></div>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="snum">2</div>
-          <div class="stitle">「설치」 또는 바로가기</div>
-          <div class="sdesc"><b>KEC 저압 배선 설치</b>(또는 바로가기 만들기)를 누르세요.</div>
-          <div class="mini-ui" aria-hidden="true">
-            <div class="mu-item"></div>
-            <div class="mu-item hi">KEC 저압 배선 설치</div>
-            <div class="mu-item"></div>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="snum">3</div>
-          <div class="stitle">바탕화면 아이콘 완성!</div>
-          <div class="sdesc">PC 바탕화면에서 창 하나로 바로 열 수 있습니다.</div>
-          <div class="mini-ui" aria-hidden="true">
-            <div class="mu-icon"><span>🌱</span><span>KEC</span></div>
-            <div class="mu-cap">KEC 저압 배선</div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="foot-area">
@@ -286,7 +270,6 @@ html.big .tip-box, html.big .other-dev{font-size:14px}
       <span>다른 기기 안내:</span>
       <a href="#android" data-dev="android">안드로이드</a>
       <a href="#iphone" data-dev="iphone">아이폰</a>
-      <a href="#pc" data-dev="pc">PC</a>
     </nav>
   </footer>
 </div>
@@ -303,14 +286,13 @@ html.big .tip-box, html.big .other-dev{font-size:14px}
   }
   function detectOs(){
     var ua = navigator.userAgent || "";
-    if (/Android/i.test(ua)) return "android";
     if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "iphone";
-    return "pc";
+    return "android";
   }
   function showDevice(){
     var h = (location.hash || "").replace("#", "").toLowerCase();
-    var target = (h === "android" || h === "iphone" || h === "pc") ? h : detectOs();
-    ["android","iphone","pc"].forEach(function(id){
+    var target = (h === "android" || h === "iphone") ? h : detectOs();
+    ["android","iphone"].forEach(function(id){
       var sec = document.getElementById(id);
       if (sec) sec.classList.toggle("is-active", id === target);
     });
@@ -322,6 +304,28 @@ html.big .tip-box, html.big .other-dev{font-size:14px}
   showDevice();
   window.addEventListener("hashchange", showDevice);
   window.addEventListener("pageshow", syncPrefs);
+
+  document.querySelectorAll('a.brand, a.hdr-btn, a#doneBack, a#btnCalcLink').forEach(function(a){
+    a.addEventListener('click', function(e){
+      try{
+        var ref = document.referrer || '';
+        var fromSession = false;
+        try { fromSession = sessionStorage.getItem('kec_from_main') === '1'; } catch(_){}
+        var fromRef = false;
+        if (ref) {
+          try {
+            var u = new URL(ref);
+            fromRef = (u.origin === location.origin) && (u.pathname.indexOf('index.html') !== -1 || /\/(kec-calculator\/)?$/.test(u.pathname));
+          } catch(_){}
+        }
+        if ((fromRef || fromSession) && history.length > 1) {
+          try { sessionStorage.removeItem('kec_from_main'); } catch(_){}
+          e.preventDefault();
+          history.back();
+        }
+      }catch(_){}
+    });
+  });
 })();
 </script>
 </body>

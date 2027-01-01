@@ -2385,13 +2385,22 @@ function getRestTopY(mobileOnly = false) {
   const target = document.getElementById("grpBldg") || document.querySelector(".steps-col");
   if (!target || !target.getBoundingClientRect) return null;
   let topOff = 12;
+  let liveH = 0;
   if (!isDesk) {
     const live = document.querySelector(".top-glass") || document.getElementById("liveBar");
-    const liveH = live && live.getBoundingClientRect ? live.getBoundingClientRect().height : 96;
-    topOff = liveH + 14;
+    liveH = live && live.getBoundingClientRect ? live.getBoundingClientRect().height : 96;
+    topOff = liveH + 10;
   }
   const sy = window.scrollY || window.pageYOffset || 0;
-  return Math.max(0, Math.round(target.getBoundingClientRect().top + sy - topOff));
+  let y = Math.round(target.getBoundingClientRect().top + sy - topOff);
+  if (!isDesk) {
+    const hero = document.querySelector(".hero");
+    if (hero && hero.getBoundingClientRect) {
+      const heroHideY = Math.ceil(hero.getBoundingClientRect().bottom + sy - liveH + 2);
+      if (heroHideY > y) y = heroHideY;
+    }
+  }
+  return Math.max(0, y);
 }
 function snapToMobileRestTop() {
   if (typeof window === "undefined" || typeof window.scrollTo !== "function") return;

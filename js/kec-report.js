@@ -635,7 +635,7 @@ function buildCausalReportHtml(mode) {
     return `
       <div class="rep-official rep-simple">
       <div class="rep-doc-head">
-        <h1 class="rep-doc-h1">배선 간단 보고서</h1>
+        <h1 class="rep-doc-h1">배선 간편 보고서</h1>
       </div>
       <div class="rep-doc-line2"></div>
 
@@ -2099,7 +2099,7 @@ function openReportPreview(mode) {
   const bg = document.getElementById("reportPreviewBg");
   const area = document.getElementById("reportPrintArea");
   const title = document.getElementById("repToolbarTitle");
-  title.textContent = mode === "pdf" ? "배선 정식 보고서" : "배선 간단 보고서";
+  title.textContent = mode === "pdf" ? "배선 정식 보고서" : "배선 간편 보고서";
   const topBtn = document.getElementById("btnRepTopBottom");
   if (topBtn) topBtn.textContent = mode === "pdf" ? "↑ 목차" : "↑ 맨 위로";
   syncSignToggleBtn();
@@ -2177,7 +2177,7 @@ function getReportSaveName() {
 }
 function runCleanPrint() {
   const origTitle = document.title;
-  const saveName = _curReportMode === "pdf" ? "배선 정식 보고서" : "배선 간단 보고서";
+  const saveName = _curReportMode === "pdf" ? "배선 정식 보고서" : "배선 간편 보고서";
   document.title = saveName;
   const restore = () => {
     document.title = origTitle;
@@ -2552,7 +2552,7 @@ async function saveReportAsPdf() {
       const projName = String(document.getElementById("inpProjName")?.value || mf.inpProjName || "").trim();
       const authorName = String(document.getElementById("inpAuthor")?.value || mf.inpAuthor || "").trim();
       const appVer = (KEC_DATA && KEC_DATA.meta && KEC_DATA.meta.version) || "2.75";
-      const baseDocTitle = _curReportMode === "pdf" ? "배선 정식 보고서" : "배선 간단 보고서";
+      const baseDocTitle = _curReportMode === "pdf" ? "배선 정식 보고서" : "배선 간편 보고서";
       const pdfTitle = (_curReportMode === "pdf" && showTblOn && projName)
         ? `${baseDocTitle} — ${projName}`
         : baseDocTitle;

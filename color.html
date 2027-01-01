@@ -11,6 +11,7 @@
 <script>
 (function(){try{if(localStorage.getItem("kec_large")==="1")document.documentElement.classList.add("big");if(localStorage.getItem("kec_hc")==="1"){document.documentElement.classList.add("hc");document.documentElement.style.colorScheme="dark";}}catch(e){}})();
 </script>
+<link rel="stylesheet" href="./css/tokens.css?v=270101e">
 <style>
 :root{
   color-scheme:light;
@@ -367,6 +368,21 @@ body.hc .reset-btn.is-wave, html.hc .reset-btn.is-wave{ animation:tapBorderWaveH
   body.hc .is-wave, html.hc .is-wave,
   body.hc .reset-btn.is-wave, html.hc .reset-btn.is-wave{ animation:none !important; }
 }
+
+/* [design_system_v1] color.html 통합 토큰 연동 */
+:root{ --bg: var(--surf-canvas); --surface: var(--surf-card); --sub: var(--surf-sub); --accent-soft: var(--surf-tint); }
+html, body{ font-family: var(--font-sans); background: var(--surf-canvas); }
+.hero{ background: var(--brand-header-bg); border-radius: var(--r-card); box-shadow: var(--brand-header-shadow); }
+.hero-actions .hb-ic{ display:none !important; }
+.hero-actions .reset-btn{ border-radius: var(--r-btn); min-height: var(--h-touch); }
+.card{ border-radius: var(--r-card); border: 1.5px solid var(--border-ceramic); }
+footer, .foot, .disclaimer, .legal-box{
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  padding: 10px 6px 24px !important; color: var(--ink-muted) !important;
+}
+
+
+.card:not(.open){ background: var(--ceramic-bg); border-color: var(--border-ceramic); box-shadow: var(--ceramic-shadow); }
 </style>
 </head>
 <body>
@@ -376,11 +392,12 @@ body.hc .reset-btn.is-wave, html.hc .reset-btn.is-wave{ animation:tapBorderWaveH
       <h1><a href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer">🌱 현장 확인</a></h1>
     </div>
     <div class="hero-actions">
-      <a class="reset-btn" id="btnCalcLink" href="./index.html" title="KEC 저압 배선 계산기로 돌아가기" aria-label="KEC 저압 배선 계산기로 돌아가기"><span class="hb-ic">← </span>계산기</a>
       <button class="reset-btn" id="btnLarge" type="button" aria-pressed="false"><span class="hb-ic">🔍 </span>크게</button>
       <button class="reset-btn" id="btnHC" type="button" aria-pressed="false"><span class="hb-ic">☀️ </span>대비</button>
       <button class="reset-btn" id="btnGlossary" type="button"><span class="hb-ic">📖 </span>용어</button>
       <a class="reset-btn" id="btnHeroGuide" href="https://unicyberdog.blogspot.com/p/kec.html" target="_blank" rel="noopener noreferrer" title="KEC 사용법 · 전체 지도" aria-label="KEC 계산기 사용법 보기"><span class="hb-ic">📘 </span>사용법</a>
+    
+      <a class="reset-btn" id="btnCalcLink" href="./index.html" title="KEC 저압 배선 계산기로 돌아가기" aria-label="KEC 저압 배선 계산기로 돌아가기">계산기</a>
     </div>
   </header>
 
@@ -388,7 +405,7 @@ body.hc .reset-btn.is-wave, html.hc .reset-btn.is-wave{ animation:tapBorderWaveH
     <!-- 1. 전선 색깔 변환 -->
     <section class="card" data-step="1">
       <button class="card-head" type="button" aria-expanded="false">
-        <span class="card-left"><span class="stitle">🎨 전선 색깔 변환</span></span>
+        <span class="card-left"><span class="stitle">전선 색깔 변환</span></span>
         <span class="ssum" id="sumColor">R상(흑색) → L1 갈색</span>
       </button>
       <div class="card-body">
@@ -408,7 +425,7 @@ body.hc .reset-btn.is-wave, html.hc .reset-btn.is-wave{ animation:tapBorderWaveH
     <!-- 2. 소방 배선 구분 -->
     <section class="card" data-step="2">
       <button class="card-head" type="button" aria-expanded="false">
-        <span class="card-left"><span class="stitle">🔥 소방 배선 (내열·내화)</span></span>
+        <span class="card-left"><span class="stitle">소방 배선 (내열·내화)</span></span>
         <span class="ssum" id="sumFire">내화배선 · 840℃ 30분</span>
       </button>
       <div class="card-body">
@@ -425,7 +442,7 @@ body.hc .reset-btn.is-wave, html.hc .reset-btn.is-wave{ animation:tapBorderWaveH
     <!-- 3. 절연저항 · 사용전검사 -->
     <section class="card" data-step="3">
       <button class="card-head" type="button" aria-expanded="false">
-        <span class="card-left"><span class="stitle">🧪 절연저항 · 사용전검사</span></span>
+        <span class="card-left"><span class="stitle">절연저항 · 사용전검사</span></span>
         <span class="ssum" id="sumIns">일반 저압 500V · 1.0MΩ↑</span>
       </button>
       <div class="card-body">
@@ -442,7 +459,7 @@ body.hc .reset-btn.is-wave, html.hc .reset-btn.is-wave{ animation:tapBorderWaveH
     </section>
   </main>
 
-  <div class="blog-q-bar"><a href="./report.html">질문과 의견남기기</a></div>
+  <div class="blog-q-bar"><a href="./report.html">질문과 의견 남기기</a></div>
   <footer class="disclaimer" id="disclaimerFooter">
     <div>본 자료는 KEC 실무 참고용 요약이며, 최종 설계·시공 및 검사는 KEC 원문·설계도서·제조사 기준을 우선합니다.</div>
     <div class="copy-notice">© 2026 Spring 블로그 (unicyberdog.blogspot.com). All Rights Reserved.</div>
@@ -836,5 +853,29 @@ if (typeof document !== "undefined" && document.addEventListener) {
   }, { passive: true });
 })();
 </script>
+
+<script>(function(){
+  document.querySelectorAll('a.brand, a.hdr-btn, a#doneBack, a#btnCalcLink').forEach(function(a){
+    a.addEventListener('click', function(e){
+      try{
+        var ref = document.referrer || '';
+        var fromSession = false;
+        try { fromSession = sessionStorage.getItem('kec_from_main') === '1'; } catch(_){}
+        var fromRef = false;
+        if (ref) {
+          try {
+            var u = new URL(ref);
+            fromRef = (u.origin === location.origin) && (u.pathname.indexOf('index.html') !== -1 || /\/(kec-calculator\/)?$/.test(u.pathname));
+          } catch(_){}
+        }
+        if ((fromRef || fromSession) && history.length > 1) {
+          try { sessionStorage.removeItem('kec_from_main'); } catch(_){}
+          e.preventDefault();
+          history.back();
+        }
+      }catch(_){}
+    });
+  });
+})();</script>
 </body>
 </html>

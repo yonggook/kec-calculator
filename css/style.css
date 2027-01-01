@@ -2033,3 +2033,93 @@ body.th-dark .wire-why-badge{background:rgba(96,165,250,.18);color:#93c5fd;borde
 body.th-dark .wire-why-badge.is-sc{background:rgba(251,191,36,.18);color:#fcd34d;border-color:rgba(251,191,36,.34)}
 body.th-dark .wire-why-badge.is-man{background:rgba(148,163,184,.20);color:#e2e8f0;border-color:rgba(148,163,184,.36)}
 .opt,.seg,.card-head,.reset-btn,.next-btn,.act-btn,.mob-sq-btn,.alert-pill,.mstd-btn,.desk-guide-btn,.num-clr,.sw-row,.vp-item,.vp-thumb,.guide-thumb,.mg-thumb,.rep-tbtn,.gloss-close{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* === [pwa_ux_bundle_v1] 모바일 고정 상태줄 · PC 바로가기 안내 숨김 · 텍스트 액션바 · 터치 앱화 · 320px 헤더 === */
+@media (max-width:879px){
+  .top-glass{
+    position:fixed; top:0; left:0; right:0; width:100%; z-index:40;
+  }
+  .wrap{
+    padding-top:calc(var(--top-glass-h, 112px) + 12px);
+  }
+  .action-bar .act-btn{
+    flex-direction:row; gap:0; padding:8px 4px; min-height:44px;
+    font-size:13.5px; font-weight:700; letter-spacing:-.025em;
+  }
+  html.big .action-bar .act-btn{ font-size:14.5px; }
+}
+@media (min-width:880px){
+  #homeShortcutBar{ display:none !important; }
+}
+@media (max-width:879px), (hover:none) and (pointer:coarse){
+  body{
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+  }
+  input, textarea, [contenteditable="true"],
+  .rep-body, .rep-body *,
+  .gloss-tbl-wrap, .gloss-tbl-wrap *{
+    -webkit-user-select:text; user-select:text;
+    -webkit-touch-callout:default;
+  }
+}
+@media (max-width:350px){
+  .hero-actions{ gap:2px; }
+  .hero-actions .reset-btn{ padding:0 2px; font-size:12.5px; letter-spacing:-.04em; }
+  html.big .hero-actions .reset-btn{ font-size:13px; }
+}
+#mobFloatGuide:not(.show){ visibility:hidden; left:0 !important; }
+
+/* === [design_system_v1] 단일 진실 소스(tokens.css) 연동: 표면 4계층 · 치수 18/12/6 · 이모지 절제 · 보고서 모달 통일 === */
+:root{
+  --bg: var(--surf-canvas);
+  --surface: var(--surf-card);
+  --sub: var(--surf-sub);
+  --track: var(--surf-sub);
+  --accent-soft: var(--surf-tint);
+  --radius: var(--r-card);
+}
+html, body{ font-family: var(--font-sans); background: var(--surf-canvas); }
+/* PC 포함 전 화면 헤더 버튼 이모지 절제 (새싹 로고만 유일 포인트) */
+.hero-actions .hb-ic{ display:none !important; }
+.hero-actions .reset-btn{ border-radius: var(--r-btn); }
+/* 큰 그릇(18px) · 중간 부품(12px) · 작은 칩(6px) 통일 */
+.hero, .card, .live-bar, .preset-bar, .action-bar, .side-panel, .sheet{ border-radius: var(--r-card); }
+.preset-bar .opt, .action-bar .act-btn, .fld select, .fld input, .num-wrap, .seg, .next-btn, .mstd-btn{ border-radius: var(--r-btn); }
+.seg .opt{ border-radius: 9px; }
+.mob-hud-seg .hv-vp, .m-top-kw, .m-brk-chip, .sum-chip, .mod-tag, .manual-tag{ border-radius: var(--r-chip); }
+/* 2층(카드 안 보조 박스 · 입력칸 · 단락 검토 내부) 단일 쿨틴트 통일 */
+.sc-box, .sc-seg-card, .sc-info-pill, .sc-note, .seg, .preset-bar, .action-bar{
+  background: var(--surf-sub);
+}
+.fld select, .fld input, .num-wrap{ background: var(--surf-card); border-color: var(--border-subtle); }
+.sc-box .sc-seg-card, .sc-box .fld select, .sc-box .fld input, .sc-box .num-wrap{ background: var(--surf-card); }
+body.th-dark .sc-box, body.th-dark .seg, body.th-dark .preset-bar, body.th-dark .action-bar{ background: var(--surf-sub); }
+body.th-dark .fld select, body.th-dark .fld input, body.th-dark .num-wrap{ background: var(--surf-card); }
+/* 보고서 모달: 상단 딥네이비 그라데이션 + 글래스 버튼 + 로열 블루 1차 CTA + 18px 세라믹 외곽 (본문 문서 제목 유지) */
+.rep-shell{
+  border-radius: var(--r-card);
+  border: 1.5px solid var(--border-ceramic);
+  box-shadow: 0 24px 60px rgba(12, 33, 66, .34);
+}
+.rep-toolbar{
+  background: var(--brand-header-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  padding: 12px 14px;
+}
+.rep-toolbar-title{ font-size: 16px; font-weight: 900; letter-spacing: -.025em; }
+.rep-tbtn{
+  border-radius: var(--r-btn);
+  min-height: var(--h-hdr);
+  background: var(--glass-btn-bg);
+  border: 1px solid var(--glass-btn-border);
+  box-shadow: var(--glass-btn-shadow);
+  font-weight: 800;
+}
+.rep-tbtn.pri{
+  background: var(--cta-primary-bg);
+  border-color: var(--cta-primary-border);
+  box-shadow: var(--cta-primary-shadow);
+}
+.card:not(.open){ background: var(--ceramic-bg); border-color: var(--border-ceramic); box-shadow: var(--ceramic-shadow); }
+.card.open{ background: var(--surf-card); }

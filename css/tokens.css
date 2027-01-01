@@ -1,0 +1,90 @@
+/* =========================================================================
+   KEC 저압 배선 — Single Source of Truth Design Tokens (css/tokens.css)
+   1단계: 색과 질감 · 표면 4계층 | 2단계: 위치와 동선 | 3단계: 치수·촉감·폰트
+   ========================================================================= */
+:root{
+  /* Typography */
+  --font-sans: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+
+  /* Brand & Action Colors */
+  --brand-navy: #0c2142;
+  --brand-header-bg: linear-gradient(135deg, #0c2142 0%, #153463 60%, #1a3f75 100%);
+  --brand-header-shadow: 0 10px 26px rgba(12, 33, 66, .24), inset 0 1px 0 rgba(255, 255, 255, .16);
+  --cta-primary-bg: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  --cta-primary-border: #60a5fa;
+  --cta-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 3px 10px rgba(29, 78, 216, .34);
+
+  /* Glass Header Button */
+  --glass-btn-bg: linear-gradient(180deg, rgba(255, 255, 255, .17) 0%, rgba(255, 255, 255, .07) 100%);
+  --glass-btn-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .12) 100%);
+  --glass-btn-border: rgba(255, 255, 255, .26);
+  --glass-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 6px rgba(0, 0, 0, .20);
+
+  /* 4-Layer Surface Hierarchy (Cool Navy Neutral) */
+  --surf-canvas: #eef2f8;   /* 0층: 페이지 바탕 · 투명 푸터 */
+  --surf-card:   #ffffff;   /* 1층: 큰 카드 · 모달 겉면 */
+  --surf-sub:    #f3f6fb;   /* 2층: 카드 안 보조 박스 · 입력칸 · 트레이 */
+  --surf-tint:   #eaf1fc;   /* 3층: 변경 뱃지 · 선택 강조 칩 */
+
+  /* Ceramic Card Elevation & Borders */
+  --ceramic-bg: linear-gradient(180deg, #ffffff 0%, #f6f9fe 62%, #eaeff8 100%);
+  --border-ceramic: #b6c6de;
+  --border-subtle:  #d5e0ef;
+  --ceramic-shadow: 0 6px 14px rgba(15, 35, 66, .11), 0 2px 4px rgba(15, 35, 66, .07), inset 0 1.5px 0 #ffffff, inset 0 -2px 0 rgba(15, 35, 66, .06);
+
+  /* Ink & Semantic States */
+  --ink-primary:   #0f2342;
+  --ink-secondary: #3b5170;
+  --ink-muted:     #526277;
+  --accent-blue:   #1d4ed8;
+  --state-ok:      #0f766e;
+  --state-warn:    #d97706;
+  --state-err:     #b91c1c;
+
+  /* Scale & Concentric Radius (18 -> 12 -> 6px) */
+  --r-card: 18px;
+  --r-btn:  12px;
+  --r-chip: 6px;
+  --h-touch: 44px;
+  --h-hdr:   40px;
+  --h-chip:  29px;
+
+  /* Tactile Press Feedback */
+  --press-scale: .97;
+  --press-dur:   120ms;
+}
+
+/* Dark Mode Single Source */
+html.th-dark, html.th-dark-init, body.th-dark, html.hc, body.hc{
+  --surf-canvas: #070c17;
+  --surf-card:   #132036;
+  --surf-sub:    #1b2b45;
+  --surf-tint:   rgba(96, 165, 250, .18);
+  --ceramic-bg:  linear-gradient(180deg, #213454 0%, #172640 65%, #111d33 100%);
+  --border-ceramic: #4b6182;
+  --border-subtle:  #334866;
+  --ceramic-shadow: 0 6px 16px rgba(0, 0, 0, .44), 0 2px 4px rgba(0, 0, 0, .32), inset 0 1.5px 0 rgba(255, 255, 255, .11), inset 0 -2px 0 rgba(0, 0, 0, .28);
+  --ink-primary:   #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted:     #94a3b8;
+  --accent-blue:   #60a5fa;
+  --state-ok:      #34d399;
+  --state-warn:    #fbbf24;
+  --state-err:     #f87171;
+}
+
+/* Global Font & Tactile Press Consistency */
+html, body{ font-family: var(--font-sans); background: var(--surf-canvas); color: var(--ink-primary); }
+
+button, .hdr-btn, .reset-btn, .act-btn, .next-btn, .rep-tbtn, .submit-btn, .opt, .spec-chip, .mstd-chip{
+  transition: transform var(--press-dur) ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+button:active:not(:disabled), .hdr-btn:active, .reset-btn:active, .act-btn:active:not(.is-blocked),
+.next-btn:active, .rep-tbtn:active, .submit-btn:active:not(:disabled){
+  transform: scale(var(--press-scale));
+}
+@media (prefers-reduced-motion: reduce){
+  button:active, .hdr-btn:active, .reset-btn:active, .act-btn:active, .next-btn:active, .rep-tbtn:active, .submit-btn:active{
+    transform: none !important;
+  }
+}

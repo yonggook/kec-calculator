@@ -273,7 +273,7 @@ const KEC_DATA = {
       example: "조경·외등·마당 등 땅속을 파고 케이블을 직접 묻는 직매설 구간",
       rule: "공사방법 D2 적용 · 매설 깊이(차량·중량물 1.0m / 기타 0.6m 이상) 확보, 일반 비닐외장 케이블은 트로프·보호판 및 매설 표시테이프 설치" },
     ladder_tray: { label: "트레이", reportLabel: "케이블트레이", map: { single:null, single_cable:"F", multi:"E" },
-      example: "공장·기계실·EPS실·상가 천장 주간선 케이블트레이(사다리형·유공형·메시형) 포설",
+      example: "공장·기계실·EPS실·상가 천장 주간선 케이블트레이(사다리형·유공형·그물망형) 포설",
       rule: "공사방법 E(다심)·F(단심) 적용 · 난연 케이블(F-CV·TFR-CV 등) 전용이며, 단심(F)은 25㎟ 이상만 사용 가능" }
   },
   layoutLabels: {
