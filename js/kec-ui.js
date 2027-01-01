@@ -1491,7 +1491,7 @@ if (discEl && KEC_DATA && KEC_DATA.meta) {
 discEl.innerHTML =
 `<div>${KEC_DATA.meta.disclaimer}</div>` +
 `<div class="copy-notice"><a href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">${KEC_DATA.meta.copyright}</a></div>` +
-`<div style="margin-top:2px;">${KEC_DATA.meta.usage}</div>`;
+`<div style="margin-top:2px;">${String(KEC_DATA.meta.usage || "").replace(/\s*\|\s*/g, "<br>")}</div>`;
 }
 // === Unified iOS-style Numeric Input UX (ALL input[type="number"]) ===
 document.querySelectorAll('input[type="number"]').forEach(inp => {

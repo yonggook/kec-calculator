@@ -2449,16 +2449,30 @@ function syncUI() {
 
     const ibGtIn = isCalcValid && inG > 0 && ibG > inG + 1e-6;
     const inGtIz = isCalcValid && izG > 0 && inG > izG + 1e-6;
-    const curPctHtml = izG > 0
-      ? `<span class="dg-pct${curErrG ? " is-err-t" : ""}">${curPctDisp}%</span>`
-      : `<span class="dg-pct is-err-t">불가</span>`;
+    const ibGtIz = isCalcValid && izG > 0 && ibG > izG + 1e-6;
+    let curPctHtml;
+    if (izG <= 0) {
+      curPctHtml = `<span class="dg-pct is-err-t">불가</span>`;
+    } else if (ibGtIz) {
+      curPctHtml = `<span class="dg-pct is-err-t">${Math.max(1, ibIntG - izIntG)}A 초과</span>`;
+    } else if (ibGtIn) {
+      curPctHtml = `<span class="dg-pct is-err-t">차단기 ${Math.max(1, ibIntG - inIntG)}A 초과</span>`;
+    } else if (inGtIz) {
+      curPctHtml = `<span class="dg-pct is-err-t">전선 ${Math.max(1, inIntG - izIntG)}A 부족</span>`;
+    } else {
+      curPctHtml = `<span class="dg-pct${curErrG ? " is-err-t" : ""}">${Math.max(0, izIntG - ibIntG)}A 남음</span>`;
+    }
     const curFootHtml = izG > 0
       ? `<span>부하 <b>${ibIntG}A</b> <span class="dg-op${ibGtIn ? " is-err-t" : ""}">${ibGtIn ? "&gt;" : "≤"}</span> <span class="dg-pin-lbl">차단기 <b>${inIntG}A</b></span> <span class="dg-op${inGtIz ? " is-err-t" : ""}">${inGtIz ? "&gt;" : "≤"}</span> 전선 <b>${izIntG}A</b></span>`
       : `<span>부하 <b>${ibIntG}A</b> · <span class="dg-rem-err">${curErrLbl}</span></span>`;
 
-    const vdPctHtml = vdKnownG
-      ? `<span class="dg-pct ${vdErrG ? "is-err-t" : (vdWarnG ? "is-warn-t" : "is-ok-t")}">${vdPctDisp}%</span>`
-      : `<span class="dg-pct is-err-t">불가</span>`;
+    const vdCurNum = Number(vdCurStr);
+    const vdLimNum = Number(vdLimStr);
+    const vdPctHtml = !vdKnownG
+      ? `<span class="dg-pct is-err-t">불가</span>`
+      : (vdErrG
+          ? `<span class="dg-pct is-err-t">${Math.max(0.1, Number((vdCurNum - vdLimNum).toFixed(1))).toFixed(1)}% 초과</span>`
+          : `<span class="dg-pct ${vdWarnG ? "is-warn-t" : "is-ok-t"}">${Math.max(0, Number((vdLimNum - vdCurNum).toFixed(1))).toFixed(1)}% 남음</span>`);
     const vdRightHtml = !vdKnownG
       ? `<span class="dg-rem-err">선정 불가</span>`
       : (vdErrG
@@ -2471,7 +2485,7 @@ function syncUI() {
     const drawerHtml = `
       <div class="dg-row">
         <div class="dg-head">
-          <span class="dg-title">전류 여유</span>
+          <span class="dg-title">전류</span>
           ${curPctHtml}
         </div>
         <div class="dg-track md">
@@ -2483,7 +2497,7 @@ function syncUI() {
       </div>
       <div class="dg-row">
         <div class="dg-head">
-          <span class="dg-title">전압강하 여유</span>
+          <span class="dg-title">전압강하</span>
           ${vdPctHtml}
         </div>
         <div class="dg-track md">

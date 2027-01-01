@@ -312,10 +312,6 @@ body.th-dark .hero{ background:var(--brand-header-bg); box-shadow:var(--brand-he
 }
 .hero-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto; }
 .hero-actions .reset-btn{ width:76px; padding:0 4px; min-height:38px; height:38px; border-radius:11px; }
-.hero-actions .reset-btn:not(:last-child)::after{
-  content:""; position:absolute; right:-3.5px; top:11px; bottom:11px;
-  width:1px; background:rgba(255,255,255,.15); pointer-events:none;
-}
 @media (max-width:879px){
   .hero{ padding:10px 10px 9px; gap:5px; flex-direction:column; align-items:stretch; }
   .hero .hero-brand{ width:100%; height:38px; min-height:38px; padding:0 6px; justify-content:flex-start; }
@@ -327,7 +323,6 @@ body.th-dark .hero{ background:var(--brand-header-bg); box-shadow:var(--brand-he
   .hero-actions .reset-btn{
     width:100%; height:38px; min-height:38px; padding:0 2px; font-size:13.5px;
   }
-  .hero-actions .reset-btn:not(:last-child)::after{ right:-3px; }
   html.big .hero-actions .reset-btn{ font-size:14px; height:38px; min-height:38px; }
 }
 @media (max-width:359px){
@@ -443,7 +438,7 @@ html.th-dark .g-chip, body.th-dark .g-chip{
   <footer class="disclaimer" id="disclaimerFooter">
     <div>본 자료는 KEC 실무 참고용 요약이며, 최종 설계·시공 및 검사는 KEC 원문·설계도서·제조사 기준을 우선합니다.</div>
     <div class="copy-notice">© 2026 Spring 블로그 (unicyberdog.blogspot.com). All Rights Reserved.</div>
-    <div style="margin-top:2px;">현장 실무·개인 학습용 무료 사용 가능 | 소스 코드 무단 복제·수정 및 타 사이트 재배포 금지 (KEC 규정 및 표 수치는 원 출처 기준)</div>
+    <div style="margin-top:2px;">현장 실무·개인 학습용 무료 사용 가능<br>소스 코드 무단 복제·수정 및 타 사이트 재배포 금지 (KEC 규정 및 표 수치는 원 출처 기준)</div>
   </footer>
 </div>
 
