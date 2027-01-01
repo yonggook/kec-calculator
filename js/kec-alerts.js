@@ -1854,6 +1854,8 @@ function renderTopAlerts() {
     if (sidePanel) sidePanel.className = "side-panel";
     stEl.className = "side-status";
     stTxt.textContent = "적합";
+    stEl.setAttribute("title", "적합");
+    stEl.setAttribute("aria-label", "적합");
     if (mobStEl) mobStEl.className = "side-status";
     if (mobStTxt) mobStTxt.textContent = "적합";
     setStatusIcons("ok");
@@ -1878,9 +1880,14 @@ function renderTopAlerts() {
   pill.setAttribute("aria-expanded", String(!alertCollapsed));
 
   // Always update both desktop side panel and mobile top status
+  const deskBadgeTxt = restCnt > 0
+    ? `${topMeta.lbl} ${topCnt}+${restCnt}`
+    : `${topMeta.lbl} ${topCnt}`;
   if (sidePanel) sidePanel.className = `side-panel is-${topMeta.cls}`;
   stEl.className = `side-status ${topMeta.cls}`;
-  stTxt.textContent = badgeTxt;
+  stTxt.textContent = deskBadgeTxt;
+  stEl.setAttribute("title", badgeTxt);
+  stEl.setAttribute("aria-label", badgeTxt);
   if (mobStEl) mobStEl.className = `side-status ${topMeta.cls}`;
   if (mobStTxt) mobStTxt.textContent = badgeTxt;
   setStatusIcons(topMeta.cls);
@@ -2347,6 +2354,152 @@ function syncUI() {
     }
     window._prevObsVals = _next;
   } catch (e) {}
+  // [dual_bullet_gauge_v1] 모바일·데스크톱 듀얼 불릿 게이지 + 데스크톱 녹색 헤더 동기화
+  try {
+    const phFull = phMap[st.phase] || "단상2선";
+    const ydDivG = ydBranchOn ? Math.sqrt(3) : 1;
+    const ibG = isCalcValid ? Number(calcRes.IB || 0) / ydDivG : 0;
+    const inG = isCalcValid ? Number(calcRes.In || 0) / ydDivG : 0;
+    const izG = (isCalcValid && hasSel && calcRes.selected.IZ != null) ? Number(calcRes.selected.IZ) : 0;
+    const vdLimG = Number(calcRes.maxVdrop || (st.supply === "HV" ? 8 : 5));
+    const upVdG = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
+    const maxCandVdG = (calcRes.maxCand && calcRes.maxCand.totalVdPct != null)
+      ? Number(calcRes.maxCand.totalVdPct)
+      : (calcRes.maxCand && calcRes.maxCand.ePct != null ? Number(calcRes.maxCand.ePct) : null);
+    let vdKnownG = false;
+    let vdCurG = 0;
+    if (isCalcValid && hasSel) {
+      vdKnownG = true;
+      vdCurG = Number(calcRes.selected.totalVdPct != null ? calcRes.selected.totalVdPct : (calcRes.selected.ePct || 0));
+    } else if (isCalcValid && calcRes.failCause === "vdrop_only" && maxCandVdG != null) {
+      vdKnownG = true;
+      vdCurG = maxCandVdG;
+    } else if (isCalcValid && upVdG >= vdLimG) {
+      vdKnownG = true;
+      vdCurG = upVdG;
+    }
+    const capNumG = Number(st.cap || calcRes.kwInput || 0);
+    const capVG = Number.isInteger(capNumG) ? String(capNumG) : capNumG.toFixed(1).replace(/\.0$/, "");
+    const capUnitG = st.capMode === "amp" ? "A" : (st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : "kW"));
+    const lenG = Number(st.len || 0);
+    const parOnG = Boolean(document.getElementById("chkParallel")?.checked && Number(st.parallel) >= 2);
+    const wireShortG = (isCalcValid && hasSel && selSz != null)
+      ? (parOnG ? `${selSz}㎟×${st.parallel}` : `${selSz}㎟`)
+      : "불가";
+    setT("deskHudKwTxt", `${capVG}${capUnitG}`);
+    setT("deskHudPhase", phFull);
+    setT("deskHudBrk", isCalcValid ? `${Math.ceil(inG)}A` : "-");
+    setT("deskHudWire", wireShortG);
+    setT("deskHudLen", lenG > 0 ? `${lenG}m` : "");
+
+    const ibIntG = Math.ceil(ibG);
+    const inIntG = Math.ceil(inG);
+    let izIntG = izG > 0 ? Math.floor(izG) : 0;
+    if (izIntG > 0 && inG <= izG && inIntG > izIntG) izIntG = inIntG;
+
+    const curErrG = !isCalcValid || !hasSel || izG <= 0 || ibG > izG || inG > izG || inG < ibG;
+    const curPctRaw = izG > 0 ? (ibG / izG) * 100 : (curErrG ? 100 : 0);
+    const pinPctRaw = izG > 0 ? (inG / izG) * 100 : 0;
+    const curW = Math.max(0, Math.min(100, curPctRaw));
+    const pinL = Math.max(0, Math.min(100, pinPctRaw));
+
+    const vdRatio = (vdKnownG && vdLimG > 0) ? (vdCurG / vdLimG) : 0;
+    const vdPctDisp = (vdKnownG && vdLimG > 0) ? Math.round(vdRatio * 100) : 0;
+    const vdErrG = !isCalcValid || (vdKnownG && (vdRatio > 1.0001 || (!calcRes.calcPass && (upVdG >= vdLimG || calcRes.failCause === "vdrop_only"))));
+    const vdWarnG = vdKnownG && !vdErrG && vdPctDisp >= 80;
+    const vdW = vdKnownG ? Math.max(0, Math.min(100, vdRatio * 100)) : 0;
+    const vdCls = !vdKnownG ? "is-na" : (vdErrG ? "is-err" : (vdWarnG ? "is-warn" : "is-ok"));
+
+    [["mobGCurFill", "mobGCurPin", "mobGVdFill"], ["deskGCurFill", "deskGCurPin", "deskGVdFill"]].forEach(ids => {
+      const cf = document.getElementById(ids[0]);
+      const cp = document.getElementById(ids[1]);
+      const vf = document.getElementById(ids[2]);
+      if (cf) {
+        cf.style.width = curW.toFixed(1) + "%";
+        cf.className = "dg-fill" + (curErrG ? " is-err" : "");
+      }
+      if (cp) {
+        cp.style.left = pinL.toFixed(1) + "%";
+        cp.className = "dg-pin" + (izG <= 0 ? " is-hide" : (curErrG ? " is-err" : ""));
+      }
+      if (vf) {
+        vf.style.width = vdW.toFixed(1) + "%";
+        vf.className = "dg-fill " + vdCls;
+      }
+    });
+
+    const curPctDisp = izG > 0 ? Math.round(curPctRaw) : 100;
+    const remA = izG > 0 ? Math.floor(izG - ibG) : 0;
+    const remVd = vdLimG - vdCurG;
+    const vdCurStr = vdCurG.toFixed(1);
+    const vdLimStr = vdLimG.toFixed(1);
+    const remVdStr = Math.abs(remVd).toFixed(1);
+    const failCauseLblMap = {
+      vdrop_only: "전압강하 초과",
+      sc_only: "단락내량 미달",
+      amp_over: "허용전류 초과",
+      wire_blocked: "미시판 규격",
+      breaker_low: "차단기 정격 부족"
+    };
+    const curErrLbl = !hasSel
+      ? (failCauseLblMap[calcRes.failCause] || "판정 불가 · 알림 참조")
+      : (izG > 0 && ibG > izG ? `초과 +${Math.ceil(ibG - izG)}A` : "보호협조 초과");
+
+    const curRightHtml = curErrG
+      ? `<span class="dg-rem-err">${curErrLbl}</span>`
+      : `<span class="dg-rem-ok">여유 ${Math.max(0, remA)}A</span>`;
+    const pinLblHtml = izG > 0 ? `<span class="dg-pin-lbl">│ 차단기 ${inIntG}A</span>` : "";
+    let curFootHtml = "";
+    if (!izG) {
+      curFootHtml = `<span>0A</span>${curRightHtml}`;
+    } else if (pinL < 24) {
+      curFootHtml = `<span>0A · ${pinLblHtml}</span>${curRightHtml}`;
+    } else if (pinL > 76) {
+      curFootHtml = `<span>0A</span><span>${pinLblHtml} · ${curRightHtml}</span>`;
+    } else {
+      curFootHtml = `<span>0A</span>${pinLblHtml}${curRightHtml}`;
+    }
+    const overVdG = vdCurG - vdLimG;
+    const vdMidHtml = !vdKnownG
+      ? `<span class="dg-rem-err">선정 불가</span>`
+      : (vdErrG
+          ? `<span class="dg-rem-err">${overVdG >= 0.05 ? `초과 +${overVdG.toFixed(1)}%` : "한계 도달"}</span>`
+          : (vdWarnG ? `<span class="dg-rem-warn">여유 ${remVdStr}% (주의)</span>` : `<span class="dg-rem-ok">여유 ${remVdStr}%</span>`));
+    const vdValCls = vdErrG ? ' class="is-err-t"' : (vdWarnG ? ' class="is-warn-t"' : "");
+    const vdHeadValHtml = vdKnownG
+      ? `현재 <b${vdValCls}>${vdCurStr}%</b> · 기준 <b>${vdLimStr}%</b> (${vdPctDisp}%)`
+      : `현재 <span class="is-err-t">—</span> · 기준 <b>${vdLimStr}%</b>`;
+    const curValHtml = izG > 0
+      ? `부하 <b>${ibIntG}A</b> · 허용 <b>${izIntG}A</b> (${curPctDisp}%)`
+      : `부하 <b>${ibIntG}A</b> · <span class="is-err-t">선정 불가</span>`;
+
+    const drawerHtml = `
+      <div class="dg-row">
+        <div class="dg-head">
+          <span class="dg-title">전류 여유</span>
+          <span class="dg-val">${curValHtml}</span>
+        </div>
+        <div class="dg-track md">
+          <span class="dg-fill${curErrG ? " is-err" : ""}" style="width:${curW.toFixed(1)}%"></span>
+          <span class="dg-pin${izG <= 0 ? " is-hide" : (curErrG ? " is-err" : "")}" style="left:${pinL.toFixed(1)}%"></span>
+        </div>
+        <div class="dg-foot">${curFootHtml}</div>
+      </div>
+      <div class="dg-row">
+        <div class="dg-head">
+          <span class="dg-title">전압강하 여유</span>
+          <span class="dg-val">${vdHeadValHtml}</span>
+        </div>
+        <div class="dg-track md">
+          <span class="dg-fill ${vdCls}" style="width:${vdW.toFixed(1)}%"></span>
+        </div>
+        <div class="dg-foot"><span>0%</span>${vdMidHtml}<span>한계 ${vdLimStr}%</span></div>
+      </div>
+      <div class="dg-close-hint" data-dg-close="1"><span>바깥 영역을 누르면 자동으로 접힙니다</span><span>▴</span></div>
+    `;
+    setH("mobGaugeDrawer", drawerHtml);
+    setH("deskGaugeDrawer", drawerHtml);
+  } catch (_) {}
   renderTopAlerts();
   const _clampToastKey = getEffectiveClampNotes().join(" / ");
   if (_clampToastKey && _clampToastKey !== _lastClampToastKey) {

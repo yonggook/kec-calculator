@@ -85,8 +85,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="./css/tokens.css?v=270101e">
-<link rel="stylesheet" href="css/style.css?v=270101e">
+<link rel="stylesheet" href="./css/tokens.css?v=270101h">
+<link rel="stylesheet" href="css/style.css?v=270101h">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RP4XKL3ZM9"></script>
 <script>
@@ -123,6 +123,12 @@
             <button class="alert-pill ok" id="btnAlertPill" type="button" aria-expanded="false">적합</button>
           </div>
         </div>
+        <button class="dual-gauge-hit mob" id="mobGaugeHit" type="button" aria-expanded="false" aria-controls="mobGaugeDrawer" aria-label="전류·전압강하 여유 상세 보기" title="탭해 전류·전압강하 여유 보기">
+          <span class="dg-track dg-cur"><span class="dg-fill" id="mobGCurFill"></span><span class="dg-pin" id="mobGCurPin"></span></span>
+          <span class="dg-track dg-vd"><span class="dg-fill is-ok" id="mobGVdFill"></span></span>
+          <span class="dg-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="dual-gauge-drawer" id="mobGaugeDrawer" hidden></div>
       </div>
       <div class="alert-drop" id="alertDrop" role="status" aria-live="polite"></div>
       <div class="mobile-why" id="mobileWhyBox"><div id="mobileWhyDrop"></div><div class="mob-drop-foot"><button class="mob-drop-close" id="btnCloseMobWhy" type="button">닫기</button></div></div>
@@ -595,7 +601,7 @@
           <button class="act-btn" id="btnSideCopy" type="button" aria-label="문자 복사">
             <span>문자 복사</span>
           </button>
-          <button class="act-btn" id="btnSideSimpleReport" type="button" aria-label="간편 보고서">
+          <button class="act-btn" id="btnSideSimpleReport" type="button" aria-label="간편 보고">
             <span>간편 보고</span>
           </button>
           <button class="act-btn" id="btnSideReport" type="button" aria-label="정식 보고 (PDF 보고서)">
@@ -612,11 +618,26 @@
 
       <!-- Desktop Sticky Result Card (Hybrid Split) -->
       <aside class="side-panel" id="sidePanel" aria-label="실시간 산출 결과">
-        <div class="side-head">
-          <span class="side-status" id="sideStatus"><span class="side-dot" id="sideStatusIco"></span><span id="sideStatusTxt">적합</span></span>
-          <button class="desk-guide-btn" id="btnDeskGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.5-2.7 2.5" stroke="#1d4ed8" stroke-width="2"/><circle cx="12" cy="16.5" r="1.1" fill="#1d4ed8"/></svg>
+        <div class="side-head" id="sideHead">
+          <div class="side-head-r1">
+            <div class="side-head-left" id="deskHudLeft">
+              <span class="dh-kw" id="deskHudKw"><span class="dh-dot" id="deskHudDot" aria-hidden="true"></span><span id="deskHudKwTxt">22kW</span></span>
+              <span class="dh-phase" id="deskHudPhase">3상4선</span>
+              <span class="dh-brk" id="deskHudBrk">50A</span>
+              <span class="dh-wire" id="deskHudWire">10㎟</span>
+            </div>
+            <div class="side-head-right">
+              <span class="dh-len" id="deskHudLen">30m</span>
+              <button class="desk-guide-btn" id="btnDeskGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">?</button>
+              <button class="side-status" id="sideStatus" type="button" aria-label="판정 상태"><span class="side-dot" id="sideStatusIco" aria-hidden="true"></span><span id="sideStatusTxt">적합</span></button>
+            </div>
+          </div>
+          <button class="dual-gauge-hit desk" id="deskGaugeHit" type="button" aria-expanded="false" aria-controls="deskGaugeDrawer" aria-label="전류·전압강하 여유 상세 보기" title="클릭해 전류·전압강하 여유 보기">
+            <span class="dg-track dg-cur"><span class="dg-fill" id="deskGCurFill"></span><span class="dg-pin" id="deskGCurPin"></span></span>
+            <span class="dg-track dg-vd"><span class="dg-fill is-ok" id="deskGVdFill"></span></span>
+            <span class="dg-chev" aria-hidden="true">▾</span>
           </button>
+          <div class="dual-gauge-drawer" id="deskGaugeDrawer" hidden></div>
         </div>
 
         <div class="why-drop" id="sideWhyDrop"></div>
@@ -771,9 +792,9 @@
 <script src="js/kec-rules.js?v=261229s"></script>
 <script src="js/kec-engine.js?v=261229k"></script>
 <script src="js/kec-guide.js?v=261231d"></script>
-<script src="js/kec-alerts.js?v=270101d"></script>
+<script src="js/kec-alerts.js?v=270101h"></script>
 <script src="js/kec-report.js?v=270101e"></script>
-<script src="js/kec-ui.js?v=270101d"></script>
+<script src="js/kec-ui.js?v=270101h"></script>
 <noscript>
   <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
     <h2>🌱 KEC 저압 배선 계산기 (v2.75)</h2>

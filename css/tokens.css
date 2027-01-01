@@ -52,6 +52,15 @@
   /* Tactile Press Feedback */
   --press-scale: .97;
   --press-dur:   120ms;
+
+  /* Dual Bullet Gauge Tokens (Light) */
+  --g-track:    rgba(15, 35, 66, .13);
+  --g-cur-fill: #0c2142;
+  --g-pin:      #2563eb;
+  --g-pin-halo: #eaf8f4;
+  --g-vd-ok:    #0f766e;
+  --g-vd-warn:  #b45309;
+  --g-err:      #dc2626;
 }
 
 /* Dark Mode Single Source */
@@ -71,6 +80,15 @@ html.th-dark, html.th-dark-init, body.th-dark, html.hc, body.hc{
   --state-ok:      #34d399;
   --state-warn:    #fbbf24;
   --state-err:     #f87171;
+
+  /* Dual Bullet Gauge Tokens (Dark / High-Contrast) */
+  --g-track:    rgba(148, 163, 184, .26);
+  --g-cur-fill: #60a5fa;
+  --g-pin:      #ffffff;
+  --g-pin-halo: #0e242b;
+  --g-vd-ok:    #34d399;
+  --g-vd-warn:  #fbbf24;
+  --g-err:      #f87171;
 }
 
 /* Global Font & Tactile Press Consistency */

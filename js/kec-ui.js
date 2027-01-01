@@ -416,6 +416,16 @@ r2.classList.add("is-wire-sync");
 r2.classList.remove("is-wire-sync");
 r2.style.removeProperty("--mob-wire-w");
 }
+const gHit = document.getElementById("mobGaugeHit");
+const pipeSeg = r2.querySelector(".mob-hud-seg.pipe");
+if (gHit && pipeSeg && gHit.clientWidth > 0) {
+const gr = gHit.getBoundingClientRect();
+const pr = pipeSeg.getBoundingClientRect();
+const splitPx = Math.round((pr.left + pr.width / 2) - gr.left) - 10;
+if (splitPx > 60 && splitPx < gr.width - 60) {
+gHit.style.setProperty("--mob-gauge-split", splitPx + "px");
+}
+}
 }
 }
 function refreshMobWireMarquee(){
@@ -2708,4 +2718,79 @@ if(typeof ResizeObserver!=="undefined"){
   if(tg)new ResizeObserver(syncTgH).observe(tg);
 }
 })();
+})();
+
+// [dual_bullet_gauge_v1] 모바일·데스크톱 듀얼 게이지 인라인 확장 + 바깥 클릭 자동 접힘
+(function initDualGaugeAccordions(){
+function setOpen(hitId, drawerId, open){
+  const h=document.getElementById(hitId);
+  const d=document.getElementById(drawerId);
+  if(!h||!d)return;
+  d.hidden=!open;
+  h.classList.toggle("is-open",open);
+  h.setAttribute("aria-expanded",String(Boolean(open)));
+}
+function isOpen(drawerId){
+  const d=document.getElementById(drawerId);
+  return Boolean(d&&!d.hidden);
+}
+const mh=document.getElementById("mobGaugeHit");
+const dh=document.getElementById("deskGaugeHit");
+const md=document.getElementById("mobGaugeDrawer");
+const dd=document.getElementById("deskGaugeDrawer");
+if(mh){
+  mh.addEventListener("click",function(e){
+    e.stopPropagation();
+    const next=!isOpen("mobGaugeDrawer");
+    if(next){
+      if(typeof alertCollapsed!=="undefined"&&!alertCollapsed){ alertCollapsed=true; if(typeof renderTopAlerts==="function")renderTopAlerts(); }
+      if(typeof whyOpen!=="undefined"&&whyOpen&&typeof toggleWhy==="function")toggleWhy();
+    }
+    setOpen("mobGaugeHit","mobGaugeDrawer",next);
+  });
+}
+if(dh){
+  dh.addEventListener("click",function(e){
+    e.stopPropagation();
+    setOpen("deskGaugeHit","deskGaugeDrawer",!isOpen("deskGaugeDrawer"));
+  });
+}
+if(md){
+  md.addEventListener("click",function(e){
+    if(e.target&&e.target.closest&&e.target.closest("[data-dg-close]"))setOpen("mobGaugeHit","mobGaugeDrawer",false);
+  });
+}
+if(dd){
+  dd.addEventListener("click",function(e){
+    if(e.target&&e.target.closest&&e.target.closest("[data-dg-close]"))setOpen("deskGaugeHit","deskGaugeDrawer",false);
+  });
+}
+const ss=document.getElementById("sideStatus");
+if(ss){
+  ss.addEventListener("click",function(){
+    const sa=document.getElementById("sideAlerts");
+    if(sa&&sa.children&&sa.children.length>0){
+      sa.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }else{
+      setOpen("deskGaugeHit","deskGaugeDrawer",!isOpen("deskGaugeDrawer"));
+    }
+  });
+}
+document.addEventListener("click",function(e){
+  const t=e&&e.target;
+  if(isOpen("mobGaugeDrawer")){
+    const lb=document.getElementById("liveBar");
+    if(!lb||!t||!lb.contains(t))setOpen("mobGaugeHit","mobGaugeDrawer",false);
+  }
+  if(isOpen("deskGaugeDrawer")){
+    const sh=document.getElementById("sideHead");
+    if(!sh||!t||!sh.contains(t))setOpen("deskGaugeHit","deskGaugeDrawer",false);
+  }
+},true);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    if(isOpen("mobGaugeDrawer"))setOpen("mobGaugeHit","mobGaugeDrawer",false);
+    if(isOpen("deskGaugeDrawer"))setOpen("deskGaugeHit","deskGaugeDrawer",false);
+  }
+});
 })();
