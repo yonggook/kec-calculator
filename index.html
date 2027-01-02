@@ -87,7 +87,7 @@
 </script>
 <link rel="stylesheet" href="./css/tokens.css?v=270101l">
 <link rel="stylesheet" href="./css/shell.css?v=270101l">
-<link rel="stylesheet" href="css/style.css?v=270102b">
+<link rel="stylesheet" href="css/style.css?v=270102e">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RP4XKL3ZM9"></script>
 <script>
@@ -99,62 +99,7 @@
 </head>
 <body>
 <!-- ===== [02] HTML: 상단바 · 입력 카드 · 시트/모달 4종 ===== -->
-  <!-- Sticky Frosted Top 1-Line Live Bar -->
-  <header class="top-glass">
-    <div class="top-inner">
-      <div class="live-bar" id="liveBar">
-        <span class="side-status mob-sr-hide" id="mobStatus" role="status" hidden><span class="side-dot" id="mobStatusIco" aria-hidden="true"></span><span id="mobStatusTxt">적합</span></span>
-        <div class="hud-master" id="mobHud" data-hud="mob">
-          <div class="kw-split-box" data-menu-host="mob-unit">
-            <input class="hud-cap-in" id="mobHudCap" type="number" inputmode="decimal" min="0.1" max="10000" step="any" value="22" aria-label="부하 용량">
-            <button type="button" class="hud-unit-btn" id="mobHudUnitBtn" data-toggle-menu="mob-unit" aria-haspopup="listbox" aria-expanded="false" aria-label="부하 용량 단위"><span id="mobHudUnitTxt">kW</span></button>
-            <div class="hud-glass-menu" data-menu="mob-unit" role="listbox" aria-label="부하 용량 단위 선택">
-              <button type="button" class="gm-item" data-pick-unit="kw"><span>kW</span><span class="gm-sub">유효전력</span></button>
-              <button type="button" class="gm-item" data-pick-unit="hp"><span>HP</span><span class="gm-sub">모터 마력</span></button>
-              <button type="button" class="gm-item" data-pick-unit="kva"><span>kVA</span><span class="gm-sub">피상전력</span></button>
-              <button type="button" class="gm-item" data-pick-unit="amp"><span>A</span><span class="gm-sub">정격전류</span></button>
-            </div>
-          </div>
-          <div class="hud-phase-wrap" data-menu-host="mob-phase">
-            <button type="button" class="hud-in-chip hud-phase-btn" id="mobHudPhaseBtn" data-toggle-menu="mob-phase" aria-haspopup="listbox" aria-expanded="false" aria-label="배전방식 선택"><span id="mobHudPhaseTxt">3상4선</span><span class="hud-caret" aria-hidden="true">▾</span></button>
-            <div class="hud-glass-menu" data-menu="mob-phase" role="listbox" aria-label="배전방식 선택">
-              <button type="button" class="gm-item" data-pick-phase="single2w"><span>단상2선</span><span class="gm-sub">220V</span></button>
-              <button type="button" class="gm-item" data-pick-phase="single3w"><span>단상3선</span><span class="gm-sub">110/220V</span></button>
-              <button type="button" class="gm-item" data-pick-phase="three3w"><span>3상3선</span><span class="gm-sub">380V</span></button>
-              <button type="button" class="gm-item" data-pick-phase="three4w"><span>3상4선</span><span class="gm-sub">380/220V</span></button>
-            </div>
-          </div>
-          <label class="hud-in-chip hud-len-box" title="배선 거리 직접 입력">
-            <input class="hud-len-in" id="mobHudLen" type="number" inputmode="decimal" min="1" max="500" step="any" value="30" aria-label="배선 길이 m">
-            <span class="hud-len-u">m</span>
-          </label>
-          <div class="mob-hud-r1 hud-ineq" id="mobHudRow1"></div>
-          <div class="mob-hud-seg wire hud-out-chip" aria-label="전선"><span class="hv-vp" id="mobHudWireVp"><span class="hv" id="mobHudWire">-</span></span></div>
-          <div class="mob-hud-seg pipe hud-out-chip" aria-label="배관"><span class="hv-vp"><span class="hv" id="mobHudPipe">-</span></span></div>
-          <div class="live-actions">
-            <button class="mob-sq-btn" id="btnMobileWhy" type="button" aria-label="상태창 상세 보기" title="상태창 상세 보기" aria-expanded="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.9"/><line x1="7.5" y1="9" x2="16.5" y2="9" stroke="#1d4ed8" stroke-width="2"/><line x1="7.5" y1="13" x2="16.5" y2="13" stroke="#1d4ed8" stroke-width="2"/><line x1="7.5" y1="17" x2="13" y2="17" stroke="#1d4ed8" stroke-width="2"/></svg>
-            </button>
-            <button class="mob-sq-btn" id="btnMobileGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.5-2.7 2.5" stroke="#1d4ed8" stroke-width="2"/><circle cx="12" cy="16.5" r="1.1" fill="#1d4ed8"/></svg>
-            </button>
-          </div>
-          <button class="alert-pill ok hud-status-tall" id="btnAlertPill" type="button" aria-expanded="false"><span class="ap-main">적합</span><span class="ap-sub" hidden></span></button>
-        </div>
-        <button class="dual-gauge-hit mob" id="mobGaugeHit" type="button" aria-expanded="false" aria-controls="mobGaugeDrawer" aria-label="전류·전압강하 상세 보기" title="탭해 전류·전압강하 상세 보기">
-          <span class="dg-track dg-cur"><span class="dg-brk-zone" id="mobGCurBrkZone"></span><span class="dg-fill" id="mobGCurFill"></span><span class="dg-pin" id="mobGCurPin"></span></span>
-          <span class="dg-track dg-vd"><span class="dg-fill is-ok" id="mobGVdFill"></span></span>
-          <span class="dg-chev" aria-hidden="true">▾</span>
-        </button>
-        <div class="dual-gauge-drawer" id="mobGaugeDrawer" hidden></div>
-      </div>
-      <div class="alert-drop" id="alertDrop" role="status" aria-live="polite"></div>
-      <div class="mobile-why" id="mobileWhyBox"><div id="mobileWhyDrop"></div><div class="mob-drop-foot"><button class="mob-drop-close" id="btnCloseMobWhy" type="button">닫기</button></div></div>
-      <div class="mobile-guide" id="mobileGuideDrop" role="status" aria-live="polite"></div>
-    </div>
-  </header>
-
-  <main class="wrap">
+<main class="wrap">
     <div class="hero">
       <div class="hero-left">
         <a class="hero-brand gbtn" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer"><h1>🌱 KEC 저압 배선</h1></a>
@@ -168,6 +113,77 @@
         <a class="reset-btn gbtn" id="btnQuickCheck" href="./color.html" title="KEC 현장 확인사항 열기" aria-label="KEC 현장 확인사항 열기">확인</a>
       </div>
     </div>
+
+
+    <!-- Mobile Integrated CDO HUD (Natural Page Flow directly under Hero) -->
+    <header class="top-glass cdo-mob-hud-wrap" aria-label="실시간 산출 상태창">
+      <div class="top-inner">
+        <div class="live-bar cdo-hud-card" id="liveBar">
+          <span class="side-status mob-sr-hide" id="mobStatus" role="status" hidden><span class="side-dot" id="mobStatusIco" aria-hidden="true"></span><span id="mobStatusTxt">적합</span></span>
+          <div class="hud-master cdo-hud" id="mobHud" data-hud="mob">
+            <div class="kw-split-box cdo-in-box" data-menu-host="mob-unit">
+              <input class="hud-cap-in" id="mobHudCap" type="number" inputmode="decimal" min="0.1" max="10000" step="any" value="22" aria-label="부하 용량">
+              <button type="button" class="hud-unit-btn" id="mobHudUnitBtn" data-toggle-menu="mob-unit" aria-haspopup="listbox" aria-expanded="false" aria-label="부하 용량 단위"><span id="mobHudUnitTxt">kW</span><span class="hud-caret" aria-hidden="true">▾</span></button>
+              <div class="hud-glass-menu" data-menu="mob-unit" role="listbox" aria-label="부하 용량 단위 선택">
+                <button type="button" class="gm-item" data-pick-unit="kw"><span>kW</span><span class="gm-sub">유효전력</span></button>
+                <button type="button" class="gm-item" data-pick-unit="hp"><span>HP</span><span class="gm-sub">모터 마력</span></button>
+                <button type="button" class="gm-item" data-pick-unit="kva"><span>kVA</span><span class="gm-sub">피상전력</span></button>
+                <button type="button" class="gm-item" data-pick-unit="amp"><span>A</span><span class="gm-sub">정격전류</span></button>
+              </div>
+            </div>
+            <div class="hud-phase-wrap cdo-in-box" data-menu-host="mob-phase">
+              <button type="button" class="hud-in-chip hud-phase-btn" id="mobHudPhaseBtn" data-toggle-menu="mob-phase" aria-haspopup="listbox" aria-expanded="false" aria-label="배전방식 선택"><span id="mobHudPhaseTxt">3상4선</span><span class="hud-caret" aria-hidden="true">▾</span></button>
+              <div class="hud-glass-menu" data-menu="mob-phase" role="listbox" aria-label="배전방식 선택">
+                <button type="button" class="gm-item" data-pick-phase="single2w"><span>단상2선</span><span class="gm-sub">220V</span></button>
+                <button type="button" class="gm-item" data-pick-phase="single3w"><span>단상3선</span><span class="gm-sub">110/220V</span></button>
+                <button type="button" class="gm-item" data-pick-phase="three3w"><span>3상3선</span><span class="gm-sub">380V</span></button>
+                <button type="button" class="gm-item" data-pick-phase="three4w"><span>3상4선</span><span class="gm-sub">380/220V</span></button>
+              </div>
+            </div>
+            <label class="hud-in-chip hud-len-box cdo-in-box" title="배선 거리 직접 입력">
+              <input class="hud-len-in" id="mobHudLen" type="number" inputmode="decimal" min="1" max="1000" step="any" value="30" aria-label="배선 길이 m">
+              <span class="hud-len-u">m</span>
+            </label>
+            <div class="mob-hud-r1 hud-ineq cdo-out-row r1" id="mobHudRow1"></div>
+            <div class="mob-hud-seg wire hud-out-chip cdo-out-row r2" aria-label="전선"><span class="cdo-out-lbl">전선</span><span class="hv-vp" id="mobHudWireVp"><span class="hv" id="mobHudWire">-</span></span></div>
+            <div class="mob-hud-seg pipe hud-out-chip cdo-out-row r3" aria-label="배관"><span class="cdo-out-lbl">배관</span><span class="hv-vp"><span class="hv" id="mobHudPipe">-</span></span></div>
+            <div class="live-actions cdo-help-slot">
+              <button class="cdo-help-btn" id="btnMobileGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">? 도움</button>
+            </div>
+            <button class="alert-pill ok hud-status-tall cdo-status-btn" id="btnAlertPill" type="button" aria-expanded="false"><span class="ap-main">적합</span><span class="ap-sub" hidden></span></button>
+          </div>
+          <button class="dual-gauge-hit mob cdo-gauge-hit" id="mobGaugeHit" type="button" aria-expanded="false" aria-controls="mobGaugeDrawer" aria-label="전류·전압강하 상세 보기" title="탭해 전류·전압강하 상세 보기">
+            <span class="cdo-g-col">
+              <span class="dg-track dg-cur"><span class="dg-brk-zone" id="mobGCurBrkZone"></span><span class="dg-fill" id="mobGCurFill"></span><span class="dg-pin" id="mobGCurPin"></span></span>
+              <span class="cdo-g-cap"><span class="cdo-g-lbl">전선 여유</span><span class="cdo-g-val" id="mobGCurVal">-</span></span>
+            </span>
+            <span class="cdo-g-col">
+              <span class="dg-track dg-vd"><span class="dg-fill is-ok" id="mobGVdFill"></span></span>
+              <span class="cdo-g-cap"><span class="cdo-g-lbl">전압강하</span><span class="cdo-g-val" id="mobGVdVal">-</span></span>
+            </span>
+          </button>
+          <div class="dual-gauge-drawer" id="mobGaugeDrawer" hidden></div>
+          <div class="cdo-mob-chev-bar">
+            <button class="cdo-mob-chev-btn" id="btnMobileWhy" type="button" aria-label="상세 표 · 쉬운 해설 열기" title="상세 표 · 쉬운 해설 열기" aria-expanded="false">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="alert-drop" id="alertDrop" role="status" aria-live="polite"></div>
+        <div class="mobile-why cdo-mob-detail" id="mobileWhyBox">
+          <div class="cdo-seg-wrap">
+            <div class="cdo-seg" role="tablist" aria-label="결과 보기 전환">
+              <button type="button" class="cdo-seg-btn is-active" role="tab" aria-selected="true" data-cdo-tab="table">상세 표</button>
+              <button type="button" class="cdo-seg-btn" role="tab" aria-selected="false" data-cdo-tab="story">쉬운 해설</button>
+            </div>
+          </div>
+          <div class="cdo-tab-table" id="mobileWhyDrop"></div>
+          <div class="side-story cdo-tab-story" id="mobileStoryDrop" hidden aria-hidden="true"></div>
+          <div class="mob-drop-foot"><button class="mob-drop-close" id="btnCloseMobWhy" type="button">닫기</button></div>
+        </div>
+        <div class="mobile-guide" id="mobileGuideDrop" role="status" aria-live="polite"></div>
+      </div>
+    </header>
 
     <div class="split-grid">
       <div class="steps-col">
@@ -631,13 +647,13 @@
         </div>
       </div>
 
-      <!-- Desktop Sticky Result Card (Hybrid Split) -->
-      <aside class="side-panel" id="sidePanel" aria-label="실시간 산출 결과">
-        <div class="side-head" id="sideHead">
-          <div class="hud-master" id="deskHud" data-hud="desk">
-            <div class="kw-split-box" data-menu-host="desk-unit">
+      <!-- Desktop Sticky Result Card (Hybrid Split — CDO Final Polish) -->
+      <aside class="side-panel cdo-side-panel" id="sidePanel" aria-label="실시간 산출 결과">
+        <div class="side-head cdo-side-head" id="sideHead">
+          <div class="hud-master cdo-hud" id="deskHud" data-hud="desk">
+            <div class="kw-split-box cdo-in-box" data-menu-host="desk-unit">
               <input class="hud-cap-in" id="deskHudCap" type="number" inputmode="decimal" min="0.1" max="10000" step="any" value="22" aria-label="부하 용량">
-              <button type="button" class="hud-unit-btn" id="deskHudUnitBtn" data-toggle-menu="desk-unit" aria-haspopup="listbox" aria-expanded="false" aria-label="부하 용량 단위"><span id="deskHudUnitTxt">kW</span></button>
+              <button type="button" class="hud-unit-btn" id="deskHudUnitBtn" data-toggle-menu="desk-unit" aria-haspopup="listbox" aria-expanded="false" aria-label="부하 용량 단위"><span id="deskHudUnitTxt">kW</span><span class="hud-caret" aria-hidden="true">▾</span></button>
               <div class="hud-glass-menu" data-menu="desk-unit" role="listbox" aria-label="부하 용량 단위 선택">
                 <button type="button" class="gm-item" data-pick-unit="kw"><span>kW</span><span class="gm-sub">유효전력</span></button>
                 <button type="button" class="gm-item" data-pick-unit="hp"><span>HP</span><span class="gm-sub">모터 마력</span></button>
@@ -645,7 +661,7 @@
                 <button type="button" class="gm-item" data-pick-unit="amp"><span>A</span><span class="gm-sub">정격전류</span></button>
               </div>
             </div>
-            <div class="hud-phase-wrap" data-menu-host="desk-phase">
+            <div class="hud-phase-wrap cdo-in-box" data-menu-host="desk-phase">
               <button type="button" class="hud-in-chip hud-phase-btn" id="deskHudPhaseBtn" data-toggle-menu="desk-phase" aria-haspopup="listbox" aria-expanded="false" aria-label="배전방식 선택"><span id="deskHudPhaseTxt">3상4선</span><span class="hud-caret" aria-hidden="true">▾</span></button>
               <div class="hud-glass-menu" data-menu="desk-phase" role="listbox" aria-label="배전방식 선택">
                 <button type="button" class="gm-item" data-pick-phase="single2w"><span>단상2선</span><span class="gm-sub">220V</span></button>
@@ -654,33 +670,40 @@
                 <button type="button" class="gm-item" data-pick-phase="three4w"><span>3상4선</span><span class="gm-sub">380/220V</span></button>
               </div>
             </div>
-            <label class="hud-in-chip hud-len-box" title="배선 거리 직접 입력">
-              <input class="hud-len-in" id="deskHudLen" type="number" inputmode="decimal" min="1" max="500" step="any" value="30" aria-label="배선 길이 m">
+            <label class="hud-in-chip hud-len-box cdo-in-box" title="배선 거리 직접 입력">
+              <input class="hud-len-in" id="deskHudLen" type="number" inputmode="decimal" min="1" max="1000" step="any" value="30" aria-label="배선 길이 m">
               <span class="hud-len-u">m</span>
             </label>
-            <div class="mob-hud-r1 hud-ineq" id="deskHudRow1"></div>
-            <div class="mob-hud-seg wire hud-out-chip" aria-label="전선"><span class="hv-vp" id="deskHudWireVp"><span class="hv" id="deskHudWire">-</span></span></div>
-            <div class="mob-hud-seg pipe hud-out-chip" aria-label="배관"><span class="hv-vp"><span class="hv" id="deskHudPipe">-</span></span></div>
-            <div class="live-actions">
-              <button class="mob-sq-btn on" id="btnDeskWhy" type="button" aria-label="상세표·계산 해설 전환" title="ON: 상세표 · OFF: 계산 해설" aria-expanded="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.9"/><line x1="7.5" y1="9" x2="16.5" y2="9" stroke="#1d4ed8" stroke-width="2"/><line x1="7.5" y1="13" x2="16.5" y2="13" stroke="#1d4ed8" stroke-width="2"/><line x1="7.5" y1="17" x2="13" y2="17" stroke="#1d4ed8" stroke-width="2"/></svg>
-              </button>
-              <button class="mob-sq-btn" id="btnDeskGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">
-                <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.5-2.7 2.5" stroke="#1d4ed8" stroke-width="2"/><circle cx="12" cy="16.5" r="1.1" fill="#1d4ed8"/></svg>
-              </button>
+            <div class="mob-hud-r1 hud-ineq cdo-out-row r1" id="deskHudRow1"></div>
+            <div class="mob-hud-seg wire hud-out-chip cdo-out-row r2" aria-label="전선"><span class="cdo-out-lbl">전선</span><span class="hv-vp" id="deskHudWireVp"><span class="hv" id="deskHudWire">-</span></span></div>
+            <div class="mob-hud-seg pipe hud-out-chip cdo-out-row r3" aria-label="배관"><span class="cdo-out-lbl">배관</span><span class="hv-vp"><span class="hv" id="deskHudPipe">-</span></span></div>
+            <div class="live-actions cdo-help-slot">
+              <button class="cdo-help-btn" id="btnDeskGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">? 도움</button>
+              <button class="mob-sr-hide" id="btnDeskWhy" type="button" aria-hidden="true" tabindex="-1" hidden></button>
             </div>
-            <button class="side-status hud-status-tall" id="sideStatus" type="button" aria-label="판정 상태"><span class="side-dot mob-sr-hide" id="sideStatusIco" aria-hidden="true" hidden></span><span class="ap-main" id="sideStatusTxt">적합</span><span class="ap-sub" id="sideStatusSub" hidden></span></button>
+            <button class="side-status hud-status-tall cdo-status-btn" id="sideStatus" type="button" aria-label="판정 상태"><span class="side-dot mob-sr-hide" id="sideStatusIco" aria-hidden="true" hidden></span><span class="ap-main" id="sideStatusTxt">적합</span><span class="ap-sub" id="sideStatusSub" hidden></span></button>
           </div>
-          <button class="dual-gauge-hit desk" id="deskGaugeHit" type="button" aria-expanded="false" aria-controls="deskGaugeDrawer" aria-label="전류·전압강하 상세 보기" title="클릭해 전류·전압강하 상세 보기">
-            <span class="dg-track dg-cur"><span class="dg-brk-zone" id="deskGCurBrkZone"></span><span class="dg-fill" id="deskGCurFill"></span><span class="dg-pin" id="deskGCurPin"></span></span>
-            <span class="dg-track dg-vd"><span class="dg-fill is-ok" id="deskGVdFill"></span></span>
-            <span class="dg-chev" aria-hidden="true">▾</span>
+          <button class="dual-gauge-hit desk cdo-gauge-hit" id="deskGaugeHit" type="button" aria-expanded="false" aria-controls="deskGaugeDrawer" aria-label="전류·전압강하 상세 보기" title="클릭해 전류·전압강하 상세 보기">
+            <span class="cdo-g-col">
+              <span class="dg-track dg-cur"><span class="dg-brk-zone" id="deskGCurBrkZone"></span><span class="dg-fill" id="deskGCurFill"></span><span class="dg-pin" id="deskGCurPin"></span></span>
+              <span class="cdo-g-cap"><span class="cdo-g-lbl">전선 여유</span><span class="cdo-g-val" id="deskGCurVal">-</span></span>
+            </span>
+            <span class="cdo-g-col">
+              <span class="dg-track dg-vd"><span class="dg-fill is-ok" id="deskGVdFill"></span></span>
+              <span class="cdo-g-cap"><span class="cdo-g-lbl">전압강하</span><span class="cdo-g-val" id="deskGVdVal">-</span></span>
+            </span>
           </button>
           <div class="dual-gauge-drawer" id="deskGaugeDrawer" hidden></div>
         </div>
 
-        <div class="why-drop" id="sideWhyDrop"></div>
-        <div class="side-story" id="sideStoryDrop" hidden></div>
+        <div class="cdo-seg-wrap">
+          <div class="cdo-seg" role="tablist" aria-label="결과 보기 전환">
+            <button type="button" class="cdo-seg-btn is-active" role="tab" aria-selected="true" data-cdo-tab="table">상세 표</button>
+            <button type="button" class="cdo-seg-btn" role="tab" aria-selected="false" data-cdo-tab="story">쉬운 해설</button>
+          </div>
+        </div>
+        <div class="why-drop cdo-tab-table" id="sideWhyDrop" aria-hidden="false"></div>
+        <div class="side-story cdo-tab-story" id="sideStoryDrop" hidden aria-hidden="true"></div>
 
         <div class="side-alerts" id="sideAlerts"></div>
       </aside>
@@ -811,9 +834,9 @@
 <script src="js/kec-rules.js?v=261229s"></script>
 <script src="js/kec-engine.js?v=261229k"></script>
 <script src="js/kec-guide.js?v=270101l"></script>
-<script src="js/kec-alerts.js?v=270102b"></script>
+<script src="js/kec-alerts.js?v=270102e"></script>
 <script src="js/kec-report.js?v=270101e"></script>
-<script src="js/kec-ui.js?v=270102b"></script>
+<script src="js/kec-ui.js?v=270102e"></script>
 <noscript>
   <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
     <h2>🌱 KEC 저압 배선 계산기 (v2.75)</h2>

@@ -1857,11 +1857,11 @@ function renderTopAlerts() {
     if (!m) btn.textContent = subTxt ? `${mainTxt} ${subTxt}` : mainTxt;
   };
   if (!alerts.length) {
-    alertCollapsed = true; pill.className = "alert-pill ok hud-status-tall"; setTallPill(pill, "적합", ""); pill.setAttribute("aria-expanded", "false");
+    alertCollapsed = true; pill.className = "alert-pill ok hud-status-tall cdo-status-btn"; setTallPill(pill, "적합", "KEC 만족"); pill.setAttribute("aria-expanded", "false");
     drop.classList.remove("open"); drop.innerHTML = "";
-    if (sidePanel) sidePanel.className = "side-panel";
-    stEl.className = "side-status hud-status-tall";
-    setTallPill(stEl, "적합", "");
+    if (sidePanel) sidePanel.className = "side-panel cdo-side-panel";
+    stEl.className = "side-status hud-status-tall cdo-status-btn";
+    setTallPill(stEl, "적합", "KEC 만족");
     stEl.setAttribute("title", "적합");
     stEl.setAttribute("aria-label", "적합");
     if (mobStEl) mobStEl.className = "side-status";
@@ -1882,13 +1882,13 @@ function renderTopAlerts() {
     ? `${topMeta.lbl} ${topCnt} · 외 ${restCnt}건`
     : `${topMeta.lbl} · ${topCnt}건`;
   const subBadgeTxt = restCnt > 0 ? `${topCnt}+${restCnt}건` : `${topCnt}건`;
-  pill.className = `alert-pill ${topMeta.cls} hud-status-tall`;
+  pill.className = `alert-pill ${topMeta.cls} hud-status-tall cdo-status-btn`;
   setTallPill(pill, topMeta.lbl, subBadgeTxt);
   pill.setAttribute("aria-expanded", String(!alertCollapsed));
 
   // Always update both desktop side panel and mobile top status identically
-  if (sidePanel) sidePanel.className = `side-panel is-${topMeta.cls}`;
-  stEl.className = `side-status ${topMeta.cls} hud-status-tall`;
+  if (sidePanel) sidePanel.className = `side-panel cdo-side-panel is-${topMeta.cls}`;
+  stEl.className = `side-status ${topMeta.cls} hud-status-tall cdo-status-btn`;
   setTallPill(stEl, topMeta.lbl, subBadgeTxt);
   stEl.setAttribute("title", badgeTxt);
   stEl.setAttribute("aria-label", badgeTxt);
@@ -2309,19 +2309,19 @@ function syncUI() {
     const isVdCauseHud = !calcRes.calcPass && !manualInLowHud && (isUpVdOverHud || calcRes.failCause === "vdrop_only");
     const isScCauseHud = !calcRes.calcPass && !manualInLowHud && !isUpVdOverHud && calcRes.failCause === "sc_only";
     ineqErr = (!calcRes.calcPass && !isVdCauseHud && !isScCauseHud) || manualInLowHud;
-    const brkChip = `<span class="m-brk-chip">${inV}${scTag}</span>`;
+    const brkChip = `<span class="m-brk-chip">${inV}A${scTag}</span>`;
     const ineqLine = izInt !== null
       ? `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"><span class="op">≤</span>${izInt}</span>`
       : ((isVdCauseHud || isScCauseHud)
         ? `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}`
         : `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"> · 불가</span>`);
-    ineqHtml = `<span class="m-top-eq">${ineqLine}</span>`;
+    ineqHtml = `<span class="cdo-out-lbl">차단기</span><span class="m-top-eq">${ineqLine}</span>`;
   }
   hudRow1Ids.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.className = `mob-hud-r1 hud-ineq${ineqErr ? " err" : ""}`;
-    if (!isCalcValid) el.textContent = ineqHtml;
+    el.className = `mob-hud-r1 hud-ineq cdo-out-row r1${ineqErr ? " err" : ""}`;
+    if (!isCalcValid) el.innerHTML = `<span class="cdo-out-lbl">차단기</span><span class="m-top-eq">${ineqHtml}</span>`;
     else el.innerHTML = ineqHtml;
   });
 
@@ -2349,17 +2349,18 @@ function syncUI() {
   });
   refreshMobWireMarquee();
 
-  // Desktop [≡] OFF causal explanation summary card
-  const storyEl = document.getElementById("sideStoryDrop");
-  if (storyEl) {
-    if (!isCalcValid) {
-      storyEl.innerHTML = `<div class="side-story-card"><span class="side-story-badge">계산 해설</span><div>현재 조건에서는 계산을 완료할 수 없습니다. ${getCalcFailHint(calcRes)}</div></div>`;
-    } else {
-      const vdTxt = (hasSel && calcRes.selected.totalVdPct != null) ? `${calcRes.selected.totalVdPct}% (허용 ${calcRes.maxVdrop}%)` : `허용 ${calcRes.maxVdrop}%`;
-      const izTxt = (hasSel && calcRes.selected.IZ != null) ? `${calcRes.selected.IZ}A` : "산정 불가";
-      storyEl.innerHTML = `<div class="side-story-card"><span class="side-story-badge">계산 해설</span><div>${phLblHud}에서 ${capV}${capUnit} 부하의 계산 전류는 <strong>${calcRes.IB}A</strong>입니다. 이에 맞춰 차단기 <strong>${calcRes.In}A</strong>를 선정했고, 허용전류 <strong>${izTxt}</strong>와 ${lenValHud}m 구간 전압강하 <strong>${vdTxt}</strong> 기준을 반영해 <strong>${finalWireTxt}</strong> 및 <strong>${condLbl}</strong>이 배정되었습니다.</div></div>`;
-    }
-  }
+  // Sync white-sheet causal explanation to BOTH desktop & mobile story panels
+  const storyHtmlOut = !isCalcValid
+    ? `<div class="side-story-card"><p>현재 조건에서는 계산을 완료할 수 없습니다. ${getCalcFailHint(calcRes)}</p></div>`
+    : (() => {
+        const vdTxt = (hasSel && calcRes.selected.totalVdPct != null) ? `${calcRes.selected.totalVdPct}% (허용 ${calcRes.maxVdrop}%)` : `허용 ${calcRes.maxVdrop}%`;
+        const izTxt = (hasSel && calcRes.selected.IZ != null) ? `${calcRes.selected.IZ}A` : "산정 불가";
+        return `<div class="side-story-card"><p><strong>${phLblHud}</strong>에서 <strong>${capV}${capUnit}</strong> 부하를 사용하면 계산 전류(I<sub>B</sub>)는 <strong>${calcRes.IB}A</strong>입니다.</p><p>차단기는 <strong>${calcRes.In}A</strong>로 선정되었고, 전선 허용전류 <strong>${izTxt}</strong>와 <strong>${lenValHud}m</strong> 구간 전압강하 <strong>${vdTxt}</strong> 기준을 반영해 <strong>${finalWireTxt}</strong> 및 <strong>${condLbl}</strong>으로 확정되었습니다.</p></div>`;
+      })();
+  ["sideStoryDrop", "mobileStoryDrop"].forEach(sid => {
+    const se = document.getElementById(sid);
+    if (se) se.innerHTML = storyHtmlOut;
+  });
 
   const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const setH = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
@@ -2455,9 +2456,10 @@ function syncUI() {
         bz.style.width = pinL.toFixed(1) + "%";
         bz.className = "dg-brk-zone" + (izG <= 0 ? " is-hide" : "");
       }
+      const curWarnG = !curErrG && curPctRaw >= 85;
       if (cf) {
         cf.style.width = curW.toFixed(1) + "%";
-        cf.className = "dg-fill" + (curErrG ? " is-err" : "");
+        cf.className = "dg-fill" + (curErrG ? " is-err" : (curWarnG ? " is-warn" : ""));
       }
       if (cp) {
         cp.style.left = pinL.toFixed(1) + "%";
@@ -2542,6 +2544,24 @@ function syncUI() {
         <div class="dg-foot"><span>${lenLblG}</span>${vdRightHtml}</div>
       </div>
     `;
+    const curValTxt = izG <= 0 ? "불가"
+      : (ibGtIz ? `${Math.max(1, ibIntG - izIntG)}A 초과`
+      : (ibGtIn ? `${Math.max(1, ibIntG - inIntG)}A 초과`
+      : (inGtIz ? `${Math.max(1, inIntG - izIntG)}A 부족`
+      : `${Math.max(0, izIntG - ibIntG)}A 남음`)));
+    const curValCls = curErrG ? " is-err-t" : (curPctRaw >= 85 ? " is-warn-t" : "");
+    const vdValTxt = !vdKnownG ? "불가"
+      : (vdErrG ? `${Math.max(0.1, Number((vdCurNum - vdLimNum).toFixed(1))).toFixed(1)}% 초과`
+      : `${Math.max(0, Number((vdLimNum - vdCurNum).toFixed(1))).toFixed(1)}% 남음`);
+    const vdValCls = (!vdKnownG || vdErrG) ? " is-err-t" : (vdWarnG ? " is-warn-t" : "");
+    ["mobGCurVal", "deskGCurVal"].forEach(cid => {
+      const ce = document.getElementById(cid);
+      if (ce) { ce.textContent = curValTxt; ce.className = "cdo-g-val" + curValCls; }
+    });
+    ["mobGVdVal", "deskGVdVal"].forEach(vid => {
+      const ve = document.getElementById(vid);
+      if (ve) { ve.textContent = vdValTxt; ve.className = "cdo-g-val" + vdValCls; }
+    });
     setH("mobGaugeDrawer", drawerHtml);
     setH("deskGaugeDrawer", drawerHtml);
   } catch (_) {}
@@ -2580,6 +2600,7 @@ function getRestTopY(mobileOnly = false) {
   if (typeof window === "undefined") return null;
   const isDesk = (window.innerWidth || 999) >= 880;
   if (mobileOnly && isDesk) return null;
+  if (!isDesk && typeof document !== "undefined" && document.querySelector(".top-glass.cdo-mob-hud-wrap")) return 0;
   const target = document.getElementById("grpBldg") || document.querySelector(".steps-col");
   if (!target || !target.getBoundingClientRect) return null;
   let topOff = 12;
@@ -2602,6 +2623,7 @@ function getRestTopY(mobileOnly = false) {
 }
 function snapToMobileRestTop() {
   if (typeof window === "undefined" || typeof window.scrollTo !== "function") return;
+  if (typeof document !== "undefined" && document.querySelector(".top-glass.cdo-mob-hud-wrap")) return;
   const y = getRestTopY(true);
   if (typeof y === "number" && y > 0) window.scrollTo(0, y);
 }

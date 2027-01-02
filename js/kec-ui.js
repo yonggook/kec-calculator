@@ -27,8 +27,8 @@ if (_rawImg === "0" || _rawImg === "1") _guideImg = _rawImg === "1";
 const _rawLnk = safeStorageGet("kec_guide_lnk");
 if (_rawLnk === "0" || _rawLnk === "1") _guideLnk = _rawLnk === "1";
 } catch (e) {}
-const _GUIDE_ICO_Q = '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.5-2.7 2.5" stroke="#1d4ed8" stroke-width="2"/><circle cx="12" cy="16.5" r="1.1" fill="#1d4ed8"/></svg>';
-const _GUIDE_ICO_ON = '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.8"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.5-2.7 2.5" stroke="#ffffff" stroke-width="2.1"/><circle cx="12" cy="16.5" r="1.15" fill="#ffffff"/></svg>';
+const _GUIDE_ICO_Q = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.5-2.7 2.5" stroke="#1d4ed8" stroke-width="2"/><circle cx="12" cy="16.5" r="1.1" fill="#1d4ed8"/></svg>';
+const _GUIDE_ICO_ON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.8"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.5-2.7 2.5" stroke="#ffffff" stroke-width="2.1"/><circle cx="12" cy="16.5" r="1.15" fill="#ffffff"/></svg>';
 if (typeof document !== "undefined" && document.addEventListener) {
 const _trackGuideEl = e => {
 const t = e && e.target && e.target.closest ? e.target.closest("main button, main select, main input, main label.sw-row, main .opt, main .card-head") : null;
@@ -338,7 +338,7 @@ b.classList.toggle("on", mobGuideOpen);
 b.setAttribute("aria-expanded", String(mobGuideOpen));
 b.setAttribute("aria-label", mobGuideOpen ? "항목 설명 켜짐 (눌러서 끄기)" : "항목 설명 보기");
 b.title = mobGuideOpen ? "항목 설명 켜짐 (눌러서 끄기)" : "항목 설명 보기";
-b.innerHTML = mobGuideOpen ? _GUIDE_ICO_ON : _GUIDE_ICO_Q;
+if (b.classList && b.classList.contains("cdo-help-btn")) { b.textContent = "? 도움"; } else { b.innerHTML = mobGuideOpen ? _GUIDE_ICO_ON : _GUIDE_ICO_Q; }
 });
 }
 function toggleMobGuide(triggerBtn) {
@@ -1532,7 +1532,7 @@ if (window.addEventListener) {
 window.addEventListener("touchstart", _markInitScroll, { passive: true, once: true });
 window.addEventListener("wheel", _markInitScroll, { passive: true, once: true });
 }
-const _applyInitRest = () => { if (!_userScrolledInit) snapToMobileRestTop(); };
+const _applyInitRest = () => { if (!_userScrolledInit && !document.querySelector(".top-glass.cdo-mob-hud-wrap")) snapToMobileRestTop(); };
 if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(_applyInitRest));
 else _applyInitRest();
 if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
@@ -2650,17 +2650,20 @@ e.preventDefault();
 });
 // 모바일 상단 상태줄(.top-glass) position:fixed 높이 실시간 동기화
 (function initTopGlassFixedSync(){
+const tg=document.querySelector(".top-glass");
+if(!tg)return;
+if(tg.classList && tg.classList.contains("cdo-mob-hud-wrap")){
+  document.documentElement.style.setProperty("--top-glass-h","0px");
+  return;
+}
 function syncTgH(){
-  const tg=document.querySelector(".top-glass");
-  if(!tg)return;
   const h=Math.ceil(tg.getBoundingClientRect().height||0);
   if(h>0)document.documentElement.style.setProperty("--top-glass-h",h+"px");
 }
 syncTgH();
 window.addEventListener("resize",syncTgH,{passive:true});
 if(typeof ResizeObserver!=="undefined"){
-  const tg=document.querySelector(".top-glass");
-  if(tg)new ResizeObserver(syncTgH).observe(tg);
+  new ResizeObserver(syncTgH).observe(tg);
 }
 })();
 })();
@@ -2785,6 +2788,7 @@ document.addEventListener("keydown",function(e){
       const v = Number(raw);
       if (!Number.isFinite(v) || v <= 0) return;
       const clamped = Math.min(10000, Math.max(0.1, v));
+      el.dataset.pendingRaw = (v < 0.1 || v > 10000) ? raw : "";
       st.cap = String(clamped);
       const inpCap = document.getElementById("inpCap");
       if (inpCap) inpCap.value = String(clamped);
@@ -2794,19 +2798,27 @@ document.addEventListener("keydown",function(e){
       if (typeof syncUI === "function") syncUI();
     });
     el.addEventListener("blur", () => {
-      const raw = el.value.trim();
+      const raw = (el.dataset.pendingRaw || el.value || "").trim();
+      el.dataset.pendingRaw = "";
       if (raw === "") {
         el.value = String(st.cap || 0.1);
         return;
       }
-      const v = Number(raw);
-      const safe = (Number.isFinite(v) && v >= 0.1) ? Math.min(10000, v) : (Number(st.cap) || 0.1);
-      st.cap = String(safe);
-      el.value = String(safe);
+      el.value = raw;
+      const unitLbl = st.capMode === "amp" ? "A" : (st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : "kW"));
+      const fallbackCap = Math.min(10000, Math.max(0.1, Number(st.cap) || 0.1));
+      if (typeof applyBlurClamp === "function") {
+        applyBlurClamp(el, 0.1, 10000, fallbackCap, "부하 용량", unitLbl, v => { st.cap = String(v); });
+      } else {
+        const v = Number(raw);
+        const safe = (Number.isFinite(v) && v >= 0.1) ? Math.min(10000, v) : fallbackCap;
+        st.cap = String(safe);
+        el.value = String(safe);
+      }
       const inpCap = document.getElementById("inpCap");
-      if (inpCap) inpCap.value = String(safe);
+      if (inpCap) inpCap.value = String(st.cap);
       const other = document.getElementById(id === "mobHudCap" ? "deskHudCap" : "mobHudCap");
-      if (other && document.activeElement !== other) other.value = String(safe);
+      if (other && document.activeElement !== other) other.value = String(st.cap);
       if (typeof autoSyncMotorMode === "function") autoSyncMotorMode(true);
       if (typeof syncUI === "function") syncUI();
     });
@@ -2823,7 +2835,8 @@ document.addEventListener("keydown",function(e){
       if (raw === "") return;
       const v = Number(raw);
       if (!Number.isFinite(v) || v <= 0) return;
-      const clamped = Math.min(500, Math.max(1, v));
+      const clamped = Math.min(1000, Math.max(1, v));
+      el.dataset.pendingRaw = (v < 1 || v > 1000) ? raw : "";
       st.len = String(clamped);
       const inpLen = document.getElementById("inpLen");
       if (inpLen) inpLen.value = String(clamped);
@@ -2832,19 +2845,26 @@ document.addEventListener("keydown",function(e){
       if (typeof syncUI === "function") syncUI();
     });
     el.addEventListener("blur", () => {
-      const raw = el.value.trim();
+      const raw = (el.dataset.pendingRaw || el.value || "").trim();
+      el.dataset.pendingRaw = "";
       if (raw === "") {
         el.value = String(st.len || 1);
         return;
       }
-      const v = Number(raw);
-      const safe = (Number.isFinite(v) && v >= 1) ? Math.min(500, v) : (Number(st.len) || 1);
-      st.len = String(safe);
-      el.value = String(safe);
+      el.value = raw;
+      const fallbackLen = Math.min(1000, Math.max(1, Number(st.len) || 30));
+      if (typeof applyBlurClamp === "function") {
+        applyBlurClamp(el, 1, 1000, fallbackLen, "전선 길이", "m", v => { st.len = String(v); });
+      } else {
+        const v = Number(raw);
+        const safe = (Number.isFinite(v) && v >= 1) ? Math.min(1000, v) : fallbackLen;
+        st.len = String(safe);
+        el.value = String(safe);
+      }
       const inpLen = document.getElementById("inpLen");
-      if (inpLen) inpLen.value = String(safe);
+      if (inpLen) inpLen.value = String(st.len);
       const other = document.getElementById(id === "mobHudLen" ? "deskHudLen" : "mobHudLen");
-      if (other && document.activeElement !== other) other.value = String(safe);
+      if (other && document.activeElement !== other) other.value = String(st.len);
       if (typeof syncUI === "function") syncUI();
     });
   });
@@ -2938,4 +2958,82 @@ document.addEventListener("keydown",function(e){
       if (wireRow) wireRow.click();
     });
   });
+})();
+
+/* === [ticket_hud_cdo_final_v2] 2-Segment Detail Tabs (Table|Story) + Mobile Chevron Sync + Smart Mobile Card Scroll === */
+(function initCdoFinalInteractions() {
+  if (typeof document === "undefined") return;
+
+  // 1. Unified 2-Segment Detail Tab (상세 표 | 쉬운 해설) synced across desktop & mobile
+  let activeTab = "table";
+  function applyDetailTab(tab) {
+    activeTab = tab === "story" ? "story" : "table";
+    const showTable = activeTab === "table";
+    document.querySelectorAll(".cdo-seg-btn").forEach(btn => {
+      const on = btn.dataset.cdoTab === activeTab;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
+    ["sideWhyDrop", "mobileWhyDrop"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.hidden = !showTable; el.setAttribute("aria-hidden", String(!showTable)); }
+    });
+    ["sideStoryDrop", "mobileStoryDrop"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.hidden = showTable; el.setAttribute("aria-hidden", String(showTable)); }
+    });
+  }
+  document.querySelectorAll(".cdo-seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => applyDetailTab(btn.dataset.cdoTab));
+  });
+  applyDetailTab("table");
+
+  // 2. Sync mobile chevron button visual open state with mobileWhyBox
+  const mobWhyBox = document.getElementById("mobileWhyBox");
+  const mobChevBtn = document.getElementById("btnMobileWhy");
+  function syncMobChev() {
+    if (!mobWhyBox || !mobChevBtn) return;
+    const isOpen = mobWhyBox.classList.contains("open");
+    mobChevBtn.classList.toggle("is-open", isOpen);
+    mobChevBtn.setAttribute("aria-expanded", String(isOpen));
+    mobChevBtn.setAttribute("aria-label", isOpen ? "상세 표 · 쉬운 해설 접기" : "상세 표 · 쉬운 해설 열기");
+    mobChevBtn.title = isOpen ? "상세 표 · 쉬운 해설 접기" : "상세 표 · 쉬운 해설 열기";
+  }
+  if (mobWhyBox && typeof MutationObserver !== "undefined") {
+    new MutationObserver(syncMobChev).observe(mobWhyBox, { attributes: true, attributeFilter: ["class"] });
+  }
+  syncMobChev();
+
+  // 3. Mobile Smart Scroll Alignment (Non-sticky HUD):
+  //    - Card 2 (경로) opened -> align card TOP to viewport top
+  //    - Card 3 (부하) opened -> align card BOTTOM to viewport bottom
+  //    - All cards closed -> smoothly scroll back to page top (0)
+  let _scrollTimer = null;
+  function handleMobileCardScroll(card) {
+    if ((window.innerWidth || 999) >= 880) return;
+    clearTimeout(_scrollTimer);
+    _scrollTimer = setTimeout(() => {
+      const anyOpen = document.querySelector(".card.open");
+      if (!anyOpen) {
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) { window.scrollTo(0, 0); }
+        return;
+      }
+      const step = String(anyOpen.dataset.step || "");
+      const rect = anyOpen.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight || 740;
+      if (step === "2") {
+        const targetY = Math.max(0, window.scrollY + rect.top - 10);
+        try { window.scrollTo({ top: targetY, behavior: "smooth" }); } catch (_) { window.scrollTo(0, targetY); }
+      } else if (step === "3") {
+        const targetY = Math.max(0, window.scrollY + rect.bottom - vh + 14);
+        try { window.scrollTo({ top: targetY, behavior: "smooth" }); } catch (_) { window.scrollTo(0, targetY); }
+      }
+    }, 60);
+  }
+  document.addEventListener("click", e => {
+    const head = e && e.target && e.target.closest ? e.target.closest(".card-head, [data-close-card]") : null;
+    if (!head) return;
+    const card = head.closest(".card");
+    handleMobileCardScroll(card);
+  }, false);
 })();
