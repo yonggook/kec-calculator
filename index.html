@@ -87,7 +87,7 @@
 </script>
 <link rel="stylesheet" href="./css/tokens.css?v=270101l">
 <link rel="stylesheet" href="./css/shell.css?v=270101l">
-<link rel="stylesheet" href="css/style.css?v=270102f">
+<link rel="stylesheet" href="css/style.css?v=270102g">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RP4XKL3ZM9"></script>
 <script>
@@ -118,7 +118,7 @@
     <!-- Mobile Integrated CDO HUD (Natural Page Flow directly under Hero) -->
     <header class="top-glass cdo-mob-hud-wrap" aria-label="실시간 산출 상태창">
       <div class="top-inner">
-        <div class="live-bar cdo-hud-card" id="liveBar">
+        <div class="live-bar cdo-hud-card" id="liveBar" data-hide-in="1" data-hide-gauge="1">
           <span class="side-status mob-sr-hide" id="mobStatus" role="status" hidden><span class="side-dot" id="mobStatusIco" aria-hidden="true"></span><span id="mobStatusTxt">적합</span></span>
           <div class="hud-master cdo-hud" id="mobHud" data-hud="mob">
             <div class="kw-split-box cdo-in-box" data-menu-host="mob-unit">
@@ -163,10 +163,10 @@
             </span>
           </button>
           <div class="dual-gauge-drawer" id="mobGaugeDrawer" hidden></div>
-          <div class="cdo-mob-chev-bar">
-            <button class="cdo-mob-chev-btn" id="btnMobileWhy" type="button" aria-label="상세 표 · 쉬운 해설 열기" title="상세 표 · 쉬운 해설 열기" aria-expanded="false">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg>
-            </button>
+          <div class="cdo-tri-bar" id="mobTriBar" role="group" aria-label="상태창 표시 항목 전환">
+            <button class="cdo-tri-btn" id="btnMobTogIn" type="button" aria-pressed="false" aria-label="입력창 표시 전환"><span>입력</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg></button>
+            <button class="cdo-tri-btn" id="btnMobTogGauge" type="button" aria-pressed="false" aria-label="게이지 표시 전환"><span>게이지</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg></button>
+            <button class="cdo-tri-btn" id="btnMobileWhy" type="button" aria-label="상세 표 · 쉬운 해설 열기" title="상세 표 · 쉬운 해설 열기" aria-expanded="false"><span>상세</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg></button>
           </div>
         </div>
         <div class="alert-drop" id="alertDrop" role="status" aria-live="polite"></div>
@@ -694,6 +694,11 @@
             </span>
           </button>
           <div class="dual-gauge-drawer" id="deskGaugeDrawer" hidden></div>
+          <div class="cdo-tri-bar desk" id="deskTriBar" role="group" aria-label="우측 상태창 표시 항목 전환">
+            <button class="cdo-tri-btn is-on" id="btnDeskTogIn" type="button" aria-pressed="true" aria-label="입력창 표시 전환"><span>입력</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg></button>
+            <button class="cdo-tri-btn is-on" id="btnDeskTogGauge" type="button" aria-pressed="true" aria-label="게이지 표시 전환"><span>게이지</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg></button>
+            <button class="cdo-tri-btn is-on" id="btnDeskTogDetail" type="button" aria-pressed="true" aria-label="상세 표 표시 전환"><span>상세</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5"/></svg></button>
+          </div>
         </div>
 
         <div class="cdo-seg-wrap">
@@ -834,9 +839,9 @@
 <script src="js/kec-rules.js?v=261229s"></script>
 <script src="js/kec-engine.js?v=261229k"></script>
 <script src="js/kec-guide.js?v=270101l"></script>
-<script src="js/kec-alerts.js?v=270102f"></script>
+<script src="js/kec-alerts.js?v=270102g"></script>
 <script src="js/kec-report.js?v=270101e"></script>
-<script src="js/kec-ui.js?v=270102f"></script>
+<script src="js/kec-ui.js?v=270102g"></script>
 <noscript>
   <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
     <h2>🌱 KEC 저압 배선 계산기 (v2.75)</h2>

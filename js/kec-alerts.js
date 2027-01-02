@@ -1849,6 +1849,12 @@ function renderTopAlerts() {
   const mobStTxt = document.getElementById("mobStatusTxt");
   const sideAl = document.getElementById("sideAlerts");
 
+  const setHudSurfaceState = (kind) => {
+    const s = (kind === "err" || kind === "bad") ? "err" : (kind === "warn" || kind === "tip" || kind === "check") ? "warn" : "ok";
+    const lb = document.getElementById("liveBar");
+    if (lb) lb.setAttribute("data-hud-state", s);
+    if (sidePanel) sidePanel.setAttribute("data-hud-state", s);
+  };
   const setTallPill = (btn, mainTxt, subTxt) => {
     if (!btn) return;
     const m = btn.querySelector(".ap-main");
@@ -1868,6 +1874,7 @@ function renderTopAlerts() {
     if (mobStEl) mobStEl.className = "side-status";
     if (mobStTxt) mobStTxt.textContent = "적합";
     setStatusIcons("ok");
+    setHudSurfaceState("ok");
     sideAl.innerHTML = "";
     pulseMonitor();
     return;
@@ -1896,6 +1903,7 @@ function renderTopAlerts() {
   if (mobStEl) mobStEl.className = `side-status ${topMeta.cls}`;
   if (mobStTxt) mobStTxt.textContent = badgeTxt;
   setStatusIcons(topMeta.cls);
+  setHudSurfaceState(topMeta.cls);
   pulseMonitor();
   const renderFixBtns = (a, i, attr) => {
     if (Array.isArray(a.fixes) && a.fixes.length) {
@@ -2597,11 +2605,19 @@ function bindSeg(id, cb) {
 }
 
 // Events
+function getMobileHudTopY() {
+  if (typeof window === "undefined" || (window.innerWidth || 999) >= 880) return null;
+  const hud = document.querySelector(".top-glass.cdo-mob-hud-wrap") || document.getElementById("liveBar");
+  if (!hud || !hud.getBoundingClientRect) return 0;
+  const sy = window.scrollY || window.pageYOffset || 0;
+  return Math.max(0, Math.round(hud.getBoundingClientRect().top + sy - 6));
+}
 function getRestTopY(mobileOnly = false) {
   if (typeof window === "undefined") return null;
   const isDesk = (window.innerWidth || 999) >= 880;
   if (mobileOnly && isDesk) return null;
-  if (!isDesk && typeof document !== "undefined" && document.querySelector(".top-glass.cdo-mob-hud-wrap")) return 0;
+  if (isDesk) return 0;
+  if (!isDesk && typeof document !== "undefined" && document.querySelector(".top-glass.cdo-mob-hud-wrap")) return getMobileHudTopY();
   const target = document.getElementById("grpBldg") || document.querySelector(".steps-col");
   if (!target || !target.getBoundingClientRect) return null;
   let topOff = 12;

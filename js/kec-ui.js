@@ -3004,11 +3004,11 @@ document.addEventListener("keydown",function(e){
   }
   syncMobChev();
 
-  // 3. Mobile Smart Scroll Alignment (Non-sticky HUD):
+  // 3. Mobile Smart Scroll Alignment (Mobile ONLY):
   //    - Card 1 (전원) opened -> align card BOTTOM to viewport bottom
   //    - Card 2 (경로) opened -> align card TOP to viewport top
   //    - Card 3 (부하) opened -> align card BOTTOM to viewport bottom
-  //    - All cards closed -> smoothly scroll back to page top (0)
+  //    - All cards closed -> smoothly return to 2nd-header (중간 헤더) top (even when all 3 toggles are collapsed)
   let _scrollTimer = null;
   function handleMobileCardScroll() {
     if ((window.innerWidth || 999) >= 880) return;
@@ -3016,8 +3016,19 @@ document.addEventListener("keydown",function(e){
     _scrollTimer = setTimeout(() => {
       const anyOpen = document.querySelector(".card.open");
       if (!anyOpen) {
-        if (typeof smoothScrollFollow === "function") smoothScrollFollow(() => 0, 360, 0);
-        else { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) { window.scrollTo(0, 0); } }
+        const calcHudTop = () => {
+          if (typeof getMobileHudTopY === "function") return getMobileHudTopY();
+          const hud = document.querySelector(".top-glass.cdo-mob-hud-wrap") || document.getElementById("liveBar");
+          if (!hud || !hud.getBoundingClientRect) return 0;
+          const sy = window.scrollY || window.pageYOffset || 0;
+          return Math.max(0, Math.round(hud.getBoundingClientRect().top + sy - 6));
+        };
+        if (typeof smoothScrollFollow === "function") {
+          smoothScrollFollow(calcHudTop, 420, 0);
+        } else {
+          const y = calcHudTop();
+          if (typeof y === "number") { try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (_) { window.scrollTo(0, y); } }
+        }
         return;
       }
       const step = String(anyOpen.dataset.step || "");
@@ -3026,7 +3037,7 @@ document.addEventListener("keydown",function(e){
         const rect = anyOpen.getBoundingClientRect();
         const vh = window.innerHeight || document.documentElement.clientHeight || 740;
         const sy = window.scrollY || window.pageYOffset || 0;
-        if (step === "1" || step === "3") return Math.max(0, Math.round(sy + rect.bottom - vh + 12));
+        if (step === "1" || step === "3") return (rect.height + 22 > vh) ? Math.max(0, Math.round(sy + rect.top - 10)) : Math.max(0, Math.round(sy + rect.bottom - vh + 12));
         if (step === "2") return Math.max(0, Math.round(sy + rect.top - 10));
         return null;
       };
@@ -3044,4 +3055,91 @@ document.addEventListener("keydown",function(e){
     const card = head.closest(".card");
     handleMobileCardScroll(card);
   }, false);
+})();
+
+/* === v58: 3-Split Ultra-Slim HUD Toggle Bar (입력 / 게이지 / 상세) + localStorage === */
+(function initHudTriToggles() {
+  function applyMob() {
+    const lb = document.getElementById("liveBar");
+    if (!lb) return;
+    const showIn = safeStorageGet("kec_hud_in", "0") === "1";
+    const showG  = safeStorageGet("kec_hud_gauge", "0") === "1";
+    lb.setAttribute("data-hide-in", showIn ? "0" : "1");
+    lb.setAttribute("data-hide-gauge", showG ? "0" : "1");
+    const bIn = document.getElementById("btnMobTogIn");
+    const bG  = document.getElementById("btnMobTogGauge");
+    if (bIn) { bIn.classList.toggle("is-on", showIn); bIn.setAttribute("aria-pressed", showIn ? "true" : "false"); }
+    if (bG)  { bG.classList.toggle("is-on", showG);   bG.setAttribute("aria-pressed", showG ? "true" : "false"); }
+  }
+  function applyDesk() {
+    const sp = document.getElementById("sidePanel");
+    if (!sp) return;
+    const showIn = safeStorageGet("kec_desk_hud_in", "1") !== "0";
+    const showG  = safeStorageGet("kec_desk_hud_gauge", "1") !== "0";
+    const showD  = safeStorageGet("kec_desk_hud_detail", "1") !== "0";
+    sp.setAttribute("data-hide-in", showIn ? "0" : "1");
+    sp.setAttribute("data-hide-gauge", showG ? "0" : "1");
+    sp.setAttribute("data-hide-detail", showD ? "0" : "1");
+    const bIn = document.getElementById("btnDeskTogIn");
+    const bG  = document.getElementById("btnDeskTogGauge");
+    const bD  = document.getElementById("btnDeskTogDetail");
+    if (bIn) { bIn.classList.toggle("is-on", showIn); bIn.setAttribute("aria-pressed", showIn ? "true" : "false"); }
+    if (bG)  { bG.classList.toggle("is-on", showG);   bG.setAttribute("aria-pressed", showG ? "true" : "false"); }
+    if (bD)  { bD.classList.toggle("is-on", showD);   bD.setAttribute("aria-pressed", showD ? "true" : "false"); }
+  }
+  function syncMobDetailBtn() {
+    const bD = document.getElementById("btnMobileWhy");
+    const box = document.getElementById("mobileWhyBox");
+    if (!bD || !box) return;
+    const on = box.classList.contains("open");
+    bD.classList.toggle("is-on", on);
+    try { safeStorageSet("kec_hud_detail", on ? "1" : "0"); } catch (_) {}
+  }
+  function bind() {
+    const bMobIn = document.getElementById("btnMobTogIn");
+    const bMobG  = document.getElementById("btnMobTogGauge");
+    const bMobD  = document.getElementById("btnMobileWhy");
+    if (bMobIn) bMobIn.addEventListener("click", () => {
+      safeStorageSet("kec_hud_in", safeStorageGet("kec_hud_in", "0") === "1" ? "0" : "1");
+      applyMob();
+    });
+    if (bMobG) bMobG.addEventListener("click", () => {
+      safeStorageSet("kec_hud_gauge", safeStorageGet("kec_hud_gauge", "0") === "1" ? "0" : "1");
+      applyMob();
+    });
+    if (bMobD) {
+      bMobD.addEventListener("click", () => setTimeout(syncMobDetailBtn, 0));
+      const closeBtn = document.getElementById("btnCloseMobWhy");
+      if (closeBtn) closeBtn.addEventListener("click", () => setTimeout(syncMobDetailBtn, 0));
+      const box = document.getElementById("mobileWhyBox");
+      if (box && typeof MutationObserver !== "undefined") {
+        new MutationObserver(syncMobDetailBtn).observe(box, { attributes: true, attributeFilter: ["class"] });
+      }
+    }
+    const bDIn = document.getElementById("btnDeskTogIn");
+    const bDG  = document.getElementById("btnDeskTogGauge");
+    const bDD  = document.getElementById("btnDeskTogDetail");
+    if (bDIn) bDIn.addEventListener("click", () => {
+      safeStorageSet("kec_desk_hud_in", safeStorageGet("kec_desk_hud_in", "1") === "0" ? "1" : "0");
+      applyDesk();
+    });
+    if (bDG) bDG.addEventListener("click", () => {
+      safeStorageSet("kec_desk_hud_gauge", safeStorageGet("kec_desk_hud_gauge", "1") === "0" ? "1" : "0");
+      applyDesk();
+    });
+    if (bDD) bDD.addEventListener("click", () => {
+      safeStorageSet("kec_desk_hud_detail", safeStorageGet("kec_desk_hud_detail", "1") === "0" ? "1" : "0");
+      applyDesk();
+    });
+    applyMob();
+    applyDesk();
+    if (safeStorageGet("kec_hud_detail", "0") === "1" && (window.innerWidth || 999) < 880) {
+      const box = document.getElementById("mobileWhyBox");
+      if (bMobD && box && !box.classList.contains("open")) {
+        try { bMobD.click(); } catch (_) {}
+      }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
 })();
