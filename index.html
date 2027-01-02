@@ -87,7 +87,7 @@
 </script>
 <link rel="stylesheet" href="./css/tokens.css?v=270101l">
 <link rel="stylesheet" href="./css/shell.css?v=270101l">
-<link rel="stylesheet" href="css/style.css?v=270102e">
+<link rel="stylesheet" href="css/style.css?v=270102f">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RP4XKL3ZM9"></script>
 <script>
@@ -102,7 +102,7 @@
 <main class="wrap">
     <div class="hero">
       <div class="hero-left">
-        <a class="hero-brand gbtn" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer"><h1>🌱 KEC 저압 배선</h1></a>
+        <a class="hero-brand gbtn" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer"><h1><span class="hero-emoji" aria-hidden="true">🌱</span><span class="hero-title-txt">KEC 저압 배선</span></h1></a>
         <span class="hero-cu" id="basisSub">구리</span>
         <a class="hero-ver gbtn" id="btnChangelog" href="changelog.html" title="업데이트 이력 보기" aria-label="업데이트 이력 보기">v27.01.01</a>
       </div>
@@ -134,10 +134,10 @@
             <div class="hud-phase-wrap cdo-in-box" data-menu-host="mob-phase">
               <button type="button" class="hud-in-chip hud-phase-btn" id="mobHudPhaseBtn" data-toggle-menu="mob-phase" aria-haspopup="listbox" aria-expanded="false" aria-label="배전방식 선택"><span id="mobHudPhaseTxt">3상4선</span><span class="hud-caret" aria-hidden="true">▾</span></button>
               <div class="hud-glass-menu" data-menu="mob-phase" role="listbox" aria-label="배전방식 선택">
+                <button type="button" class="gm-item" data-pick-phase="three4w"><span>3상4선</span><span class="gm-sub">380/220V</span></button>
+                <button type="button" class="gm-item" data-pick-phase="three3w"><span>3상3선</span><span class="gm-sub">380V</span></button>
                 <button type="button" class="gm-item" data-pick-phase="single2w"><span>단상2선</span><span class="gm-sub">220V</span></button>
                 <button type="button" class="gm-item" data-pick-phase="single3w"><span>단상3선</span><span class="gm-sub">110/220V</span></button>
-                <button type="button" class="gm-item" data-pick-phase="three3w"><span>3상3선</span><span class="gm-sub">380V</span></button>
-                <button type="button" class="gm-item" data-pick-phase="three4w"><span>3상4선</span><span class="gm-sub">380/220V</span></button>
               </div>
             </div>
             <label class="hud-in-chip hud-len-box cdo-in-box" title="배선 거리 직접 입력">
@@ -148,7 +148,7 @@
             <div class="mob-hud-seg wire hud-out-chip cdo-out-row r2" aria-label="전선"><span class="cdo-out-lbl">전선</span><span class="hv-vp" id="mobHudWireVp"><span class="hv" id="mobHudWire">-</span></span></div>
             <div class="mob-hud-seg pipe hud-out-chip cdo-out-row r3" aria-label="배관"><span class="cdo-out-lbl">배관</span><span class="hv-vp"><span class="hv" id="mobHudPipe">-</span></span></div>
             <div class="live-actions cdo-help-slot">
-              <button class="cdo-help-btn" id="btnMobileGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">? 도움</button>
+              <button class="cdo-help-btn" id="btnMobileGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">도움말</button>
             </div>
             <button class="alert-pill ok hud-status-tall cdo-status-btn" id="btnAlertPill" type="button" aria-expanded="false"><span class="ap-main">적합</span><span class="ap-sub" hidden></span></button>
           </div>
@@ -664,10 +664,10 @@
             <div class="hud-phase-wrap cdo-in-box" data-menu-host="desk-phase">
               <button type="button" class="hud-in-chip hud-phase-btn" id="deskHudPhaseBtn" data-toggle-menu="desk-phase" aria-haspopup="listbox" aria-expanded="false" aria-label="배전방식 선택"><span id="deskHudPhaseTxt">3상4선</span><span class="hud-caret" aria-hidden="true">▾</span></button>
               <div class="hud-glass-menu" data-menu="desk-phase" role="listbox" aria-label="배전방식 선택">
+                <button type="button" class="gm-item" data-pick-phase="three4w"><span>3상4선</span><span class="gm-sub">380/220V</span></button>
+                <button type="button" class="gm-item" data-pick-phase="three3w"><span>3상3선</span><span class="gm-sub">380V</span></button>
                 <button type="button" class="gm-item" data-pick-phase="single2w"><span>단상2선</span><span class="gm-sub">220V</span></button>
                 <button type="button" class="gm-item" data-pick-phase="single3w"><span>단상3선</span><span class="gm-sub">110/220V</span></button>
-                <button type="button" class="gm-item" data-pick-phase="three3w"><span>3상3선</span><span class="gm-sub">380V</span></button>
-                <button type="button" class="gm-item" data-pick-phase="three4w"><span>3상4선</span><span class="gm-sub">380/220V</span></button>
               </div>
             </div>
             <label class="hud-in-chip hud-len-box cdo-in-box" title="배선 거리 직접 입력">
@@ -678,7 +678,7 @@
             <div class="mob-hud-seg wire hud-out-chip cdo-out-row r2" aria-label="전선"><span class="cdo-out-lbl">전선</span><span class="hv-vp" id="deskHudWireVp"><span class="hv" id="deskHudWire">-</span></span></div>
             <div class="mob-hud-seg pipe hud-out-chip cdo-out-row r3" aria-label="배관"><span class="cdo-out-lbl">배관</span><span class="hv-vp"><span class="hv" id="deskHudPipe">-</span></span></div>
             <div class="live-actions cdo-help-slot">
-              <button class="cdo-help-btn" id="btnDeskGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">? 도움</button>
+              <button class="cdo-help-btn" id="btnDeskGuide" type="button" aria-label="항목 설명 보기" title="항목 설명 보기" aria-expanded="false">도움말</button>
               <button class="mob-sr-hide" id="btnDeskWhy" type="button" aria-hidden="true" tabindex="-1" hidden></button>
             </div>
             <button class="side-status hud-status-tall cdo-status-btn" id="sideStatus" type="button" aria-label="판정 상태"><span class="side-dot mob-sr-hide" id="sideStatusIco" aria-hidden="true" hidden></span><span class="ap-main" id="sideStatusTxt">적합</span><span class="ap-sub" id="sideStatusSub" hidden></span></button>
@@ -834,9 +834,9 @@
 <script src="js/kec-rules.js?v=261229s"></script>
 <script src="js/kec-engine.js?v=261229k"></script>
 <script src="js/kec-guide.js?v=270101l"></script>
-<script src="js/kec-alerts.js?v=270102e"></script>
+<script src="js/kec-alerts.js?v=270102f"></script>
 <script src="js/kec-report.js?v=270101e"></script>
-<script src="js/kec-ui.js?v=270102e"></script>
+<script src="js/kec-ui.js?v=270102f"></script>
 <noscript>
   <div style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #d5e0ef;border-radius:14px;color:#0f172a;font-family:sans-serif;line-height:1.6;">
     <h2>🌱 KEC 저압 배선 계산기 (v2.75)</h2>

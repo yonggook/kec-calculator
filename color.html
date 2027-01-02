@@ -290,24 +290,28 @@ body.th-dark .hero{ background:var(--brand-header-bg); box-shadow:var(--brand-he
 .hero .hero-brand h1{
   margin:0; font-size:18.5px; font-weight:900; color:#ffffff;
   letter-spacing:-.03em; line-height:1.15; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:7px;
 }
+.hero .hero-emoji{ display:inline-block; line-height:1; flex-shrink:0; }
 .hero-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto; }
 .hero-actions .reset-btn{ width:76px; padding:0 4px; min-height:38px; height:38px; border-radius:11px; }
 @media (max-width:879px){
-  .hero{ padding:10px 10px 9px; gap:5px; flex-direction:column; align-items:stretch; }
-  .hero .hero-brand{ width:100%; height:38px; min-height:38px; padding:0 6px; justify-content:flex-start; }
-  .hero .hero-brand h1{ font-size:16.5px; letter-spacing:-.03em; }
+  .hero{ padding:6px 10px 6px; gap:2px; flex-direction:column; align-items:stretch; }
+  .hero .hero-brand{ width:100%; height:30px; min-height:30px; padding:0 4px 0 calc(12.5% - 20px); justify-content:flex-start; }
+  .hero .hero-brand h1{ font-size:15.5px; letter-spacing:-.035em; display:inline-flex; align-items:center; gap:6px; }
   .hero-actions{
     display:grid; grid-template-columns:repeat(4, minmax(0, 1fr));
     gap:5px; width:100%; margin-left:0;
   }
   .hero-actions .reset-btn{
-    width:100%; height:38px; min-height:38px; padding:0 2px; font-size:13.5px;
+    width:100%; height:34px; min-height:34px; padding:0 2px; font-size:13.5px;
   }
-  html.big .hero-actions .reset-btn{ font-size:14px; height:38px; min-height:38px; }
+  html.big .hero-actions .reset-btn{ font-size:14px; height:34px; min-height:34px; }
 }
 @media (max-width:359px){
-  .hero{ padding:9px 8px 8px; }
+  .hero{ padding:6px 8px 6px; }
+  .hero .hero-brand{ padding:0 4px 0 calc(12.5% - 19px); }
+  .hero .hero-brand h1{ font-size:14.2px; }
   .hero-actions{ gap:4px; }
   .hero-actions .reset-btn{ font-size:13px; }
   html.big .hero-actions .reset-btn{ font-size:13.5px; }
@@ -336,7 +340,7 @@ html.th-dark .g-chip, body.th-dark .g-chip{
 <body>
 <div class="wrap" id="appRoot">
   <header class="hero">
-    <a class="hero-brand gbtn" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer"><h1>🌱 현장 확인</h1></a>
+    <a class="hero-brand gbtn" href="https://unicyberdog.blogspot.com/" target="_blank" rel="noopener noreferrer"><h1><span class="hero-emoji" aria-hidden="true">🌱</span><span class="hero-title-txt">현장 확인</span></h1></a>
     <div class="hero-actions">
       <a class="reset-btn gbtn" id="btnHeroGuide" href="https://unicyberdog.blogspot.com/p/kec.html" target="_blank" rel="noopener noreferrer" title="KEC 사용법 · 전체 지도" aria-label="KEC 계산기 사용법 보기">사용법</a>
       <button class="reset-btn gbtn" id="btnLarge" type="button" aria-pressed="false">크게</button>

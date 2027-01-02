@@ -47,6 +47,7 @@ function smoothScrollFollow(getTargetY, durMs, delayMs = 0) {
 }
 function scrollToOpenedCard(card) {
   if (!_appBooted || typeof window === "undefined" || !card) return;
+  if ((window.innerWidth || 999) < 880 && typeof document !== "undefined" && document.querySelector(".top-glass.cdo-mob-hud-wrap")) return;
   const stepNum = Number(card.dataset && card.dataset.step);
   if (stepNum === 1) return;
   const getTopOff = () => {
@@ -1857,11 +1858,11 @@ function renderTopAlerts() {
     if (!m) btn.textContent = subTxt ? `${mainTxt} ${subTxt}` : mainTxt;
   };
   if (!alerts.length) {
-    alertCollapsed = true; pill.className = "alert-pill ok hud-status-tall cdo-status-btn"; setTallPill(pill, "적합", "KEC 만족"); pill.setAttribute("aria-expanded", "false");
+    alertCollapsed = true; pill.className = "alert-pill ok hud-status-tall cdo-status-btn"; setTallPill(pill, "적합", ""); pill.setAttribute("aria-expanded", "false");
     drop.classList.remove("open"); drop.innerHTML = "";
     if (sidePanel) sidePanel.className = "side-panel cdo-side-panel";
     stEl.className = "side-status hud-status-tall cdo-status-btn";
-    setTallPill(stEl, "적합", "KEC 만족");
+    setTallPill(stEl, "적합", "");
     stEl.setAttribute("title", "적합");
     stEl.setAttribute("aria-label", "적합");
     if (mobStEl) mobStEl.className = "side-status";
@@ -2309,7 +2310,7 @@ function syncUI() {
     const isVdCauseHud = !calcRes.calcPass && !manualInLowHud && (isUpVdOverHud || calcRes.failCause === "vdrop_only");
     const isScCauseHud = !calcRes.calcPass && !manualInLowHud && !isUpVdOverHud && calcRes.failCause === "sc_only";
     ineqErr = (!calcRes.calcPass && !isVdCauseHud && !isScCauseHud) || manualInLowHud;
-    const brkChip = `<span class="m-brk-chip">${inV}A${scTag}</span>`;
+    const brkChip = `<span class="m-brk-chip">${inV}<span class="m-brk-u">A</span>${scTag}</span>`;
     const ineqLine = izInt !== null
       ? `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"><span class="op">≤</span>${izInt}</span>`
       : ((isVdCauseHud || isScCauseHud)

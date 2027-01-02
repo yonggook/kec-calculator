@@ -12,7 +12,7 @@ document.getElementById("mobileWhyBox").classList.toggle("open", whyOpen);
 let _lastGuideAnchor = null;
 let _mfgTimer = 0;
 let _mgsTimer = 0;
-const _GUIDE_SPD_MUL = { 0: 0, 1: 0.67, 2: 1.0, 3: 1.5 };
+const _GUIDE_SPD_MUL = { 0: 0, 1: 0.5, 2: 1.0, 3: 2.0 };
 let _guideSpd = 0;
 let _guideImg = true;
 let _guideLnk = true;
@@ -338,7 +338,7 @@ b.classList.toggle("on", mobGuideOpen);
 b.setAttribute("aria-expanded", String(mobGuideOpen));
 b.setAttribute("aria-label", mobGuideOpen ? "항목 설명 켜짐 (눌러서 끄기)" : "항목 설명 보기");
 b.title = mobGuideOpen ? "항목 설명 켜짐 (눌러서 끄기)" : "항목 설명 보기";
-if (b.classList && b.classList.contains("cdo-help-btn")) { b.textContent = "? 도움"; } else { b.innerHTML = mobGuideOpen ? _GUIDE_ICO_ON : _GUIDE_ICO_Q; }
+if (b.classList && b.classList.contains("cdo-help-btn")) { b.textContent = "도움말"; } else { b.innerHTML = mobGuideOpen ? _GUIDE_ICO_ON : _GUIDE_ICO_Q; }
 });
 }
 function toggleMobGuide(triggerBtn) {
@@ -3005,30 +3005,38 @@ document.addEventListener("keydown",function(e){
   syncMobChev();
 
   // 3. Mobile Smart Scroll Alignment (Non-sticky HUD):
+  //    - Card 1 (전원) opened -> align card BOTTOM to viewport bottom
   //    - Card 2 (경로) opened -> align card TOP to viewport top
   //    - Card 3 (부하) opened -> align card BOTTOM to viewport bottom
   //    - All cards closed -> smoothly scroll back to page top (0)
   let _scrollTimer = null;
-  function handleMobileCardScroll(card) {
+  function handleMobileCardScroll() {
     if ((window.innerWidth || 999) >= 880) return;
     clearTimeout(_scrollTimer);
     _scrollTimer = setTimeout(() => {
       const anyOpen = document.querySelector(".card.open");
       if (!anyOpen) {
-        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) { window.scrollTo(0, 0); }
+        if (typeof smoothScrollFollow === "function") smoothScrollFollow(() => 0, 360, 0);
+        else { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) { window.scrollTo(0, 0); } }
         return;
       }
       const step = String(anyOpen.dataset.step || "");
-      const rect = anyOpen.getBoundingClientRect();
-      const vh = window.innerHeight || document.documentElement.clientHeight || 740;
-      if (step === "2") {
-        const targetY = Math.max(0, window.scrollY + rect.top - 10);
-        try { window.scrollTo({ top: targetY, behavior: "smooth" }); } catch (_) { window.scrollTo(0, targetY); }
-      } else if (step === "3") {
-        const targetY = Math.max(0, window.scrollY + rect.bottom - vh + 14);
-        try { window.scrollTo({ top: targetY, behavior: "smooth" }); } catch (_) { window.scrollTo(0, targetY); }
+      const calcTarget = () => {
+        if (!anyOpen.classList.contains("open") || !anyOpen.getBoundingClientRect) return null;
+        const rect = anyOpen.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight || 740;
+        const sy = window.scrollY || window.pageYOffset || 0;
+        if (step === "1" || step === "3") return Math.max(0, Math.round(sy + rect.bottom - vh + 12));
+        if (step === "2") return Math.max(0, Math.round(sy + rect.top - 10));
+        return null;
+      };
+      if (typeof smoothScrollFollow === "function") {
+        smoothScrollFollow(calcTarget, 480, 0);
+      } else {
+        const y = calcTarget();
+        if (typeof y === "number") { try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (_) { window.scrollTo(0, y); } }
       }
-    }, 60);
+    }, 30);
   }
   document.addEventListener("click", e => {
     const head = e && e.target && e.target.closest ? e.target.closest(".card-head, [data-close-card]") : null;
