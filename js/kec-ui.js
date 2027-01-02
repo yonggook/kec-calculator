@@ -184,7 +184,7 @@ const mul = _GUIDE_SPD_MUL[_guideSpd] || 1.5;
 const baseDur = Math.max(1100, Math.min(4250, 700 + plain.length * 24));
 const dur = fixedMs || Math.round(baseDur * mul);
 clearTimeout(_mfgTimer);
-box.classList.remove("show", "run", "is-pin", "pos-below", "has-media", "is-desk-hover", "is-instant-hide");
+box.classList.remove("show", "run", "is-pin", "pos-below", "has-media", "is-desk-hover", "is-instant-hide", "is-preset-over-hud");
 if (isPin) box.classList.add("is-pin");
 if (deskHover) box.classList.add("is-desk-hover");
 if (showImg) box.classList.add("has-media");
@@ -258,8 +258,13 @@ const r = anchor.getBoundingClientRect();
 if (r.width > 0 && r.height > 0) {
 anchorCx = r.left + r.width / 2;
 left = Math.round(anchorCx - bw / 2);
-const aboveTop = Math.round(r.top - bh - 12);
-if (aboveTop >= safeTop) {
+const isPresetOverHud = Boolean(!isDesk && anchor && anchor.closest && anchor.closest("#grpBldg"));
+box.classList.toggle("is-preset-over-hud", isPresetOverHud);
+const aboveTop = Math.round(r.top - bh - 10);
+if (isPresetOverHud) {
+top = Math.max(8, aboveTop);
+placedBelow = false;
+} else if (aboveTop >= safeTop) {
 top = aboveTop;
 placedBelow = false;
 } else {
@@ -275,7 +280,8 @@ const minLeft = colRect ? Math.max(12, Math.round(colRect.left)) : 12;
 const maxRight = colRect ? Math.min(vw - 12, Math.round(colRect.right)) : (vw - 12);
 left = Math.max(minLeft, Math.min(Math.max(minLeft, maxRight - bw), left));
 left = Math.max(12, Math.min(Math.max(12, vw - bw - 12), left));
-top = Math.max(safeTop, Math.min(Math.max(safeTop, vh - bh - 12), top));
+const minTopBound = box.classList.contains("is-preset-over-hud") ? 8 : safeTop;
+top = Math.max(minTopBound, Math.min(Math.max(minTopBound, vh - bh - 12), top));
 const arrowX = Math.max(22, Math.min(bw - 22, Math.round(anchorCx - left)));
 box.classList.toggle("pos-below", placedBelow);
 if (box.style && typeof box.style.setProperty === "function") {
@@ -364,73 +370,11 @@ document.getElementById("btnRunReport").addEventListener("click", () => { sheetB
 let _mqRaf = 0;
 let _mqRzT = 0;
 function fitMobHudRow1() {
-const r1 = document.getElementById("mobHudRow1");
-const r2 = document.querySelector(".mob-hud-r2");
-if (!r1) return;
-const kwEl = r1.querySelector(".m-top-kw");
-if (kwEl && !kwEl.querySelector(".kw-u")) {
-const m = (kwEl.textContent || "").trim().match(/^([0-9.,]+)(\s*.+)$/);
-if (m) kwEl.innerHTML = `<span class="kw-n">${m[1]}</span><span class="kw-u">${m[2]}</span>`;
-}
-r1.classList.remove("is-2line");
-if (!kwEl || !(r1.clientWidth > 0)) {
-if (r2) { r2.classList.remove("is-wire-sync"); r2.style.removeProperty("--mob-wire-w"); }
-return;
-}
-const REF = 12.5, MAX_PX = 14.5, MIN_PX = 10;
-r1.style.setProperty("--hud-base", REF + "px");
-const avail = r1.clientWidth;
-const kids = Array.from(r1.children);
-const minGap = 6 * Math.max(0, kids.length - 1);
-const contentW = kids.reduce((s, k) => s + k.getBoundingClientRect().width, 0) + minGap;
-if (!(contentW > 0)) return;
-const ideal = Math.floor((REF * ((avail - 2) / contentW)) * 10) / 10;
-if (ideal >= MIN_PX) {
-let chosen = Math.min(MAX_PX, ideal);
-r1.style.setProperty("--hud-base", chosen + "px");
-while (r1.scrollWidth > r1.clientWidth + 1 && chosen > MIN_PX) {
-chosen = Math.max(MIN_PX, Math.floor((chosen - 0.5) * 10) / 10);
-r1.style.setProperty("--hud-base", chosen + "px");
-}
-if (r1.scrollWidth > r1.clientWidth + 1) {
-r1.style.setProperty("--hud-base", "12px");
-r1.classList.add("is-2line");
-}
-} else {
-r1.style.setProperty("--hud-base", "12px");
-r1.classList.add("is-2line");
-}
-if (r2) {
-const wireSeg = r2.querySelector(".mob-hud-seg.wire");
-const brk = r1.querySelector(".m-brk-chip");
-if (wireSeg && brk && !r1.classList.contains("is-2line") && r2.clientWidth > 0) {
-const wr = wireSeg.getBoundingClientRect();
-const br = brk.getBoundingClientRect();
-const pill = r2.querySelector(".alert-pill");
-const pillW = pill ? pill.getBoundingClientRect().width : 85;
-const maxW = Math.max(108, Math.floor(r2.clientWidth - 20 - pillW - 10 - 74));
-const targetW = Math.max(110, Math.min(maxW, Math.round(br.right - wr.left)));
-r2.style.setProperty("--mob-wire-w", targetW + "px");
-r2.classList.add("is-wire-sync");
-} else {
-r2.classList.remove("is-wire-sync");
-r2.style.removeProperty("--mob-wire-w");
-}
-const gHit = document.getElementById("mobGaugeHit");
-const pipeSeg = r2.querySelector(".mob-hud-seg.pipe");
-if (gHit && pipeSeg && gHit.clientWidth > 0) {
-const gr = gHit.getBoundingClientRect();
-const pr = pipeSeg.getBoundingClientRect();
-const splitPx = Math.round((pr.left + pr.width / 2) - gr.left) - 10;
-if (splitPx > 60 && splitPx < gr.width - 60) {
-gHit.style.setProperty("--mob-gauge-split", splitPx + "px");
-}
-}
-}
+  // Unified 3-column CSS grid handles column widths cleanly on both mobile and desktop
 }
 function refreshMobWireMarquee(){
 if(typeof requestAnimationFrame!=="function")return;
-const els=["mobHudWire","mobHudPipe"].map(i=>document.getElementById(i)).filter(e=>e?.parentElement&&e.style?.setProperty);
+const els=["mobHudWire","mobHudPipe","deskHudWire","deskHudPipe"].map(i=>document.getElementById(i)).filter(e=>e?.parentElement&&e.style?.setProperty);
 if(!els.length)return;
 if(typeof cancelAnimationFrame==="function")cancelAnimationFrame(_mqRaf);
 for(const e of els){e.classList.remove("is-marquee");e.style.removeProperty("--mq-dist");e.style.removeProperty("--mq-dur");}
@@ -2794,4 +2738,204 @@ document.addEventListener("keydown",function(e){
     if(isOpen("deskGaugeDrawer"))setOpen("deskGaugeHit","deskGaugeDrawer",false);
   }
 });
+})();
+
+/* === [ticket_unified_3col_hud_v1] Direct HUD Input/Dropdown + Desktop [≡] Toggle === */
+(function initUnifiedHudControls() {
+  if (typeof document === "undefined") return;
+  let openMenuKey = "";
+
+  function closeHudMenus() {
+    openMenuKey = "";
+    document.querySelectorAll(".hud-glass-menu.is-open").forEach(m => m.classList.remove("is-open"));
+    document.querySelectorAll("[data-menu-host].is-menu-open").forEach(h => h.classList.remove("is-menu-open"));
+    document.querySelectorAll("[data-toggle-menu]").forEach(t => t.setAttribute("aria-expanded", "false"));
+  }
+
+  function toggleHudMenu(key) {
+    const wasOpen = openMenuKey === key;
+    closeHudMenus();
+    if (!wasOpen) {
+      openMenuKey = key;
+      const m = document.querySelector(`.hud-glass-menu[data-menu="${key}"]`);
+      const h = document.querySelector(`[data-menu-host="${key}"]`);
+      const t = document.querySelector(`[data-toggle-menu="${key}"]`);
+      if (m) m.classList.add("is-open");
+      if (h) h.classList.add("is-menu-open");
+      if (t) t.setAttribute("aria-expanded", "true");
+    }
+  }
+
+  function wireAutoSelectInput(el) {
+    if (!el) return;
+    el.addEventListener("focus", () => { closeHudMenus(); try { el.select(); } catch (_) {} });
+    el.addEventListener("mouseup", e => { e.preventDefault(); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+  }
+
+  // 1. Direct Capacity Input (mobHudCap & deskHudCap)
+  ["mobHudCap", "deskHudCap"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    wireAutoSelectInput(el);
+    el.addEventListener("input", () => {
+      if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = [];
+      const raw = el.value.trim();
+      if (raw === "") return; // preserve previous valid value during transient clear
+      const v = Number(raw);
+      if (!Number.isFinite(v) || v <= 0) return;
+      const clamped = Math.min(10000, Math.max(0.1, v));
+      st.cap = String(clamped);
+      const inpCap = document.getElementById("inpCap");
+      if (inpCap) inpCap.value = String(clamped);
+      const other = document.getElementById(id === "mobHudCap" ? "deskHudCap" : "mobHudCap");
+      if (other && document.activeElement !== other) other.value = String(clamped);
+      if (typeof autoSyncMotorMode === "function") autoSyncMotorMode(true);
+      if (typeof syncUI === "function") syncUI();
+    });
+    el.addEventListener("blur", () => {
+      const raw = el.value.trim();
+      if (raw === "") {
+        el.value = String(st.cap || 0.1);
+        return;
+      }
+      const v = Number(raw);
+      const safe = (Number.isFinite(v) && v >= 0.1) ? Math.min(10000, v) : (Number(st.cap) || 0.1);
+      st.cap = String(safe);
+      el.value = String(safe);
+      const inpCap = document.getElementById("inpCap");
+      if (inpCap) inpCap.value = String(safe);
+      const other = document.getElementById(id === "mobHudCap" ? "deskHudCap" : "mobHudCap");
+      if (other && document.activeElement !== other) other.value = String(safe);
+      if (typeof autoSyncMotorMode === "function") autoSyncMotorMode(true);
+      if (typeof syncUI === "function") syncUI();
+    });
+  });
+
+  // 2. Direct Length Input (mobHudLen & deskHudLen)
+  ["mobHudLen", "deskHudLen"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    wireAutoSelectInput(el);
+    el.addEventListener("input", () => {
+      if (typeof BLUR_CLAMP_NOTES !== "undefined") BLUR_CLAMP_NOTES = [];
+      const raw = el.value.trim();
+      if (raw === "") return;
+      const v = Number(raw);
+      if (!Number.isFinite(v) || v <= 0) return;
+      const clamped = Math.min(500, Math.max(1, v));
+      st.len = String(clamped);
+      const inpLen = document.getElementById("inpLen");
+      if (inpLen) inpLen.value = String(clamped);
+      const other = document.getElementById(id === "mobHudLen" ? "deskHudLen" : "mobHudLen");
+      if (other && document.activeElement !== other) other.value = String(clamped);
+      if (typeof syncUI === "function") syncUI();
+    });
+    el.addEventListener("blur", () => {
+      const raw = el.value.trim();
+      if (raw === "") {
+        el.value = String(st.len || 1);
+        return;
+      }
+      const v = Number(raw);
+      const safe = (Number.isFinite(v) && v >= 1) ? Math.min(500, v) : (Number(st.len) || 1);
+      st.len = String(safe);
+      el.value = String(safe);
+      const inpLen = document.getElementById("inpLen");
+      if (inpLen) inpLen.value = String(safe);
+      const other = document.getElementById(id === "mobHudLen" ? "deskHudLen" : "mobHudLen");
+      if (other && document.activeElement !== other) other.value = String(safe);
+      if (typeof syncUI === "function") syncUI();
+    });
+  });
+
+  // 3. Custom Rounded Glass Dropdowns (Unit & Phase)
+  document.querySelectorAll("[data-toggle-menu]").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      toggleHudMenu(btn.dataset.toggleMenu);
+    });
+  });
+
+  document.querySelectorAll("[data-pick-unit]").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const u = btn.dataset.pickUnit;
+      if (!u) return;
+      const sel = document.getElementById("selCapMode");
+      if (sel) {
+        sel.value = u;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      } else {
+        st.capMode = u;
+        if (typeof syncUI === "function") syncUI();
+      }
+      closeHudMenus();
+    });
+  });
+
+  document.querySelectorAll("[data-pick-phase]").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const ph = btn.dataset.pickPhase;
+      if (!ph) return;
+      const segBtn = document.querySelector(`#grpPhase button[data-val="${ph}"]`);
+      if (segBtn) {
+        segBtn.click();
+      } else {
+        st.phase = ph;
+        if (typeof autoSyncMotorMode === "function") autoSyncMotorMode(true);
+        if (typeof syncUI === "function") syncUI();
+      }
+      closeHudMenus();
+    });
+  });
+
+  document.addEventListener("click", e => {
+    if (openMenuKey && (!e.target || !e.target.closest || !e.target.closest("[data-menu-host]"))) {
+      closeHudMenus();
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && openMenuKey) closeHudMenus();
+  });
+
+  // 4. Desktop [≡] Button Toggle (Default ON = Spec Table, OFF = Causal Story)
+  const btnDeskWhy = document.getElementById("btnDeskWhy");
+  const sideWhy = document.getElementById("sideWhyDrop");
+  const sideStory = document.getElementById("sideStoryDrop");
+  if (btnDeskWhy && sideWhy && sideStory) {
+    let deskSpecOn = true;
+    sideWhy.setAttribute("aria-hidden", "false");
+    sideStory.setAttribute("aria-hidden", "true");
+    btnDeskWhy.addEventListener("click", () => {
+      deskSpecOn = !deskSpecOn;
+      btnDeskWhy.classList.toggle("on", deskSpecOn);
+      btnDeskWhy.setAttribute("aria-expanded", String(deskSpecOn));
+      sideWhy.hidden = !deskSpecOn;
+      sideWhy.setAttribute("aria-hidden", String(!deskSpecOn));
+      sideStory.hidden = deskSpecOn;
+      sideStory.setAttribute("aria-hidden", String(deskSpecOn));
+    });
+  }
+
+  // 5. Clicking breaker well or wire chip in either HUD opens existing manual picker
+  ["mobHudRow1", "deskHudRow1"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", e => {
+      if (e.target && e.target.closest && e.target.closest(".m-brk-chip")) {
+        const brkRow = document.querySelector('#sideWhyDrop .obs-tr[data-ok="brk"]');
+        if (brkRow) brkRow.click();
+      }
+    });
+  });
+  ["mobHudWireVp", "deskHudWireVp"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", () => {
+      const wireRow = document.querySelector('#sideWhyDrop .obs-tr[data-ok="wire"]');
+      if (wireRow) wireRow.click();
+    });
+  });
 })();

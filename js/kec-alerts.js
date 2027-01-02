@@ -1848,12 +1848,20 @@ function renderTopAlerts() {
   const mobStTxt = document.getElementById("mobStatusTxt");
   const sideAl = document.getElementById("sideAlerts");
 
+  const setTallPill = (btn, mainTxt, subTxt) => {
+    if (!btn) return;
+    const m = btn.querySelector(".ap-main");
+    const sb = btn.querySelector(".ap-sub");
+    if (m) m.textContent = mainTxt;
+    if (sb) { sb.textContent = subTxt || ""; sb.hidden = !subTxt; }
+    if (!m) btn.textContent = subTxt ? `${mainTxt} ${subTxt}` : mainTxt;
+  };
   if (!alerts.length) {
-    alertCollapsed = true; pill.className = "alert-pill ok"; pill.textContent = "적합"; pill.setAttribute("aria-expanded", "false");
+    alertCollapsed = true; pill.className = "alert-pill ok hud-status-tall"; setTallPill(pill, "적합", ""); pill.setAttribute("aria-expanded", "false");
     drop.classList.remove("open"); drop.innerHTML = "";
     if (sidePanel) sidePanel.className = "side-panel";
-    stEl.className = "side-status";
-    stTxt.textContent = "적합";
+    stEl.className = "side-status hud-status-tall";
+    setTallPill(stEl, "적합", "");
     stEl.setAttribute("title", "적합");
     stEl.setAttribute("aria-label", "적합");
     if (mobStEl) mobStEl.className = "side-status";
@@ -1873,19 +1881,15 @@ function renderTopAlerts() {
   const badgeTxt = restCnt > 0
     ? `${topMeta.lbl} ${topCnt} · 외 ${restCnt}건`
     : `${topMeta.lbl} · ${topCnt}건`;
-  pill.className = `alert-pill ${topMeta.cls}`;
-  pill.textContent = restCnt > 0
-    ? `${topMeta.lbl} ${topCnt} 외 ${restCnt}`
-    : `${topMeta.lbl} ${topCnt}`;
+  const subBadgeTxt = restCnt > 0 ? `${topCnt}+${restCnt}건` : `${topCnt}건`;
+  pill.className = `alert-pill ${topMeta.cls} hud-status-tall`;
+  setTallPill(pill, topMeta.lbl, subBadgeTxt);
   pill.setAttribute("aria-expanded", String(!alertCollapsed));
 
-  // Always update both desktop side panel and mobile top status
-  const deskBadgeTxt = restCnt > 0
-    ? `${topMeta.lbl} ${topCnt}+${restCnt}`
-    : `${topMeta.lbl} ${topCnt}`;
+  // Always update both desktop side panel and mobile top status identically
   if (sidePanel) sidePanel.className = `side-panel is-${topMeta.cls}`;
-  stEl.className = `side-status ${topMeta.cls}`;
-  stTxt.textContent = deskBadgeTxt;
+  stEl.className = `side-status ${topMeta.cls} hud-status-tall`;
+  setTallPill(stEl, topMeta.lbl, subBadgeTxt);
   stEl.setAttribute("title", badgeTxt);
   stEl.setAttribute("aria-label", badgeTxt);
   if (mobStEl) mobStEl.className = `side-status ${topMeta.cls}`;
@@ -2256,70 +2260,106 @@ function syncUI() {
       ? `${wireCoreTxt}${pePart}${ydBranchPlain}`
       : `${cabShortLive} 선정 불가`);
   window._LAST_SUMMARY = { brk: dispBrk, wire: wirePlain, cond: condLbl };
-  const mobR1 = document.getElementById("mobHudRow1");
-  const mobWireEl = document.getElementById("mobHudWire");
-  const mobPipeEl = document.getElementById("mobHudPipe");
-  if (mobR1) {
+  const hudRow1Ids = ["mobHudRow1", "deskHudRow1"];
+  const hudWireIds = ["mobHudWire", "deskHudWire"];
+  const hudPipeIds = ["mobHudPipe", "deskHudPipe"];
+  const capNum = Number(st.cap || calcRes.kwInput || 0);
+  const capV = Number.isInteger(capNum) ? String(capNum) : capNum.toFixed(1).replace(/\.0$/, "");
+  const capUnit = st.capMode === "amp" ? "A" : (st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : "kW"));
+  const phLblHud = phMap[st.phase] || "3상4선";
+  const lenValHud = Number(st.len || 0);
+  ["mobHudCap", "deskHudCap"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = capV;
+  });
+  ["mobHudUnitTxt", "deskHudUnitTxt"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = capUnit;
+  });
+  ["mobHudPhaseTxt", "deskHudPhaseTxt"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = phLblHud;
+  });
+  ["mobHudLen", "deskHudLen"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = lenValHud > 0 ? String(lenValHud) : "";
+  });
+  document.querySelectorAll("[data-pick-unit]").forEach(b => b.classList.toggle("is-selected", b.dataset.pickUnit === st.capMode));
+  document.querySelectorAll("[data-pick-phase]").forEach(b => b.classList.toggle("is-selected", b.dataset.pickPhase === st.phase));
+
+  let ineqHtml = "";
+  let ineqErr = false;
+  if (!isCalcValid) {
+    ineqErr = true;
+    ineqHtml = `계산 불가 · ${getCalcFailHint(calcRes)}`;
+  } else {
+    const ydDivHud = ydBranchOn ? Math.sqrt(3) : 1;
+    const ibRawHud = Number(calcRes.IB || 0) / ydDivHud;
+    const inRawHud = Number(calcRes.In || 0) / ydDivHud;
+    const izRawHud = hasSel && calcRes.selected.IZ != null ? Number(calcRes.selected.IZ) : null;
+    const ibInt = Math.ceil(ibRawHud);
+    const inV = Math.ceil(inRawHud);
+    const scTag = (calcRes.sc && calcRes.sc.enable) ? `<span class="m-sc-ka${calcRes.sc.icuPass ? "" : " val-sc-fail"}">(${calcRes.sc.icu}kA)</span>` : "";
+    let izInt = izRawHud !== null ? Math.floor(izRawHud) : null;
+    if (izInt !== null && inRawHud <= izRawHud && inV > izInt) izInt = inV;
+    const upVdHud = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
+    const vdLimHud = Number(calcRes.maxVdrop || (st.supply === "HV" ? 8 : 5));
+    const isUpVdOverHud = upVdHud >= vdLimHud;
+    const manualInLowHud = Boolean(st.manualIn && Number(st.manualIn) < calcRes.IB);
+    const isVdCauseHud = !calcRes.calcPass && !manualInLowHud && (isUpVdOverHud || calcRes.failCause === "vdrop_only");
+    const isScCauseHud = !calcRes.calcPass && !manualInLowHud && !isUpVdOverHud && calcRes.failCause === "sc_only";
+    ineqErr = (!calcRes.calcPass && !isVdCauseHud && !isScCauseHud) || manualInLowHud;
+    const brkChip = `<span class="m-brk-chip">${inV}${scTag}</span>`;
+    const ineqLine = izInt !== null
+      ? `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"><span class="op">≤</span>${izInt}</span>`
+      : ((isVdCauseHud || isScCauseHud)
+        ? `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}`
+        : `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"> · 불가</span>`);
+    ineqHtml = `<span class="m-top-eq">${ineqLine}</span>`;
+  }
+  hudRow1Ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = `mob-hud-r1 hud-ineq${ineqErr ? " err" : ""}`;
+    if (!isCalcValid) el.textContent = ineqHtml;
+    else el.innerHTML = ineqHtml;
+  });
+
+  const mobWireTxt = pePart ? `${wireCoreTxt.replace(/㎟/g, "")}${pePart.replace(/㎟/g, " ㎟")}${ydBranchPlain}` : wirePlain;
+  let shortFailLbl = "허용전류 초과";
+  if (isCalcValid && !calcRes.calcPass) {
+    const upVdW = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
+    const vdLimW = Number(calcRes.maxVdrop || (st.supply === "HV" ? 8 : 5));
+    if (st.manualIn && Number(st.manualIn) < calcRes.IB) shortFailLbl = "차단기 정격 부족";
+    else if (upVdW >= vdLimW) shortFailLbl = "전단강하 초과";
+    else if (calcRes.failCause === "wire_blocked" || calcRes.wireBlocked) shortFailLbl = "미시판 규격";
+    else if (st.manualSize) shortFailLbl = "수동 전선 부족";
+    else if (calcRes.failCause === "breaker_low") shortFailLbl = "차단기 정격 부족";
+    else if (calcRes.failCause === "vdrop_only") shortFailLbl = "전압강하 초과";
+    else if (calcRes.failCause === "sc_only") shortFailLbl = "단락내량 미달";
+  }
+  const finalWireTxt = (isCalcValid && !calcRes.calcPass) ? shortFailLbl : mobWireTxt;
+  hudWireIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = finalWireTxt;
+  });
+  hudPipeIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = condLbl;
+  });
+  refreshMobWireMarquee();
+
+  // Desktop [≡] OFF causal explanation summary card
+  const storyEl = document.getElementById("sideStoryDrop");
+  if (storyEl) {
     if (!isCalcValid) {
-      mobR1.className = "mob-hud-r1 err";
-      mobR1.textContent = `계산 불가 · ${getCalcFailHint(calcRes)}`;
+      storyEl.innerHTML = `<div class="side-story-card"><span class="side-story-badge">계산 해설</span><div>현재 조건에서는 계산을 완료할 수 없습니다. ${getCalcFailHint(calcRes)}</div></div>`;
     } else {
-      const ydDivHud = ydBranchOn ? Math.sqrt(3) : 1;
-      const ibRawHud = Number(calcRes.IB || 0) / ydDivHud;
-      const inRawHud = Number(calcRes.In || 0) / ydDivHud;
-      const izRawHud = hasSel && calcRes.selected.IZ != null ? Number(calcRes.selected.IZ) : null;
-      const ibInt = Math.ceil(ibRawHud);
-      const inV = Math.ceil(inRawHud);
-      const scTag = (calcRes.sc && calcRes.sc.enable) ? `<span class="m-sc-ka${calcRes.sc.icuPass ? "" : " val-sc-fail"}">(${calcRes.sc.icu}kA)</span>` : "";
-      let izInt = izRawHud !== null ? Math.floor(izRawHud) : null;
-      if (izInt !== null && inRawHud <= izRawHud && inV > izInt) izInt = inV;
-      const upVdHud = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
-      const vdLimHud = Number(calcRes.maxVdrop || (st.supply === "HV" ? 8 : 5));
-      const isUpVdOverHud = upVdHud >= vdLimHud;
-      const manualInLowHud = Boolean(st.manualIn && Number(st.manualIn) < calcRes.IB);
-      const isVdCauseHud = !calcRes.calcPass && !manualInLowHud && (isUpVdOverHud || calcRes.failCause === "vdrop_only");
-      const isScCauseHud = !calcRes.calcPass && !manualInLowHud && !isUpVdOverHud && calcRes.failCause === "sc_only";
-      const coErr = (!calcRes.calcPass && !isVdCauseHud && !isScCauseHud) || manualInLowHud;
-      mobR1.className = `mob-hud-r1${coErr ? " err" : ""}`;
-      const capNum = Number(st.cap || calcRes.kwInput || 0);
-      const capV = Number.isInteger(capNum) ? String(capNum) : capNum.toFixed(1).replace(/\.0$/, "");
-      const capUnit = st.capMode === "amp" ? "A" : (st.capMode === "hp" ? "HP" : (st.capMode === "kva" ? "kVA" : "kW"));
-      const lenVal = Number(st.len || 0);
-      let lenTopHtml = lenVal > 0 ? `<span class="m-len-top">${lenVal} m</span>` : "";
-      if (isUpVdOverHud && !calcRes.calcPass) {
-        lenTopHtml = `<span class="m-len-top val-err">전단강하 초과</span>`;
-      } else if (isVdCauseHud) {
-        lenTopHtml = `<span class="m-len-top val-err">${lenVal > 0 ? `${lenVal}m 강하초과` : "전압강하 초과"}</span>`;
-      } else if (isScCauseHud) {
-        lenTopHtml = `<span class="m-len-top val-err">단락내량 미달</span>`;
-      }
-      const brkChip = `<span class="m-brk-chip">${inV}${scTag}</span>`;
-      const ineqLine = izInt !== null
-        ? `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"><span class="op">≤</span>${izInt}</span>`
-        : ((isVdCauseHud || isScCauseHud)
-          ? `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}`
-          : `<span class="m-cur">${ibInt}<span class="op">≤</span></span>${brkChip}<span class="m-cur"> · 불가</span>`);
-      mobR1.innerHTML = `<strong class="m-top-kw">${capV} ${capUnit}</strong><span class="m-top-eq">${ineqLine}</span>${lenTopHtml}`;
+      const vdTxt = (hasSel && calcRes.selected.totalVdPct != null) ? `${calcRes.selected.totalVdPct}% (허용 ${calcRes.maxVdrop}%)` : `허용 ${calcRes.maxVdrop}%`;
+      const izTxt = (hasSel && calcRes.selected.IZ != null) ? `${calcRes.selected.IZ}A` : "산정 불가";
+      storyEl.innerHTML = `<div class="side-story-card"><span class="side-story-badge">계산 해설</span><div>${phLblHud}에서 ${capV}${capUnit} 부하의 계산 전류는 <strong>${calcRes.IB}A</strong>입니다. 이에 맞춰 차단기 <strong>${calcRes.In}A</strong>를 선정했고, 허용전류 <strong>${izTxt}</strong>와 ${lenValHud}m 구간 전압강하 <strong>${vdTxt}</strong> 기준을 반영해 <strong>${finalWireTxt}</strong> 및 <strong>${condLbl}</strong>이 배정되었습니다.</div></div>`;
     }
   }
-  if (mobWireEl) {
-    const mobWireTxt = pePart ? `${wireCoreTxt.replace(/㎟/g, "")}${pePart.replace(/㎟/g, " ㎟")}${ydBranchPlain}` : wirePlain;
-    let shortFailLbl = "허용전류 초과";
-    if (isCalcValid && !calcRes.calcPass) {
-      const upVdW = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
-      const vdLimW = Number(calcRes.maxVdrop || (st.supply === "HV" ? 8 : 5));
-      if (st.manualIn && Number(st.manualIn) < calcRes.IB) shortFailLbl = "차단기 정격 부족";
-      else if (upVdW >= vdLimW) shortFailLbl = "전단강하 초과";
-      else if (calcRes.failCause === "wire_blocked" || calcRes.wireBlocked) shortFailLbl = "미시판 규격";
-      else if (st.manualSize) shortFailLbl = "수동 전선 부족";
-      else if (calcRes.failCause === "breaker_low") shortFailLbl = "차단기 정격 부족";
-      else if (calcRes.failCause === "vdrop_only") shortFailLbl = "전압강하 초과";
-      else if (calcRes.failCause === "sc_only") shortFailLbl = "단락내량 미달";
-    }
-    mobWireEl.textContent = (isCalcValid && !calcRes.calcPass) ? shortFailLbl : mobWireTxt;
-    refreshMobWireMarquee();
-  }
-  if (mobPipeEl) mobPipeEl.textContent = condLbl;
 
   const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const setH = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
@@ -2386,11 +2426,7 @@ function syncUI() {
     const wireShortG = (isCalcValid && hasSel && selSz != null)
       ? (parOnG ? `${selSz}㎟×${st.parallel}` : `${selSz}㎟`)
       : "불가";
-    setT("deskHudKwTxt", `${capVG}${capUnitG}`);
-    setT("deskHudPhase", phFull);
-    setT("deskHudBrk", isCalcValid ? `${Math.ceil(inG)}A` : "-");
-    setT("deskHudWire", wireShortG);
-    setT("deskHudLen", lenG > 0 ? `${lenG}m` : "");
+    // [ticket_unified_3col_hud_v1] desktop HUD synced via unified hud-master above
 
     const ibIntG = Math.ceil(ibG);
     const inIntG = Math.ceil(inG);
