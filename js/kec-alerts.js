@@ -2358,13 +2358,136 @@ function syncUI() {
   });
   refreshMobWireMarquee();
 
-  // Sync white-sheet causal explanation to BOTH desktop & mobile story panels
+  // Sync logical step-by-step causal explanation to BOTH desktop & mobile story panels
   const storyHtmlOut = !isCalcValid
-    ? `<div class="side-story-card"><p>현재 조건에서는 계산을 완료할 수 없습니다. ${getCalcFailHint(calcRes)}</p></div>`
+    ? `<div class="side-story-card"><ol class="story-steps"><li class="story-step is-err"><span class="st-tag">1. 상태</span><span class="st-txt">현재 조건에서는 계산을 마칠 수 없습니다.</span></li><li class="story-step"><span class="st-tag">2. 조치</span><span class="st-txt">${getCalcFailHint(calcRes)}</span></li></ol></div>`
     : (() => {
-        const vdTxt = (hasSel && calcRes.selected.totalVdPct != null) ? `${calcRes.selected.totalVdPct}% (허용 ${calcRes.maxVdrop}%)` : `허용 ${calcRes.maxVdrop}%`;
-        const izTxt = (hasSel && calcRes.selected.IZ != null) ? `${calcRes.selected.IZ}A` : "산정 불가";
-        return `<div class="side-story-card"><p><strong>${phLblHud}</strong>에서 <strong>${capV}${capUnit}</strong> 부하를 사용하면 계산 전류(I<sub>B</sub>)는 <strong>${calcRes.IB}A</strong>입니다.</p><p>차단기는 <strong>${calcRes.In}A</strong>로 선정되었고, 전선 허용전류 <strong>${izTxt}</strong>와 <strong>${lenValHud}m</strong> 구간 전압강하 <strong>${vdTxt}</strong> 기준을 반영해 <strong>${finalWireTxt}</strong> 및 <strong>${condLbl}</strong>으로 확정되었습니다.</p></div>`;
+        const fmtA = v => {
+          const n = Number(v);
+          if (!Number.isFinite(n)) return "-";
+          const r = Math.round(n * 10) / 10;
+          return Number.isInteger(r) ? `${r}A` : `${r.toFixed(1)}A`;
+        };
+        const ydDivSt = ydBranchOn ? Math.sqrt(3) : 1;
+        const ibSt = Number(calcRes.IB || 0) / ydDivSt;
+        const inSt = Number(calcRes.In || 0) / ydDivSt;
+        const ibDisp = ydBranchOn ? `${Math.ceil(ibSt)}A` : fmtA(ibSt);
+        const inDisp = ydBranchOn ? `${Math.ceil(inSt)}A` : fmtA(inSt);
+        const ydNote = ydBranchOn ? " (Y-Δ 6선 분기)" : "";
+
+        const cands = Array.isArray(calcRes.candidates) ? calcRes.candidates : [];
+        const ampPassCands = cands.filter(c => c && c.baseA !== null && c.IZ != null && c.condAmpIB && c.condCo1 && c.condCo2 && c.availTier !== "blocked");
+        const ampPassAll = ampPassCands.length ? ampPassCands : cands.filter(c => c && c.baseA !== null && c.IZ != null && c.condAmpIB && c.condCo1 && c.condCo2);
+        const refCand = hasSel ? calcRes.selected : (calcRes.maxCand && calcRes.maxCand.baseA !== null ? calcRes.maxCand : (ampPassAll[ampPassAll.length - 1] || null));
+
+        const hasIz = hasSel && calcRes.selected.IZ != null;
+        const izNum = hasIz ? Number(calcRes.selected.IZ) : null;
+        const izDisp = hasIz ? (ydBranchOn ? `${Math.floor(izNum) < Math.ceil(inSt) && inSt <= izNum ? Math.ceil(inSt) : Math.floor(izNum)}A` : fmtA(izNum)) : "산정 불가";
+        const upVdSt = Math.max(0, Number(document.getElementById("inpUpVd")?.value) || 0);
+        const vdMax = Number(calcRes.maxVdrop || (st.supply === "HV" ? 8 : 5));
+        const isUpVdOverSt = !calcRes.calcPass && upVdSt >= vdMax;
+        const hasVd = hasSel && calcRes.selected.totalVdPct != null;
+        const vdNum = hasVd ? Number(calcRes.selected.totalVdPct) : (refCand && refCand.totalVdPct != null ? Number(refCand.totalVdPct) : null);
+
+        const effIbSt = Number(calcRes.effectiveIB || calcRes.IB || 0) / ydDivSt;
+        const effIbDisp = ydBranchOn ? `${Math.ceil(effIbSt)}A` : fmtA(effIbSt);
+        const effIbGtIn = Boolean(Number(calcRes.effectiveIB || 0) > Number(calcRes.In || 0) && Number(calcRes.In || 0) > 0);
+        const brkLow = Boolean((st.manualIn && Number(st.manualIn) < calcRes.IB) || calcRes.failCause === "breaker_low");
+        const vdOver = Boolean(isUpVdOverSt || calcRes.failCause === "vdrop_only" || (hasVd && vdNum > vdMax));
+        const wireBlockedSt = Boolean((hasSel && calcRes.selected.availTier === "blocked") || calcRes.failCause === "wire_blocked" || calcRes.wireBlocked);
+        const scFailSt = Boolean(!calcRes.calcPass && !brkLow && !vdOver && (calcRes.failCause === "sc_only" || (hasSel && calcRes.selected.condScThermal === false)));
+        const izOk = hasIz && (calcRes.calcPass || (izNum >= inSt && calcRes.selected.condAmpIB !== false && calcRes.selected.condCo1 !== false && calcRes.selected.condCo2 !== false));
+
+        const s1 = `<strong>${phLblHud} ${capV}${capUnit}</strong> 기준, 설계 전류는 <strong>${ibDisp}</strong>입니다${ydNote}.`;
+        const s2 = brkLow
+          ? `차단기 <strong>${inDisp}</strong>가 설계 전류(<strong>${ibDisp}</strong>)보다 작습니다.`
+          : `차단기는 <strong>${inDisp}</strong>를 씁니다.`;
+
+        let s3 = "";
+        let s3Err = false;
+        if (hasSel) {
+          if (wireBlockedSt) {
+            s3Err = true;
+            s3 = `선택한 전선 규격은 국내 미시판(생산 제외) 규격입니다.`;
+          } else if (!hasIz) {
+            s3Err = true;
+            const noTblReason = calcRes.selected.dropReason || "허용전류 표 없음";
+            s3 = noTblReason.includes("방법 F")
+              ? `선택한 규격은 이 시공방법의 허용전류 표가 없습니다(방법 F는 25㎟~).`
+              : `선택한 규격의 허용전류를 산정할 수 없습니다(${noTblReason}).`;
+          } else if (izOk) {
+            s3Err = scFailSt;
+            s3 = scFailSt
+              ? `전선 허용전류(<strong>${izDisp}</strong>)는 충족하나 단락 열적내량 기준에 미달합니다.`
+              : `전선 허용전류는 <strong>${izDisp}</strong>로 <strong>${inDisp}</strong> 이상입니다.`;
+          } else if (brkLow) {
+            s3Err = false;
+            s3 = `차단기 정격이 설계 전류보다 작아 전선 선정을 보류합니다.`;
+          } else if (effIbGtIn) {
+            s3Err = true;
+            if (izNum >= effIbSt && izNum >= inSt) {
+              s3 = `전선 허용전류 <strong>${izDisp}</strong>는 충분하지만, 차단기(<strong>${inDisp}</strong>)가 기준전류 <strong>${effIbDisp}</strong>(고조파 중성선 기준)보다 작습니다.`;
+            } else if (izNum >= inSt) {
+              s3 = `전선 허용전류 <strong>${izDisp}</strong>와 차단기(<strong>${inDisp}</strong>) 모두 중성선 등가전류(<strong>${effIbDisp}</strong>)보다 작습니다.`;
+            } else {
+              s3 = `전선 허용전류 <strong>${izDisp}</strong>가 차단기(<strong>${inDisp}</strong>) 및 기준전류(<strong>${effIbDisp}</strong>)보다 작습니다.`;
+            }
+          } else if (izNum >= inSt && calcRes.selected.condCo2 === false) {
+            s3Err = true;
+            s3 = `전선 허용전류 <strong>${izDisp}</strong>는 차단기(<strong>${inDisp}</strong>) 이상이나, 규약동작전류(1.45×IZ) 보호협조 기준에 미달합니다.`;
+          } else {
+            s3Err = true;
+            s3 = `전선 허용전류 <strong>${izDisp}</strong>가 차단기(<strong>${inDisp}</strong>)보다 작습니다.`;
+          }
+        } else if (brkLow) {
+          s3Err = false;
+          s3 = `차단기 정격이 설계 전류보다 작아 전선 선정을 보류합니다.`;
+        } else if (wireBlockedSt) {
+          s3Err = true;
+          s3 = `조건을 만족하는 굵기가 국내 미시판(생산 제외) 규격입니다.`;
+        } else if (effIbGtIn) {
+          s3Err = true;
+          s3 = `차단기 <strong>${inDisp}</strong>가 중성선 등가전류(<strong>${effIbDisp}</strong>, 고조파 기준)보다 작아 전선을 확정하지 못합니다.`;
+        } else if ((vdOver || scFailSt) && ampPassAll.length > 0) {
+          const maxAmpC = ampPassAll[ampPassAll.length - 1];
+          s3Err = scFailSt;
+          s3 = scFailSt
+            ? `허용전류는 <strong>${maxAmpC.size}㎟(${fmtA(maxAmpC.IZ)})</strong> 등으로 충족하나 단락 열적내량에 미달합니다.`
+            : `허용전류는 <strong>${maxAmpC.size}㎟(${fmtA(maxAmpC.IZ)})</strong> 등으로 <strong>${inDisp}</strong> 이상을 만족합니다.`;
+        } else if (refCand && refCand.IZ != null && Number(refCand.IZ) >= inSt && refCand.condCo2 === false) {
+          s3Err = true;
+          s3 = `최대 규격(<strong>${refCand.size}㎟ · ${fmtA(refCand.IZ)}</strong>)도 차단기 규약동작전류(1.45×IZ) 보호협조 기준을 만족하지 못합니다.`;
+        } else {
+          s3Err = true;
+          s3 = `허용전류 기준(<strong>${inDisp}</strong> 이상)을 만족하는 전선이 없습니다.`;
+        }
+
+        let s4 = "";
+        if (isUpVdOverSt) {
+          s4 = `전단 전압강하(<strong>${upVdSt}%</strong>)만으로 허용(<strong>${vdMax}%</strong>)을 넘었습니다.`;
+        } else if (hasVd && vdNum !== null) {
+          s4 = vdOver
+            ? `<strong>${lenValHud}m</strong> 전압강하 <strong>${vdNum}%</strong>로 허용(<strong>${vdMax}%</strong>)을 넘었습니다.`
+            : `<strong>${lenValHud}m</strong> 전압강하는 <strong>${vdNum}%</strong>로 허용(<strong>${vdMax}%</strong>) 이내입니다.`;
+        } else if (vdOver && refCand && vdNum !== null) {
+          s4 = `<strong>${lenValHud}m</strong> 최대 규격(<strong>${refCand.size}㎟</strong>)도 전압강하 <strong>${vdNum}%</strong>로 허용(<strong>${vdMax}%</strong>)을 초과합니다.`;
+        } else if (vdOver) {
+          s4 = `<strong>${lenValHud}m</strong> 구간의 전압강하가 허용(<strong>${vdMax}%</strong>)을 초과합니다.`;
+        } else {
+          s4 = `<strong>${lenValHud}m</strong> 구간의 전압강하 허용 기준은 <strong>${vdMax}%</strong>입니다.`;
+        }
+
+        const s5 = calcRes.calcPass
+          ? `<strong>${finalWireTxt}</strong>, <strong>${condLbl}</strong>으로 확정합니다.`
+          : `<strong>${shortFailLbl}</strong> 상태라 조건 조정이 필요합니다.`;
+
+        return `<div class="side-story-card"><ol class="story-steps">`
+          + `<li class="story-step"><span class="st-tag">1. 부하</span><span class="st-txt">${s1}</span></li>`
+          + `<li class="story-step${brkLow ? " is-err" : ""}"><span class="st-tag">2. 차단기</span><span class="st-txt">${s2}</span></li>`
+          + `<li class="story-step${s3Err ? " is-err" : ""}"><span class="st-tag">3. 전선</span><span class="st-txt">${s3}</span></li>`
+          + `<li class="story-step${vdOver ? " is-err" : ""}"><span class="st-tag">4. 전압강하</span><span class="st-txt">${s4}</span></li>`
+          + `<li class="story-step is-final${!calcRes.calcPass ? " is-err" : ""}"><span class="st-tag">5. 결론</span><span class="st-txt">${s5}</span></li>`
+          + `</ol></div>`;
       })();
   ["sideStoryDrop", "mobileStoryDrop"].forEach(sid => {
     const se = document.getElementById(sid);

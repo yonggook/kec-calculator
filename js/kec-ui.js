@@ -2964,10 +2964,14 @@ document.addEventListener("keydown",function(e){
 (function initCdoFinalInteractions() {
   if (typeof document === "undefined") return;
 
-  // 1. Unified 2-Segment Detail Tab (상세 표 | 쉬운 해설) synced across desktop & mobile
-  let activeTab = "table";
-  function applyDetailTab(tab) {
+  // 1. Unified 2-Segment Detail Tab (상세 표 | 쉬운 해설) synced across desktop & mobile + localStorage
+  const DETAIL_TAB_KEY = "kec_detail_tab";
+  let activeTab = (typeof safeStorageGet === "function" && safeStorageGet(DETAIL_TAB_KEY, "table") === "story") ? "story" : "table";
+  function applyDetailTab(tab, persist) {
     activeTab = tab === "story" ? "story" : "table";
+    if (persist && typeof safeStorageSet === "function") {
+      safeStorageSet(DETAIL_TAB_KEY, activeTab);
+    }
     const showTable = activeTab === "table";
     document.querySelectorAll(".cdo-seg-btn").forEach(btn => {
       const on = btn.dataset.cdoTab === activeTab;
@@ -2984,9 +2988,9 @@ document.addEventListener("keydown",function(e){
     });
   }
   document.querySelectorAll(".cdo-seg-btn").forEach(btn => {
-    btn.addEventListener("click", () => applyDetailTab(btn.dataset.cdoTab));
+    btn.addEventListener("click", () => applyDetailTab(btn.dataset.cdoTab, true));
   });
-  applyDetailTab("table");
+  applyDetailTab(activeTab, false);
 
   // 2. Sync mobile chevron button visual open state with mobileWhyBox
   const mobWhyBox = document.getElementById("mobileWhyBox");
